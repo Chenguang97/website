@@ -1,0 +1,5295 @@
+{
+  "expected": [
+    {
+      "day": {
+        "date": "2035-01-08",
+        "open": [
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "start": "09:30",
+            "end": "10:00",
+            "location": "Polar Ice Rink",
+            "source": "generated"
+          },
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "start": "10:30",
+            "end": "14:00",
+            "location": "Polar Ice Rink",
+            "source": "generated"
+          },
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "start": "14:30",
+            "end": "17:00",
+            "location": "Polar Ice Rink",
+            "source": "generated"
+          }
+        ],
+        "blocks": [
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "kind": "rest",
+            "start": "14:03",
+            "end": "14:17",
+            "source": "manual",
+            "relatedBookingIds": []
+          }
+        ],
+        "reasons": [],
+        "unchangedBookings": [
+          "booked"
+        ],
+        "coachId": "maya",
+        "lunchPolicy": {
+          "mode": "none",
+          "start": "12:07",
+          "end": "13:08",
+          "duration": 23
+        },
+        "issues": [],
+        "alternatives": [],
+        "notBefore": 0
+      },
+      "applied": {
+        "slots": [
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:30",
+            "end": "09:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:45",
+            "end": "10:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:00",
+            "end": "10:30",
+            "location": "Polar Ice Rink",
+            "booked": true,
+            "status": "Booked",
+            "lessonPrice": 123,
+            "student": {
+              "name": "Ada"
+            },
+            "custom": "booking metadata"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:30",
+            "end": "10:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:45",
+            "end": "11:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:00",
+            "end": "11:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:15",
+            "end": "11:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:30",
+            "end": "11:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:45",
+            "end": "12:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:00",
+            "end": "12:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:15",
+            "end": "12:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:30",
+            "end": "12:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:45",
+            "end": "13:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:00",
+            "end": "13:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:15",
+            "end": "13:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:30",
+            "end": "13:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:45",
+            "end": "14:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:30",
+            "end": "14:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:45",
+            "end": "15:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:00",
+            "end": "15:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:15",
+            "end": "15:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:30",
+            "end": "15:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:45",
+            "end": "16:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:00",
+            "end": "16:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:15",
+            "end": "16:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:30",
+            "end": "16:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:45",
+            "end": "17:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          }
+        ],
+        "planning": {
+          "configs": {
+            "maya": {
+              "enabled": true,
+              "version": 2,
+              "workDays": [
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                }
+              ],
+              "locations": [
+                {
+                  "name": "Polar Ice Rink",
+                  "included": true,
+                  "address": "",
+                  "windows": []
+                }
+              ],
+              "travelRules": [],
+              "travelBuffer": 10,
+              "sameRinkGap": 0,
+              "lunch": {
+                "mode": "none",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "rests": [],
+              "startStep": 15,
+              "updateMode": "suggest",
+              "workHoursSource": "availability"
+            }
+          },
+          "generatedConfigFingerprints": {
+            "maya": "{\"enabled\":true,\"workDays\":[{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"}],\"locations\":[{\"name\":\"Polar Ice Rink\",\"included\":true,\"address\":\"\",\"windows\":[]}],\"travelRules\":[],\"travelBuffer\":10,\"sameRinkGap\":0,\"lunch\":{\"mode\":\"none\"},\"rests\":[],\"startStep\":15,\"updateMode\":\"suggest\",\"workHoursSource\":\"availability\"}"
+          },
+          "locks": [],
+          "blocks": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "14:03",
+              "end": "14:17",
+              "kind": "rest",
+              "source": "manual"
+            }
+          ],
+          "templates": [],
+          "dateOverrides": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "optimization-basis",
+              "source": "optimization",
+              "ranges": [
+                {
+                  "date": "2035-01-08",
+                  "start": "09:07",
+                  "end": "17:03",
+                  "location": "Polar Ice Rink"
+                }
+              ]
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "09:30",
+              "end": "10:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "10:30",
+              "end": "14:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "14:30",
+              "end": "17:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "lunch-policy",
+              "lunch": {
+                "mode": "none",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "source": "optimization"
+            }
+          ],
+          "suggestions": []
+        }
+      },
+      "published": {
+        "slots": [
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:30",
+            "end": "09:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:45",
+            "end": "10:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:00",
+            "end": "10:30",
+            "location": "Polar Ice Rink",
+            "booked": true,
+            "status": "Booked",
+            "lessonPrice": 123,
+            "student": {
+              "name": "Ada"
+            },
+            "custom": "booking metadata"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:30",
+            "end": "10:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:45",
+            "end": "11:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:00",
+            "end": "11:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:15",
+            "end": "11:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:30",
+            "end": "11:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:45",
+            "end": "12:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:00",
+            "end": "12:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:15",
+            "end": "12:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:30",
+            "end": "12:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:45",
+            "end": "13:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:00",
+            "end": "13:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:15",
+            "end": "13:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:30",
+            "end": "13:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:45",
+            "end": "14:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:30",
+            "end": "14:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:45",
+            "end": "15:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:00",
+            "end": "15:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:15",
+            "end": "15:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:30",
+            "end": "15:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:45",
+            "end": "16:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:00",
+            "end": "16:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:15",
+            "end": "16:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:30",
+            "end": "16:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:45",
+            "end": "17:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          }
+        ],
+        "planning": {
+          "configs": {
+            "maya": {
+              "enabled": true,
+              "version": 2,
+              "workDays": [
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                }
+              ],
+              "locations": [
+                {
+                  "name": "Polar Ice Rink",
+                  "included": true,
+                  "address": "",
+                  "windows": []
+                }
+              ],
+              "travelRules": [],
+              "travelBuffer": 10,
+              "sameRinkGap": 0,
+              "lunch": {
+                "mode": "none",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "rests": [],
+              "startStep": 15,
+              "updateMode": "suggest",
+              "workHoursSource": "availability"
+            }
+          },
+          "generatedConfigFingerprints": {
+            "maya": "{\"enabled\":true,\"workDays\":[{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"}],\"locations\":[{\"name\":\"Polar Ice Rink\",\"included\":true,\"address\":\"\",\"windows\":[]}],\"travelRules\":[],\"travelBuffer\":10,\"sameRinkGap\":0,\"lunch\":{\"mode\":\"none\"},\"rests\":[],\"startStep\":15,\"updateMode\":\"suggest\",\"workHoursSource\":\"availability\"}"
+          },
+          "locks": [],
+          "blocks": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "14:03",
+              "end": "14:17",
+              "kind": "rest",
+              "source": "manual"
+            }
+          ],
+          "templates": [],
+          "dateOverrides": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "optimization-basis",
+              "source": "optimization",
+              "ranges": [
+                {
+                  "date": "2035-01-08",
+                  "start": "09:07",
+                  "end": "17:03",
+                  "location": "Polar Ice Rink"
+                }
+              ]
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "09:30",
+              "end": "10:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "10:30",
+              "end": "14:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "14:30",
+              "end": "17:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "lunch-policy",
+              "lunch": {
+                "mode": "none",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "source": "optimization"
+            }
+          ],
+          "suggestions": []
+        }
+      },
+      "envelope": {
+        "blockedExceptions": [],
+        "scheduling": {
+          "configs": {
+            "maya": {
+              "enabled": true,
+              "version": 2,
+              "workDays": [
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                }
+              ],
+              "locations": [
+                {
+                  "name": "Polar Ice Rink",
+                  "included": true,
+                  "address": "",
+                  "windows": []
+                }
+              ],
+              "travelRules": [],
+              "travelBuffer": 10,
+              "sameRinkGap": 0,
+              "lunch": {
+                "mode": "none",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "rests": [],
+              "startStep": 15,
+              "updateMode": "suggest",
+              "workHoursSource": "availability"
+            }
+          },
+          "generatedConfigFingerprints": {
+            "maya": "{\"enabled\":true,\"workDays\":[{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"}],\"locations\":[{\"name\":\"Polar Ice Rink\",\"included\":true,\"address\":\"\",\"windows\":[]}],\"travelRules\":[],\"travelBuffer\":10,\"sameRinkGap\":0,\"lunch\":{\"mode\":\"none\"},\"rests\":[],\"startStep\":15,\"updateMode\":\"suggest\",\"workHoursSource\":\"availability\"}"
+          },
+          "locks": [],
+          "blocks": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "14:03",
+              "end": "14:17",
+              "kind": "rest",
+              "source": "manual"
+            }
+          ],
+          "templates": [],
+          "dateOverrides": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "optimization-basis",
+              "source": "optimization",
+              "ranges": [
+                {
+                  "date": "2035-01-08",
+                  "start": "09:07",
+                  "end": "17:03",
+                  "location": "Polar Ice Rink"
+                }
+              ]
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "09:30",
+              "end": "10:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "10:30",
+              "end": "14:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "14:30",
+              "end": "17:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "lunch-policy",
+              "lunch": {
+                "mode": "none",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "source": "optimization"
+            }
+          ],
+          "suggestions": []
+        },
+        "bookingRequests": [
+          {
+            "type": "new-booking",
+            "coachId": "maya",
+            "student": {
+              "name": "Lena Wu",
+              "email": "lena@example.com"
+            },
+            "status": "negotiating",
+            "proposerRole": "student",
+            "acceptedBy": [
+              "student"
+            ],
+            "waitingFor": "coach",
+            "proposal": {
+              "version": 1,
+              "date": "2026-11-21",
+              "start": "10:00",
+              "end": "10:30",
+              "location": "Polar Ice Rink",
+              "lessonName": "30 min private lesson",
+              "duration": 30,
+              "price": 60
+            },
+            "expiresAt": "2026-11-20T17:00:00.000Z",
+            "createdAt": "2026-11-17T16:36:00.000Z",
+            "note": "希望在测试前增加一节专项训练。",
+            "events": [
+              {
+                "type": "message",
+                "actorRole": "coach",
+                "actorName": "Maya Chen",
+                "message": "可以考虑，请先确认冰场是否允许外教授课。",
+                "at": "2026-11-17T16:48:00.000Z",
+                "demo": true
+              },
+              {
+                "type": "message",
+                "actorRole": "student",
+                "actorName": "Lena Wu",
+                "message": "我会向冰场确认，确认后马上回复您。",
+                "at": "2026-11-17T16:55:00.000Z",
+                "demo": true
+              }
+            ]
+          },
+          {
+            "type": "new-booking",
+            "coachId": "maya",
+            "student": {
+              "name": "Mia Johnson",
+              "email": "mia@example.com"
+            },
+            "status": "negotiating",
+            "proposerRole": "coach",
+            "acceptedBy": [
+              "coach"
+            ],
+            "waitingFor": "student",
+            "proposal": {
+              "version": 1,
+              "date": "2026-11-21",
+              "start": "10:00",
+              "end": "10:30",
+              "location": "Polar Ice Rink",
+              "lessonName": "30 min private lesson",
+              "duration": 30,
+              "price": 60
+            },
+            "expiresAt": "2026-11-20T17:00:00.000Z",
+            "createdAt": "2026-11-17T16:20:00.000Z",
+            "note": "已提出改为 Zoom 的方案，等待学生回应。",
+            "events": [
+              {
+                "type": "message",
+                "actorRole": "coach",
+                "actorName": "Maya Chen",
+                "message": "现场时间已满，可以改为 Zoom 做陆地训练。",
+                "at": "2026-11-17T16:42:00.000Z",
+                "demo": true
+              }
+            ]
+          }
+        ],
+        "version": 2,
+        "slots": [
+          [
+            "fixed-2",
+            "maya",
+            "2035-01-08",
+            "09:30",
+            "09:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-3",
+            "maya",
+            "2035-01-08",
+            "09:45",
+            "10:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "booked",
+            "maya",
+            "2035-01-08",
+            "10:00",
+            "10:30",
+            "Polar Ice Rink",
+            null,
+            null,
+            null,
+            null,
+            null,
+            123,
+            true,
+            {
+              "name": "Ada"
+            },
+            {
+              "status": "Booked",
+              "custom": "booking metadata"
+            }
+          ],
+          [
+            "fixed-4",
+            "maya",
+            "2035-01-08",
+            "10:30",
+            "10:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-5",
+            "maya",
+            "2035-01-08",
+            "10:45",
+            "11:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-6",
+            "maya",
+            "2035-01-08",
+            "11:00",
+            "11:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-7",
+            "maya",
+            "2035-01-08",
+            "11:15",
+            "11:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-8",
+            "maya",
+            "2035-01-08",
+            "11:30",
+            "11:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-9",
+            "maya",
+            "2035-01-08",
+            "11:45",
+            "12:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-10",
+            "maya",
+            "2035-01-08",
+            "12:00",
+            "12:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-11",
+            "maya",
+            "2035-01-08",
+            "12:15",
+            "12:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-12",
+            "maya",
+            "2035-01-08",
+            "12:30",
+            "12:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-13",
+            "maya",
+            "2035-01-08",
+            "12:45",
+            "13:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-14",
+            "maya",
+            "2035-01-08",
+            "13:00",
+            "13:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-15",
+            "maya",
+            "2035-01-08",
+            "13:15",
+            "13:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-16",
+            "maya",
+            "2035-01-08",
+            "13:30",
+            "13:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-17",
+            "maya",
+            "2035-01-08",
+            "13:45",
+            "14:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-18",
+            "maya",
+            "2035-01-08",
+            "14:30",
+            "14:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-19",
+            "maya",
+            "2035-01-08",
+            "14:45",
+            "15:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-20",
+            "maya",
+            "2035-01-08",
+            "15:00",
+            "15:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-21",
+            "maya",
+            "2035-01-08",
+            "15:15",
+            "15:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-22",
+            "maya",
+            "2035-01-08",
+            "15:30",
+            "15:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-23",
+            "maya",
+            "2035-01-08",
+            "15:45",
+            "16:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-24",
+            "maya",
+            "2035-01-08",
+            "16:00",
+            "16:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-25",
+            "maya",
+            "2035-01-08",
+            "16:15",
+            "16:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-26",
+            "maya",
+            "2035-01-08",
+            "16:30",
+            "16:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-27",
+            "maya",
+            "2035-01-08",
+            "16:45",
+            "17:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "day": {
+        "date": "2035-01-08",
+        "open": [
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "start": "09:30",
+            "end": "10:00",
+            "location": "Polar Ice Rink",
+            "source": "generated"
+          },
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "start": "10:30",
+            "end": "12:00",
+            "location": "Polar Ice Rink",
+            "source": "generated"
+          },
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "start": "13:30",
+            "end": "17:00",
+            "location": "Polar Ice Rink",
+            "source": "generated"
+          }
+        ],
+        "blocks": [
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "kind": "rest",
+            "start": "12:07",
+            "end": "13:08",
+            "title": "午餐",
+            "source": "lunch",
+            "relatedBookingIds": []
+          }
+        ],
+        "reasons": [],
+        "unchangedBookings": [
+          "booked"
+        ],
+        "coachId": "maya",
+        "lunchPolicy": {
+          "mode": "fixed",
+          "start": "12:07",
+          "end": "13:08",
+          "duration": 61
+        },
+        "issues": [],
+        "alternatives": [],
+        "notBefore": 0
+      },
+      "applied": {
+        "slots": [
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:30",
+            "end": "09:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:45",
+            "end": "10:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:00",
+            "end": "10:30",
+            "location": "Polar Ice Rink",
+            "booked": true,
+            "status": "Booked",
+            "lessonPrice": 123,
+            "student": {
+              "name": "Ada"
+            },
+            "custom": "booking metadata"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:30",
+            "end": "10:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:45",
+            "end": "11:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:00",
+            "end": "11:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:15",
+            "end": "11:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:30",
+            "end": "11:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:45",
+            "end": "12:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:30",
+            "end": "13:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:45",
+            "end": "14:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:00",
+            "end": "14:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:15",
+            "end": "14:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:30",
+            "end": "14:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:45",
+            "end": "15:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:00",
+            "end": "15:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:15",
+            "end": "15:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:30",
+            "end": "15:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:45",
+            "end": "16:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:00",
+            "end": "16:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:15",
+            "end": "16:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:30",
+            "end": "16:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:45",
+            "end": "17:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          }
+        ],
+        "planning": {
+          "configs": {
+            "maya": {
+              "enabled": true,
+              "version": 2,
+              "workDays": [
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                }
+              ],
+              "locations": [
+                {
+                  "name": "Polar Ice Rink",
+                  "included": true,
+                  "address": "",
+                  "windows": []
+                }
+              ],
+              "travelRules": [],
+              "travelBuffer": 10,
+              "sameRinkGap": 0,
+              "lunch": {
+                "mode": "fixed",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "rests": [],
+              "startStep": 15,
+              "updateMode": "suggest",
+              "workHoursSource": "availability"
+            }
+          },
+          "generatedConfigFingerprints": {
+            "maya": "{\"enabled\":true,\"workDays\":[{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"}],\"locations\":[{\"name\":\"Polar Ice Rink\",\"included\":true,\"address\":\"\",\"windows\":[]}],\"travelRules\":[],\"travelBuffer\":10,\"sameRinkGap\":0,\"lunch\":{\"mode\":\"fixed\",\"start\":\"12:07\",\"end\":\"13:08\"},\"rests\":[],\"startStep\":15,\"updateMode\":\"suggest\",\"workHoursSource\":\"availability\"}"
+          },
+          "locks": [],
+          "blocks": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "14:03",
+              "end": "14:17",
+              "kind": "rest",
+              "source": "manual"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "kind": "rest",
+              "start": "12:07",
+              "end": "13:08",
+              "title": "午餐",
+              "source": "lunch",
+              "relatedBookingIds": []
+            }
+          ],
+          "templates": [],
+          "dateOverrides": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "optimization-basis",
+              "source": "optimization",
+              "ranges": [
+                {
+                  "date": "2035-01-08",
+                  "start": "09:07",
+                  "end": "17:03",
+                  "location": "Polar Ice Rink"
+                }
+              ]
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "09:30",
+              "end": "10:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "10:30",
+              "end": "12:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "13:30",
+              "end": "17:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "12:07",
+              "end": "13:08",
+              "kind": "rest",
+              "location": "Unavailable",
+              "source": "optimization"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "lunch-policy",
+              "lunch": {
+                "mode": "fixed",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 61
+              },
+              "source": "optimization"
+            }
+          ],
+          "suggestions": []
+        }
+      },
+      "published": {
+        "slots": [
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:30",
+            "end": "09:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:45",
+            "end": "10:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:00",
+            "end": "10:30",
+            "location": "Polar Ice Rink",
+            "booked": true,
+            "status": "Booked",
+            "lessonPrice": 123,
+            "student": {
+              "name": "Ada"
+            },
+            "custom": "booking metadata"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:30",
+            "end": "10:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:45",
+            "end": "11:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:00",
+            "end": "11:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:15",
+            "end": "11:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:30",
+            "end": "11:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:45",
+            "end": "12:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:30",
+            "end": "13:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:45",
+            "end": "14:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:00",
+            "end": "14:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:15",
+            "end": "14:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:30",
+            "end": "14:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:45",
+            "end": "15:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:00",
+            "end": "15:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:15",
+            "end": "15:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:30",
+            "end": "15:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:45",
+            "end": "16:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:00",
+            "end": "16:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:15",
+            "end": "16:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:30",
+            "end": "16:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:45",
+            "end": "17:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          }
+        ],
+        "planning": {
+          "configs": {
+            "maya": {
+              "enabled": true,
+              "version": 2,
+              "workDays": [
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                }
+              ],
+              "locations": [
+                {
+                  "name": "Polar Ice Rink",
+                  "included": true,
+                  "address": "",
+                  "windows": []
+                }
+              ],
+              "travelRules": [],
+              "travelBuffer": 10,
+              "sameRinkGap": 0,
+              "lunch": {
+                "mode": "fixed",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "rests": [],
+              "startStep": 15,
+              "updateMode": "suggest",
+              "workHoursSource": "availability"
+            }
+          },
+          "generatedConfigFingerprints": {
+            "maya": "{\"enabled\":true,\"workDays\":[{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"}],\"locations\":[{\"name\":\"Polar Ice Rink\",\"included\":true,\"address\":\"\",\"windows\":[]}],\"travelRules\":[],\"travelBuffer\":10,\"sameRinkGap\":0,\"lunch\":{\"mode\":\"fixed\",\"start\":\"12:07\",\"end\":\"13:08\"},\"rests\":[],\"startStep\":15,\"updateMode\":\"suggest\",\"workHoursSource\":\"availability\"}"
+          },
+          "locks": [],
+          "blocks": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "14:03",
+              "end": "14:17",
+              "kind": "rest",
+              "source": "manual"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "kind": "rest",
+              "start": "12:07",
+              "end": "13:08",
+              "title": "午餐",
+              "source": "lunch",
+              "relatedBookingIds": []
+            }
+          ],
+          "templates": [],
+          "dateOverrides": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "optimization-basis",
+              "source": "optimization",
+              "ranges": [
+                {
+                  "date": "2035-01-08",
+                  "start": "09:07",
+                  "end": "17:03",
+                  "location": "Polar Ice Rink"
+                }
+              ]
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "09:30",
+              "end": "10:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "10:30",
+              "end": "12:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "13:30",
+              "end": "17:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "12:07",
+              "end": "13:08",
+              "kind": "rest",
+              "location": "Unavailable",
+              "source": "optimization"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "lunch-policy",
+              "lunch": {
+                "mode": "fixed",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 61
+              },
+              "source": "optimization"
+            }
+          ],
+          "suggestions": []
+        }
+      },
+      "envelope": {
+        "blockedExceptions": [],
+        "scheduling": {
+          "configs": {
+            "maya": {
+              "enabled": true,
+              "version": 2,
+              "workDays": [
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                }
+              ],
+              "locations": [
+                {
+                  "name": "Polar Ice Rink",
+                  "included": true,
+                  "address": "",
+                  "windows": []
+                }
+              ],
+              "travelRules": [],
+              "travelBuffer": 10,
+              "sameRinkGap": 0,
+              "lunch": {
+                "mode": "fixed",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "rests": [],
+              "startStep": 15,
+              "updateMode": "suggest",
+              "workHoursSource": "availability"
+            }
+          },
+          "generatedConfigFingerprints": {
+            "maya": "{\"enabled\":true,\"workDays\":[{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"}],\"locations\":[{\"name\":\"Polar Ice Rink\",\"included\":true,\"address\":\"\",\"windows\":[]}],\"travelRules\":[],\"travelBuffer\":10,\"sameRinkGap\":0,\"lunch\":{\"mode\":\"fixed\",\"start\":\"12:07\",\"end\":\"13:08\"},\"rests\":[],\"startStep\":15,\"updateMode\":\"suggest\",\"workHoursSource\":\"availability\"}"
+          },
+          "locks": [],
+          "blocks": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "14:03",
+              "end": "14:17",
+              "kind": "rest",
+              "source": "manual"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "kind": "rest",
+              "start": "12:07",
+              "end": "13:08",
+              "title": "午餐",
+              "source": "lunch",
+              "relatedBookingIds": []
+            }
+          ],
+          "templates": [],
+          "dateOverrides": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "optimization-basis",
+              "source": "optimization",
+              "ranges": [
+                {
+                  "date": "2035-01-08",
+                  "start": "09:07",
+                  "end": "17:03",
+                  "location": "Polar Ice Rink"
+                }
+              ]
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "09:30",
+              "end": "10:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "10:30",
+              "end": "12:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "13:30",
+              "end": "17:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "12:07",
+              "end": "13:08",
+              "kind": "rest",
+              "location": "Unavailable",
+              "source": "optimization"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "lunch-policy",
+              "lunch": {
+                "mode": "fixed",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 61
+              },
+              "source": "optimization"
+            }
+          ],
+          "suggestions": []
+        },
+        "bookingRequests": [
+          {
+            "type": "new-booking",
+            "coachId": "maya",
+            "student": {
+              "name": "Lena Wu",
+              "email": "lena@example.com"
+            },
+            "status": "negotiating",
+            "proposerRole": "student",
+            "acceptedBy": [
+              "student"
+            ],
+            "waitingFor": "coach",
+            "proposal": {
+              "version": 1,
+              "date": "2026-11-21",
+              "start": "10:00",
+              "end": "10:30",
+              "location": "Polar Ice Rink",
+              "lessonName": "30 min private lesson",
+              "duration": 30,
+              "price": 60
+            },
+            "expiresAt": "2026-11-20T17:00:00.000Z",
+            "createdAt": "2026-11-17T16:36:00.000Z",
+            "note": "希望在测试前增加一节专项训练。",
+            "events": [
+              {
+                "type": "message",
+                "actorRole": "coach",
+                "actorName": "Maya Chen",
+                "message": "可以考虑，请先确认冰场是否允许外教授课。",
+                "at": "2026-11-17T16:48:00.000Z",
+                "demo": true
+              },
+              {
+                "type": "message",
+                "actorRole": "student",
+                "actorName": "Lena Wu",
+                "message": "我会向冰场确认，确认后马上回复您。",
+                "at": "2026-11-17T16:55:00.000Z",
+                "demo": true
+              }
+            ]
+          },
+          {
+            "type": "new-booking",
+            "coachId": "maya",
+            "student": {
+              "name": "Mia Johnson",
+              "email": "mia@example.com"
+            },
+            "status": "negotiating",
+            "proposerRole": "coach",
+            "acceptedBy": [
+              "coach"
+            ],
+            "waitingFor": "student",
+            "proposal": {
+              "version": 1,
+              "date": "2026-11-21",
+              "start": "10:00",
+              "end": "10:30",
+              "location": "Polar Ice Rink",
+              "lessonName": "30 min private lesson",
+              "duration": 30,
+              "price": 60
+            },
+            "expiresAt": "2026-11-20T17:00:00.000Z",
+            "createdAt": "2026-11-17T16:20:00.000Z",
+            "note": "已提出改为 Zoom 的方案，等待学生回应。",
+            "events": [
+              {
+                "type": "message",
+                "actorRole": "coach",
+                "actorName": "Maya Chen",
+                "message": "现场时间已满，可以改为 Zoom 做陆地训练。",
+                "at": "2026-11-17T16:42:00.000Z",
+                "demo": true
+              }
+            ]
+          }
+        ],
+        "version": 2,
+        "slots": [
+          [
+            "fixed-2",
+            "maya",
+            "2035-01-08",
+            "09:30",
+            "09:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-3",
+            "maya",
+            "2035-01-08",
+            "09:45",
+            "10:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "booked",
+            "maya",
+            "2035-01-08",
+            "10:00",
+            "10:30",
+            "Polar Ice Rink",
+            null,
+            null,
+            null,
+            null,
+            null,
+            123,
+            true,
+            {
+              "name": "Ada"
+            },
+            {
+              "status": "Booked",
+              "custom": "booking metadata"
+            }
+          ],
+          [
+            "fixed-4",
+            "maya",
+            "2035-01-08",
+            "10:30",
+            "10:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-5",
+            "maya",
+            "2035-01-08",
+            "10:45",
+            "11:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-6",
+            "maya",
+            "2035-01-08",
+            "11:00",
+            "11:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-7",
+            "maya",
+            "2035-01-08",
+            "11:15",
+            "11:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-8",
+            "maya",
+            "2035-01-08",
+            "11:30",
+            "11:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-9",
+            "maya",
+            "2035-01-08",
+            "11:45",
+            "12:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-10",
+            "maya",
+            "2035-01-08",
+            "13:30",
+            "13:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-11",
+            "maya",
+            "2035-01-08",
+            "13:45",
+            "14:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-12",
+            "maya",
+            "2035-01-08",
+            "14:00",
+            "14:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-13",
+            "maya",
+            "2035-01-08",
+            "14:15",
+            "14:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-14",
+            "maya",
+            "2035-01-08",
+            "14:30",
+            "14:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-15",
+            "maya",
+            "2035-01-08",
+            "14:45",
+            "15:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-16",
+            "maya",
+            "2035-01-08",
+            "15:00",
+            "15:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-17",
+            "maya",
+            "2035-01-08",
+            "15:15",
+            "15:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-18",
+            "maya",
+            "2035-01-08",
+            "15:30",
+            "15:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-19",
+            "maya",
+            "2035-01-08",
+            "15:45",
+            "16:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-20",
+            "maya",
+            "2035-01-08",
+            "16:00",
+            "16:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-21",
+            "maya",
+            "2035-01-08",
+            "16:15",
+            "16:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-22",
+            "maya",
+            "2035-01-08",
+            "16:30",
+            "16:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-23",
+            "maya",
+            "2035-01-08",
+            "16:45",
+            "17:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "day": {
+        "date": "2035-01-08",
+        "open": [
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "start": "09:30",
+            "end": "10:00",
+            "location": "Polar Ice Rink",
+            "source": "generated"
+          },
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "start": "10:30",
+            "end": "12:00",
+            "location": "Polar Ice Rink",
+            "source": "generated"
+          },
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "start": "12:30",
+            "end": "17:00",
+            "location": "Polar Ice Rink",
+            "source": "generated"
+          }
+        ],
+        "blocks": [
+          {
+            "date": "2035-01-08",
+            "coachId": "maya",
+            "kind": "rest",
+            "start": "12:07",
+            "end": "12:30",
+            "title": "午餐",
+            "source": "lunch",
+            "relatedBookingIds": []
+          }
+        ],
+        "reasons": [],
+        "unchangedBookings": [
+          "booked"
+        ],
+        "coachId": "maya",
+        "lunchPolicy": {
+          "mode": "flexible",
+          "start": "12:07",
+          "end": "13:08",
+          "duration": 23
+        },
+        "issues": [],
+        "alternatives": [],
+        "notBefore": 0
+      },
+      "applied": {
+        "slots": [
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:30",
+            "end": "09:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:45",
+            "end": "10:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:00",
+            "end": "10:30",
+            "location": "Polar Ice Rink",
+            "booked": true,
+            "status": "Booked",
+            "lessonPrice": 123,
+            "student": {
+              "name": "Ada"
+            },
+            "custom": "booking metadata"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:30",
+            "end": "10:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:45",
+            "end": "11:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:00",
+            "end": "11:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:15",
+            "end": "11:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:30",
+            "end": "11:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:45",
+            "end": "12:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:30",
+            "end": "12:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:45",
+            "end": "13:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:00",
+            "end": "13:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:15",
+            "end": "13:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:30",
+            "end": "13:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:45",
+            "end": "14:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:00",
+            "end": "14:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:15",
+            "end": "14:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:30",
+            "end": "14:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:45",
+            "end": "15:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:00",
+            "end": "15:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:15",
+            "end": "15:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:30",
+            "end": "15:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:45",
+            "end": "16:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:00",
+            "end": "16:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:15",
+            "end": "16:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:30",
+            "end": "16:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:45",
+            "end": "17:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          }
+        ],
+        "planning": {
+          "configs": {
+            "maya": {
+              "enabled": true,
+              "version": 2,
+              "workDays": [
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                }
+              ],
+              "locations": [
+                {
+                  "name": "Polar Ice Rink",
+                  "included": true,
+                  "address": "",
+                  "windows": []
+                }
+              ],
+              "travelRules": [],
+              "travelBuffer": 10,
+              "sameRinkGap": 0,
+              "lunch": {
+                "mode": "flexible",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "rests": [],
+              "startStep": 15,
+              "updateMode": "suggest",
+              "workHoursSource": "availability"
+            }
+          },
+          "generatedConfigFingerprints": {
+            "maya": "{\"enabled\":true,\"workDays\":[{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"}],\"locations\":[{\"name\":\"Polar Ice Rink\",\"included\":true,\"address\":\"\",\"windows\":[]}],\"travelRules\":[],\"travelBuffer\":10,\"sameRinkGap\":0,\"lunch\":{\"mode\":\"flexible\",\"start\":\"12:07\",\"end\":\"13:08\",\"duration\":23},\"rests\":[],\"startStep\":15,\"updateMode\":\"suggest\",\"workHoursSource\":\"availability\"}"
+          },
+          "locks": [],
+          "blocks": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "14:03",
+              "end": "14:17",
+              "kind": "rest",
+              "source": "manual"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "kind": "rest",
+              "start": "12:07",
+              "end": "12:30",
+              "title": "午餐",
+              "source": "lunch",
+              "relatedBookingIds": []
+            }
+          ],
+          "templates": [],
+          "dateOverrides": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "optimization-basis",
+              "source": "optimization",
+              "ranges": [
+                {
+                  "date": "2035-01-08",
+                  "start": "09:07",
+                  "end": "17:03",
+                  "location": "Polar Ice Rink"
+                }
+              ]
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "09:30",
+              "end": "10:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "10:30",
+              "end": "12:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "12:30",
+              "end": "17:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "12:07",
+              "end": "12:30",
+              "kind": "rest",
+              "location": "Unavailable",
+              "source": "optimization"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "lunch-policy",
+              "lunch": {
+                "mode": "flexible",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "source": "optimization"
+            }
+          ],
+          "suggestions": []
+        }
+      },
+      "published": {
+        "slots": [
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:30",
+            "end": "09:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "09:45",
+            "end": "10:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:00",
+            "end": "10:30",
+            "location": "Polar Ice Rink",
+            "booked": true,
+            "status": "Booked",
+            "lessonPrice": 123,
+            "student": {
+              "name": "Ada"
+            },
+            "custom": "booking metadata"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:30",
+            "end": "10:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "10:45",
+            "end": "11:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:00",
+            "end": "11:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:15",
+            "end": "11:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:30",
+            "end": "11:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "11:45",
+            "end": "12:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:30",
+            "end": "12:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "12:45",
+            "end": "13:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:00",
+            "end": "13:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:15",
+            "end": "13:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:30",
+            "end": "13:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "13:45",
+            "end": "14:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:00",
+            "end": "14:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:15",
+            "end": "14:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:30",
+            "end": "14:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "14:45",
+            "end": "15:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:00",
+            "end": "15:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:15",
+            "end": "15:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:30",
+            "end": "15:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "15:45",
+            "end": "16:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:00",
+            "end": "16:15",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:15",
+            "end": "16:30",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:30",
+            "end": "16:45",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          },
+          {
+            "coachId": "maya",
+            "date": "2035-01-08",
+            "start": "16:45",
+            "end": "17:00",
+            "location": "Polar Ice Rink",
+            "availabilityLocation": "Polar Ice Rink",
+            "booked": false,
+            "lessonName": "30 min private lesson",
+            "lessonDuration": 30,
+            "lessonPrice": 60,
+            "planningSource": "generated"
+          }
+        ],
+        "planning": {
+          "configs": {
+            "maya": {
+              "enabled": true,
+              "version": 2,
+              "workDays": [
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                }
+              ],
+              "locations": [
+                {
+                  "name": "Polar Ice Rink",
+                  "included": true,
+                  "address": "",
+                  "windows": []
+                }
+              ],
+              "travelRules": [],
+              "travelBuffer": 10,
+              "sameRinkGap": 0,
+              "lunch": {
+                "mode": "flexible",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "rests": [],
+              "startStep": 15,
+              "updateMode": "suggest",
+              "workHoursSource": "availability"
+            }
+          },
+          "generatedConfigFingerprints": {
+            "maya": "{\"enabled\":true,\"workDays\":[{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"}],\"locations\":[{\"name\":\"Polar Ice Rink\",\"included\":true,\"address\":\"\",\"windows\":[]}],\"travelRules\":[],\"travelBuffer\":10,\"sameRinkGap\":0,\"lunch\":{\"mode\":\"flexible\",\"start\":\"12:07\",\"end\":\"13:08\",\"duration\":23},\"rests\":[],\"startStep\":15,\"updateMode\":\"suggest\",\"workHoursSource\":\"availability\"}"
+          },
+          "locks": [],
+          "blocks": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "14:03",
+              "end": "14:17",
+              "kind": "rest",
+              "source": "manual"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "kind": "rest",
+              "start": "12:07",
+              "end": "12:30",
+              "title": "午餐",
+              "source": "lunch",
+              "relatedBookingIds": []
+            }
+          ],
+          "templates": [],
+          "dateOverrides": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "optimization-basis",
+              "source": "optimization",
+              "ranges": [
+                {
+                  "date": "2035-01-08",
+                  "start": "09:07",
+                  "end": "17:03",
+                  "location": "Polar Ice Rink"
+                }
+              ]
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "09:30",
+              "end": "10:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "10:30",
+              "end": "12:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "12:30",
+              "end": "17:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "12:07",
+              "end": "12:30",
+              "kind": "rest",
+              "location": "Unavailable",
+              "source": "optimization"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "lunch-policy",
+              "lunch": {
+                "mode": "flexible",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "source": "optimization"
+            }
+          ],
+          "suggestions": []
+        }
+      },
+      "envelope": {
+        "blockedExceptions": [],
+        "scheduling": {
+          "configs": {
+            "maya": {
+              "enabled": true,
+              "version": 2,
+              "workDays": [
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": true,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                },
+                {
+                  "enabled": false,
+                  "start": "06:00",
+                  "end": "17:30"
+                }
+              ],
+              "locations": [
+                {
+                  "name": "Polar Ice Rink",
+                  "included": true,
+                  "address": "",
+                  "windows": []
+                }
+              ],
+              "travelRules": [],
+              "travelBuffer": 10,
+              "sameRinkGap": 0,
+              "lunch": {
+                "mode": "flexible",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "rests": [],
+              "startStep": 15,
+              "updateMode": "suggest",
+              "workHoursSource": "availability"
+            }
+          },
+          "generatedConfigFingerprints": {
+            "maya": "{\"enabled\":true,\"workDays\":[{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":true,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"},{\"enabled\":false,\"start\":\"06:00\",\"end\":\"17:30\"}],\"locations\":[{\"name\":\"Polar Ice Rink\",\"included\":true,\"address\":\"\",\"windows\":[]}],\"travelRules\":[],\"travelBuffer\":10,\"sameRinkGap\":0,\"lunch\":{\"mode\":\"flexible\",\"start\":\"12:07\",\"end\":\"13:08\",\"duration\":23},\"rests\":[],\"startStep\":15,\"updateMode\":\"suggest\",\"workHoursSource\":\"availability\"}"
+          },
+          "locks": [],
+          "blocks": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "14:03",
+              "end": "14:17",
+              "kind": "rest",
+              "source": "manual"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "kind": "rest",
+              "start": "12:07",
+              "end": "12:30",
+              "title": "午餐",
+              "source": "lunch",
+              "relatedBookingIds": []
+            }
+          ],
+          "templates": [],
+          "dateOverrides": [
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "optimization-basis",
+              "source": "optimization",
+              "ranges": [
+                {
+                  "date": "2035-01-08",
+                  "start": "09:07",
+                  "end": "17:03",
+                  "location": "Polar Ice Rink"
+                }
+              ]
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "09:30",
+              "end": "10:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "10:30",
+              "end": "12:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "date": "2035-01-08",
+              "coachId": "maya",
+              "start": "12:30",
+              "end": "17:00",
+              "location": "Polar Ice Rink",
+              "source": "optimization",
+              "kind": "open"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "start": "12:07",
+              "end": "12:30",
+              "kind": "rest",
+              "location": "Unavailable",
+              "source": "optimization"
+            },
+            {
+              "coachId": "maya",
+              "date": "2035-01-08",
+              "kind": "lunch-policy",
+              "lunch": {
+                "mode": "flexible",
+                "start": "12:07",
+                "end": "13:08",
+                "duration": 23
+              },
+              "source": "optimization"
+            }
+          ],
+          "suggestions": []
+        },
+        "bookingRequests": [
+          {
+            "type": "new-booking",
+            "coachId": "maya",
+            "student": {
+              "name": "Lena Wu",
+              "email": "lena@example.com"
+            },
+            "status": "negotiating",
+            "proposerRole": "student",
+            "acceptedBy": [
+              "student"
+            ],
+            "waitingFor": "coach",
+            "proposal": {
+              "version": 1,
+              "date": "2026-11-21",
+              "start": "10:00",
+              "end": "10:30",
+              "location": "Polar Ice Rink",
+              "lessonName": "30 min private lesson",
+              "duration": 30,
+              "price": 60
+            },
+            "expiresAt": "2026-11-20T17:00:00.000Z",
+            "createdAt": "2026-11-17T16:36:00.000Z",
+            "note": "希望在测试前增加一节专项训练。",
+            "events": [
+              {
+                "type": "message",
+                "actorRole": "coach",
+                "actorName": "Maya Chen",
+                "message": "可以考虑，请先确认冰场是否允许外教授课。",
+                "at": "2026-11-17T16:48:00.000Z",
+                "demo": true
+              },
+              {
+                "type": "message",
+                "actorRole": "student",
+                "actorName": "Lena Wu",
+                "message": "我会向冰场确认，确认后马上回复您。",
+                "at": "2026-11-17T16:55:00.000Z",
+                "demo": true
+              }
+            ]
+          },
+          {
+            "type": "new-booking",
+            "coachId": "maya",
+            "student": {
+              "name": "Mia Johnson",
+              "email": "mia@example.com"
+            },
+            "status": "negotiating",
+            "proposerRole": "coach",
+            "acceptedBy": [
+              "coach"
+            ],
+            "waitingFor": "student",
+            "proposal": {
+              "version": 1,
+              "date": "2026-11-21",
+              "start": "10:00",
+              "end": "10:30",
+              "location": "Polar Ice Rink",
+              "lessonName": "30 min private lesson",
+              "duration": 30,
+              "price": 60
+            },
+            "expiresAt": "2026-11-20T17:00:00.000Z",
+            "createdAt": "2026-11-17T16:20:00.000Z",
+            "note": "已提出改为 Zoom 的方案，等待学生回应。",
+            "events": [
+              {
+                "type": "message",
+                "actorRole": "coach",
+                "actorName": "Maya Chen",
+                "message": "现场时间已满，可以改为 Zoom 做陆地训练。",
+                "at": "2026-11-17T16:42:00.000Z",
+                "demo": true
+              }
+            ]
+          }
+        ],
+        "version": 2,
+        "slots": [
+          [
+            "fixed-2",
+            "maya",
+            "2035-01-08",
+            "09:30",
+            "09:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-3",
+            "maya",
+            "2035-01-08",
+            "09:45",
+            "10:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "booked",
+            "maya",
+            "2035-01-08",
+            "10:00",
+            "10:30",
+            "Polar Ice Rink",
+            null,
+            null,
+            null,
+            null,
+            null,
+            123,
+            true,
+            {
+              "name": "Ada"
+            },
+            {
+              "status": "Booked",
+              "custom": "booking metadata"
+            }
+          ],
+          [
+            "fixed-4",
+            "maya",
+            "2035-01-08",
+            "10:30",
+            "10:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-5",
+            "maya",
+            "2035-01-08",
+            "10:45",
+            "11:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-6",
+            "maya",
+            "2035-01-08",
+            "11:00",
+            "11:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-7",
+            "maya",
+            "2035-01-08",
+            "11:15",
+            "11:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-8",
+            "maya",
+            "2035-01-08",
+            "11:30",
+            "11:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-9",
+            "maya",
+            "2035-01-08",
+            "11:45",
+            "12:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-10",
+            "maya",
+            "2035-01-08",
+            "12:30",
+            "12:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-11",
+            "maya",
+            "2035-01-08",
+            "12:45",
+            "13:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-12",
+            "maya",
+            "2035-01-08",
+            "13:00",
+            "13:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-13",
+            "maya",
+            "2035-01-08",
+            "13:15",
+            "13:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-14",
+            "maya",
+            "2035-01-08",
+            "13:30",
+            "13:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-15",
+            "maya",
+            "2035-01-08",
+            "13:45",
+            "14:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-16",
+            "maya",
+            "2035-01-08",
+            "14:00",
+            "14:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-17",
+            "maya",
+            "2035-01-08",
+            "14:15",
+            "14:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-18",
+            "maya",
+            "2035-01-08",
+            "14:30",
+            "14:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-19",
+            "maya",
+            "2035-01-08",
+            "14:45",
+            "15:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-20",
+            "maya",
+            "2035-01-08",
+            "15:00",
+            "15:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-21",
+            "maya",
+            "2035-01-08",
+            "15:15",
+            "15:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-22",
+            "maya",
+            "2035-01-08",
+            "15:30",
+            "15:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-23",
+            "maya",
+            "2035-01-08",
+            "15:45",
+            "16:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-24",
+            "maya",
+            "2035-01-08",
+            "16:00",
+            "16:15",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-25",
+            "maya",
+            "2035-01-08",
+            "16:15",
+            "16:30",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-26",
+            "maya",
+            "2035-01-08",
+            "16:30",
+            "16:45",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ],
+          [
+            "fixed-27",
+            "maya",
+            "2035-01-08",
+            "16:45",
+            "17:00",
+            "Polar Ice Rink",
+            "Polar Ice Rink",
+            null,
+            null,
+            "30 min private lesson",
+            30,
+            60,
+            false,
+            null,
+            {
+              "planningSource": "generated"
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

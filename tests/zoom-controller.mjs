@@ -1,0 +1,115 @@
+import { installStaticServiceTransport } from "./fixtures/static-service.mjs";
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { build } from './fixtures/owner-build.mjs';
+import { JSDOM, VirtualConsole } from 'jsdom';
+const bundle=(await build({stdin:{contents:`
+ import { ready as productEntryReady } from './js/coach-entry.js'; window.productEntryReady = productEntryReady;
+ export * from './js/core/state.js';
+ export { resetSchedulingSettingsEditor } from './js/coach/availability/planner-render.js';
+ export { optimizationPreviewBasis } from './js/coach/availability/planner-state.js';
+ export { renderSchedulePreview } from './js/coach/availability/planner-preview.js';
+ export { readSchedulingSettings } from './js/coach/availability/planner-input.js';
+`,resolveDir:process.cwd()},bundle:true,write:false,format:'iife',globalName:'zoomTest'})).outputFiles[0].text;
+const errors=[], vc=new VirtualConsole();vc.on('jsdomError',error=>{if(!String(error).includes('Could not parse CSS')) errors.push(String(error));});
+const dom=new JSDOM(readFileSync('coach/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,''),{url:'https://zoom.test/coach/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
+try {
+ const w=dom.window,d=w.document;
+ const NativeDate=w.Date;w.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:['2035-01-01T08:00:00Z']));}static now(){return new NativeDate('2035-01-01T08:00:00Z').getTime();}};
+ w.HTMLElement.prototype.scrollIntoView=()=>{};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};w.confirm=()=>true;
+ installStaticServiceTransport(w);
+ w.eval(bundle); await w.productEntryReady;const api=w.zoomTest;
+
+ const date='2035-01-01', coachId='maya';
+ const bookings=[{id:'physical',coachId,date,start:'09:00',end:'09:30',location:'Polar Ice Rink',booked:true,status:'Booked',lessonPrice:127,unknown:{keep:[1]}},{id:'online',coachId,date,start:'14:30',end:'15:00',location:'Zoom',booked:true,status:'Booked',lessonPrice:94}];
+ api.fixture.installDraftSlots([...bookings,{id:'supply',coachId,date,start:'08:00',end:'17:00',location:'Polar Ice Rink',booked:false}]);
+ assert(api.publishAvailabilityDraft().ok); const base=api.readScheduleState();
+ const before=JSON.stringify(api.readScheduleState().slots.filter(item=>item.booked));
+ const originalBasis=api.optimizationPreviewBasis();
+ const field=()=>d.querySelector('[data-config="onlinePreparationMinutes"]');
+ assert(field() && field().type==='number' && field().min==='0' && field().step==='1');
+ field().value='10';field().dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.equal(api.getSchedulingConfig().onlinePreparationMinutes,10);
+ assert.notEqual(api.optimizationPreviewBasis(),originalBasis);
+ assert(api.undoAvailabilityDraft().ok);assert.equal(api.getSchedulingConfig().onlinePreparationMinutes,0);
+ api.resetSchedulingSettingsEditor();
+ field().value='-1';field().dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.equal(api.getSchedulingConfig().onlinePreparationMinutes,0);assert.match(d.getElementById('coachSchedulerMessage').textContent,/线上课前准备时间/);
+ field().value='10';field().dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert(!d.getElementById('coachSchedulerMessage').textContent.includes('不小于 0 的整数'));
+ d.getElementById('generateCoachSchedule').click();
+ for(let i=0;i<100&&d.getElementById('generateCoachSchedule').disabled;i++) await new Promise(resolve=>w.setTimeout(resolve,5));
+ const preview=api.readPlanningPreview();assert(preview);
+ assert(!preview.days.some(day=>day.issues.some(issue=>/Zoom.*通勤|通勤.*Zoom/.test(issue.message))));
+ assert(!d.querySelector('[data-travel-direction][data-from="Zoom"], [data-travel-direction][data-to="Zoom"]'));
+ assert.equal(JSON.stringify(api.readScheduleState().slots.filter(item=>item.booked)),before);
+ assert.strictEqual(api.readScheduleState().publishedSlots,base.publishedSlots,'Generating a preview never publishes');
+ const apply=d.querySelector('[data-apply-schedule]'); assert(apply && !apply.disabled);
+ apply.click();
+ assert(api.readScheduleState().scheduling.blocks.some(block=>block.source==='online-preparation'));
+ assert.strictEqual(api.readScheduleState().publishedSlots,base.publishedSlots,'Applying remains a draft');
+ assert.equal(JSON.stringify(api.readScheduleState().slots.filter(item=>item.booked)),before);
+ assert(api.publishAvailabilityDraft().ok);
+ assert.equal(api.getSchedulingConfig('maya','published').onlinePreparationMinutes,10);
+ assert(JSON.parse(w.localStorage.getItem('ice-skating-coach-booking-slots-v12')).scheduling.blocks.some(block=>block.source==='online-preparation'));
+ assert.equal(JSON.stringify(api.readScheduleState().publishedSlots.filter(item=>item.booked)),before);
+ // Change 10 back to zero, regenerate/apply, and remove only future AUTO prep.
+ const manual={id:'manual-keep',coachId,date,start:'16:30',end:'16:45',kind:'rest',source:'manual',title:'Manual rest'};
+ api.fixture.installDraftPlanning({...api.readScheduleState().scheduling,blocks:[...api.readScheduleState().scheduling.blocks,manual]});
+ field().value='0';field().dispatchEvent(new w.Event('change',{bubbles:true}));
+ d.getElementById('generateCoachSchedule').click();
+ for(let i=0;i<100&&d.getElementById('generateCoachSchedule').disabled;i++) await new Promise(resolve=>w.setTimeout(resolve,5));
+ assert(!api.readPlanningPreview().days.some(day=>day.blocks.some(block=>block.source==='online-preparation')));
+ const applyZero=d.querySelector('[data-apply-schedule]'); assert(!applyZero.disabled);applyZero.click();
+ assert(!api.readScheduleState().scheduling.blocks.some(block=>block.source==='online-preparation'));
+ assert.equal(JSON.stringify(api.readScheduleState().scheduling.blocks.find(block=>block.id===manual.id)),JSON.stringify(manual));
+ assert.equal(JSON.stringify(api.readScheduleState().slots.filter(item=>item.booked)),before);
+ assert(api.publishAvailabilityDraft().ok);
+
+ api.setPlanningPreviewDraft({basis:api.optimizationPreviewBasis(),scope:{start:date,end:'2035-01-03'},days:[{date,feasible:false,issues:[{code:'online-preparation',message:'线上课前准备时间不足'}],reasons:['线上课前准备时间不足'],alternatives:[],open:[],blocks:[]},{date:'2035-01-02',feasible:false,issues:[{code:'lunch',message:'午休冲突'}],reasons:['午休冲突'],alternatives:[],open:[],blocks:[]}]});
+ api.renderSchedulePreview();
+ assert(d.getElementById('coachSchedulePreview').textContent.includes('线上课前准备时间不足'));
+ assert.equal(d.querySelectorAll('[data-lunch-choice]').length,0);
+ const previousFeedback='真实未解决的通勤原因仍需处理';
+ d.getElementById('coachSchedulerMessage').textContent=previousFeedback;
+ field().value='-1';field().dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.match(d.getElementById('coachSchedulerMessage').textContent,/不小于 0 的整数/);
+ field().value='10';field().dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.equal(d.getElementById('coachSchedulerMessage').textContent,previousFeedback);
+ assert(d.getElementById('coachSchedulePreview').textContent.includes('日历、范围或设置已变化'));
+ assert(d.getElementById('coachSchedulePreview').textContent.includes('线上课前准备时间不足'));
+ // Correcting the field cannot erase feedback replaced by another owner.
+ field().value='-1';field().dispatchEvent(new w.Event('change',{bubbles:true}));
+ d.getElementById('coachSchedulerMessage').textContent='另一个未解决的反馈';
+ field().value='0';field().dispatchEvent(new w.Event('change',{bubbles:true}));
+ assert.equal(d.getElementById('coachSchedulerMessage').textContent,'另一个未解决的反馈');
+
+ api.setPlanningPreviewDraft({...api.readPlanningPreview(),basis:api.optimizationPreviewBasis()});api.renderSchedulePreview();
+ const skip=d.querySelector('[data-skip-preview-day]');skip.click();
+ assert(d.getElementById('coachSchedulePreview').textContent.includes('问题仍未解决'));
+ // Actual current-day controller input freezes an already-started dedicated
+ // preparation as manual; its structured provenance must survive that projection.
+ w.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:['2035-01-01T08:05:00']));}static now(){return new NativeDate('2035-01-01T08:05:00').getTime();}};
+ const startedBooking={id:'started-z',coachId,date,start:'08:10',end:'09:00',location:'Zoom',booked:true,status:'Booked',lessonPrice:127,unknown:{keep:[3]}};
+ const startedPrep={id:'started-prep',coachId,date,start:'08:00',end:'08:10',kind:'rest',source:'online-preparation',relatedBookingIds:['started-z'],locked:true,unknown:{keep:[4]}};
+ api.fixture.installDraftSlots([startedBooking,{id:'early',coachId,date,start:'08:00',end:'08:05',location:'Polar Ice Rink',booked:false},{id:'future',coachId,date,start:'09:00',end:'18:00',location:'Polar Ice Rink',booked:false}]);
+ api.setSchedulingConfig(coachId,{...api.getSchedulingConfig(coachId),onlinePreparationMinutes:10,workHoursSource:'availability',lunch:{mode:'none',start:'12:00',end:'14:00',duration:30}});
+ api.fixture.installDraftPlanning({...api.readScheduleState().scheduling,blocks:[startedPrep],locks:[],dateOverrides:[]});
+ assert(api.publishAvailabilityDraft().ok);
+ api.resetSchedulingSettingsEditor();
+ d.getElementById('generateCoachSchedule').click();
+ for(let i=0;i<100&&d.getElementById('generateCoachSchedule').disabled;i++) await new Promise(resolve=>w.setTimeout(resolve,5));
+ const currentPreview=api.readPlanningPreview();
+ const currentDay=currentPreview.days.find(day=>day.date===date);
+ assert(currentDay && currentDay.feasible!==false);
+ assert(currentDay.open.some(range=>range.start>='09:00'));
+ const preserved=currentDay.blocks.find(block=>block.id===startedPrep.id);
+ assert.equal(preserved.source,'manual');assert.equal(preserved.originalSource,'online-preparation');
+ assert.equal(currentDay.blocks.filter(block=>block.originalSource==='online-preparation'||block.source==='online-preparation').length,1);
+ const applyStarted=d.querySelector('[data-apply-schedule]');assert(applyStarted && !applyStarted.disabled);applyStarted.click();
+ assert.equal(JSON.stringify(api.readScheduleState().scheduling.blocks.filter(block=>block.id===startedPrep.id)),JSON.stringify([startedPrep]));
+ assert.equal(JSON.stringify(api.readScheduleState().slots.find(slot=>slot.id===startedBooking.id)),JSON.stringify(startedBooking));
+ console.log('Zoom controller started preparation PASS: real 08:05 runtime/manual projection, generate/apply, unique unchanged original reservation and booking.');
+ assert.deepEqual(errors,[]);
+ console.log('Zoom controller PASS: actual entry/native number setting, invalid feedback, named undo, basis stale, generation source/booking preservation, no online routes and unresolved skip wording.');
+} finally {dom.window.close();}

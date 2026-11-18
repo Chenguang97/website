@@ -1,0 +1,714 @@
+{
+  "expected": [
+    false,
+    true,
+    {
+      "date": "2026-11-16",
+      "open": [
+        {
+          "date": "2026-11-16",
+          "coachId": "maya",
+          "start": "09:00",
+          "end": "10:00",
+          "location": "A",
+          "source": "generated"
+        },
+        {
+          "date": "2026-11-16",
+          "coachId": "maya",
+          "start": "10:30",
+          "end": "11:00",
+          "location": "A",
+          "source": "generated"
+        },
+        {
+          "date": "2026-11-16",
+          "coachId": "maya",
+          "start": "13:30",
+          "end": "14:00",
+          "location": "A",
+          "source": "generated"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "plan-maya-2026-11-16-commute-0",
+          "date": "2026-11-16",
+          "coachId": "maya",
+          "kind": "commute",
+          "start": "14:45",
+          "end": "15:00",
+          "from": "A",
+          "to": "B",
+          "title": {
+            "__fixtureValue": "undefined"
+          },
+          "source": "generated",
+          "relatedBookingIds": [
+            "booked"
+          ]
+        },
+        {
+          "id": "plan-maya-2026-11-16-rest-1",
+          "date": "2026-11-16",
+          "coachId": "maya",
+          "kind": "rest",
+          "start": "10:00",
+          "end": "10:30",
+          "from": {
+            "__fixtureValue": "undefined"
+          },
+          "to": {
+            "__fixtureValue": "undefined"
+          },
+          "title": {
+            "__fixtureValue": "undefined"
+          },
+          "source": "manual",
+          "relatedBookingIds": []
+        }
+      ],
+      "reasons": [
+        "B → A 缺少适用通勤估算，未生成依赖该路径的新开放安排。"
+      ],
+      "unchangedBookings": [
+        "booked"
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "open": [],
+      "blocks": [],
+      "reasons": [],
+      "unchangedBookings": [
+        {
+          "id": "booked",
+          "coachId": "maya",
+          "date": "2026-11-16",
+          "start": "15:00",
+          "end": "15:30",
+          "location": "B",
+          "booked": true,
+          "unknown": {
+            "preserve": 1
+          },
+          "status": "Booked",
+          "lessonPrice": 100
+        }
+      ]
+    },
+    {
+      "allowed": false,
+      "reason": "other-rest",
+      "message": "课程与必须休息时间重叠。"
+    },
+    {
+      "allowed": false,
+      "reason": "other-rest",
+      "message": "课程与必须休息时间重叠。"
+    },
+    [],
+    [
+      {
+        "date": "2026-11-16",
+        "start": "09:00",
+        "end": "10:00",
+        "location": "A",
+        "slotIds": [
+          "open"
+        ]
+      },
+      {
+        "date": "2026-11-16",
+        "start": "10:30",
+        "end": "11:00",
+        "location": "A",
+        "slotIds": [
+          "open"
+        ]
+      },
+      {
+        "date": "2026-11-16",
+        "start": "13:07",
+        "end": "14:08",
+        "location": "A",
+        "slotIds": [
+          "precise"
+        ]
+      },
+      {
+        "date": "2026-11-16",
+        "start": "15:00",
+        "end": "15:30",
+        "location": "B",
+        "slotIds": []
+      }
+    ],
+    true,
+    false,
+    {
+      "date": "2026-11-16",
+      "open": [
+        {
+          "date": "2026-11-16",
+          "coachId": "maya",
+          "start": "08:00",
+          "end": "10:00",
+          "location": "A",
+          "source": "generated"
+        }
+      ],
+      "blocks": [],
+      "reasons": [],
+      "unchangedBookings": []
+    },
+    {
+      "date": "2026-11-16",
+      "open": [],
+      "blocks": [],
+      "reasons": [],
+      "unchangedBookings": []
+    },
+    {
+      "allowed": false,
+      "reason": "work-hours",
+      "message": "课程不在当前开放安排内，请先调整对应日期的开放时段。"
+    },
+    {
+      "allowed": true,
+      "impacts": []
+    },
+    [],
+    [
+      {
+        "date": "2026-11-16",
+        "start": "08:00",
+        "end": "10:00",
+        "location": "A",
+        "slotIds": [
+          "saved"
+        ]
+      }
+    ],
+    [
+      {
+        "id": "booked",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "15:00",
+        "end": "15:30",
+        "location": "B",
+        "booked": true,
+        "unknown": {
+          "preserve": 1
+        },
+        "status": "Booked",
+        "lessonPrice": 100
+      },
+      {
+        "id": "precise",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "13:07",
+        "end": "14:08",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-540",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "09:00",
+        "end": "09:15",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-555",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "09:15",
+        "end": "09:30",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-570",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "09:30",
+        "end": "09:45",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-585",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "09:45",
+        "end": "10:00",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-600",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "10:00",
+        "end": "10:15",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-615",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "10:15",
+        "end": "10:30",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-630",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "10:30",
+        "end": "10:45",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-645",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "10:45",
+        "end": "11:00",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      }
+    ],
+    [
+      {
+        "id": "booked",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "15:00",
+        "end": "15:30",
+        "location": "B",
+        "booked": true,
+        "unknown": {
+          "preserve": 1
+        },
+        "status": "Booked",
+        "lessonPrice": 100
+      },
+      {
+        "id": "precise",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "13:07",
+        "end": "14:08",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-540",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "09:00",
+        "end": "09:15",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-555",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "09:15",
+        "end": "09:30",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-570",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "09:30",
+        "end": "09:45",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-585",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "09:45",
+        "end": "10:00",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-630",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "10:30",
+        "end": "10:45",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      },
+      {
+        "id": "open-645",
+        "coachId": "maya",
+        "date": "2026-11-16",
+        "start": "10:45",
+        "end": "11:00",
+        "location": "A",
+        "booked": false,
+        "unknown": {
+          "preserve": 1
+        }
+      }
+    ],
+    {
+      "date": "2026-11-16",
+      "coachId": "maya",
+      "supply": [
+        {
+          "date": "2026-11-16",
+          "start": "09:00",
+          "end": "10:00",
+          "location": "A",
+          "slotIds": [
+            "open"
+          ]
+        },
+        {
+          "date": "2026-11-16",
+          "start": "10:30",
+          "end": "11:00",
+          "location": "A",
+          "slotIds": [
+            "open"
+          ]
+        },
+        {
+          "date": "2026-11-16",
+          "start": "13:07",
+          "end": "14:08",
+          "location": "A",
+          "slotIds": [
+            "precise"
+          ]
+        },
+        {
+          "date": "2026-11-16",
+          "start": "15:00",
+          "end": "15:30",
+          "location": "B",
+          "slotIds": []
+        }
+      ],
+      "config": {
+        "enabled": true,
+        "version": 1,
+        "workDays": [
+          {
+            "enabled": true,
+            "start": "09:00",
+            "end": "15:30"
+          },
+          {
+            "enabled": true,
+            "start": "06:00",
+            "end": "17:30"
+          },
+          {
+            "enabled": true,
+            "start": "06:00",
+            "end": "17:30"
+          },
+          {
+            "enabled": true,
+            "start": "06:00",
+            "end": "17:30"
+          },
+          {
+            "enabled": true,
+            "start": "06:00",
+            "end": "17:30"
+          },
+          {
+            "enabled": false,
+            "start": "06:00",
+            "end": "17:30"
+          },
+          {
+            "enabled": false,
+            "start": "06:00",
+            "end": "17:30"
+          }
+        ],
+        "locations": [
+          {
+            "name": "A",
+            "included": true,
+            "address": "",
+            "windows": [
+              {
+                "days": [
+                  0
+                ],
+                "start": "09:00",
+                "end": "10:00"
+              },
+              {
+                "days": [
+                  0
+                ],
+                "start": "10:30",
+                "end": "11:00"
+              },
+              {
+                "days": [
+                  0
+                ],
+                "start": "13:07",
+                "end": "14:08"
+              }
+            ]
+          },
+          {
+            "name": "B",
+            "included": true,
+            "address": "",
+            "windows": [
+              {
+                "days": [
+                  0
+                ],
+                "start": "15:00",
+                "end": "15:30"
+              }
+            ]
+          }
+        ],
+        "travelRules": [
+          {
+            "from": "A",
+            "to": "B",
+            "days": [
+              0
+            ],
+            "start": "00:00",
+            "end": "24:00",
+            "minutes": 15
+          }
+        ],
+        "travelBuffer": 10,
+        "sameRinkGap": 0,
+        "lunch": {
+          "mode": "none",
+          "start": "12:00",
+          "end": "14:00",
+          "duration": 30
+        },
+        "rests": [],
+        "startStep": 15,
+        "updateMode": "suggest",
+        "workHoursSource": {
+          "__fixtureValue": "undefined"
+        }
+      },
+      "bookings": [
+        {
+          "id": "open",
+          "coachId": "maya",
+          "date": "2026-11-16",
+          "start": "09:00",
+          "end": "11:00",
+          "location": "A",
+          "booked": false,
+          "unknown": {
+            "preserve": 1
+          }
+        },
+        {
+          "id": "precise",
+          "coachId": "maya",
+          "date": "2026-11-16",
+          "start": "13:07",
+          "end": "14:08",
+          "location": "A",
+          "booked": false,
+          "unknown": {
+            "preserve": 1
+          }
+        },
+        {
+          "id": "booked",
+          "coachId": "maya",
+          "date": "2026-11-16",
+          "start": "15:00",
+          "end": "15:30",
+          "location": "B",
+          "booked": true,
+          "unknown": {
+            "preserve": 1
+          },
+          "status": "Booked",
+          "lessonPrice": 100
+        }
+      ],
+      "locks": [
+        {
+          "id": "blocked",
+          "coachId": "maya",
+          "date": "2026-11-16",
+          "start": "10:00",
+          "end": "10:30",
+          "location": "A",
+          "booked": false,
+          "unknown": {
+            "preserve": 1
+          },
+          "kind": "rest",
+          "locked": true,
+          "source": "manual"
+        }
+      ],
+      "notBefore": 660,
+      "currentMinute": 555,
+      "durations": [
+        30
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "open": [
+        {
+          "date": "2026-11-16",
+          "coachId": "maya",
+          "start": "13:30",
+          "end": "14:00",
+          "location": "A",
+          "source": "generated"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "plan-maya-2026-11-16-commute-0",
+          "date": "2026-11-16",
+          "coachId": "maya",
+          "kind": "commute",
+          "start": "14:45",
+          "end": "15:00",
+          "from": "A",
+          "to": "B",
+          "title": {
+            "__fixtureValue": "undefined"
+          },
+          "source": "generated",
+          "relatedBookingIds": [
+            "booked"
+          ]
+        }
+      ],
+      "reasons": [
+        "B → A 缺少适用通勤估算，未生成依赖该路径的新开放安排。"
+      ],
+      "unchangedBookings": [
+        "booked"
+      ],
+      "coachId": "maya",
+      "lunchPolicy": {
+        "mode": "none",
+        "start": "12:00",
+        "end": "14:00",
+        "duration": 30
+      },
+      "issues": [],
+      "alternatives": [],
+      "notBefore": 660
+    },
+    {
+      "blocks": [],
+      "suggestions": []
+    },
+    {
+      "id": "open",
+      "coachId": "maya",
+      "date": "2026-11-16",
+      "start": "09:00",
+      "end": "11:00",
+      "location": "A",
+      "booked": false,
+      "unknown": {
+        "preserve": 1
+      }
+    },
+    [],
+    {
+      "removed": [],
+      "added": [
+        {
+          "id": "new",
+          "coachId": "maya",
+          "date": "2026-11-16",
+          "start": "17:00",
+          "end": "18:00",
+          "location": "A",
+          "booked": false,
+          "unknown": {
+            "preserve": 1
+          }
+        }
+      ],
+      "week": []
+    }
+  ]
+}

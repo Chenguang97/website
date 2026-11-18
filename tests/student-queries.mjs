@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { availabilityProjection, fittingLessons, publicAvailabilityWindows, bookingHistory } from "../js/student/availability-query.mjs";
+
+const date = "2035-01-08";
+const slot = (id, start, end, extra = {}) => ({ id, date, coachId: "maya", location: "Any served rink", start, end, booked: false, ...extra });
+const slots = [slot("minutes", "09:05", "09:50"), slot("short", "10:10", "10:30"), slot("zoom", "11:00", "12:00", { location: "Zoom" }), slot("booked", "12:00", "13:00", { booked: true, student: { name: "A" } }), slot("blocked", "14:00", "15:00"), slot("tomorrow", "09:05", "09:50", { date: "2035-01-09" })];
+const lessons = [{ id: "30", duration: 30, price: 60 }, { id: "45", duration: "45", price: 90 }, { id: "60", duration: 60, price: 120 }];
+const minutes = (time) => { const [h, m] = time.split(":").map(Number); return h * 60 + m; };
+const rules = { lessonsForCoach: () => lessons, profileForCoach: () => ({ servedRinks: ["Polar Ice Rink"] }), fallbackRink: "Polar Ice Rink", canFit: (s, d) => minutes(s.end) - minutes(s.start) >= d, isBlocked: (s) => s.id === "blocked" };
+const selection = { date, from: date, until: "2035-01-15", coaches: new Set(["maya"]), rinks: new Set(["Polar Ice Rink", "Zoom"]), duration: null };
+const before = JSON.stringify({ slots, lessons, coaches: [...selection.coaches], rinks: [...selection.rinks] });
+const deepFreeze = (value) => { Object.freeze(value); Object.values(value).forEach((item) => { if (item && typeof item === "object" && !Object.isFrozen(item)) deepFreeze(item); }); return value; };
+deepFreeze(slots); deepFreeze(lessons);
+assert.deepEqual(fittingLessons(slots[0], null, rules).map((x) => x.id), ["30", "45"]);
+assert.deepEqual(fittingLessons(slots[0], 45, rules).map((x) => x.id), ["45"]);
+assert.equal(fittingLessons(slots[1], 30, rules).length, 0);
+const result = availabilityProjection(slots, selection, rules);
+assert.deepEqual(result.day.map((s) => s.id), ["minutes", "zoom"]);
+assert.deepEqual(result.week.filter((s) => s.date === date), result.day);
+assert.deepEqual(availabilityProjection(slots, { ...selection, rinks: new Set(["Zoom"]) }, rules).day.map((s) => s.id), ["zoom"]);
+assert.equal(availabilityProjection(slots, { ...selection, rinks: new Set(["Arcadia Ice Arena"]) }, rules).day.length, 0);
+assert.deepEqual(availabilityProjection(slots, { ...selection, duration: 60 }, rules).day.map((s) => s.id), ["zoom"]);
+assert.equal(JSON.stringify({ slots, lessons, coaches: [...selection.coaches], rinks: [...selection.rinks] }), before, "Query must not mutate any input.");
+let unrelatedFitCalls = 0;
+availabilityProjection([slot("far-future", "09:00", "10:00", { date: "2036-01-08" })], selection, { ...rules, canFit: () => { unrelatedFitCalls++; return true; } });
+assert.equal(unrelatedFitCalls, 0, "Do not scan lesson feasibility for the rest of the published year.");
+result.week.pop(); assert.equal(slots.length, 6, "Projection arrays must not alias the input array.");
+const windows = publicAvailabilityWindows(slots, { now: new Date(`${date}T09:00:00`), step: 30, hours: 2 }, rules.isBlocked);
+assert(windows[0].hasOpenSlot);
+assert(windows[2].hasOpenSlot, "Public overlap policy intentionally includes the short slot rejected by full access lesson-fit.");
+assert(windows.every((w) => Object.keys(w).sort().join() === "date,end,hasOpenSlot,start"), "Public projection must not expose coach/location/price/student data.");
+const history = bookingHistory([...slots, slot("cancelled", "15:00", "16:00", { booked: true, status: "Cancelled", student: { name: "B" } })], () => false);
+assert.deepEqual(history.upcoming.map((s) => s.id), ["booked"]);
+assert.deepEqual(history.completed.map((s) => s.id), ["cancelled"]);
+
+let blockCalls = [];
+const publicSlots = [slot("preview", "09:05", "09:50"), slot("outside", "15:00", "16:00"), slot("tomorrow", "09:00", "10:00", { date: "2035-01-09" })];
+publicAvailabilityWindows(publicSlots, { now: new Date(`${date}T09:00:00`), step: 30, hours: 2 }, (s) => { blockCalls.push(s.id); return false; });
+assert.deepEqual(blockCalls, ["preview"], "Only overlapping public candidates should invoke a rule, once each rather than once per row.");
+const roundedTail = publicAvailabilityWindows([slot("tail", "12:10", "12:20")], { now: new Date(`${date}T09:05:00`), step: 30, hours: 3 }, () => false);
+assert(roundedTail.at(-1).hasOpenSlot, "Keep the original final rounded window overlap, including minutes after the nominal cutoff.");
+
+console.log("Student pure queries passed: immutable inputs, shared day/week eligibility, rink/Zoom, minutes/durations, public policy and booking history.");

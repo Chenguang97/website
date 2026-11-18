@@ -1,0 +1,85 @@
+/* Auth-only completion for semantic buttons and conditional form controls.
+   Load after the shared theme; other pages keep their existing rules. */
+.service-auth-page [hidden] {
+  display: none !important;
+}
+
+.service-auth-page .auth-input-password input {
+  padding-right: 56px;
+}
+
+.service-auth-page [data-auth-visibility] {
+  appearance: none;
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.service-auth-page [data-auth-recovery] {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--brand);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.service-auth-page [data-auth-visibility]:hover:not(:disabled),
+.service-auth-page [data-auth-recovery]:hover:not(:disabled) {
+  color: var(--brand-hover);
+  background: var(--brand-soft);
+}
+
+/* Preserve the shared :focus-visible outline; do not reset or clip native focus. */
+.service-auth-page .auth-form-row {
+  overflow: visible;
+}
+
+.service-auth-page [data-auth-form] .checkbox-row {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.service-auth-page [data-auth-form][aria-busy="true"] .checkbox-row {
+  cursor: progress;
+  color: var(--muted);
+}
+
+.service-auth-page [data-auth-submit]:disabled,
+.service-auth-page [data-auth-submit]:disabled:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  opacity: .48;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}

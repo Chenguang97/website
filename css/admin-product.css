@@ -1,0 +1,37 @@
+/* Role-local visibility is authoritative over shared button/grid display rules. */
+body[data-page="admin"] [hidden] { display: none !important; }
+body[data-page="admin"] .workspace { min-width: 0; }
+.admin-product-panel { margin-top: 24px; padding: 22px; border: 1px solid var(--line, #d7dfcf); border-radius: 18px; background: var(--surface, #fffef8); }
+.admin-product-panel h3 { margin: 0 0 14px; }
+.admin-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.admin-form-grid label, .admin-product-panel > label { display: grid; gap: 6px; min-width: 0; }
+.admin-form-grid textarea { width: 100%; min-height: 88px; resize: vertical; }
+.admin-form-grid input, .admin-form-grid select, .admin-form-grid textarea { max-width: 100%; }
+.admin-actions, .admin-section-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.admin-section-nav a { padding: 7px 12px; color: var(--brand, #31684a); border: 1px solid var(--line, #d7dfcf); border-radius: 24px; }
+.admin-help { color: var(--muted, #626d5a); font-size: .92rem; line-height: 1.6; }
+.admin-table-region { overflow: auto; max-height: 460px; margin: 16px 0; }
+.admin-table-region table { width: 100%; border-collapse: collapse; text-align: left; font-size: .92rem; }
+.admin-table-region th, .admin-table-region td { padding: 10px; border-bottom: 1px solid var(--line, #d7dfcf); vertical-align: top; overflow-wrap: anywhere; }
+.admin-table-region th { position: sticky; top: 0; background: var(--surface, #fffef8); }
+.admin-table-region button { white-space: nowrap; }
+body[data-page="admin"] pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 300px; overflow: auto; padding: 10px; border-radius: 10px; background: #f0f3e9; font-size: .85rem; }
+body[data-page="admin"] [data-feedback][data-error="true"], #adminNotice[data-error="true"] { color: #8c3527; }
+body[data-page="admin"] [aria-busy="true"] { border-color: var(--brand, #31684a); }
+body[data-page="admin"] [data-feedback]:focus { outline: 2px solid var(--brand, #31684a); outline-offset: 4px; }
+.admin-confirm { display: block; margin: 14px 0; }
+@media (max-width: 760px) { .admin-form-grid { grid-template-columns: minmax(0, 1fr); } .admin-product-panel { padding: 14px; } }
+.admin-wide { grid-column: 1 / -1; }
+.admin-editor-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--line, #d7dfcf); }
+/* Native AM/PM text and clock need the same track width as enhanced time controls. */
+.admin-editor-row[data-list-row="closure"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--time-control-width)), 1fr));
+}
+.admin-editor-row label, [data-editor="coachMapping"] label, [data-editor="studentMapping"] label { display: grid; gap: 6px; }
+[data-editor="servedRinks"] { display: flex; gap: 12px; flex-wrap: wrap; }
+[data-editor="servedRinks"] label { display: flex; align-items: center; gap: 6px; }
+[data-editor="servedRinks"] input, .admin-editor-row input[type="checkbox"] { width: auto; }
+.admin-diagnostics { margin: 8px 0; color: var(--muted, #626d5a); }
+.admin-product-panel fieldset { min-width: 0; margin: 12px 0; border: 1px solid var(--line, #d7dfcf); border-radius: 12px; padding: 12px; }
+#adminResetDialog { max-width: 32rem; padding: 24px; border: 1px solid var(--line, #d7dfcf); border-radius: 18px; background: var(--surface, #fffef8); }
+#adminResetDialog::backdrop { background: rgb(24 40 26 / 35%); }

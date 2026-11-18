@@ -1,0 +1,18 @@
+.coach-service-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px; }
+.coach-service-controls[hidden] { display:none; }
+#coachServiceMessage { flex-basis:100%; margin:0; font-size:13px; }
+#coachServiceMessage[data-tone="error"] { color:var(--red); }
+.coach-rink-permission { font-size:12px; color:var(--muted); margin-left:6px; }
+@media (max-width:760px) {
+  .bookings-panel .coach-booking-filter-row { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .bookings-panel .coach-booking-date-filter { justify-self:stretch; }
+  .coach-booking-date-controls { flex-wrap:wrap; justify-content:flex-start; }
+  .coach-schedule-week-navigation { width:100%; grid-template-columns:44px minmax(0,1fr) 44px; }
+  .coach-schedule-week-range { font-size:14px; }
+  .coach-schedule-date-picker { height:auto; min-height:44px; }
+  .coach-booking-feedback-bar { flex-wrap:wrap; }
+  .coach-booking-feedback-bar button { flex-shrink:0; white-space:nowrap; }
+}
+/* Author display rules must not override the conditional HTML hidden state. */
+body[data-page="coach"] #coachServiceControls :is(button,a)[hidden],
+body[data-page="coach"] #coachPendingTrigger[hidden] { display:none !important; }

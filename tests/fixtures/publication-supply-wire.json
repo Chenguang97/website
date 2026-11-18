@@ -1,0 +1,603 @@
+{
+  "coachId": "coach1",
+  "openSlots": [
+    {
+      "id": "9d507df2-18ad-4b8d-90bb-726d03bb6c62",
+      "date": "2035-01-01",
+      "start": "08:15",
+      "end": "08:30",
+      "location": "A"
+    },
+    {
+      "id": "caa2603d-8d4d-4f1a-93a8-8f89904e9a17",
+      "date": "2035-01-01",
+      "start": "08:30",
+      "end": "08:45",
+      "location": "A"
+    },
+    {
+      "id": "3bab0ede-4d05-4385-83f5-2b2d246e0a37",
+      "date": "2035-01-01",
+      "start": "10:30",
+      "end": "10:45",
+      "location": "A"
+    },
+    {
+      "id": "4577174c-a2b0-4be0-a336-b46f9e8f0099",
+      "date": "2035-01-01",
+      "start": "10:45",
+      "end": "11:00",
+      "location": "A"
+    },
+    {
+      "id": "4d44dedd-973e-4531-a67e-ebe5f208f43a",
+      "date": "2035-01-01",
+      "start": "11:15",
+      "end": "11:30",
+      "location": "A"
+    },
+    {
+      "id": "d47a037e-8f6d-4eff-b571-0a1684e8e5f6",
+      "date": "2035-01-01",
+      "start": "11:30",
+      "end": "11:45",
+      "location": "A"
+    },
+    {
+      "id": "f85b9723-f6ee-4ef6-830c-07b8c5050f96",
+      "date": "2035-01-01",
+      "start": "14:00",
+      "end": "14:15",
+      "location": "B"
+    },
+    {
+      "id": "91ba28f0-c815-4a16-9a28-4c62034e50b3",
+      "date": "2035-01-01",
+      "start": "14:15",
+      "end": "14:30",
+      "location": "B"
+    },
+    {
+      "id": "d2cdda99-f7f7-4ce0-a694-5dbfb611838d",
+      "date": "2035-01-01",
+      "start": "14:45",
+      "end": "15:00",
+      "location": "B"
+    },
+    {
+      "id": "e122d7f9-c237-4247-812a-719b6d023579",
+      "date": "2035-01-01",
+      "start": "15:00",
+      "end": "15:15",
+      "location": "B"
+    },
+    {
+      "id": "cc73ca90-2587-4cea-a2df-b28d690e1c6f",
+      "date": "2035-01-01",
+      "start": "15:30",
+      "end": "15:45",
+      "location": "B"
+    },
+    {
+      "id": "a96fae6f-3548-4763-97a2-f104fe5b32ca",
+      "date": "2035-01-01",
+      "start": "15:45",
+      "end": "16:00",
+      "location": "B"
+    },
+    {
+      "id": "e7963994-e18e-449b-a51a-b7947e302abf",
+      "date": "2035-01-01",
+      "start": "16:15",
+      "end": "16:30",
+      "location": "B"
+    },
+    {
+      "id": "31033dc0-8b5a-4ed4-89b5-efd20cf6bc9b",
+      "date": "2035-01-01",
+      "start": "16:30",
+      "end": "16:45",
+      "location": "B"
+    },
+    {
+      "id": "28c806e4-3f38-44fc-bfa9-1e0fb0febede",
+      "date": "2035-01-01",
+      "start": "17:00",
+      "end": "17:15",
+      "location": "B"
+    },
+    {
+      "id": "c11680b6-7dc4-4504-9db0-49dce9a23df6",
+      "date": "2035-01-01",
+      "start": "17:15",
+      "end": "17:30",
+      "location": "B"
+    }
+  ],
+  "config": {
+    "enabled": true,
+    "version": 2,
+    "workDays": [
+      {
+        "enabled": true,
+        "start": "06:00",
+        "end": "17:30"
+      },
+      {
+        "enabled": true,
+        "start": "06:00",
+        "end": "17:30"
+      },
+      {
+        "enabled": true,
+        "start": "06:00",
+        "end": "17:30"
+      },
+      {
+        "enabled": true,
+        "start": "06:00",
+        "end": "17:30"
+      },
+      {
+        "enabled": true,
+        "start": "06:00",
+        "end": "17:30"
+      },
+      {
+        "enabled": false,
+        "start": "06:00",
+        "end": "17:30"
+      },
+      {
+        "enabled": false,
+        "start": "06:00",
+        "end": "17:30"
+      }
+    ],
+    "locations": [
+      {
+        "name": "A",
+        "included": true,
+        "address": "",
+        "windows": []
+      },
+      {
+        "name": "B",
+        "included": true,
+        "address": "",
+        "windows": []
+      }
+    ],
+    "travelRules": [
+      {
+        "id": "coach:A:B",
+        "source": "coach",
+        "from": "A",
+        "to": "B",
+        "minutes": 19,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "start": "00:00",
+        "end": "24:00"
+      },
+      {
+        "id": "coach:B:A",
+        "source": "coach",
+        "from": "B",
+        "to": "A",
+        "minutes": 23,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "start": "00:00",
+        "end": "24:00"
+      }
+    ],
+    "travelBuffer": 10,
+    "sameRinkGap": 9,
+    "onlinePreparationMinutes": 7,
+    "lunch": {
+      "mode": "flexible",
+      "start": "11:41",
+      "end": "13:43",
+      "duration": 27
+    },
+    "rests": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "start": "10:11",
+        "end": "10:23"
+      }
+    ],
+    "startStep": 15,
+    "updateMode": "suggest",
+    "parserMetadata": {
+      "retained": [
+        "unknown",
+        7
+      ]
+    },
+    "workHoursSource": "availability"
+  },
+  "planning": {
+    "locks": [],
+    "blocks": [
+      {
+        "id": "plan-coach1-2035-01-01-rest-0",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "08:45",
+        "end": "08:54",
+        "title": "\u8bfe\u95f4\u4f11\u606f",
+        "source": "class-gap",
+        "relatedBookingIds": []
+      },
+      {
+        "id": "plan-coach1-2035-01-01-rest-1",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "09:30",
+        "end": "09:39",
+        "title": "\u8bfe\u95f4\u4f11\u606f",
+        "source": "class-gap",
+        "relatedBookingIds": [
+          "confirmed"
+        ]
+      },
+      {
+        "id": "plan-coach1-2035-01-01-rest-2",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "11:00",
+        "end": "11:09",
+        "title": "\u8bfe\u95f4\u4f11\u606f",
+        "source": "class-gap",
+        "relatedBookingIds": []
+      },
+      {
+        "id": "plan-coach1-2035-01-01-rest-3",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "11:45",
+        "end": "11:54",
+        "title": "\u8bfe\u95f4\u4f11\u606f",
+        "source": "class-gap",
+        "relatedBookingIds": []
+      },
+      {
+        "id": "plan-coach1-2035-01-01-rest-4",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "13:14",
+        "end": "13:41",
+        "title": "\u5348\u9910",
+        "source": "lunch",
+        "relatedBookingIds": []
+      },
+      {
+        "id": "plan-coach1-2035-01-01-commute-5",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "commute",
+        "start": "13:41",
+        "end": "14:00",
+        "from": "A",
+        "to": "B",
+        "source": "generated",
+        "relatedBookingIds": []
+      },
+      {
+        "id": "plan-coach1-2035-01-01-rest-6",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "14:30",
+        "end": "14:39",
+        "title": "\u8bfe\u95f4\u4f11\u606f",
+        "source": "class-gap",
+        "relatedBookingIds": []
+      },
+      {
+        "id": "plan-coach1-2035-01-01-rest-7",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "15:15",
+        "end": "15:24",
+        "title": "\u8bfe\u95f4\u4f11\u606f",
+        "source": "class-gap",
+        "relatedBookingIds": []
+      },
+      {
+        "id": "plan-coach1-2035-01-01-rest-8",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "16:00",
+        "end": "16:09",
+        "title": "\u8bfe\u95f4\u4f11\u606f",
+        "source": "class-gap",
+        "relatedBookingIds": []
+      },
+      {
+        "id": "plan-coach1-2035-01-01-rest-9",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "16:45",
+        "end": "16:54",
+        "title": "\u8bfe\u95f4\u4f11\u606f",
+        "source": "class-gap",
+        "relatedBookingIds": []
+      },
+      {
+        "id": "plan-coach1-2035-01-01-rest-10",
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "kind": "rest",
+        "start": "10:11",
+        "end": "10:23",
+        "source": "rest-rule",
+        "relatedBookingIds": []
+      }
+    ],
+    "templates": [],
+    "dateOverrides": [
+      {
+        "id": "6b8e2ee2-4a9b-4e83-a390-dec4413ae18e",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "kind": "optimization-basis",
+        "source": "optimization",
+        "ranges": [
+          {
+            "date": "2035-01-01",
+            "start": "08:00",
+            "end": "12:00",
+            "location": "A",
+            "slotIds": [
+              "a"
+            ]
+          },
+          {
+            "date": "2035-01-01",
+            "start": "14:00",
+            "end": "17:30",
+            "location": "B",
+            "slotIds": [
+              "b"
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "start": "08:15",
+        "end": "08:45",
+        "location": "A",
+        "source": "optimization",
+        "id": "092d26dd-b4ee-45e8-8a84-d3febc996a39",
+        "kind": "open"
+      },
+      {
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "start": "10:30",
+        "end": "11:00",
+        "location": "A",
+        "source": "optimization",
+        "id": "5377fbec-2fcd-4923-8fd3-5aa08af59d76",
+        "kind": "open"
+      },
+      {
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "start": "11:15",
+        "end": "11:45",
+        "location": "A",
+        "source": "optimization",
+        "id": "263ecda6-ff63-4234-b141-3f121cef8649",
+        "kind": "open"
+      },
+      {
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "start": "14:00",
+        "end": "14:30",
+        "location": "B",
+        "source": "optimization",
+        "id": "403083df-1f83-4b66-b0b2-0a8962ad2c0a",
+        "kind": "open"
+      },
+      {
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "start": "14:45",
+        "end": "15:15",
+        "location": "B",
+        "source": "optimization",
+        "id": "a4d15232-5544-4fe6-96de-689763326a10",
+        "kind": "open"
+      },
+      {
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "start": "15:30",
+        "end": "16:00",
+        "location": "B",
+        "source": "optimization",
+        "id": "2bb6ecad-fcee-4e74-a55c-a44b3fb7af14",
+        "kind": "open"
+      },
+      {
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "start": "16:15",
+        "end": "16:45",
+        "location": "B",
+        "source": "optimization",
+        "id": "c3b70c23-5ed6-490d-a3ab-1727faa2667a",
+        "kind": "open"
+      },
+      {
+        "date": "2035-01-01",
+        "coachId": "coach1",
+        "start": "17:00",
+        "end": "17:30",
+        "location": "B",
+        "source": "optimization",
+        "id": "33ade0bc-2be5-41f1-907e-3258dd70e656",
+        "kind": "open"
+      },
+      {
+        "id": "9b6c8adf-cc46-4f73-a9f9-0501a4e0d78f",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "08:45",
+        "end": "08:54",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "5e1dea0b-fe65-4adb-97b7-17bb19ac1106",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "09:30",
+        "end": "09:39",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "51462144-0623-40ff-98bf-f9996c26aeff",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "11:00",
+        "end": "11:09",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "75d57dc5-31e0-4bfb-a294-2e473396bf42",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "11:45",
+        "end": "11:54",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "861bc329-5716-4de9-b6b6-fd46359fdfe8",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "13:14",
+        "end": "13:41",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "9ea49c02-f918-484f-ab6f-6625d64a514f",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "13:41",
+        "end": "14:00",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "be0088b7-9c11-4ea1-97a5-d068ee22fdfd",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "14:30",
+        "end": "14:39",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "3d495d65-27dd-497d-a4d2-5033b6bd508c",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "15:15",
+        "end": "15:24",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "d3ce3892-4f3d-48ba-b8ee-7b7421aff414",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "16:00",
+        "end": "16:09",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "f0f8692e-4b32-4d22-a367-7013c489ee83",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "16:45",
+        "end": "16:54",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "67df41a5-9179-4127-b940-2d73d206a09b",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "start": "10:11",
+        "end": "10:23",
+        "kind": "rest",
+        "location": "Unavailable",
+        "source": "optimization"
+      },
+      {
+        "id": "f5a7e18d-a9c5-4680-a57e-0d5d6b6179a5",
+        "coachId": "coach1",
+        "date": "2035-01-01",
+        "kind": "lunch-policy",
+        "lunch": {
+          "mode": "flexible",
+          "start": "11:41",
+          "end": "13:43",
+          "duration": 27
+        },
+        "source": "optimization"
+      }
+    ]
+  },
+  "blockedExceptions": []
+}

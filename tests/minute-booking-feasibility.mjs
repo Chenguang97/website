@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { checkScheduledBooking, getEffectiveLessonStarts } from '../js/domain/booking-feasibility.mjs';
+import { createSchedulingConfig } from '../js/domain/scheduling-config.mjs';
+const coachId='precise-coach',date='2036-02-29';
+const config=createSchedulingConfig(['A','B']);config.enabled=true;config.workHoursSource='availability';config.travelBuffer=0;
+const candidate={id:'new',coachId,date,start:'09:40',end:'10:00',location:'Zoom'};
+const source=(start,end,location='Zoom')=>({id:`${start}-${end}`,coachId,date,start,end,location,booked:false});
+const booking=(id,start,end,location)=>({id,coachId,date,start,end,location,booked:true,status:'Booked'});
+const check=(value=candidate,availability=[source('09:40','10:00')],extra={})=>checkScheduledBooking({candidate:value,bookings:[],config,requireOpen:true,availability,...extra});
+assert.equal(check().allowed,true,'Exact 09:40–10:00 is sellable without query-grid rounding');
+for(const [start,end]of [['09:41','10:01'],['09:59','10:01'],['23:40','24:00']])assert.equal(check({...candidate,start,end},[source(start,end)]).allowed,true);
+assert.equal(check(candidate,[source('09:40','09:59')]).allowed,false,'True short supply is rejected');
+assert.equal(check(candidate,[source('09:40','09:49'),source('09:50','10:00')]).allowed,false,'Coverage cannot jump a minute hole');
+assert.equal(check(candidate,[source('09:40','09:49'),source('09:49','10:00')]).allowed,true,'Adjacent minute ranges cover exactly');
+assert.equal(check({...candidate,end:'24:01'},[source('09:40','24:00')]).reason,'invalid');
+const physical=booking('before','09:00','09:30','A');
+const after=booking('after','10:30','11:00','B');
+assert.equal(check(candidate,[source('09:40','10:00')],{bookings:[physical,after]}).reason,'route-missing');
+const routed={...config,travelRules:[{from:'A',to:'B',days:[0,1,2,3,4,5,6],start:'00:00',end:'24:00',minutes:30}]};
+assert.equal(check(candidate,[source('09:40','10:00')],{bookings:[physical,after],config:routed}).allowed,true);
+assert.equal(check(candidate,[source('09:40','10:00')],{bookings:[physical,{...after,start:'10:20'}],config:routed}).reason,'route-insufficient');
+assert.equal(check(candidate,[source('09:40','10:00')],{bookings:[physical],config:{...config,onlinePreparationMinutes:11}}).reason,'online-preparation');
+assert.equal(check(candidate,[source('09:30','10:00')],{bookings:[physical],config:{...config,onlinePreparationMinutes:10}}).allowed,true);
+// Query enumeration is deliberately untouched: callers still get 15-minute starts.
+assert.deepEqual(getEffectiveLessonStarts({start:580,end:620,durations:[20]}).map(row=>row.minute),[585,600]);
+console.log('Minute candidate correctness PASS: exact coverage, adjacent/hole/insufficient/24:00, genuine route/preparation failures; query grid remains15min.');

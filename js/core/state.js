@@ -1,3 +1,5 @@
+import { buildCalendarAvailabilityEdit } from '../domain/calendar-availability-edit.mjs';
+import { applyAvailabilityClosures, compileAvailabilityClosures } from '../domain/availability-closures.mjs';
 import { deriveServiceReceipt } from "../domain/service-receipt.mjs";
 import { rebaseServiceProfile, stripServiceProfileIdentity } from "../domain/profile-rebase.mjs";
 import { compileAvailabilitySubmission, compileAvailabilityPublication } from "../domain/availability-publication.mjs";
@@ -8,7 +10,7 @@ import { createOwner } from "./owned-values.js";
 import { indexScheduleSnapshot } from "./schedule-index.js";
 import { validatePreviewDay } from "../domain/schedule-review.mjs";
 import { validOnlinePreparation, schedulingConfigFingerprint } from "../domain/scheduling-config.mjs";
-import { captureAvailabilityModel, rebaseAvailabilityModel, revealUnblockedSupply } from "../domain/availability-provenance.mjs";
+import { captureAvailabilityModel, rebaseAvailabilityModel, revealUnblockedSupply, constrainAvailabilityModel } from "../domain/availability-provenance.mjs";
 import { addDaysIso, createId, markSlotCells, minutesFromTime } from "./utils-data.js";
 import { initializeApplicationData } from "./application-bootstrap.js";
 import { calendarStep, currentCoachId } from "./config.js";
@@ -30,7 +32,7 @@ const initialData = initializeApplicationData();
 function assertStateSource() {
   if (readServiceContext().service && !initializedFromService) throw new Error("服务 owner 必须在 bootstrap 后初始化，请重新载入页面。");
 }
-const initialSlots = initialData.slots.slice().sort(slotSort);
+const initialSlots = applyAvailabilityClosures(initialData.slots, initialData.scheduling).slice().sort(slotSort);
 const initialScheduling = initialData.scheduling;
 const initialBlockedExceptions = initialData.blockedExceptions;
 const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -108,7 +110,9 @@ function commitPublishedSchedule(slots, scheduling, blockedExceptions = state.bl
 // Receiving committed facts never publishes, discards or clears local edits.
 export function receivePublishedSchedule(input) {
   if (readServiceContext().service) return { ok: false, reason: "source", message: "服务事实必须通过带身份和版本的接收接口安装。" };
-  const { slots, scheduling, blockedExceptions, requests } = ownership.own(input);
+  const received = ownership.own(input);
+  const { scheduling, blockedExceptions, requests } = received;
+  const slots = ownership.own(applyAvailabilityClosures(received.slots, scheduling));
   const model = availabilityModel ? readAvailabilityModel() : null;
   const previous = { slots: state.publishedSlots, planning: state.publishedScheduling, blocked: state.publishedBlockedExceptions };
   const candidate = {
@@ -119,6 +123,7 @@ export function receivePublishedSchedule(input) {
     ...(requests ? { bookingRequests: requests } : {}),
   };
   const nextModel = model ? rebaseAvailabilityModel(model, previous, { slots, planning: scheduling, blocked: blockedExceptions }) : null;
+  candidate.slots = applyAvailabilityClosures(candidate.slots, candidate.scheduling);
   commit(candidate);
   acceptAvailabilityModel(nextModel);
   refreshAvailabilityChangeSet();
@@ -133,6 +138,7 @@ function restoreAvailabilityDraft(input) {
   const nextModel = snapshot.availabilityModel ? rebaseAvailabilityModel(snapshot.availabilityModel,
     { slots: snapshot.publishedSlots, planning: snapshot.publishedScheduling, blocked: snapshot.publishedBlockedExceptions },
     { slots: state.publishedSlots, planning: state.publishedScheduling, blocked: state.publishedBlockedExceptions }) : null;
+  candidate.slots = applyAvailabilityClosures(candidate.slots, candidate.scheduling);
   commit(candidate);
   acceptAvailabilityModel(nextModel);
   refreshAvailabilityChangeSet();
@@ -146,7 +152,7 @@ let availabilityModel = null;
 let modelInputVersion = "";
 let modelBlockedSnapshot = null;
 function acceptAvailabilityModel(model) {
-  availabilityModel = ownership.own(model);
+  availabilityModel = model ? ownership.own(constrainAvailabilityModel(model, state.scheduling)) : null;
   modelInputVersion = availabilityInputVersion();
   modelBlockedSnapshot = ownership.snapshot("blockedExceptions");
 }
@@ -254,7 +260,9 @@ function captureAvailabilitySnapshot() {
     publishedScheduling: state.publishedScheduling, publishedBlockedExceptions: state.publishedBlockedExceptions,
     availabilityModel: readAvailabilityModel() });
 }
+let availabilityRedo = [];
 function pushHistory(snapshot) {
+  if (snapshot.type === "availability") availabilityRedo = [];
   const owned = ownership.own(snapshot);
   commit({ undoStack: [...state.undoStack, owned].slice(-state.undoStackLimit) });
 }
@@ -266,6 +274,7 @@ function takeHistory(type, { peek = false } = {}) {
   return snapshot;
 }
 function clearHistory(type) {
+  if (!type || type === "availability") availabilityRedo = [];
   commit({ undoStack: type ? state.undoStack.filter(snapshot => snapshot.type !== type) : [] });
 }
 export function recordBookingUndo(before) {
@@ -283,9 +292,43 @@ function recordAvailabilityUndo(snapshot = captureAvailabilitySnapshot()) {
 export function undoAvailabilityDraft() {
   const snapshot = takeHistory("availability", { peek: true });
   if (!snapshot) return { ok: false, reason: "empty" };
+  const redo = captureAvailabilitySnapshot();
   restoreAvailabilityDraft(snapshot);
   takeHistory("availability");
+  availabilityRedo = [...availabilityRedo, redo].slice(-state.undoStackLimit);
   return { ok: true };
+}
+
+export function redoAvailabilityDraft() {
+  const snapshot = availabilityRedo.at(-1);
+  if (!snapshot) return { ok: false, reason: "empty" };
+  const undo = captureAvailabilitySnapshot(), remaining = availabilityRedo.slice(0, -1);
+  restoreAvailabilityDraft(snapshot);
+  pushHistory(undo);
+  availabilityRedo = remaining;
+  return { ok: true };
+}
+export function readAvailabilityHistory() {
+  return Object.freeze({ canUndo: state.undoStack.some(item => item.type === "availability"), canRedo: availabilityRedo.length > 0 });
+}
+export function applyCalendarAvailabilityEdit(coachId, command, context, basis, { preflight = false } = {}) {
+  if (basis !== readScheduleRevision()) return { ok: false, reason: "stale", message: "安排已变化，请重新检查选区。" };
+  const lesson = getAvailabilityLesson(coachId);
+  if (!lesson) return { ok: false, reason: "catalog", message: "请先设置真实课程资料。" };
+  let serial = 0;
+  let ownedCommand;
+  try { ownedCommand = ownership.own(command); } catch { return { ok: false, reason: "invalid", message: "日历操作必须是有效数据。" }; }
+  const snapshot = captureAvailabilitySnapshot();
+  const candidate = buildCalendarAvailabilityEdit({ slots: snapshot.slots, planning: snapshot.scheduling, blocked: snapshot.blockedExceptions,
+    model: snapshot.availabilityModel, coachId, command: ownedCommand, today: context.today,
+    currentMinute: context.currentMinute, locations: context.locations, lesson, createId: preflight ? () => `preflight-${++serial}` : createId });
+  if (!candidate.ok || preflight) return candidate.ok ? { ok: true, basis } : candidate;
+  if (candidate.unchanged) return { ok: true, changed: false, basis };
+  commit({ slots: applyAvailabilityClosures(candidate.slots, candidate.planning), scheduling: candidate.planning });
+  acceptAvailabilityModel(candidate.availabilityModel);
+  pushHistory(snapshot);
+  refreshAvailabilityChangeSet();
+  return { ok: true, changed: true, addedIds: candidate.addedIds, removedIds: candidate.removedIds, basis: readScheduleRevision() };
 }
 
 // Atomic owner commit for a validated open-supply plan. UI never edits tracking
@@ -297,7 +340,7 @@ export function applyOpenAvailabilityPlan(coachId, plan, scope, options = {}) {
     model: snapshot.availabilityModel, coachId, plan, scope, lesson: getAvailabilityLesson(coachId),
     createId, addDays: addDaysIso, restoreUnderlying: options.restoreUnderlying,
     restoration: options.restoration, sourceRemovals: options.sourceRemovals });
-  commit({ slots: candidate.slots, scheduling: candidate.planning });
+  commit({ slots: applyAvailabilityClosures(candidate.slots, candidate.planning), scheduling: candidate.planning });
   retainConstructionKinds(candidate.displayKinds);
   acceptAvailabilityModel(candidate.availabilityModel);
   pushHistory(snapshot);
@@ -347,7 +390,6 @@ export function publishAvailabilityDraft() {
   commit({ unsavedRecurringCellKeys: [] });
   refreshAvailabilityChangeSet();
   clearHistory("availability");
-  clearHistory("booking");
   return { ok: true, persistence };
 }
 export function cancelAvailabilityDraft() {
@@ -377,7 +419,7 @@ export function applyAvailabilityOptimization(coachId, config, days, scope) {
   const candidate = buildOptimizationCandidate({ slots: snapshot.slots, planning: snapshot.scheduling,
     model: snapshot.availabilityModel, coachId, config, days, scope,
     profile: readProfileState(coachId).saved, blocked: snapshot.blockedExceptions, createId });
-  commit({ slots: candidate.slots, scheduling: candidate.planning });
+  commit({ slots: applyAvailabilityClosures(candidate.slots, candidate.planning), scheduling: candidate.planning });
   retainConstructionKinds(candidate.displayKinds);
   acceptAvailabilityModel(candidate.availabilityModel);
   pushHistory(snapshot);
@@ -622,6 +664,7 @@ function installServiceProjection(packet, submission = null) {
     profiles: state.coachProfiles, profileSequence: profileEditSequence, fallbackProfiles,
     historyInput: state.undoStack, availabilityModel: availabilityModel ? readAvailabilityModel() : null,
     recurringInput: state.unsavedRecurringCellKeys, recurringVersion: ownership.version("unsavedRecurringCellKeys") });
+  candidate.schedule.slots = applyAvailabilityClosures(candidate.schedule.slots, candidate.schedule.scheduling);
   // All candidate/rebase work precedes the single business commit.
   commit({ ...candidate.schedule, publishedSlots: next.slots, publishedScheduling: next.scheduling, publishedBlockedExceptions: next.blockedExceptions,
     coachProfiles: nextData.coachProfiles, bookingRequests: nextData.bookingRequests, coachProfileDraft: candidate.profileDraft, hasUnsavedProfileChanges: candidate.profileDirty,
@@ -653,6 +696,7 @@ function captureServicePublication(resource, { coachId = currentCoachId, command
   const matches = resource === "profile" ? JSON.stringify(stripServiceProfileIdentity(requestedProfile)) === JSON.stringify(stripServiceProfileIdentity(readProfileState(coachId).effective))
     : JSON.stringify(availability) === JSON.stringify({ slots: state.slots, scheduling: state.scheduling, blockedExceptions: state.blockedExceptions });
   serviceSubmissions.set(submission, { ...submission, matches, profile: ownership.own(requestedProfile), profileSequence: profileEditSequence,
+    closureMetadata: resource === "availability" ? ownership.own(compileAvailabilityClosures(state.publishedSlots, availability.scheduling).metadataSources.map(([id, parentId]) => ({ id, saved: state.publishedSlots.find(row => row.id === parentId) }))) : [],
     availability: ownership.own(availability), acceptedSafety: safety ? ownership.own({ prepared: safety.accepted, inheritance: safety.inheritance }) : null, availabilityAtCapture: ownership.own({ slots: state.slots, scheduling: state.scheduling, blockedExceptions: state.blockedExceptions }), history: new Set(state.undoStack),
     recurring: state.unsavedRecurringCellKeys, recurringVersion: ownership.version("unsavedRecurringCellKeys"), confirmed: false });
   return { ok: true, submission };

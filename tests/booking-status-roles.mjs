@@ -69,7 +69,8 @@ if (!process.argv.includes('--child')) {
         const card = d.querySelector('.student-mini-booking');
         assert(card);
         assert.equal(card.classList.contains('is-completed'), past);
-        assert.equal(card.closest('.student-booking-section').querySelector('h4').textContent, past ? '已经上完的课' : '还没有进行的课');
+        assert.equal(card.closest('.student-booking-section').querySelector('h4').textContent, '1月8日周一');
+        assert.equal(card.dataset.bookingStatus, past ? 'completed' : 'upcoming', 'Date-grouped list retains the same captured product-clock classification.');
         assert(card.textContent.includes(past ? '已结束' : '预约成功'));
         clockReads = 0;
         api.details.openBookingDetails('b');

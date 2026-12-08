@@ -7,6 +7,7 @@ import { studentCommands } from './remote-actions.js';
 import { studentAvailability } from './service-data.js';
 import { mountStudentAccount } from './account.js';
 import { mountStudentWorkflows } from './workflows.js';
+import { renderStudentRequestFeedback } from './request-workspace-view.mjs';
 import { bindStudentDialogs } from './dialogs.js';
 import { refreshStudentFilterCatalog } from './filter-controls.js';
 
@@ -14,9 +15,6 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
   const elements = selectStudentServiceElements(root);
   const toolbar = elements.studentServiceToolbar; toolbar.hidden = false;
   elements.studentServiceRecords.hidden = !productClient.readSession()?.user;
-  for (const id of ['studentCoachAgeFilter', 'studentCoachLanguageFilter', 'studentCoachStyleFilter', 'studentCoachSpecialtyFilter']) {
-    const field = root.querySelector(`#${id}`); if (field) { field.disabled = true; field.title = '服务端尚无此筛选资料，当前未启用'; }
-  }
   if (!productClient.readSession()?.user) for (const button of root.querySelectorAll('[data-action="subscribe-opening"], [data-action="send-multi-coach-request"]')) { button.disabled = true; button.title = '登录后可保存候补和商议'; }
   const account = mountStudentAccount(scope, root);
   const workflows = productClient.readSession()?.user ? mountStudentWorkflows(scope, root) : null;
@@ -25,6 +23,7 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
   scope.add(() => times.destroy());
   scope.add(studentAvailability.mount(() => renderSlots()));
   function projected() {
+    workflows?.captureDrafts?.();
     refreshStudentFilterCatalog();
     void loadStudentCalendarWindow();
     renderPage(); account.receive(); workflows?.render();
@@ -32,6 +31,8 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
   function changed() {
     const state = studentCommands.read();
     elements.studentServiceMessage.textContent = state.message;
+    const requestFeedback = root.querySelector('#studentRequestFeedback');
+    if (requestFeedback) requestFeedback.innerHTML = renderStudentRequestFeedback(state);
     if (state.last?.operation?.command.type === "save-student-profile") elements.studentAccountMessage.textContent = state.message;
     const invalidIdentity = !state.identityCurrent || productClient.readContext().reloadRequired;
     if (invalidIdentity) {
@@ -41,16 +42,18 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
     toolbar.setAttribute('aria-busy', String(state.busy));
     toolbar.querySelector('[data-student-service="retry"]').hidden = state.last?.committed !== 'unknown' || !state.last?.operation;
     toolbar.querySelector('[data-student-service="undo"]').disabled = state.blocked || !state.canUndo;
+    toolbar.querySelector('[data-student-service="undo"]').hidden = !state.canUndo;
     toolbar.querySelector('[data-student-service="refresh"]').disabled = state.busy || invalidIdentity;
     toolbar.querySelector('[data-student-service="retry"]').disabled = state.busy;
     toolbar.querySelector('[data-student-service="reload"]').hidden = !state.last?.reload && !invalidIdentity;
-    for (const button of root.querySelectorAll('dialog button[type="submit"], #studentAccountSave, #studentServiceRecords button[data-action]')) button.disabled = !productClient.readSession()?.user || state.blocked || button.dataset.versionAccepted === 'true';
+    for (const button of root.querySelectorAll('dialog button[type="submit"], #studentAccountSave, #studentServiceRecords button[data-action], #studentServiceRecords form button[type="submit"]')) button.disabled = !productClient.readSession()?.user || state.blocked || button.dataset.versionAccepted === 'true';
     // The feedback stays reachable while a modal dialog is open.
     for (const dialog of root.querySelectorAll('dialog[open]')) {
       let feedback = dialog.querySelector('[data-student-operation-feedback]');
-      if (!feedback) { feedback = root.createElement('p'); feedback.dataset.studentOperationFeedback = ''; feedback.setAttribute('role', 'status'); dialog.querySelector('form')?.prepend(feedback); }
+      if (!feedback) { feedback = root.createElement('p'); feedback.dataset.studentOperationFeedback = ''; feedback.setAttribute('role', 'status'); dialog.querySelector('.dialog-heading')?.after(feedback); }
+      feedback.hidden = !state.message || (!state.busy && !state.last && !invalidIdentity);
       feedback.replaceChildren(root.createTextNode(state.message));
-      for (const [action, label, show] of [['refresh', '刷新与同步', true], ['retry', '重试原请求', state.last?.committed === 'unknown' && !!state.last?.operation], ['reload', '重新验证登录', !!state.last?.reload || !!productClient.readContext().reloadRequired]]) {
+      for (const [action, label, show] of [['refresh', '刷新与同步', !!state.last && !state.busy], ['retry', '重试原请求', state.last?.committed === 'unknown' && !!state.last?.operation], ['reload', '重新验证登录', !!state.last?.reload || !!productClient.readContext().reloadRequired]]) {
         if (!show) continue;
         const button = root.createElement('button'); button.type = 'button'; button.className = 'ghost-button'; button.dataset.studentService = action; button.textContent = label; button.disabled = state.busy; feedback.append(button);
       }
@@ -71,5 +74,11 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
       } else location.reload();
     }
   });
-  return { projected };
+  return { projected, beforeLogout() {
+    const pendingMessage = [...root.querySelectorAll('form[data-student-request-message] textarea[name="message"], dialog[open] #studentRequestMessage')]
+      .some(field => field.value.length > 0);
+    if (!account.hasUnsavedChanges() && !workflows?.hasUnsavedChanges?.() && !pendingMessage) return true;
+    return root.defaultView.confirm('你有尚未保存的资料或未发送的消息，确定要放弃并退出当前账号吗？');
+  } };
+
 }

@@ -32,6 +32,7 @@ function openBookingDialog(slotId, lessonId = "") {
   if (!lesson) return;
   selectedOffer = isStudentService() ? lesson.offer : null;
   renderBookingSessions(selectedOffer);
+  document.getElementById("bookingDialogHeading").textContent = "确认预约";
   const defaultConcreteLocation = profile.servedRinks && profile.servedRinks[0] || profile.homeRink || rinks[0];
   studentBookingElements.bookingSlotId.value = slot.id;
   studentBookingElements.bookingLessonId.value = lesson.id;
@@ -60,6 +61,7 @@ function openModifyBookingDialog(slotId) {
   const slot = readScheduleState().publishedSlots.find((item) => item.id === slotId);
   if (!slot || !slot.booked || !slot.student || isPastStudentBooking(slot)) return;
   renderBookingSessions(null);
+  document.getElementById("bookingDialogHeading").textContent = "修改预约";
   const coach = isStudentService() ? studentCoach(slot.coachId) : getCoach(slot.coachId);
   studentBookingElements.bookingSlotId.value = slot.id;
   studentBookingElements.bookingDialogMode.value = "modify";

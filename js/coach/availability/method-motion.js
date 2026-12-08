@@ -7,6 +7,7 @@ export function initializeAvailabilityMethodMotion(buttonList) {
   const motion = createLiquidSwitchMotion(buttonList, {
     id: "availability-method-liquid",
     className: "availability-method-liquid",
+    dynamicLayout: true,
   });
   if (!motion) return null;
   let destroyed = false;

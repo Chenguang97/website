@@ -1,3 +1,5 @@
+import { mountStudentHistoryDetails } from './history-details.js';
+import { handleStudentHistoryEvent } from "./history-controls.js";
 import { loadStudentCalendarWindow, refreshStudentCalendar, refreshStudentPage } from "./calendar-controller.js";
 import { isStudentService } from "./service-data.js";
 import { mountStudentService } from "./service-app.js";
@@ -10,12 +12,12 @@ import { activeStudentPanelStorageKey } from "../core/config.js";
 import { studentBookingElements } from "../dom/student-booking-elements.js";
 import { bookingDetailsElements } from "../dom/booking-details-elements.js";
 import { studentElements } from "../dom/student-elements.js";
-import { activateStudentPanel, switchStudentPanel } from "./navigation.js";
+import { activateStudentPanel, switchStudentPanel, initializeStudentNavigation } from "./navigation.js";
 import { renderStudentPage, renderStudentSlots } from "./render.js";
 import { selectStudentDate } from "./view-state.js";
 import { storageGetItem } from "../core/storage-adapter.js";
 import { handleStudentUndoKeydown } from "./undo.js";
-import { applyStudentBookingPreferences, renderStudentFilterControls, selectStudentLessonDuration, handleStudentFilterChange, handleStudentFilterOutsideClick, handleStudentFilterSearch, openStudentFilterPanel } from "./filter-controls.js";
+import { applyStudentBookingPreferences, renderStudentFilterControls, selectStudentLessonDuration, handleStudentFilterKeydown, handleStudentFilterFocusOut, handleStudentFilterChange, handleStudentFilterOutsideClick, handleStudentFilterSearch, openStudentFilterPanel } from "./filter-controls.js";
 import { createControlScope } from "../ui/control-lifecycle.js";
 import { nextWeekdayIso } from "../core/utils-data.js";
 
@@ -27,6 +29,10 @@ function bindStudentEvents(scope) {
   listen(elements.studentCoachFilterGroup, "change", handleStudentFilterChange);
   listen(elements.studentRinkFilterGroup, "change", handleStudentFilterChange);
   listen(elements.studentControls, "click", handleStudentAction);
+  listen(elements.studentControls, "keydown", handleStudentFilterKeydown);
+  listen(elements.studentControls, "focusout", handleStudentFilterFocusOut);
+  listen(elements.studentCalendarToolbar, "click", handleStudentAction);
+  listen(elements.studentSpecialRequests, "click", handleStudentAction);
   elements.studentFilterToggles.forEach((button) => listen(button, "click", applyStudentFilterPanel));
   listen(elements.studentCoachSearch, "focus", openStudentFilterPanel);
   listen(elements.studentCoachSearch, "click", openStudentFilterPanel);
@@ -40,6 +46,9 @@ function bindStudentEvents(scope) {
   listen(elements.studentDayAvailability, "click", handleStudentAction);
   listen(elements.studentSlotOptionsList, "click", handleStudentAction);
   listen(elements.studentOwnBookings, "click", handleStudentAction);
+  listen(elements.studentOwnBookings, "click", handleStudentHistoryEvent);
+  listen(elements.studentHistoryControls, "click", handleStudentHistoryEvent);
+  listen(elements.studentHistoryControls, "change", handleStudentHistoryEvent);
   listen(studentBookingElements.bookingForm, "submit", confirmBooking);
   listen(studentBookingElements.bookingForSelf, "change", syncBookingForSelf);
   listen(studentBookingElements.closeDialog, "click", () => studentBookingElements.bookingDialog.close());
@@ -59,7 +68,9 @@ let initialized = false;
 export function initializeStudentApp() {
   if (mounted) return mounted;
   const scope = createControlScope();
+  let service = null;
   const controller = {
+    beforeLogout() { return service?.beforeLogout?.() ?? true; },
     destroy() {
       scope.destroy();
       if (mounted === controller) mounted = null;
@@ -67,7 +78,9 @@ export function initializeStudentApp() {
   };
   mounted = controller;
   bindStudentEvents(scope);
-  if (isStudentService()) mountStudentService(scope, { renderPage: renderStudentPage, renderSlots: renderStudentSlots });
+  mountStudentHistoryDetails(scope);
+  initializeStudentNavigation(scope);
+  if (isStudentService()) service = mountStudentService(scope, { renderPage: renderStudentPage, renderSlots: renderStudentSlots });
   if (initialized && isStudentService()) { void loadStudentCalendarWindow(); renderStudentPage(); }
   if (!initialized) {
     renderStudentFilterControls();

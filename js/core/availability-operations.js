@@ -1,3 +1,5 @@
+import { copyAvailabilitySelection } from '../domain/calendar-availability-edit.mjs';
+import { applyCalendarAvailabilityEdit } from './state.js';
 import { compileEditableAvailability } from "../domain/scheduling-context.mjs";
 import { differentRecords } from "../domain/record-differences.mjs";
 import { readScheduleState, readScheduleRevision, applyOpenAvailabilityPlan, publishAvailabilityDraft, applyAvailabilitySafety, applyAvailabilityOptimization, readPlanningPreview, setPlanningPreviewDraft, getSchedulingConfig, readServiceOwnerState } from './state.js';
@@ -53,4 +55,15 @@ export function applyCoachPlanningPreview(coachId, basis) {
   const result = applyAvailabilityOptimization(coachId, preview.config, days, preview.scope);
   if (result.ok) setPlanningPreviewDraft(null);
   return result;
+}
+
+// One capture/one named owner commit for a complete gesture, paste or deletion.
+export function editCoachCalendarAvailability(coachId, command, { basis = readScheduleRevision(), preflight = false } = {}) {
+  const context = captureSchedulingContext(coachId);
+  const currentMinute = context.today ? context.now.getHours() * 60 + context.now.getMinutes() + (context.now.getSeconds() > 0 ? 1 : 0) : 0;
+  return applyCalendarAvailabilityEdit(coachId, command, { today: context.today, currentMinute, locations: ["Any served rink", "Zoom", ...(context.profile.servedRinks || [])] }, basis, { preflight });
+}
+export function copyCoachAvailabilitySelection(coachId, selections) {
+  const snapshot = readScheduleState();
+  return copyAvailabilitySelection(snapshot.slots, coachId, selections, [...snapshot.blockedExceptions, ...snapshot.scheduling.blocks.filter(row => row.kind !== "open")]);
 }

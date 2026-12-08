@@ -132,7 +132,7 @@ for (const label of ['fresh login', 'fresh document reload']) {
   const page = await fresh({ outcomes: [undefined, '409'] });
   page.fill(true); page.submit(); await waitFor(() => page.posts.length === 2 && !page.api.studentCommands.read().busy, 'Partial batch should stop at the real failed party.');
   assert.equal(requests(page).length, 1); assert(page.$('#studentRequestDialog').open);
-  assert(page.$('#studentBatchResults').textContent.includes('未确认'));
+  assert(page.$('#studentBatchResults').textContent.includes('未完成提交'));
   await page.api.studentCommands.refresh(); assert.equal(page.posts.length, 2);
   page.submit(); await waitFor(() => page.posts.length === 3 && !page.api.studentCommands.read().busy && !page.$('#studentRequestDialog').open, 'Continue must retry only the unsuccessful party.');
   assert.deepEqual(page.posts.map(post => post.command.payload.coachId), ['coach1', 'coach2', 'coach2']);

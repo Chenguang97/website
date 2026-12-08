@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { freshStudentExperience } from './fixtures/student-experience.mjs';
+const page = await freshStudentExperience();
+try {
+  const { $, doc, w, api } = page;
+  const chooseDate = value => { $('#studentDateFilter').value = value; $('#studentDateFilter').dispatchEvent(new w.Event('change', { bubbles: true })); $('[data-action="apply-student-date"]').click(); };
+  chooseDate('2035-01-31');
+  $('[data-view-mode="day"]').click();
+  $('[data-action="student-week"][data-offset="7"]').click();
+  assert.equal($('#studentDateFilter').value, '2035-02-01', 'Day navigation crosses a month by one day.');
+  assert.equal($('[data-action="student-week"][data-offset="7"]').getAttribute('aria-label'), '下一天');
+  $('[data-action="student-week"][data-offset="-7"]').click();
+  assert.equal($('#studentDateFilter').value, '2035-01-31');
+  $('[data-view-mode="week"]').click();
+  $('[data-action="student-week"][data-offset="7"]').click();
+  assert.equal($('#studentDateFilter').value, '2035-02-07', 'Week navigation still advances seven days.');
+  assert.equal($('[data-action="student-week"][data-offset="7"]').getAttribute('aria-label'), '下一周');
+  assert([...doc.querySelectorAll('[data-history-week-control]')].every(control => control.hidden), 'All-dates history must not display an unrelated selected week.');
+  $('#studentHistoryRange').value = 'week'; $('#studentHistoryRange').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert([...doc.querySelectorAll('[data-history-week-control]')].every(control => !control.hidden));
+  assert.equal(doc.querySelector('.student-history-pagination'), null, 'A single history page needs no disabled pagination.');
+  const target = $('[data-request-target]'); target.click();
+  assert($('#multiCoachRequestTargets').selectedOptions.length === 1);
+  assert.equal($('#multiCoachRequestTargets').selectedOptions[0].value, target.value);
+  $('[data-action="send-multi-coach-request"]').click();
+  assert($('#studentRequestDialog').open);
+  assert.equal($('#studentBatchChoices').querySelectorAll('[data-batch-coach]').length, 1, 'Visible coach choices feed the existing per-coach request flow.');
+  assert.equal($('#studentRequestDialog').querySelector('[data-student-operation-feedback]').hidden, true, 'An idle dialog contains no empty sync toolbar.');
+  await api.studentCommands.refresh();
+  assert.equal(api.studentCommands.read().message, '已刷新。', 'An ordinary refresh must not imply a failed submission.');
+  assert.equal(page.posts.length, 0, 'Navigation, view changes, filters and opening request forms never submit mutations.');
+} finally { page.close(); }
+console.log('Student UI unification PASS: day/week month-boundary navigation, history range disclosure, single-page pagination, checkbox targets feed original workflow, idle dialog feedback, zero mutation on view actions.');

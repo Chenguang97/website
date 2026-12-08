@@ -1,7 +1,7 @@
 import { initializeServiceOperations } from "./operations.js";
 import { productClient } from "./runtime.js";
 import { afterAuthPath, loginEntryPath, roleMismatchNotice } from "./navigation.js";
-import { createAccountIdentity } from "./auth-page.js";
+import { createAccountIdentity, mountAccountControl } from "./account-control.js";
 
 // No role/core app module is evaluated until this async source decision completes.
 export function startServicePage({ role, load, publicCoachId = null, publicPage = false, documentRoot = document, locationRoot = location, client = productClient, initializeOwner = initializeServiceOperations }) {
@@ -14,9 +14,10 @@ export function startServicePage({ role, load, publicCoachId = null, publicPage 
   message.dataset.authMessage = "";
   retry.type = "button"; retry.className = "primary-button"; retry.textContent = "重试"; retry.hidden = true;
   panel.append(message, retry); gate.append(panel); documentRoot.body.append(gate);
-  let running = null, app = null, retired = false, switching = false;
+  let running = null, app = null, retired = false, switching = false, accountControl = null;
   function retirePrivateView() {
-    retired = true; app?.destroy?.(); app = null; hideMain();
+    retired = true; accountControl?.destroy(); accountControl = null;
+    app?.destroy?.(); app = null; hideMain();
     // A fresh document owns the next identity. Never reuse old owner/DOM state.
     message.textContent = "正在重新验证登录状态…";
     documentRoot.body.replaceChildren(gate); panel.replaceChildren(message);
@@ -32,6 +33,20 @@ export function startServicePage({ role, load, publicCoachId = null, publicPage 
       retirePrivateView(); client.destroy();
     }
   });
+  async function endSession() {
+    if (retired || switching) return { ok: false, cancelled: true };
+    switching = true;
+    try {
+      // Guards inspect raw/owner edits, never discard before server confirmation.
+      if (app?.beforeLogout && !await app.beforeLogout()) return { ok: false, cancelled: true };
+      const receipt = await client.logout();
+      if (retired) return { ok: false, cancelled: true };
+      if (!receipt.ok) return receipt;
+      retirePrivateView(); message.textContent = '已退出当前账号，正在返回登录入口…';
+      locationRoot.replace(loginEntryPath(role, locationRoot));
+      return receipt;
+    } finally { switching = false; }
+  }
   function accountActions(user, host, { compact = false } = {}) {
     const identity = documentRoot.createElement("section"); identity.dataset.authIdentity = "";
     if (!compact) identity.append(createAccountIdentity(documentRoot, user));
@@ -44,19 +59,13 @@ export function startServicePage({ role, load, publicCoachId = null, publicPage 
     const feedback = documentRoot.createElement("p"); feedback.dataset.authSwitchMessage = ""; feedback.hidden = true; feedback.setAttribute("role", "status");
     button.addEventListener("click", async () => {
       if (switching || retired) return;
-      switching = true; button.disabled = true; continuation.disabled = true;
+      button.disabled = true; continuation.disabled = true;
       try {
-        // The guard must run before logout; it may inspect dirty owner state but
-        // must not discard it. Failure or cancellation keeps this mounted editor.
-        if (app?.beforeLogout && !await app.beforeLogout()) return;
-        const receipt = await client.logout();
-        if (retired) return;
-        if (!receipt.ok) { feedback.textContent = receipt.message; feedback.hidden = false; return; }
-        retirePrivateView(); message.textContent = "已退出当前账号，正在返回登录入口…";
-        locationRoot.replace(loginEntryPath(role, locationRoot));
+        const receipt = await endSession();
+        if (!retired && !receipt.ok && !receipt.cancelled) { feedback.textContent = receipt.message; feedback.hidden = false; }
       } catch (error) {
-        if (!retired) { feedback.textContent = error.message || "未能确认退出，当前编辑已保留。"; feedback.hidden = false; }
-      } finally { switching = false; if (!retired) { button.disabled = false; continuation.disabled = false; } }
+        if (!retired) { feedback.textContent = error.message || '未能确认退出，当前编辑已保留。'; feedback.hidden = false; }
+      } finally { if (!retired) { button.disabled = false; continuation.disabled = false; } }
     });
     if (compact) host.append(button, feedback);
     else { identity.append(continuation, button, feedback); host.append(identity); }
@@ -109,7 +118,11 @@ export function startServicePage({ role, load, publicCoachId = null, publicPage 
     } else if (user) {
       const host = documentRoot.querySelector(".header-actions, .role-page-nav") || main || documentRoot.body;
       if (user.status === "pending") { const pending = documentRoot.createElement("span"); pending.textContent = "申请待审核 · 可完善资料"; host.append(pending); }
-      accountActions(user, host, { compact: true });
+      if (['student', 'coach'].includes(role) && !publicPage) {
+        const accountHost = documentRoot.querySelector('[data-account-host], .role-page-nav') || host;
+        accountHost.classList.add('account-page-nav');
+        accountControl = mountAccountControl({ host: accountHost, user, endSession });
+      } else accountActions(user, host, { compact: true });
     }
     return { ok: true, mode: client.readContext().mode };
   }

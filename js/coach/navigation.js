@@ -8,7 +8,7 @@ import { getCoachRequestStudentScope } from "./bookings/request-state.js";
 import { confirmDiscardProfileChanges } from "./profile/save-controller.js";
 import { activeCoachPanelStorageKey } from "../core/config.js";
 import { coachElements as elements } from "../dom/coach-elements.js";
-import { setOpenSelection } from "./availability/calendar-selection.js";
+import { setOpenSelection, setOpenPasteTarget } from "./availability/calendar-selection.js";
 import { renderOpenSelection } from "./availability/open-block-render.js";
 import { renderCalendarRinkOptions } from "./availability/render.js";
 import { writeStorageItem } from "../core/storage-adapter.js";
@@ -26,10 +26,12 @@ export function openCoachBookingRecords() {
 export function selectCalendarRink(event) {
   const button = event.target.closest("button[data-rink]");
   if (!button) return;
-  elements.calendarLocationType.value = elements.calendarLocationType.value === button.dataset.rink ? "" : button.dataset.rink;
+  elements.calendarLocationType.value = button.dataset.rink;
   setOpenSelection(null);
+  setOpenPasteTarget(null);
   renderOpenSelection();
   renderCalendarRinkOptions();
+  [...elements.calendarRinkOptions.querySelectorAll("button[data-rink]")].find((item) => item.dataset.rink === button.dataset.rink)?.focus();
 }
 
 export function switchMethod(event) {

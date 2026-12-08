@@ -34,109 +34,76 @@
     <main class="app-shell student-app-shell">
       <section class="workspace">
         <nav class="role-page-nav page-back-nav" aria-label="页面导航">
-          <a class="role-home-link" href="../index.html">← 返回首页</a>
+          <a class="role-home-link" href="../index.html">← 角色入口</a>
         </nav>
 
         <section id="studentView" class="view active" aria-labelledby="studentHeading">
           <div class="section-header">
             <div>
-              <p class="eyebrow">学生预约</p>
-              <h2 id="studentHeading">选择可预约时间</h2>
+              <p class="eyebrow">学生工作台</p>
+              <h2 id="studentHeading">我的滑冰课程</h2>
               <p id="studentAccessMessage" class="heading-note">未登录时只显示未来 3 小时内是否有可预约时间；登录后可查看教练、场馆、价格并预约。</p>
-              <p class="heading-note">最短预约提前时间 / minimum booking lead time cutoff：需至少提前 2 小时预约。</p>
             </div>
-            <a id="studentLoginPrompt" class="primary-button" href="login/index.html">登录 / 注册后查看完整时间表</a>
+            <a id="studentLoginPrompt" class="primary-button" href="login/index.html">登录查看完整时间表</a>
           </div>
 
+
+
+          <div class="student-workspace-tools">
+          <nav class="student-page-tabs" role="tablist" aria-label="学生页面导航">
+            <button class="student-page-tab active" type="button" id="studentBookPanelTab" role="tab" aria-controls="studentBookPanel" data-student-panel="studentBookPanel" aria-selected="true">预约课程</button>
+            <button class="student-page-tab" type="button" id="studentBookingsPanelTab" role="tab" aria-controls="studentBookingsPanel" data-student-panel="studentBookingsPanel" aria-selected="false">我的预约</button>
+            <button class="student-page-tab" type="button" id="studentAccountPanelTab" role="tab" aria-controls="studentAccountPanel" data-student-panel="studentAccountPanel" aria-selected="false">账户</button>
+          </nav>
             <section id="studentServiceToolbar" class="student-service-toolbar" hidden aria-label="学生服务操作">
               <p id="studentServiceMessage" role="status" aria-live="polite"></p>
-              <button class="ghost-button" type="button" data-student-service="refresh">刷新与同步</button>
+              <button class="ghost-button" type="button" data-student-service="refresh">刷新</button>
               <button class="ghost-button" type="button" data-student-service="retry" hidden>重试原请求</button>
               <button class="ghost-button" type="button" data-student-service="undo" disabled>撤销上次预约操作</button>
               <button class="ghost-button" type="button" data-student-service="reload" hidden>重新载入 / 验证登录</button>
               <p id="studentQueryMessage" role="status"></p>
             </section>
+          </div>
 
-          <nav class="student-page-tabs" aria-label="学生页面导航">
-            <button class="student-page-tab active" type="button" data-student-panel="studentBookPanel" aria-selected="true">预约课程</button>
-            <button class="student-page-tab" type="button" data-student-panel="studentBookingsPanel" aria-selected="false">我的预约</button>
-            <button class="student-page-tab" type="button" data-student-panel="studentAccountPanel" aria-selected="false">账户</button>
-          </nav>
-
-          <section class="student-tab-panel active" data-student-content="studentBookPanel">
+          <section class="student-tab-panel active" id="studentBookPanel" role="tabpanel" aria-labelledby="studentBookPanelTab" data-student-content="studentBookPanel">
+            <div class="student-schedule-panel">
             <div id="studentControls" class="student-controls">
               <fieldset class="student-filter-group">
                 <legend>教练</legend>
                 <div class="student-filter-compact">
-                  <input id="studentCoachSearch" type="search" placeholder="搜索教练" />
-                  <button class="ghost-button student-filter-toggle" type="button" data-student-filter-panel="coach">确认</button>
+                  <input id="studentCoachSearch" aria-label="搜索和筛选教练" aria-expanded="false" aria-controls="studentCoachFilterPanel" type="search" placeholder="搜索教练" />
                 </div>
                 <div id="studentCoachChips" class="student-filter-chips" aria-label="已选教练"></div>
                 <p id="studentCoachFilterSummary" class="student-filter-summary">已选 3 位教练</p>
                 <div id="studentCoachFilterPanel" class="student-filter-panel is-hidden">
                   <div id="studentCoachFilterGroup" class="student-filter-options"></div>
+                  <button class="primary-button student-filter-toggle" type="button" data-student-filter-panel="coach">应用筛选</button>
                 </div>
               </fieldset>
               <fieldset class="student-filter-group">
                 <legend>冰场</legend>
                 <div class="student-filter-compact">
-                  <input id="studentRinkSearch" type="search" placeholder="搜索冰场 / Zoom" />
-                  <button class="ghost-button student-filter-toggle" type="button" data-student-filter-panel="rink">确认</button>
+                  <input id="studentRinkSearch" aria-label="搜索和筛选冰场 / Zoom" aria-expanded="false" aria-controls="studentRinkFilterPanel" type="search" placeholder="搜索冰场 / Zoom" />
                 </div>
                 <div id="studentRinkChips" class="student-filter-chips" aria-label="已选冰场"></div>
                 <p id="studentRinkFilterSummary" class="student-filter-summary">已选 4 个冰场</p>
                 <div id="studentRinkFilterPanel" class="student-filter-panel is-hidden">
                   <div id="studentRinkFilterGroup" class="student-filter-options"></div>
+                  <button class="primary-button student-filter-toggle" type="button" data-student-filter-panel="rink">应用筛选</button>
                 </div>
               </fieldset>
-              <fieldset class="student-filter-group">
-                <legend>高级教练筛选</legend>
-                <div class="student-account-grid">
-                  <label>
-                    年龄 / age group
-                    <select id="studentCoachAgeFilter">
-                      <option value="all">全部</option>
-                      <option value="adult">成人课</option>
-                      <option value="minor">青少年课</option>
-                    </select>
-                  </label>
-                  <label>
-                    水平 / specialty
-                    <select id="studentCoachSpecialtyFilter">
-                      <option value="all">全部专项</option>
-                      <option value="basic">Basic Skills</option>
-                      <option value="freestyle">Freestyle</option>
-                      <option value="competition">比赛训练</option>
-                    </select>
-                  </label>
-                  <label>
-                    语言 / language
-                    <select id="studentCoachLanguageFilter">
-                      <option value="all">全部语言</option>
-                      <option value="zh">中文</option>
-                      <option value="en">English</option>
-                    </select>
-                  </label>
-                  <label>
-                    教学风格 / style
-                    <select id="studentCoachStyleFilter">
-                      <option value="all">全部风格</option>
-                      <option value="patient">耐心基础</option>
-                      <option value="technical">技术细节</option>
-                      <option value="competition">比赛导向</option>
-                    </select>
-                  </label>
-                </div>
-              </fieldset>
-              <fieldset class="student-filter-group">
-                <legend>多教练约课请求</legend>
-                <label>
-                  一次向多个教练发送约课请求
-                  <select id="multiCoachRequestTargets" multiple size="3">
-                  </select>
-                </label>
-                <button class="ghost-button" type="button" data-action="send-multi-coach-request">发送 multi-coach request</button>
-              </fieldset>
+              <label>
+                课程时长
+                <select id="studentLessonDurationFilter">
+                  <option value="all">全部时长</option>
+                </select>
+              </label>
+
+            </div>
+            <div class="student-calendar-workspace">
+            <div id="studentCalendarToolbar" class="student-calendar-toolbar">
+<div class="student-date-navigation">
+<button type="button" class="ghost-button" data-action="student-week" data-offset="-7" aria-label="上一周">‹</button>
               <label>
                 选择日期
                 <input id="studentDateFilter" type="date" />
@@ -145,57 +112,74 @@
                   <button class="primary-button" type="button" data-action="apply-student-date">确定</button>
                 </span>
               </label>
-              <label>
-                课程时长
-                <select id="studentLessonDurationFilter">
-                  <option value="all">全部时长</option>
-                </select>
-              </label>
+<button type="button" class="ghost-button" data-action="student-today">今天</button><button type="button" class="ghost-button" data-action="student-week" data-offset="7" aria-label="下一周">›</button>
+              </div>
               <div class="student-view-mode-control" aria-label="查看方式">
-                <span>查看方式</span>
                 <div class="student-view-mode-buttons" role="group" aria-label="选择日视图或周视图">
                   <button class="student-view-mode-button" type="button" data-action="set-student-view-mode" data-view-mode="day" aria-pressed="false">日视图</button>
                   <button class="student-view-mode-button active" type="button" data-action="set-student-view-mode" data-view-mode="week" aria-pressed="true">周视图</button>
                 </div>
               </div>
+              <button class="ghost-button student-all-day" type="button" data-action="student-show-all-day">显示全天</button>
               <p id="studentViewDateRange" class="student-view-date-range" aria-live="polite"></p>
             </div>
-
             <div id="studentDayAvailability" class="student-day-availability is-hidden" aria-live="polite"></div>
             <div id="studentSlots" class="booking-grid" aria-live="polite"></div>
-            <section class="student-inline-note" data-waitlist>
-              <strong>Rink-first Freestyle Session</strong>
-              <p>支持按冰场查看可预约教练；预约摘要会显示对应 Freestyle Session，并提示冰票另购。</p>
-              <p>可加入 waitlist / 候补，订阅临时空位提醒；也支持 manual confirmation / 手动确认预约模式。</p>
-              <button class="ghost-button" type="button" data-action="subscribe-opening">订阅临时空位通知</button>
-            </section>
-          </section>
-
-          <section class="student-tab-panel" data-student-content="studentBookingsPanel">
-            <div class="student-simple-panel">
-              <div>
-                <p class="eyebrow">我的预约</p>
-                <h3>预约记录</h3>
-              </div>
-              <div id="studentOwnBookings" class="student-mini-list" aria-live="polite"></div>
-              <section id="studentServiceRecords" hidden aria-label="商议与候补">
-                <h4>双方商议</h4><p>商议不占用空档，原预约在双方确认前保留。</p>
-                <button class="ghost-button" type="button" data-action="new-student-request">发起商议</button>
-                <div id="studentBatchResults" role="status"></div><div id="studentRequests"></div>
-                <h4>我的候补</h4><p>仅保存候补，尚未连接邮件或短信通知。</p><div id="studentWaitlists"></div>
-              </section>
+            </div>
+            <p class="student-booking-note">课程需至少提前 2 小时预约 · 冰票另购</p>
             </div>
           </section>
 
-          <section class="student-tab-panel" data-student-content="studentAccountPanel">
+          <section class="student-tab-panel" id="studentBookingsPanel" role="tabpanel" aria-labelledby="studentBookingsPanelTab" data-student-content="studentBookingsPanel">
             <div class="student-simple-panel">
               <div>
-                <p class="eyebrow">账户</p>
-                <h3>学生账户设置</h3>
-                <p class="heading-note">保存预约所需的基础资料和默认偏好，减少每次预约时重复填写。</p>
+                <h3>预约记录</h3>
+              </div>
+              <div id="studentHistoryControls" class="student-history-controls">
+<label>预约状态<select id="studentHistoryStatus"><option value="all">全部状态</option><option value="upcoming">未结束</option><option value="completed">已结束</option><option value="cancelled">已取消</option></select></label>
+<label>日期范围<select id="studentHistoryRange"><option value="all">全部日期</option><option value="week">所选周</option></select></label>
+<label data-history-week-control>所选周<input type="date" id="studentHistoryDate" /></label>
+<div class="student-history-week" data-history-week-control><button type="button" class="ghost-button" data-history-week="-7" aria-label="预约上一周">‹</button><button type="button" class="ghost-button" data-history-week="0">本周</button><button type="button" class="ghost-button" data-history-week="7" aria-label="预约下一周">›</button></div>
+<div class="student-view-mode-buttons" role="group" aria-label="我的预约查看方式"><button type="button" class="student-view-mode-button active" data-history-view="list" aria-pressed="true">列表</button><button type="button" class="student-view-mode-button" data-history-view="calendar" aria-pressed="false">日历</button></div>
+<p id="studentHistorySummary" role="status"></p></div>
+              <div id="studentOwnBookings" class="student-mini-list" aria-live="polite"></div>
+              <details id="studentSpecialRequests" class="student-special-requests">
+                <summary>商议与候补</summary>
+                <p id="studentSpecialMessage" role="status"></p>
+                <section id="studentServiceRecords" hidden aria-label="商议与候补">
+                  <div class="student-discussion-heading"><h4>我的商议</h4><button class="primary-button" type="button" data-action="new-student-request">发起商议</button></div>
+                  <p>商议不占用时段，双方确认前保留原预约。</p>
+                  <details class="student-special-section">
+                    <summary>向多位教练发起商议</summary>
+                    <fieldset class="student-filter-group">
+                      <legend>选择教练</legend>
+                      <select id="multiCoachRequestTargets" multiple hidden aria-label="本次商议的教练"></select>
+                      <div id="studentRequestTargetChoices" class="student-request-targets" role="group" aria-label="选择本次商议的教练"></div>
+                      <p>每位教练分别商议，达成一项不会自动结束其他商议。</p>
+                      <button class="ghost-button" type="button" data-action="send-multi-coach-request">填写各教练的商议方案</button>
+                    </fieldset>
+                  </details>
+                  <div id="studentRequestFeedback" role="status" aria-live="polite"></div>
+                  <div id="studentRequests"></div>
+                  <details class="student-waitlist-section" data-waitlist>
+                    <summary>我的候补</summary>
+                    <p>没有合适时段时可以登记候补。候补不占用课程；邮件和短信通知尚未接通。</p>
+                    <button class="ghost-button" type="button" data-action="subscribe-opening">登记候补</button>
+                    <div id="studentWaitlists"></div>
+                  </details>
+                </section>
+              </details>
+            </div>
+          </section>
+
+          <section class="student-tab-panel" id="studentAccountPanel" role="tabpanel" aria-labelledby="studentAccountPanelTab" data-student-content="studentAccountPanel">
+            <div class="student-simple-panel">
+              <div>
+                <h3>账户资料</h3>
+
               </div>
               <form method="post" id="studentAccountForm" class="student-account-form">
-                <p id="studentAccountMessage" role="status" aria-live="polite"></p><p id="studentIdentityNote">登录邮箱仅供查看；资料姓名用于学员联系，不更改登录身份。保存通知偏好不表示已发送消息。</p><section class="student-account-section">
+                <p id="studentIdentityNote" class="heading-note">登录邮箱不可在这里更改。</p><section class="student-account-section">
                   <h4>联系方式</h4>
                   <div class="student-account-grid">
                     <label>
@@ -239,8 +223,8 @@
                   </label>
                 </section>
 
-                <section class="student-account-section">
-                  <h4>预约默认偏好</h4>
+                <details class="student-account-section">
+                  <summary>预约默认偏好</summary>
                   <div class="student-account-grid">
                     <label>
                       默认课程时长
@@ -259,7 +243,7 @@
                       <select id="studentAcceptOtherCoaches" data-student-profile="preferences.acceptOtherCoaches"><option value="">未设置</option><option value="true">接受</option><option value="false">不接受</option></select>
                     </label>
                   </div>
-                </section>
+                </details>
 
                 <section class="student-account-section">
                   <h4>监护人与安全</h4>
@@ -288,38 +272,42 @@
                   </label>
                 </section>
 
-                <section class="student-account-section">
-                  <h4>通知和规则确认</h4>
+                <details class="student-account-section">
+                  <summary>通知偏好</summary>
+                  <p class="heading-note">仅保存偏好，邮件与短信通知尚未接通。</p>
                   <div class="student-account-checks">
                     <label><input id="studentNotifyBookingReminder" type="checkbox" data-student-profile="notifications.bookingReminder" /> 接收预约成功和课前提醒</label>
                     <label><input id="studentNotifyBookingChanges" type="checkbox" data-student-profile="notifications.bookingChanges" /> 接收教练取消 / 改期提醒</label>
                     <label><input id="studentNotifyWaitlist" type="checkbox" data-student-profile="notifications.waitlist" /> 接收候补和临时空档通知</label>
                     <label><input id="studentNotifyMarketing" type="checkbox" data-student-profile="notifications.marketing" /> 接收营销信息</label>
-                    <p>目前没有可确认的生效条款版本；此处不记录同意。</p>
                   </div>
-                </section>
+                </details>
 
-                <div class="student-account-actions">
+                <div class="student-account-save">
+                  <p id="studentAccountMessage" role="status" aria-live="polite"></p>
                   <button id="studentAccountSave" class="primary-button" type="submit">保存更改</button>
+                </div>
+                <section class="student-account-section student-account-security"><h4>账户安全</h4>
+                <div class="student-account-actions">
                   <button id="studentPasswordOpen" class="ghost-button" type="button">修改密码</button>
                   <button class="danger-button" type="button" disabled aria-describedby="studentDeletionNote">删除账户（暂不可执行）</button>
                 </div>
-              <p id="studentDeletionNote">账户删除涉及已有预约和数据保留规则，尚未开放；不会删除资料或取消预约。</p></form>
+              <p id="studentDeletionNote">账户删除涉及已有预约和数据保留规则，尚未开放；不会删除资料或取消预约。</p></section></form>
             </div>
           </section>
         </section>
       </section>
     </main>
 
-    <dialog id="bookingDialog" class="booking-dialog" aria-labelledby="dialogTitle">
+    <dialog id="bookingDialog" class="booking-dialog" aria-labelledby="bookingDialogHeading" aria-describedby="dialogTitle">
       <form id="bookingForm" method="dialog">
         <div class="dialog-heading">
           <div>
-            <p class="eyebrow">Confirm booking</p>
-            <h3 id="dialogTitle">预约时间</h3>
+            <h3 id="bookingDialogHeading">确认预约</h3>
           </div>
           <button class="icon-button" type="button" id="closeDialog" aria-label="关闭">×</button>
         </div>
+        <p id="dialogTitle" class="student-booking-summary">预约时间</p>
         <input id="bookingSlotId" type="hidden" />
         <input id="bookingDialogMode" type="hidden" value="create" />
         <input id="bookingLessonId" type="hidden" />
@@ -336,16 +324,16 @@
           <input id="studentName" type="text" autocomplete="name" />
         </label>
         <label id="studentEmailLabel">
-          Email
+          邮箱
           <input id="studentEmail" type="email" autocomplete="email" required />
         </label>
         <label>
-          给 coach 的备注
+          给教练的备注
           <textarea id="studentNote" rows="3" placeholder="想学习的内容、当前水平、问题等"></textarea>
         </label>
         <section id="studentBookingSessions" hidden aria-label="对应场次与冰票提示"></section>
         <button id="bookingSubmitButton" class="primary-button" type="submit">确认预约</button>
-        <p data-notification>预约成功后会通知教练；取消与改期也会生成 coach notification。</p>
+        <p data-notification>预约、取消与改期的结果会在站内记录。</p>
       </form>
     </dialog>
 
@@ -386,7 +374,7 @@
         <button type="button" class="ghost-button" id="studentChangeSearch">查询开放课程</button>
         <p id="studentChangeMessage" role="status"></p>
         <label>可预约课程 <select id="studentChangeOffer" required></select></label>
-        <p>普通改期仍由服务器检查开放条件；未确认前保留原预约。需要其他安排可发起商议。</p>
+        <p>确认改期前保留原预约；需要其他安排可发起商议。</p>
         <button type="submit" class="primary-button">确认普通改期</button>
       </form>
     </dialog>
@@ -402,7 +390,7 @@
         <label>课程 <select id="studentRequestLesson" required></select></label>
         <label>本版本商议价格 <input id="studentRequestPrice" type="number" min="0" step="0.01" required /></label>
         <label>说明 / 给对方的消息 <textarea id="studentRequestMessage" maxlength="4000"></textarea></label>
-        <div id="studentBatchChoices" hidden></div><p>报价属于此版本；对方提出新版本后须重新确认。无占位，成交前由服务器复核。</p>
+        <div id="studentBatchResults" role="status" aria-live="polite"></div><div id="studentBatchChoices" hidden></div><p>报价属于此版本；对方提出新版本后须重新确认。商议不占用时段，确认时会再次检查是否可预约。</p>
         <button type="submit" class="primary-button">提交商议</button>
       </form>
     </dialog>
@@ -423,6 +411,12 @@
         <label>当前密码 <input id="studentCurrentPassword" type="password" autocomplete="current-password" required /></label>
         <label>新密码 <input id="studentNewPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /></label>
         <p id="studentPasswordMessage" role="status"></p><button type="submit" class="primary-button">保存新密码</button>
+      </form>
+    </dialog>
+    <dialog id="studentHistoryDetailsDialog" class="booking-dialog" aria-labelledby="studentHistoryDetailsTitle">
+      <form method="dialog">
+        <div class="dialog-heading"><h3 id="studentHistoryDetailsTitle">预约详情</h3><button type="button" class="icon-button" data-history-close aria-label="关闭预约详情">×</button></div>
+        <div id="studentHistoryDetailsBody"></div>
       </form>
     </dialog>
     <script type="module" src="../js/student-entry.js?v=architecture-3"></script>

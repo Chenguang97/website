@@ -399,20 +399,6 @@ html[data-active-student-panel="studentAccountPanel"] .student-tab-panel[data-st
   gap: 16px;
 }
 
-.student-simple-panel {
-  display: grid;
-  gap: 16px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #ffffff;
-}
-
-.student-simple-panel h3 {
-  margin: 0;
-  font-size: 20px;
-}
-
 .student-mini-list {
   display: grid;
   gap: 16px;
@@ -499,15 +485,6 @@ html[data-active-student-panel="studentAccountPanel"] .student-tab-panel[data-st
 .student-account-form {
   display: grid;
   gap: 16px;
-}
-
-.student-account-section {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background: #f8fafc;
 }
 
 .student-account-section h4 {
@@ -923,11 +900,6 @@ html[data-active-student-panel="studentAccountPanel"] .student-tab-panel[data-st
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.student-controls {
-  margin-bottom: 18px;
-  padding: 16px;
 }
 
 .booking-dialog {

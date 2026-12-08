@@ -4,10 +4,13 @@ import { weekdayOf } from "./availability-timetable.mjs";
 export function recordDateOverride(planning, createId, coachId, date, start, end, location, source = "manual", note = "") {
   const from = minutesFromTime(start), until = minutesFromTime(end);
   const retained = planning.dateOverrides.flatMap((item) => {
-    if (item.kind === "optimization-basis" || item.kind === "lunch-policy" || item.coachId !== coachId || item.date !== date || minutesFromTime(item.end) <= from || minutesFromTime(item.start) >= until) return [item];
-    return [minutesFromTime(item.start) < from ? { ...item, end: start } : null, minutesFromTime(item.end) > until ? { ...item, start: end } : null].filter(Boolean);
+    if (item.kind === "availability-closure" || item.kind === "optimization-basis" || item.kind === "lunch-policy" || item.coachId !== coachId || item.date !== date || minutesFromTime(item.end) <= from || minutesFromTime(item.start) >= until) return [item];
+    return [minutesFromTime(item.start) < from ? { ...item, end: start } : null, minutesFromTime(item.end) > until ? { ...item, start: end } : null].filter(Boolean).map((part, index) => index && item.reopensClosureIds ? { ...part, id: createId() } : part);
   });
-  planning.dateOverrides = [...retained, { id: createId(), coachId, date, start, end, location, source, ...(note ? { note } : {}), kind: location === "Unavailable" ? "rest" : "open" }];
+  const reopensClosureIds = location === "Unavailable" ? [] : planning.dateOverrides.filter(item => item.kind === "availability-closure" && item.coachId === coachId
+    && (item.date === date || item.recurrence === "weekly-from" && item.date <= date && weekdayOf(item.date) === weekdayOf(date))
+    && minutesFromTime(item.start) < until && minutesFromTime(item.end) > from).map(item => item.id);
+  planning.dateOverrides = [...retained, { ...(reopensClosureIds.length ? { reopensClosureIds } : {}), id: createId(), coachId, date, start, end, location, source, ...(note ? { note } : {}), kind: location === "Unavailable" ? "rest" : "open" }];
 }
 
 export function setWeeklyTemplate(planning, { createId, addDaysIso }, coachId, workWeek, scope) {

@@ -1,3 +1,4 @@
+import { applyAvailabilityClosures, closedAvailabilityOverlaps } from '../../js/domain/availability-closures.mjs';
 import { validatePublicationSupply } from "./publication-validation.mjs";
 import { freestyleEligibility } from "../../js/domain/freestyle-sessions.mjs";
 import { authorizeLocation } from "./rink-permissions.mjs";
@@ -59,6 +60,7 @@ function ruleContext(data, coachId, config, now, time) {
 }
 function bookingAllowed(data, candidate, { requireOpen = false, now, time, config = configFor(data, candidate.coachId) } = {}) {
   range(candidate);
+  if (requireOpen && closedAvailabilityOverlaps(data.scheduling, candidate)) fail("not-open", "所选时段已被明确关闭。", 409);
   config = configForDay(data, candidate.coachId, candidate.date, config);
   if (!config.enabled) config = availabilityRules(config);
   authorizeLocation(data, candidate.coachId, candidate.location);
@@ -88,6 +90,7 @@ function previewSchedule(data, coachId, config, dates, now, time) {
 // Booking changes tighten only unusable supply. They never optimize locations,
 // rewrite accepted lessons, or silently publish a coach's unrelated draft.
 function settleBookingDay(data, coachId, date, now, time, idFactory) {
+  data.slots = applyAvailabilityClosures(data.slots, data.scheduling);
   const configured = configForDay(data, coachId, date);
   const source = !configured.enabled ? underlyingAvailabilityTimetable(data.slots, data.scheduling, data.blockedExceptions, coachId, date, date) : null;
   const config = source ? schedulingConfigForAvailability(availabilityRules(configured), source.map(row => ({ ...row, coachId, booked: false })), coachId, date) : configured;

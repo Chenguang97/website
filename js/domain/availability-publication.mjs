@@ -94,7 +94,26 @@ function canInheritServiceMetadata(source, row, coachId, clock) {
 // original saved value and the captured raw value was unchanged. New/edited
 // unsent fields, missing metadata and fully closed rows never qualify.
 export function confirmedServiceAvailabilityBasis(submission, next) {
-  if (!submission.acceptedSafety) return submission.availability;
+  let availability = submission.availability;
+  if (submission.closureMetadata?.length) {
+    const facts = new Map(next.slots.map(row => [row.id, row]));
+    const originals = new Map(submission.availabilityAtCapture.slots.map(row => [row.id, row]));
+    const lineage = new Map(submission.closureMetadata.map(item => [item.id, item.saved]));
+    const represented = new Set(availability.slots.map(row => row.id));
+    const preservedFragments = submission.closureMetadata.flatMap(({ id }) => {
+      const raw = originals.get(id), fact = facts.get(id);
+      if (represented.has(id) || !raw || !fact || fact.booked || fact.coachId !== submission.coachId || !sameValue(raw, serviceSubmissionValue(raw, fact))) return [];
+      return [raw];
+    });
+    availability = { ...availability, slots: [...availability.slots, ...preservedFragments].map(row => {
+      const saved = lineage.get(row.id), raw = originals.get(row.id), fact = facts.get(row.id);
+      if (!saved || !raw || !fact || fact.booked || fact.coachId !== submission.coachId) return row;
+      const inherited = Object.fromEntries(Object.entries(saved).filter(([key, value]) => !['id','date','start','end','coachId','booked','student','status','consumedAvailabilitySlots','cancellation','cancelledAt','cancelledBy','bookedAt','studentUserId','version','specialRequestId'].includes(key)
+        && Object.hasOwn(raw, key) && sameValue(raw[key], value) && Object.hasOwn(fact, key) && sameValue(fact[key], value)));
+      return { ...row, ...inherited };
+    }) };
+  }
+  if (!submission.acceptedSafety) return availability;
   const facts = new Map(next.slots.map(row => [row.id, row]));
   const originals = new Map(submission.availabilityAtCapture.slots.map(row => [row.id, row]));
   const inherited = new Map();
@@ -105,13 +124,13 @@ export function confirmedServiceAvailabilityBasis(submission, next) {
     inherited.set(source.id, Object.fromEntries(Object.entries(source.saved).filter(([key, value]) =>
       Object.hasOwn(raw, key) && sameValue(raw[key], value) && parts.every(row => Object.hasOwn(row, key) && sameValue(row[key], value)))));
   }
-  const slots = submission.availability.slots.map(row => {
+  const slots = availability.slots.map(row => {
     const fields = inherited.get(row.id);
     if (!fields) return row;
     const additions = Object.fromEntries(Object.entries(fields).filter(([key]) => !Object.hasOwn(row, key)));
     return serviceSubmissionValue(originals.get(row.id), { ...row, ...additions });
   });
-  return { ...submission.availability, slots };
+  return { ...availability, slots };
 }
 // A user-confirmed safe compilation is an explicit operation context, never
 // an inference from omitted wire rows. Its revision/scope and row provenance

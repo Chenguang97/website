@@ -9,12 +9,11 @@ body[data-page="coach"] .coach-layout > .coach-panel { width: 100%; margin: 0; }
 body[data-page="coach"] .coach-layout > .profile-panel { padding: 0; }
 body[data-page="coach"] .coach-header-identity { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
 body[data-page="coach"] .coach-header-identity h2 { margin: 0; }
-body[data-page="coach"] .coach-global-home { position: fixed; top: 28px; left: 24px; right: auto; z-index: 20; width: 128px; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 0 11px; min-height: 28px; border: 1px solid #b4c0a8; border-radius: var(--radius-pill); background: #e1e8d7; color: var(--brand-hover); box-shadow: none; text-decoration: none; white-space: nowrap; font-size: 13px; transition: background-color 160ms ease; }
-body[data-page="coach"] .coach-global-home:hover { background: #d4dfc8; color: var(--brand-hover); text-decoration: none; }
-body[data-page="coach"] .coach-global-home:focus-visible { outline: 2px solid var(--brand-hover); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
-  body[data-page="coach"] .coach-global-home { transition: none; }
-}
+/* The live coach entry is the role-page link; its destination/text stay owned by navigation. */
+body[data-page="coach"] .page-back-nav > .role-home-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: max-content; max-width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 600; line-height: 1.4; text-decoration: none; }
+body[data-page="coach"] .page-back-nav > .role-home-link > .coach-operation-icon { width: 20px; height: 20px; flex: 0 0 20px; }
+body[data-page="coach"] .page-back-nav > .role-home-link:hover { background: var(--brand-soft); color: var(--brand-hover); }
+body[data-page="coach"] .page-back-nav > .role-home-link:focus-visible { outline: 2px solid var(--brand-hover); outline-offset: 3px; }
 .coach-operation-icon { width: 18px; height: 18px; flex: 0 0 18px; }
 body[data-page="coach"] .coach-pending-trigger { min-width: 0; gap: 8px; }
 body[data-page="coach"] .coach-save-toolbar { --coach-save-side-width: 104px; position: fixed; right: 16px; bottom: 24px; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 8px; width: var(--coach-save-side-width); max-width: calc(100vw - 32px); padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
@@ -43,9 +42,6 @@ body[data-page="coach"] .coach-save-toolbar[data-layout="side"] {
   }
 }
 body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coach-save-clearance, 188px); }
-@media (max-width: 1100px) {
-  body[data-page="coach"] .coach-global-home { position: static; width: max-content; margin-bottom: 20px; }
-}
 /* Reserve 104px for the controls, 24px to the cards and at least 24px
    to the viewport. The form keeps its existing 1160px maximum width. */
 @media (min-width: 761px) {
@@ -1381,6 +1377,15 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
 .planner-scope-controls [hidden] { display: none; }
 .availability-panel .coach-booking-date-filter { justify-self: start; }
 .availability-panel .coach-schedule-week-navigation { grid-template-columns: 44px minmax(230px, 340px) 44px; }
+/* Each view owns its intrinsic text width; the shared liquid owner measures it. */
+.availability-panel .liquid-switch.availability-method-switch { width: max-content; max-width: 100%; padding: 4px; }
+.availability-panel .availability-method-switch > .method-button { flex: 0 0 auto; min-height: 42px; padding: 8px 18px; gap: 10px; white-space: nowrap; }
+/* The source characters are U+2039/U+203A, whose ink is font-metric dependent.
+   Replace only their paint with an 8px/2px border chevron. Its rotated ink bounds
+   offset is (8 - 2) / (2 * sqrt(2)) = 2.12132px, not a screenshot-derived nudge. */
+body[data-page="coach"] .coach-schedule-week-navigation > .calendar-side-arrow { display: flex; align-items: center; justify-content: center; gap: 0; padding: 0; font-size: 0; line-height: 0; }
+body[data-page="coach"] .coach-schedule-week-navigation > .calendar-side-arrow::before { content: ""; box-sizing: border-box; flex: 0 0 8px; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: translateX(-2.12132px) rotate(45deg); pointer-events: none; }
+body[data-page="coach"] :is(#previousCalendarWeek, #previousScheduleWeek)::before { transform: translateX(2.12132px) rotate(225deg); }
 .availability-panel .coach-availability-week-picker { position: relative; }
 .availability-panel #toggleCalendarHours { height: 44px; min-height: 44px; }
 .availability-panel .coach-availability-location-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; }
@@ -1507,9 +1512,6 @@ body[data-page="coach"] .coach-welcome-row h2 {
 .planner-lunch-range > div { flex-wrap: wrap; }
 .planner-lunch-range :is(input[type="time"], .time-control) { flex: 1 1 var(--time-control-width); }
 
-.coach-open-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.coach-open-actions > p { flex-basis: 100%; margin: 0; }
-.coach-open-actions button:disabled { opacity: .5; cursor: default; }
 /* Request time fields share the same readable column minimum as dialogs. */
 .coach-request-fields:has(input[type="time"]) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--time-control-width)), 1fr));
@@ -1518,8 +1520,9 @@ body[data-page="coach"] .coach-welcome-row h2 {
 /* Shared scope controls beside the availability week navigation. */
 .availability-shared-week { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
 .coach-editing-range { min-width: 0; }
-#coachEditingRangeTrigger { display: flex; flex-wrap: wrap; gap: 4px 10px; text-align: left; }
-#coachEditingRangeSummary { font-size: 12px; font-weight: 400; }
+#coachEditingRangeTrigger { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 4px 10px; max-width: 100%; min-height: 44px; line-height: 20px; text-align: left; }
+#coachEditingRangeTrigger > span { line-height: 20px; }
+#coachEditingRangeSummary { min-width: 0; font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
 .coach-editing-range-popover { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; display: grid; gap: 10px; width: min(590px, 100%); padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 30px #292d201f; }
 .coach-editing-range-popover[hidden] { display: none; }
 /* Use the full range panel as the nested pickers' positioned parent, so the

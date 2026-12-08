@@ -9,8 +9,8 @@ import {
 import { studentElements } from "../dom/student-elements.js";
 import { refreshStudentCalendar } from "./calendar-controller.js";
 import { renderStudentDatePendingState } from "./calendar-render.js";
-import { getStudentDateDraft, setStudentDateDraft, cancelStudentDateDraft, getStudentSelectedDate, selectStudentDate, setStudentViewMode } from "./view-state.js";
-import { addDaysIso, nextWeekdayIso } from "../core/utils-data.js";
+import { getStudentViewMode, getStudentDateDraft, setStudentDateDraft, cancelStudentDateDraft, getStudentSelectedDate, selectStudentDate, setStudentViewMode } from "./view-state.js";
+import { addDaysIso, nextWeekdayIso, todayIso } from "../core/utils-data.js";
 
 const elements = studentElements;
 
@@ -20,11 +20,15 @@ export function handleStudentAction(event) {
   const { action, id, ids } = button.dataset;
   if (isStudentService() && ["subscribe-opening", "send-multi-coach-request"].includes(action)) return;
 
-  if (action === "student-week") {
-    const offset = Number(button.dataset.offset || 0);
+  if (action === "student-today") {
+    selectStudentDate(todayIso()); refreshStudentCalendar();
+  } else if (action === "student-week") {
+    const offset = Math.sign(Number(button.dataset.offset || 0)) * (getStudentViewMode() === "day" ? 1 : 7);
     selectStudentDate(addDaysIso(getStudentSelectedDate() || nextWeekdayIso(), offset));
     elements.studentDateFilter.value = getStudentSelectedDate();
     refreshStudentCalendar();
+  } else if (action === "student-show-all-day") {
+    document.querySelectorAll(".student-calendar-scroll").forEach(scroller => { scroller.scrollTop = 0; });
   } else if (action === "set-student-view-mode") {
     setStudentViewMode(button.dataset.viewMode);
     refreshStudentCalendar();
@@ -34,11 +38,9 @@ export function handleStudentAction(event) {
     removeStudentFilterChip(button.dataset.filterName, button.dataset.filterValue);
     refreshStudentCalendar();
   } else if (action === "subscribe-opening") {
-    button.textContent = "已订阅候补 / 临时空位提醒";
-    button.dataset.waitlist = "subscribed";
+    elements.studentSpecialMessage.textContent = "当前为本地演示，未连接候补服务，未保存或发送通知。";
   } else if (action === "send-multi-coach-request") {
-    button.textContent = "已发送给多个教练";
-    button.dataset.coachNotification = "multi-coach-request-sent";
+    elements.studentSpecialMessage.textContent = "当前为本地演示，未连接真实约课服务，未发送请求。";
   } else if (action === "choose-time") {
     openStudentSlotOptions((ids || "").split(",").filter(Boolean));
   } else if (action === "book") {

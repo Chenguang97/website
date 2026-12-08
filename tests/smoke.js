@@ -207,8 +207,8 @@ async function testCoachPage() {
 
   assertNoRuntimeErrors("coach/index.html", errors);
   assert(document.querySelector(".view.active")?.id === "coachView", "Coach page did not open on the coach view.");
-  assert(document.querySelector('.coach-global-home[href="../index.html"]')?.textContent === "切换入口" && document.querySelectorAll(".coach-global-home svg rect").length === 4 && !document.querySelector(".coach-header-identity a"), "Portal switching must keep its destination and use an independent four-grid tool entry.");
-  assert(document.querySelectorAll('.coach-global-home svg').length === 1 && !document.querySelector('.coach-portal-arrow'), "The global entry must retain just its four-grid icon without adding an arrow.");
+  assert(document.querySelector('.role-page-nav .role-home-link[href="../index.html"]')?.textContent === "角色入口" && document.querySelectorAll(".role-page-nav .role-home-link svg rect").length === 4 && !document.querySelector(".coach-header-identity a"), "Portal switching must keep its destination and use an independent four-grid tool entry.");
+  assert(document.querySelectorAll('.role-page-nav .role-home-link svg').length === 1 && !document.querySelector('.coach-portal-arrow'), "The global entry must retain just its four-grid icon without adding an arrow.");
   assert(document.querySelector("#coachHeading")?.textContent === dom.window.formatCoachWelcome("Maya Chen", new Date().getHours()), "Coach welcome must greet the current account using local time.");
   for (const [hour, greeting] of [[0, "Good evening"], [4, "Good evening"], [5, "Good morning"], [11, "Good morning"], [12, "Good afternoon"], [17, "Good afternoon"], [18, "Good evening"], [23, "Good evening"]]) {
     assert(dom.window.formatCoachWelcome("小明", hour) === `${greeting}, 小明!`, `Wrong greeting at ${hour}:00.`);
@@ -223,7 +223,7 @@ async function testCoachPage() {
   assert(document.getElementById('generateCoachSchedule') && document.getElementById('coachSchedulePreview'), "Removing locks must preserve generation and explicit preview application.");
   assert(!document.body.textContent.includes("更新学生在预约页面看到的信息"), "The profile-only subtitle remained on the coach workspace.");
   const workspaceContainer = document.querySelector(".coach-workspace-container");
-  assert(document.querySelector(".coach-global-home")?.parentElement === workspaceContainer && workspaceContainer.contains(document.querySelector("#coachView")), "The home entry must anchor to the common frame outside the content view.");
+  assert(document.querySelector(".role-page-nav")?.parentElement === workspaceContainer && !!document.querySelector(".role-page-nav > .role-home-link") && workspaceContainer.contains(document.querySelector("#coachView")), "The home entry must anchor to the common frame outside the content view.");
 
   document.querySelector('[data-coach-panel="bookingsPanel"]').click();
   assert(
@@ -368,7 +368,7 @@ async function testStudentPage() {
 
   assertNoRuntimeErrors("student/index.html", errors);
   assert(document.querySelector(".view.active")?.id === "studentView", "Student page did not open on the student view.");
-  assert(document.querySelector('.role-page-nav a[href="../index.html"]')?.textContent.includes("返回首页"), "Student page home navigation is missing.");
+  assert(document.querySelector('.role-page-nav a[href="../index.html"]')?.textContent.includes("角色入口"), "Student role-entry navigation and destination must remain explicit.");
   assert(!document.querySelector(".sidebar"), "Student page should use the layout without a sidebar.");
   assert(document.querySelectorAll(".student-page-tab").length === 3, "Student page tabs did not render.");
   assert(document.querySelector("#studentControls")?.classList.contains("is-hidden"), "Public student page should hide full filters.");
@@ -468,7 +468,9 @@ async function testFullStudentPage() {
   assert(document.querySelector("#studentSlots .student-calendar-card"), "Full student booking calendar did not render.");
   assert(document.querySelector('#studentSlots .student-time-option[data-action="choose-time"]'), "Full student page should show selectable calendar time slots.");
   assert(document.querySelector("#studentSlots .student-time-option")?.getAttribute("title").includes("3 位教练"), "Default student calendar should expose all selected coaches in hover details.");
-  assert([...document.querySelector("#multiCoachRequestTargets").options].map((option) => option.textContent).join(",") === "Maya Chen,Alex Rivera,Sam Patel", "Multi-coach request options drifted from shared coach data.");
+  const targets = document.querySelector("#multiCoachRequestTargets");
+  assert(targets && targets.closest("#studentSpecialRequests") && !targets.closest("#studentControls"), "Special requests must retain explicit targets outside ordinary booking filters.");
+  assert(targets.disabled && targets.options.length === 0, "Local demo must not pretend to offer a real service request catalogue; service target/price integrity is tested with real B/C fixtures.");
   document.querySelector('input[name="studentCoachFilter"][value="maya"]').click();
   assert(!document.querySelector('input[name="studentCoachFilter"][value="alex"]').checked, "Choosing one coach should narrow the checked coach list.");
   document.querySelector('[data-student-filter-panel="coach"]').click();
@@ -484,8 +486,18 @@ async function testFullStudentPage() {
     document.querySelector(".student-tab-panel.active")?.dataset.studentContent === "studentBookingsPanel",
     "Student bookings tab did not activate.",
   );
-  assert(document.querySelector("#studentOwnBookings")?.textContent.includes("还没有进行的课"), "Student bookings should show upcoming lessons.");
-  assert(document.querySelector("#studentOwnBookings")?.textContent.includes("已经上完的课"), "Student bookings should show completed lessons.");
+  const statusFilter = document.querySelector("#studentHistoryStatus");
+  assert(statusFilter && document.querySelector('#studentHistoryRange option[value="all"]'), "All booking history must remain reachable through the shared filters.");
+  for (const category of ["upcoming", "completed", "cancelled"]) {
+    assert(statusFilter.querySelector(`option[value="${category}"]`), `Missing history status ${category}`);
+    statusFilter.value = category; statusFilter.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+    const historyRows = [...document.querySelectorAll('#studentOwnBookings [data-booking-id]')];
+    assert(historyRows.every(row => row.dataset.bookingStatus === category), `History filter mixed ${category} with another status`);
+    const total = document.querySelector("#studentHistorySummary")?.textContent.match(/·\s*(\d+)\s*条预约/);
+    assert(total && Number(total[1]) >= historyRows.length, "History must report the filtered total, including an empty result.");
+    if (!document.querySelector('.student-history-pagination')) assert(Number(total[1]) === historyRows.length, "An unpaginated history total must match the displayed bookings.");
+  }
+  statusFilter.value = "all"; statusFilter.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
   document.querySelector('[data-student-panel="studentAccountPanel"]').click();
   const accountText = document.querySelector('[data-student-content="studentAccountPanel"]')?.textContent || "";
   assert(accountText.includes("联系方式"), "Student account should include contact information.");
@@ -1314,8 +1326,10 @@ async function testTicketAcceptanceCoverage() {
   if (!studentDocument.querySelector("[data-waitlist], [data-action*='waitlist' i], [data-action*='subscribe-opening' i]")) {
     addFinding("增加取消候补与临时空位提醒", "Account notification preference exists, but no waitlist or opening-subscription workflow exists.");
   }
-  if (!/manual confirmation|手动确认/i.test(appText)) {
-    addFinding("增加需要教练手动确认的预约模式", "No optional manual-confirmation booking mode is implemented.");
+  // Check the actual request entry/form and its confirmation contract. The
+  // create/propose/accept state machine is exercised in product-student-ui.mjs.
+  if (!studentDocument.querySelector('[data-action="new-student-request"]') || !studentDocument.querySelector('#studentRequestDialog #studentRequestForm') || !/双方确认/.test(studentDocument.querySelector('#studentSpecialRequests')?.textContent || '')) {
+    addFinding("需要双方确认的商议入口", "Student requests must retain an explicit proposal form and explain mutual confirmation.");
   }
   if (!/年龄|age|语言|language|风格|style|专项|specialty/i.test(studentDocument.body.textContent)) {
     addFinding("增加高级教练筛选条件", "No advanced coach filters for age, level/specialty, language, or style are implemented.");
@@ -1327,7 +1341,7 @@ async function testTicketAcceptanceCoverage() {
     addFinding("一次向多个教练发送约课请求", "Booking flow only targets one selected coach slot and has no multi-coach lesson request workflow.");
   }
 
-  if (!("locks" in studentPage.dom.window.navigator) && !/atomic|transaction|version/i.test(appText)) {
+  if (!("locks" in studentPage.dom.window.navigator) && !/atomic|transaction|version|版本/i.test(appText)) {
     addFinding("防止多个学生同时抢到同一冲突时段", "Booking uses client-side localStorage state and has no atomic server-side conflict write.");
     addFinding("提交预约时重新校验可用性", "Booking submit does not recheck all availability, Freestyle, duration, existing booking, and transition rules server-side.");
   }
@@ -1394,7 +1408,7 @@ async function testCoachScheduleFilters() {
   const calendarViewIcon = calendarTab.querySelector(".booking-view-icon");
   const listViewIcon = listTab.querySelector(".booking-view-icon");
   assert(calendarViewIcon?.querySelector("rect") && listViewIcon?.querySelectorAll("circle").length === 3 && listViewIcon.querySelector("path"), "Booking view options must use matching line calendar and bulleted-list icons.");
-  const bookingViewSwitchStyle = win.getComputedStyle(doc.querySelector(".booking-view-switch"));
+  const bookingViewSwitchStyle = win.getComputedStyle(doc.querySelector('[data-coach-content="bookingsPanel"] .booking-view-switch'));
   assert(calendarViewIcon.getAttribute("viewBox") === listViewIcon.getAttribute("viewBox") && win.getComputedStyle(calendarViewIcon).width === "17px" && win.getComputedStyle(listViewIcon).width === "17px", "Booking view icons must share the original compact 17px geometry.");
   assert(bookingViewSwitchStyle.width === "204px" && win.getComputedStyle(listTab).justifyContent === "center" && win.getComputedStyle(listTab).gap === "8px", "The calendar/list capsule must retain the original compact proportions and centered icon-label units.");
   listViewIcon.dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
@@ -2043,6 +2057,8 @@ async function testCoachScheduleCalendarGrid() {
   doc.querySelector("#toggleExceptionCalendarHours").click();
   assert(doc.querySelector('.coach-calendar-booking[data-slot-id="lesson-45"]').style.gridRow.endsWith("span 45"), "Full-day mode must preserve exact appointment duration.");
 
+  doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
+  const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
   const dragDate = win.addDaysIso(weekStart, 6);
   for (const [id, value] of [['coachPlannerScope', 'dates'], ['coachPlannerFrom', weekStart], ['coachPlannerTo', dragDate]]) { const field = doc.getElementById(id); field.value = value; field.dispatchEvent(new win.Event('change', { bubbles: true })); }
   const context = (node) => node.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
@@ -2051,13 +2067,13 @@ async function testCoachScheduleCalendarGrid() {
   const beforeSelect = JSON.stringify(win.slots); dragCell().click();
   assert(JSON.stringify(win.slots) === beforeSelect, 'Cell selection must not paint or save availability.');
   doc.querySelector('#calendarRinkOptions [data-rink="Polar Ice Rink"]').click(); dragCell().click();
-  doc.querySelector('#calendarRinkOptions [data-rink="Polar Ice Rink"]').click();
+  ui.selectTool();
   assert(win.slots.some((slot) => slot.date === dragDate && slot.start === '14:00' && !slot.booked), 'Explicit selection commands must create draft availability.');
-  doc.querySelector('#saveAvailability').click();
+  doc.querySelector('#saveProfileChanges').click();
   assert(doc.querySelector('#availabilitySaveMessage').textContent.includes('已保存'), 'Selection commands must retain the established save behavior.');
-  context(dragCell()); command('删除选中开放时段');
+  context(dragCell()); command('删除选中开放时段'); ui.confirmDelete('once');
   assert(!win.slots.some((slot) => slot.date === dragDate && slot.start === '14:00' && !slot.booked), 'Delete must only remove the selected range.');
-  doc.querySelector('#saveAvailability').click();
+  doc.querySelector('#saveProfileChanges').click();
   assertNoRuntimeErrors("Coach calendar grid", errors);
   dom.window.close();
 }
@@ -2242,14 +2258,15 @@ async function testCalendarSettingTools() {
   const extend = (day, minute) => { hit = cell(day, minute); pointer(calendar, 'pointermove', 160); };
   const finish = () => { pointer(calendar, 'pointerup', 160); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true })); };
   const esc = (target = calendar) => target.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-  assert(tool().value === '' && !doc.querySelector('[data-rink][aria-pressed="true"]') && doc.getElementById('calendarPaintHint').textContent === '' && doc.querySelector('[data-open-action="select"]').getAttribute('aria-pressed') === 'true', 'The calendar must initialize without a painting option.');
+  const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
+  assert(tool().value === '' && button('').getAttribute('aria-pressed') === 'true' && doc.getElementById('calendarPaintHint').textContent === '当前工具：选择', 'The explicit selection tool must be the default.');
   const pristine = JSON.stringify(win.captureAvailabilityUndoState());
   cell(0, 600).click(); start(0, 600); extend(0, 630); finish();
-  assert(JSON.stringify(win.captureAvailabilityUndoState()) === pristine && calendar.querySelector('[data-open-move]'), 'Default clicks and range drags must only select, including beneath a reference booking.');
+  assert(JSON.stringify(win.captureAvailabilityUndoState()) === pristine && !calendar.querySelector('[data-open-move]'), 'Default clicks and range drags only select; there is no mutation grip beneath a reference booking.');
   button(other).click();
-  assert(tool().value === other && button(other).getAttribute('aria-pressed') === 'true' && !calendar.querySelector('.calendar-open-selection') && doc.getElementById('calendarPaintHint').textContent.startsWith('点击或拖选目标范围，设为 '), 'A selected rink must activate direct setting and clear an old selection.');
+  assert(tool().value === other && button(other).getAttribute('aria-pressed') === 'true' && !calendar.querySelector('.calendar-open-selection') && doc.getElementById('calendarPaintHint').textContent.startsWith('当前绘制：'), 'A selected rink must activate direct setting and clear an old selection.');
   start(0, 600); pointer(calendar, 'pointerup', 100); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  assert(doc.getElementById('coachOpenOperationMessage').hidden && !doc.getElementById('formMessage').textContent && !doc.getElementById('saveProfileChanges').disabled, 'Ordinary calendar changes must rely on the calendar and existing unsaved status, without success messages.');
+  assert(!doc.getElementById('formMessage').textContent && !doc.getElementById('saveProfileChanges').disabled && doc.getElementById('calendarPaintHint').textContent.startsWith('当前绘制：'), 'Calendar changes retain compact tool status and existing unsaved feedback.');
   assert(at(0, '09:47').includes('10:00') && at(0, '10:00').includes('10:30') && at(0, '10:30').includes('11:12') && at(0, '10:00').includes(other.split(' ')[0]), 'A setting click must replace just one cell, preserve minute-exact neighbors and update the booked underlay.');
   assert(JSON.stringify(win.slots.find((item) => item.id === booking.id)) === JSON.stringify(booking), 'Setting under a lesson must never mutate that appointment.');
   overviewDate(doc, date(0)); assert([...doc.querySelectorAll('#dropdownOpenSlots [data-rink]')].some((node) => node.dataset.rink === other), 'Direct setting must synchronize the existing list.');
@@ -2258,13 +2275,17 @@ async function testCalendarSettingTools() {
   start(0, 630); extend(0, 720);
   assert(JSON.stringify(win.captureAvailabilityUndoState()) === pristine && !calendar.querySelector('[data-open-move]'), 'Setting drag previews must remain data-free until release and not expose a move handle.');
   finish();
-  assert(calendar.querySelectorAll('.calendar-edit-contours path').length === 1 && [...calendar.querySelectorAll('.calendar-cell.is-editing')].every((node) => win.getComputedStyle(node).boxShadow === 'none'), 'Confirmed settings must use one connected contour instead of thick per-cell draft boxes.');
+  assert(calendar.querySelectorAll('.calendar-edit-contours path, .calendar-selection-contours path').length === 1 && [...calendar.querySelectorAll('.calendar-cell.is-editing')].every((node) => win.getComputedStyle(node).boxShadow === 'none'), 'Confirmed settings must use one connected contour instead of thick per-cell draft boxes.');
   assert(at(0, '09:47').includes('10:30') && at(0, '10:30').includes('12:30') && at(0, '10:30').includes(other.split(' ')[0]) && at(0, '12:30').includes('13:00'), 'Setting a dragged envelope must fill closed gaps and only replace the chosen range.');
   win.undoAvailabilityChange();
-  button('Unavailable').click(); assert(tool().value === 'Unavailable' && button(other).getAttribute('aria-pressed') === 'false' && doc.getElementById('calendarPaintHint').textContent === '点击或拖选目标范围，设为不可预约；已有预约不变。', 'Rink and unavailable tools must be mutually exclusive.');
-  cell(0, 600).click(); assert(!at(0, '10:00') && at(0, '09:47').includes('10:00') && at(0, '10:30').includes('11:12'), 'Unavailable click must close just one cell under the booking.'); win.undoAvailabilityChange();
-  start(0, 600); extend(0, 720); finish(); assert(at(0, '09:47').includes('10:00') && at(0, '12:30').includes('13:00') && !at(0, '10:30'), 'Unavailable drag must close the complete envelope and preserve exterior fragments.'); win.undoAvailabilityChange();
-  button('Unavailable').click(); assert(tool().value === '' && !doc.querySelector('[data-rink][aria-pressed="true"]'), 'Clicking the current tool again must return to selection.');
+  ui.selectTool();
+  start(0, 600); extend(0, 600); finish(); ui.key('Delete'); ui.confirmDelete('once');
+  assert(!at(0, '10:00') && at(0, '09:47').includes('10:00') && at(0, '10:30').includes('11:12'), 'Confirmed single-date deletion closes just one cell under the booking.'); win.undoAvailabilityChange();
+  start(0, 600); extend(0, 720); finish(); ui.key('Delete'); ui.confirmDelete('once');
+  assert(at(0, '09:47').includes('10:00') && at(0, '12:30').includes('13:00') && !at(0, '10:30'), 'Confirmed deletion closes the full selected envelope and preserves exterior fragments.'); win.undoAvailabilityChange();
+  button('Any served rink').click(); button('Any served rink').click();
+  assert(tool().value === 'Any served rink', 'Repeated tool activation keeps the actual Any served rink paint value.');
+  ui.selectTool(); assert(tool().value === '' && button('').getAttribute('aria-pressed') === 'true', 'The explicit select tool exits drawing.');
   button(location).click(); start(0, 600); extend(0, 660); esc(); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
   assert(tool().value === '' && !calendar.hasAttribute('data-open-gesture') && JSON.stringify(win.captureAvailabilityUndoState()) === pristine, 'Escape must cancel an active setting drag and tool without changing data.');
   button(location).click(); esc(button(location)); assert(tool().value === '', 'Escape from a focused tool must also return to selection.');
@@ -2297,6 +2318,7 @@ async function testCalendarClipboardShortcuts() {
     field('coachPlannerScope', 'dates'); field('coachPlannerFrom', week); field('coachPlannerTo', date(6)); field('calendarWeekStart', week);
     win.renderDragCalendar(); win.renderSchedulingSettings();
     const calendar = doc.getElementById('dragCalendar');
+    const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
     const cell = (day, minute) => calendar.querySelector(`.calendar-cell[data-day-index="${day}"][data-minutes="${minute}"]`);
     const header = (day) => calendar.querySelector(`.calendar-day[data-date="${date(day)}"]`);
     const block = (day, start) => [...calendar.querySelectorAll('.calendar-open-block')].find((node) => node.getAttribute('aria-label').startsWith(`${date(day)} ${start}`));
@@ -2312,27 +2334,31 @@ async function testCalendarClipboardShortcuts() {
     }
     assert(!key('v', doc.body).defaultPrevented && !key('c', calendar, { shiftKey: true }).defaultPrevented, 'Outside/calendar-external shortcuts must retain normal browser behavior.');
     assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeEditing, 'Text shortcuts must not change calendar drafts or undo history.');
-    // Clicking within a large block records the precise destination cell, not the block start.
-    cell(1, 570).click(); assert(key('v').defaultPrevented, 'Calendar paste must use the same platform modifier.');
-    assert(block(1, '08:00')?.getAttribute('aria-label').includes('09:30') && block(1, '09:30')?.getAttribute('aria-label').includes('10:55') && block(1, '10:55')?.getAttribute('aria-label').includes('14:00'), 'Shortcut paste must target 09:30, preserve 85 minutes and retain target prefix/suffix.');
-    assert(JSON.stringify(win.slots.find((item) => item.id === booking.id)) === JSON.stringify(booking), 'Pasting across a reference appointment must never alter its record.');
-    win.undoAvailabilityChange();
+    // A clicked destination is explicit; occupied destinations reject the complete command.
+    cell(1, 570).click(); const beforeConflict = JSON.stringify(win.captureAvailabilityUndoState());
+    assert(key('v').defaultPrevented, 'Calendar paste handles its platform modifier.');
+    assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeConflict && block(1, '08:00')?.getAttribute('aria-label').includes('14:00'), 'Occupied paste does not overwrite, split, skip or truncate any target supply.');
+    assert(JSON.stringify(win.slots.find((item) => item.id === booking.id)) === JSON.stringify(booking), 'Rejected paste across a reference appointment preserves its complete record.');
     // Mouse copy interoperates with keyboard paste, with platform-specific hints.
     context(cell(0, 600));
     const copyItem = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => calendarMenuLabel(node) === '复制');
     assert(copyItem.querySelector('kbd').textContent === (mac ? '⌘C' : 'Ctrl+C') && copyItem.getAttribute('aria-keyshortcuts') === (mac ? 'Meta+C' : 'Control+C'), 'Right-click copy must display the platform shortcut and expose it accessibly.');
     command('复制'); cell(3, 600).click(); key('v');
     assert(block(3, '10:00')?.getAttribute('aria-label').includes('11:25'), 'Menu copy and shortcut paste must share the exact same clipboard.'); win.undoAvailabilityChange();
-    // Keyboard copy interoperates with direct replacing paste from the mouse menu.
+    // Keyboard copy interoperates with the same atomic mouse-menu command.
     cell(0, 600).click(); key('c'); context(cell(1, 570));
-    const pasteItem = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => calendarMenuLabel(node) === `粘贴到${date(1)} 周二 09:30`);
+    const pasteItem = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => node.dataset.calendarAction === 'paste');
     assert(pasteItem.querySelector('kbd').textContent === (mac ? '⌘V' : 'Ctrl+V'), 'Paste menu must show the matching platform shortcut.');
-    command(`粘贴到${date(1)} 周二 09:30`); assert(block(1, '09:30')?.getAttribute('aria-label').includes('10:55'), 'Right-click and shortcut paste must share replacement semantics.'); win.undoAvailabilityChange();
+    assert(pasteItem.disabled && pasteItem.title, 'The menu exposes the same typed conflict reason as keyboard paste.');
+    context(cell(3, 570)); ui.action('paste').click();
+    assert(block(3, '09:30')?.getAttribute('aria-label').includes('10:55'), 'Mouse paste to empty space preserves the exact 85-minute source.'); win.undoAvailabilityChange();
     header(0).click();
     assert(calendar.querySelectorAll('.calendar-selection-contours path').length === 2, 'Whole-day selection must outline disconnected open ranges separately without enclosing the closed gap.');
-    key('c'); header(2).click(); key('v');
-    assert(block(2, '09:47')?.getAttribute('aria-label').includes('11:12') && block(2, '11:30')?.getAttribute('aria-label').includes('12:05') && !block(2, '06:00'), 'Whole-day keyboard paste must preserve all precise times, venues and gaps while replacing the target day.');
-    win.undoAvailabilityChange(); assert(block(2, '06:00')?.getAttribute('aria-label').includes('18:00'), 'Whole-day replacement must undo as one action.');
+    key('c'); header(2).click(); const beforeDayConflict = JSON.stringify(win.captureAvailabilityUndoState()); key('v');
+    assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeDayConflict && block(2, '06:00')?.getAttribute('aria-label').includes('18:00'), 'Whole-day paste also rejects occupied targets without overwrite.');
+    header(4).click(); key('v');
+    assert(block(4, '09:47')?.getAttribute('aria-label').includes('11:12') && block(4, '11:30')?.getAttribute('aria-label').includes('12:05') && !block(4, '06:00'), 'Whole-day paste preserves all precise times, venues and gaps at an empty date.');
+    win.undoAvailabilityChange(); assert(!block(4, '09:47') && block(2, '06:00')?.getAttribute('aria-label').includes('18:00'), 'Whole-day paste undoes as one action without affecting a rejected target.');
     assert(JSON.stringify(win.getTestPublishedSchedule()) === published, 'Clipboard operations must remain unpublished drafts.');
     assertNoRuntimeErrors(mac ? 'Mac calendar clipboard' : 'Windows calendar clipboard', errors); dom.window.close();
   }
@@ -2355,11 +2381,14 @@ async function testOpenCalendarButtons() {
   doc.querySelector('[data-method="calendarPanel"]').click();
   const field = (id, value) => { doc.getElementById(id).value = value; doc.getElementById(id).dispatchEvent(new win.Event('change', { bubbles: true })); };
   field('coachPlannerScope', 'dates'); field('coachPlannerFrom', week); field('coachPlannerTo', date(13)); field('calendarWeekStart', week);
-  const action = (name) => doc.querySelector(`[data-open-action="${name}"]`);
+  const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
+  const action = (name) => { ui.key('F10', ui.calendar, { shiftKey: true }); return ui.action(name); };
   const cell = (day, minute) => doc.querySelector(`#dragCalendar .calendar-cell[data-day-index="${day}"][data-minutes="${minute}"]`);
   const block = (day, start) => [...doc.querySelectorAll('#dragCalendar .calendar-open-block')].find((node) => node.getAttribute('aria-label').startsWith(`${date(day)} ${start}`));
-  assert(!doc.querySelector('.coach-availability-help') && !action('add').disabled && action('edit').disabled && action('paste').disabled, 'Calendar must expose ordinary actions without a help disclosure.');
-  action('add').click(); assert(doc.activeElement === doc.querySelector('#dropdownOpenSlots [data-planner-action="add-work-range"]') && !doc.getElementById('dropdownPanel').classList.contains('is-hidden') && !doc.getElementById('coachWorkTimeDialog').open, 'Add must switch to the overview and focus a daily plus without choosing a date or opening fields.');
+  assert(!doc.querySelector('#coachOpenActions, #calendarUnavailableTool') && action('edit').disabled && action('paste').disabled, 'Only the actual context menu exposes selection commands; old toolbar and unavailable brush are removed.');
+  doc.querySelector('[data-method="dropdownPanel"]').click();
+  assert(doc.querySelectorAll('#dropdownOpenSlots [data-planner-action="add-work-range"]').length === 7 && !doc.getElementById('coachWorkTimeDialog').open, 'The overview retains seven daily add entries without permanent fields.');
+  doc.querySelector('[data-method="calendarPanel"]').click();
   cell(0, 600).click();
   assert(!action('edit').disabled && !action('copy').disabled && !action('delete').disabled && doc.getElementById('coachOpenSelectionStatus').textContent.includes('09:47–11:12'), 'Single click must expose precise selected-block actions, including booking underlay.');
   action('edit').click(); field('coachWorkTimeEnd', '11:17'); doc.getElementById('cancelCoachWorkTime').click();
@@ -2370,26 +2399,27 @@ async function testOpenCalendarButtons() {
   field('calendarWeekStart', date(7));
   assert(action('paste').disabled && action('edit').disabled, 'Changing week must clear the old source/target while retaining the clipboard.');
   cell(0, 600).click();
-  let warning = ''; win.confirm = (message) => { warning = message; return false; };
-  const beforePaste = JSON.stringify(win.captureAvailabilityUndoState()); action('paste').click();
-  assert(warning.includes(date(7)) && warning.includes('10:00–11:25') && warning.includes('覆盖目标范围') && warning.includes('已有预约保持不变') && JSON.stringify(win.captureAvailabilityUndoState()) === beforePaste, 'Declining paste must retain the draft and disclose current-week destination, exact envelope and booking protection.');
-  win.confirm = () => true; action('paste').click();
-  assert([...doc.querySelectorAll('.calendar-open-block')].some((node) => node.getAttribute('aria-label').startsWith(`${date(7)} 10:00–11:25`)), 'Cross-week copy must paste at the clicked current-week destination.');
+  assert(doc.getElementById('coachOpenSelectionStatus').textContent.includes(date(7)), 'Cross-week paste target must be explicitly visible.');
+  action('paste').click();
+  assert(win.slots.some(row => row.date === date(7) && row.start === '10:00' && row.end === '10:13') && win.slots.some(row => row.date === date(7) && row.start === '10:43' && row.end === '11:25'), 'Cross-week paste preserves the 85-minute envelope, exact supply fragments and booked gap.');
   win.undoAvailabilityChange(); field('calendarWeekStart', week);
-  cell(0, 600).click(); action('copy').click(); cell(2, 600).click(); action('paste').click();
-  assert(block(2, '08:00')?.getAttribute('aria-label').includes('10:00') && block(2, '11:25')?.getAttribute('aria-label').includes('14:00') && block(2, '10:00'), 'Paste must replace only the target envelope and keep its surrounding ranges.');
-  win.undoAvailabilityChange();
+  cell(0, 600).click(); action('copy').click(); cell(2, 600).click();
+  const beforeConflict = JSON.stringify(win.captureAvailabilityUndoState());
+  assert(action('paste').disabled, 'An occupied target must disable menu paste with the core reason.');
+  ui.key('v', ui.calendar, { ctrlKey: true });
+  assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeConflict && block(2, '08:00')?.getAttribute('aria-label').includes('14:00'), 'Keyboard paste must also reject the whole conflict without changing target prefix/suffix.');
+
   doc.querySelector(`#dragCalendar .calendar-day[data-date="${date(0)}"]`).click(); action('copy').click();
   assert(action('edit').disabled, 'A full day is not a single-range edit.');
   doc.querySelector(`#dragCalendar .calendar-day[data-date="${date(3)}"]`).click(); action('paste').click();
-  assert(block(3, '09:47')?.getAttribute('aria-label').includes('11:12'), 'Ordinary day copy must preserve precise times.');
+  assert(block(3, '09:47')?.getAttribute('aria-label').includes('10:00') && block(3, '10:30')?.getAttribute('aria-label').includes('11:12'), 'Day copy preserves exact open times and leaves the booking gap uncopied.');
   win.undoAvailabilityChange();
-  cell(0, 600).click(); win.confirm = () => false; action('delete').click(); assert(block(0, '09:47'), 'Declining deletion keeps availability.');
-  win.confirm = () => true; action('delete').click();
+  cell(0, 600).click(); action('delete').click(); doc.getElementById('cancelCoachCalendarDelete').click(); assert(block(0, '09:47'), 'Cancelling the shared delete confirmation keeps availability.');
+  action('delete').click(); ui.confirmDelete();
   assert(!block(0, '09:47') && JSON.stringify(win.slots.find((item) => item.id === booking.id)) === bookingBefore && JSON.stringify(win.getTestPublishedSchedule()) === published, 'Delete must remove only draft availability while leaving the established appointment and published facts intact.');
   win.undoAvailabilityChange();
-  doc.getElementById('calendarUnavailableTool').click(); assert(action('select').getAttribute('aria-pressed') === 'false' && action('paste').disabled, 'Painting mode must not present selection actions as active.');
-  action('select').click(); cell(0, 600).click(); action('edit').click(); field('coachWorkTimeEnd', '11:19'); submit(doc.getElementById('coachWorkTimeForm'));
+  ui.selectTool('Zoom'); assert(doc.getElementById('calendarLocationType').value === 'Zoom', 'The real paint tool remains distinct from selection.');
+  ui.selectTool(); cell(0, 600).click(); action('edit').click(); field('coachWorkTimeEnd', '11:19'); submit(doc.getElementById('coachWorkTimeForm'));
   doc.getElementById('saveProfileChanges').click();
   assert(win.getTestPublishedSchedule().planning.dateOverrides.some((range) => range.date === date(0) && range.end === '11:19') && JSON.stringify(win.slots.find((item) => item.id === booking.id)) === bookingBefore, 'Saving ordinary edits must persist the dated override and preserve the appointment.');
   assertNoRuntimeErrors('Ordinary calendar buttons', errors); dom.window.close();
@@ -2409,6 +2439,7 @@ async function testOpenCalendarOperations() {
   field('coachPlannerScope', 'dates'); field('coachPlannerFrom', week); field('coachPlannerTo', date(6)); field('calendarWeekStart', week);
   win.renderDragCalendar(); win.renderSchedulingSettings();
   const calendar = doc.getElementById('dragCalendar');
+  const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
   const cell = (day, minute) => calendar.querySelector(`.calendar-cell[data-day-index="${day}"][data-minutes="${minute}"]`);
   const block = (day, start) => [...calendar.querySelectorAll('.calendar-open-block')].find((node) => node.getAttribute('aria-label').startsWith(`${date(day)} ${start}`));
   const context = (node) => node.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 250 }));
@@ -2417,7 +2448,6 @@ async function testOpenCalendarOperations() {
   doc.elementsFromPoint = () => hit ? [hit] : [];
   const pointer = (node, type, x, y) => { const event = new win.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }); Object.defineProperty(event, 'pointerId', { value: 17 }); node.dispatchEvent(event); };
   const choose = (day, from, until) => { hit = cell(day, from); pointer(hit, 'pointerdown', 100, 100); hit = cell(day, until); pointer(calendar, 'pointermove', 100, until === from ? 110 : 180); pointer(calendar, 'pointerup', 100, until === from ? 110 : 180); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true })); };
-  const move = (day, minute) => { const handle = calendar.querySelector('[data-open-move]'); assert(handle, 'Selection must expose an explicit move handle.'); pointer(handle, 'pointerdown', 100, 100); hit = cell(day, minute); pointer(calendar, 'pointermove', 200, 160); };
   assert(block(0, '09:00')?.style.gridRow.endsWith('span 120'), 'Reference bookings must not split the underlying continuous open block.');
   assert(block(4, '09:47')?.style.gridRow.endsWith('span 85'), 'Minute-exact blocks must retain their real proportions.');
   assert(!block(0, '09:00').querySelector('.calendar-open-name, .calendar-open-time') && win.getComputedStyle(block(0, '09:00')).backgroundColor === 'rgba(0, 0, 0, 0)', 'Idle UI must retain transparent hit targets and original calendar styling.');
@@ -2434,64 +2464,67 @@ async function testOpenCalendarOperations() {
   assert(win.getComputedStyle(cell(0, 570)).boxShadow === 'none' && win.getComputedStyle(calendar.querySelector('.calendar-open-selection')).outline === 'none', 'Individual cells and the handle wrapper must not add repeated selection outlines.');
   assert(calendar.querySelectorAll('.calendar-open-selection').length === 1 && calendar.querySelectorAll('.calendar-selection-contours path').length === 1 && !calendar.querySelector('[data-open-selection-more], [data-open-day-more]'), 'A selection must have one perimeter and no in-grid menu buttons.');
   const grip = calendar.querySelector('[data-open-move]');
-  assert(grip && !grip.textContent.trim() && grip.querySelector('svg') && grip.getAttribute('aria-label').includes('移动选区'), 'Moving must remain available through an accessible icon grip without a text button.');
+  assert(!grip && !doc.getElementById('coachOpenActions'), 'Selection has no mutation grip or permanent action toolbar.');
   calendar.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true }));
   assert(!doc.getElementById('coachOpenContextMenu').hidden && [...doc.querySelectorAll('#coachOpenContextMenu button')].some((button) => calendarMenuLabel(button) === '复制'), 'The right-click menu must remain keyboard-accessible after removing the in-grid menu button.');
   doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   const geometry = doc.elementsFromPoint;
   doc.elementsFromPoint = (x, y) => { assert(Number.isFinite(x) && Number.isFinite(y), 'Keyboard operations must never hit-test undefined pointer coordinates.'); return geometry(x, y); };
   calendar.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'c', ctrlKey: true, bubbles: true, cancelable: true }));
-  assert(doc.getElementById('coachOpenOperationMessage').textContent === '已复制开放安排，已有预约不会被复制。', 'A focused selection must support the existing copy shortcut.');
+  assert(doc.getElementById('coachOpenOperationMessage').textContent.includes('已有预约不会复制'), 'A focused selection must support the existing copy shortcut.');
   assert(win.getComputedStyle(doc.getElementById('coachOpenOperationMessage')).position === 'static' && doc.getElementById('coachOpenOperationMessage').parentElement.contains(doc.getElementById('calendarPaintHint')), 'Copy feedback must be inline above the calendar, never an overlay.');
   await new Promise((resolve) => setTimeout(resolve, 2100));
   assert(doc.getElementById('coachOpenOperationMessage').hidden && !doc.getElementById('coachOpenOperationMessage').textContent, 'Copy feedback must disappear after a short interval.');
-  context(cell(0, 570)); command('复制'); context(cell(1, 570)); command(`粘贴到${date(1)} 周二 09:30`);
+  context(cell(0, 570)); command('复制'); context(cell(1, 570)); ui.action('paste').click();
   assert(block(1, '09:30')?.style.gridRow.endsWith('span 30') && block(0, '09:00'), 'Partial copy to empty space must retain the source and just the selected duration.');
   win.undoAvailabilityChange();
   choose(0, 570, 660);
   assert(calendar.querySelector('.calendar-open-selection').getAttribute('aria-label').endsWith('09:30–11:30'), 'Dragging across the reference booking must extend selection through all underlying locations.');
-  context(cell(0, 600)); command('复制'); context(cell(1, 540)); command(`粘贴到${date(1)} 周二 09:00`);
-  assert(block(1, '09:00')?.getAttribute('aria-label').includes('10:30') && block(1, '10:30')?.getAttribute('aria-label').includes('Zoom'), 'Mixed-venue paste must use original availability (not the booked location) and preserve relative offsets.');
+  context(cell(0, 600)); command('复制'); context(cell(1, 540)); ui.action('paste').click();
+  assert(block(1, '09:00')?.getAttribute('aria-label').includes('09:30') && block(1, '10:00')?.getAttribute('aria-label').includes('10:30') && block(1, '10:30')?.getAttribute('aria-label').includes('Zoom'), 'Mixed-venue paste preserves open-supply offsets and leaves the booking interval uncopied.');
   assert(!win.slots.some((item) => item.date === date(1) && item.location === other), 'The reference lesson location must never become copied availability.');
   context(cell(2, 570));
-  assert([...doc.querySelectorAll('#coachOpenContextMenu button')].some((button) => calendarMenuLabel(button) === `粘贴到${date(2)} 周三 09:30` && !button.disabled), 'Occupied targets must still expose paste.');
-  command(`粘贴到${date(2)} 周三 09:30`);
-  assert(block(2, '08:00')?.getAttribute('aria-label').includes('09:30') && block(2, '11:30')?.getAttribute('aria-label').includes('14:00') && block(2, '09:30')?.getAttribute('aria-label').includes('11:00') && block(2, '11:00')?.getAttribute('aria-label').includes('Zoom'), 'Ordinary paste must replace only its target envelope, preserving the target prefix/suffix and copied internal locations.');
-  win.undoAvailabilityChange(); assert(block(2, '08:00')?.getAttribute('aria-label').includes('14:00'), 'Replacement must undo atomically.');
-  // Move only via the handle; exact minute offsets survive a grid-based shift.
-  choose(4, 570, 660); hit = cell(4, 570); move(3, 600);
-  assert(calendar.querySelector('.calendar-open-drop').getAttribute('aria-label').includes('10:17–11:42'), 'Move must apply a relative 30-minute offset without rounding the precise source.');
-  assert(doc.getElementById('coachOpenOperationMessage').hidden && ![...calendar.querySelectorAll('[title]')].some((node) => node.title) && !calendar.querySelector('.calendar-open-drop').textContent.trim(), 'Moving must suppress toast/native time tooltips and floating text without losing precise target coordinates.');
-  assert(doc.getElementById('calendarPaintHint').textContent.includes('10:17–11:42'), 'The existing calendar hint must retain accurate target times outside the grid.');
-  pointer(calendar, 'pointerup', 200, 160); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  assert(!block(4, '09:47') && block(3, '10:17'), 'Only the handle drop may move selected supply.');
+  const conflictBefore = JSON.stringify(win.captureAvailabilityUndoState());
+  assert(ui.action('paste').disabled && ui.action('paste').title, 'Occupied targets expose the actual core rejection reason.');
+  ui.key('v', calendar, { ctrlKey: true });
+  assert(JSON.stringify(win.captureAvailabilityUndoState()) === conflictBefore && block(2, '08:00')?.getAttribute('aria-label').includes('14:00'), 'Rejected paste preserves the whole target without replacing its prefix, suffix or interior.');
+  // Exact offsets use copy/paste; selection dragging itself never moves the source.
+  choose(4, 570, 660); context(cell(4, 570)); command('复制');
+  cell(3, 600).click();
+  assert(calendar.querySelector('.calendar-paste-target').getAttribute('aria-label').includes('10:00'), 'The clicked grid cell is shown as the explicit paste anchor.');
+  context(cell(3, 600)); ui.action('paste').click();
+  assert(block(3, '10:17')?.getAttribute('aria-label').includes('11:42') && block(4, '09:47'), 'Copy from a partial grid envelope preserves exact 30-minute offsets without moving or rounding the source.');
   win.undoAvailabilityChange();
-  choose(4, 570, 660); const beforeEscape = JSON.stringify(win.captureAvailabilityUndoState()); hit = cell(4, 570); move(3, 600); doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  assert(!calendar.querySelector('.calendar-open-drop') && JSON.stringify(win.captureAvailabilityUndoState()) === beforeEscape, 'Escape must cancel a move without touching the draft.');
-  assert(!calendar.hasAttribute('data-open-gesture') && [...calendar.querySelectorAll('[title]')].some((node) => node.title), 'Cancel must restore ordinary hover information and remove transient gesture state.');
+  choose(4, 570, 660); const beforeEscape = JSON.stringify(win.captureAvailabilityUndoState());
+  hit = cell(4, 570); pointer(hit, 'pointerdown', 100, 100); hit = cell(3, 600); pointer(calendar, 'pointermove', 200, 160);
+  doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  assert(!calendar.querySelector('.calendar-open-drop') && JSON.stringify(win.captureAvailabilityUndoState()) === beforeEscape, 'Escape cancels a selection gesture without any draft mutation.');
+  assert(!calendar.hasAttribute('data-open-gesture') && [...calendar.querySelectorAll('[title]')].some((node) => node.title), 'Cancelling selection retains ordinary hover information and clears gesture state.');
   // Closing the supply below an established appointment changes only its underlay.
-  choose(0, 600, 600); context(cell(0, 600)); command('删除选中开放时段');
+  choose(0, 600, 600); context(cell(0, 600)); command('删除选中开放时段'); ui.confirmDelete('once');
   assert(!block(0, '09:00').getAttribute('aria-label').includes('11:00') && doc.querySelector('.coach-calendar-booking.is-availability-booking'), 'Closing a booked period must split availability while retaining the reference card.');
   assert(JSON.stringify(win.slots.find((item) => item.id === 'reference')) === bookingBefore, 'Established appointment records must remain byte-for-byte unchanged.');
   overviewDate(doc, date(0));
   assert(doc.getElementById('dropdownOpenSlots').textContent.includes('09:00–10:00') && doc.getElementById('dropdownOpenSlots').textContent.includes('10:30–11:00'), 'The list must reflect the same edited underlay.');
   win.undoAvailabilityChange();
-  // A moved draft overlay reveals its earlier location only inside the source selection.
-  choose(5, 600, 690); cell(5, 600).dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true }));
-  assert(doc.getElementById('coachWorkTimeDialog').open, 'Double clicking a selected calendar cell must open the shared partial-range editor.');
+  // Editing then copying an overlay preserves the source; undo restores its earlier location.
+  choose(5, 600, 690); ui.key('Enter');
+  assert(doc.getElementById('coachWorkTimeDialog').open, 'The keyboard command opens the shared partial-range editor.');
   field('coachWorkTimeLocation', location); submit(doc.getElementById('coachWorkTimeForm'));
-  assert(block(5, '10:00')?.getAttribute('aria-label').includes('Polar'), 'Editing a selected range must update its actual shared location.');
-  choose(5, 600, 690); hit = cell(5, 600); move(6, 600); pointer(calendar, 'pointerup', 200, 160); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  assert(block(5, '10:00')?.getAttribute('aria-label').includes('不限冰场') && block(6, '10:00'), `Moving a changed overlay must restore the real earlier source location, rather than always closing it: ${block(5, '10:00')?.getAttribute('aria-label')}; destination ${block(6, '10:00')?.getAttribute('aria-label')}; message ${doc.getElementById('coachOpenOperationMessage').textContent}; edit ${doc.getElementById('coachWorkTimeMessage').textContent}`);
+  assert(block(5, '10:00')?.getAttribute('aria-label').includes('Polar'), 'Editing updates the actual shared location.');
+  choose(5, 600, 690); context(cell(5, 600)); command('复制'); context(cell(6, 600)); ui.action('paste').click();
+  assert(block(5, '10:00')?.getAttribute('aria-label').includes('Polar') && block(6, '10:00'), 'Copy/paste retains the edited source and exact destination.');
   win.undoAvailabilityChange(); win.undoAvailabilityChange();
+  assert(block(5, '10:00')?.getAttribute('aria-label').includes('不限冰场') && !block(6, '10:00'), 'Separate whole-step undos restore the original source location and remove the paste.');
   const header = (day) => calendar.querySelector(`.calendar-day[data-date="${date(day)}"]`);
-  context(header(0)); command('复制当天安排'); context(header(6)); command(`粘贴当天安排到${date(6)} 周日`);
-  assert(block(6, '09:00')?.getAttribute('aria-label').includes('11:00') && block(6, '11:00')?.getAttribute('aria-label').includes('Zoom') && !win.slots.some((item) => item.date === date(6) && item.booked), 'Day copy must include the underlying supply without copying bookings.');
+  context(header(0)); command('复制当天安排'); context(header(6)); ui.action('paste').click();
+  assert(block(6, '09:00')?.getAttribute('aria-label').includes('10:00') && block(6, '10:30')?.getAttribute('aria-label').includes('11:00') && block(6, '11:00')?.getAttribute('aria-label').includes('Zoom') && !win.slots.some((item) => item.date === date(6) && item.booked), 'Day copy must include the underlying supply without copying bookings.');
   assert(JSON.stringify(win.getTestPublishedSchedule()) === published && JSON.stringify(win.slots.find((item) => item.id === 'reference')) === bookingBefore, 'All changes must remain draft-only and preserve the appointment.');
   // Save uses the same persistence and keeps the closing override beneath the booking.
-  choose(0, 600, 600); context(cell(0, 600)); command('删除选中开放时段'); doc.getElementById('saveProfileChanges').click();
+  choose(0, 600, 600); context(cell(0, 600)); command('删除选中开放时段'); ui.confirmDelete('once'); doc.getElementById('saveProfileChanges').click();
   const saved = win.getTestPublishedSchedule();
-  assert(JSON.stringify(saved.slots.find((item) => item.id === 'reference')) === bookingBefore && saved.planning.dateOverrides.some((item) => item.date === date(0) && item.start === '10:00' && item.end === '10:30' && item.kind === 'rest'), 'Save must persist the underlying closure and preserve the original booking.');
+  assert(JSON.stringify(saved.slots.find((item) => item.id === 'reference')) === bookingBefore && saved.planning.dateOverrides.some((item) => item.date === date(0) && item.start === '10:00' && item.end === '10:30' && item.kind === 'availability-closure' && item.recurrence === 'once'), 'Save must persist the underlying closure and preserve the original booking.');
   assertNoRuntimeErrors('Partial open calendar operations', errors); dom.window.close();
 }
 
@@ -2682,7 +2715,8 @@ async function testWeeklyWorkTimeOperations() {
   assert([0, 7, 14, 21].every((offset) => win.slots.some((slot) => slot.date === win.addDaysIso(firstSaturday, offset) && slot.start === '12:00')), 'Adding must update every occurrence through the explicit repeat end.');
   const originalColor = saturday().querySelector('.availability-range-card').style.getPropertyValue('--rink-color');
   doc.querySelector('#dragCalendar .calendar-cell[data-day-index="5"][data-minutes="720"]').click();
-  doc.querySelector('[data-open-action="edit"]').click();
+  doc.getElementById('dragCalendar').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true }));
+  doc.querySelector('[data-calendar-action="edit"]').click();
   field('coachWorkTimeLocation', other);
   submit(doc.getElementById('coachWorkTimeForm'));
   doc.getElementById('calendarWeekStart').value = win.startOfWeekIso(monday);
@@ -2698,7 +2732,8 @@ async function testWeeklyWorkTimeOperations() {
   assert(win.slots.some((slot) => slot.date === win.addDaysIso(monday, 7) && slot.start === '09:00' && slot.location === other), 'Weekly edits must preserve single-date exceptions even on the first edited occurrence.');
   assert(JSON.stringify(win.slots.find((slot) => slot.booked)) === booking, 'Established bookings must remain byte-for-byte unchanged.');
   doc.querySelector('#dragCalendar .calendar-cell[data-day-index="5"][data-minutes="720"]').click();
-  doc.querySelector('[data-open-action="delete"]').click();
+  doc.getElementById('dragCalendar').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
+  (await import('./fixtures/calendar-ui.mjs')).calendarUI(win).confirmDelete('weekly-from');
   assert(saturday().textContent.includes('暂无安排') && !win.slots.some((slot) => slot.date === firstSaturday), 'Deletion must update both weekly rules and calendar occurrences.');
   field('coachPlannerScope', 'dates');
   assert(doc.getElementById('coachEditingRangeSummary').textContent.includes('指定日期'), 'Date mode must be reflected in the shared range summary.');
@@ -2906,7 +2941,8 @@ async function testAvailabilityWeekOverview() {
   doc.querySelector('[data-method="calendarPanel"]').click();
   const block = [...doc.querySelectorAll('.calendar-open-block')].find((node) => node.getAttribute('aria-label').includes('14:07–15:21'));
   assert(block, 'The calendar must immediately show unsaved form edits.');
-  block.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true }));
+  block.click();
+  doc.getElementById('dragCalendar').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
   field('coachWorkTimeEnd', '15:27'); submit(doc.getElementById('coachWorkTimeForm'));
   doc.querySelector('[data-method="dropdownPanel"]').click();
   assert(card().textContent.includes('15:27'), 'Editing from the calendar must immediately update the form card.');

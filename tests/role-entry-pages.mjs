@@ -66,11 +66,12 @@ for(const matching of [true,false]) {
   const result=await w.roleTest.startServicePage({role:'coach',client:c,documentRoot:w.document,locationRoot:loc,initializeOwner:async()=>{initializes++;return {ok:true};},load:async()=>{loads++;return {destroy(){destroy++;},beforeLogout(){return confirmed;}};}});
   const button=w.document.querySelector('[data-auth-logout]');assert(button);
   if(matching){
-   assert.equal(loads,1);assert.equal(initializes,1);assert.equal(button.textContent,'退出登录');assert.equal(w.document.querySelector('[data-auth-identity]'),null);assert.equal(w.document.querySelector('[data-auth-switch-message]').hidden,true);
+   const activateLogout=()=>{if(w.document.querySelector('[data-account-panel]').hidden)w.document.querySelector('[data-account-trigger]').click();button.click();};
+   assert.equal(loads,1);assert.equal(initializes,1);assert.equal(button.textContent,'退出登录');assert(w.document.querySelector('[data-account-control]'));assert.equal(w.document.querySelector('[data-account-panel]').hidden,true);assert.equal(w.document.querySelector('[data-auth-identity-field="role"]').textContent,'教练');assert.equal(w.document.querySelector('[data-auth-switch-message]').hidden,true);
    const input=w.document.getElementById('private');input.value='later native';input.focus();input.setSelectionRange(2,5);
-   button.click();await tick();assert.equal(logout,0);assert.equal(destroy,0);assert.equal(input.value,'later native');
-   confirmed=true;button.click();await tick();assert.equal(logout,1);assert.equal(destroy,0);assert.equal(input.value,'later native');assert.equal(w.document.activeElement,input);assert.equal(input.selectionEnd,5);assert.equal(c.readSession().user.role,'coach');assert.equal(nav.length,0);assert.equal(w.document.querySelector('[data-auth-switch-message]').hidden,false);
-   fail=false;button.click();await tick();assert.equal(logout,2);assert.equal(destroy,1);assert.equal(w.document.getElementById('private'),null);assert.equal(w.document.body.textContent.includes('PRIVATE ACCOUNT DATA'),false);assert.equal(c.readBootstrap(),null);assert.equal(nav[0],'/website/coach/login/index.html');
+   activateLogout();await tick();assert.equal(logout,0);assert.equal(destroy,0);assert.equal(input.value,'later native');
+   confirmed=true;activateLogout();await tick();assert.equal(logout,1);assert.equal(destroy,0);assert.equal(input.value,'later native');assert.equal(w.document.activeElement,input);assert.equal(input.selectionEnd,5);assert.equal(c.readSession().user.role,'coach');assert.equal(nav.length,0);assert.equal(w.document.querySelector('[data-auth-switch-message]').hidden,false);
+   fail=false;activateLogout();await tick();assert.equal(logout,2);assert.equal(destroy,1);assert.equal(w.document.getElementById('private'),null);assert.equal(w.document.body.textContent.includes('PRIVATE ACCOUNT DATA'),false);assert.equal(c.readBootstrap(),null);assert.equal(nav[0],'/website/coach/login/index.html');
   } else {
    assert.equal(result.code,'role');assert.equal(loads,0);assert.equal(initializes,0);assert.equal(nav.length,0);assert.equal(w.document.querySelector('[data-auth-identity-field="role"]').textContent,'学生');
    w.document.querySelector('[data-auth-continue]').click();assert.equal(nav[0],'/website/student/index.html');

@@ -1,29 +1,40 @@
-import { renderAvailabilityStatus, showFormMessage, showCalendarFeedback } from "./status.js";
-import { isUndoShortcut } from "../../ui/undo-shortcut.js";
-import {
-  renderDragCalendar,
-  } from "./render.js";
-import { renderExceptionDragCalendar } from "../bookings/calendar-render.js";
-import { undoAvailabilityDraft } from "../../core/state.js";
-import { resetSchedulingSettingsEditor } from "./planner-render.js";
+import { renderAvailabilityStatus, showFormMessage, showCalendarFeedback } from './status.js';
+import { renderDragCalendar } from './render.js';
+import { renderExceptionDragCalendar } from '../bookings/calendar-render.js';
+import { undoAvailabilityDraft, redoAvailabilityDraft } from '../../core/state.js';
+import { resetSchedulingSettingsEditor } from './planner-render.js';
 
-export function undoAvailabilityChange() {
-  const result = undoAvailabilityDraft();
-  if (!result.ok) { showCalendarFeedback("没有可撤销的修改", true); return; }
-  renderAvailabilityStatus();
-  renderAvailabilityAfterUndo();
-  showFormMessage("");
-  showCalendarFeedback("已撤销");
-}
-
-export function handleAvailabilityUndoKeydown(event) {
-  if (!isUndoShortcut(event)) return;
-  event.preventDefault();
-  undoAvailabilityChange();
-}
-
-function renderAvailabilityAfterUndo() {
+function restore(change, label) {
+  const result = change();
+  if (!result.ok) {
+    showCalendarFeedback(result.message || `没有可${label}的修改`, true);
+    return result;
+  }
   resetSchedulingSettingsEditor();
   renderDragCalendar();
   renderExceptionDragCalendar();
+  renderAvailabilityStatus();
+  showFormMessage('');
+  showCalendarFeedback(`已${label}`);
+  return result;
+}
+export function undoAvailabilityChange() { return restore(undoAvailabilityDraft, '撤销'); }
+export function redoAvailabilityChange() { return restore(redoAvailabilityDraft, '重做'); }
+
+export function handleAvailabilityUndoKeydown(event, cancelInteraction) {
+  const node = event.target instanceof Element ? event.target : null;
+  if (event.defaultPrevented || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+  if (document.documentElement.dataset.activeCoachPanel !== 'availabilityPanel') return;
+  if (document.querySelector('dialog[open]') || node?.closest('input, textarea, select, [role="textbox"], [contenteditable]') || node?.isContentEditable) return;
+  const key = event.key.toLowerCase();
+  if (key === 'z') {
+    cancelInteraction?.();
+    event.preventDefault();
+    if (event.shiftKey) redoAvailabilityChange();
+    else undoAvailabilityChange();
+  } else if (key === 'y' && event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    cancelInteraction?.();
+    event.preventDefault();
+    redoAvailabilityChange();
+  }
 }

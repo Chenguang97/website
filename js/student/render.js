@@ -1,3 +1,4 @@
+import { rememberStudentCalendarViewport, restoreStudentCalendarViewport } from "./calendar-viewport.js";
 import { studentHasFullAccess } from "../core/config.js";
 import { studentElements as elements } from "../dom/student-elements.js";
 import { addDaysIso, nextWeekdayIso, startOfWeekIso } from "../core/utils-data.js";
@@ -13,6 +14,7 @@ export function renderStudentPage() {
 }
 
 export function renderStudentSlots() {
+  rememberStudentCalendarViewport();
   renderStudentAccessState();
   renderStudentViewModeButtons();
   if (!studentHasFullAccess) {
@@ -30,6 +32,7 @@ export function renderStudentSlots() {
   renderStudentDayAvailability(day, selectedDate, { unloaded: loaded === false });
   if (getStudentViewMode() === "day") {
     elements.studentSlots.innerHTML = "";
+    restoreStudentCalendarViewport(`day:${selectedDate}`, { loaded: loaded !== false });
     return;
   }
   if (elements.studentDayAvailability) {
@@ -37,4 +40,5 @@ export function renderStudentSlots() {
     elements.studentDayAvailability.classList.add("is-hidden");
   }
   renderFullStudentCalendar(weekStart, week, { unloaded: loaded === false });
+  restoreStudentCalendarViewport(`week:${weekStart}`, { loaded: loaded !== false });
 }

@@ -1,7 +1,8 @@
+import { studentTimeline } from './calendar-layout.mjs';
 import { isStudentService, studentCoach } from "./service-data.js";
 import { escapeAttribute, escapeHtml } from "../ui/safe-html.mjs";
 import { getStudentDateDraft } from "./view-state.js";
-import { calendarStep, coreDayEnd, coreDayStart, dayLabels, publicStudentPreviewHours, studentHasFullAccess } from "../core/config.js";
+import { coreDayEnd, coreDayStart, dayLabels, publicStudentPreviewHours, studentHasFullAccess } from "../core/config.js";
 import { studentElements as elements } from "../dom/student-elements.js";
 import { getStudentSelectedDate, getStudentViewMode } from "./view-state.js";
 import { addDaysIso, formatDate, getCoach, minutesFromTime, startOfWeekIso, timeFromMinutes } from "../core/utils-data.js";
@@ -17,7 +18,7 @@ export function renderStudentDayAvailability(daySlots, selectedDate = getStudent
   }
 
   const slotsByCell = daySlots.reduce((groups, slot) => {
-    const key = minutesFromTime(slot.start);
+    const key = Math.floor(minutesFromTime(slot.start) / 15) * 15;
     groups[key] = groups[key] || [];
     groups[key].push(slot);
     return groups;
@@ -32,24 +33,12 @@ export function renderStudentDayAvailability(daySlots, selectedDate = getStudent
 
   elements.studentDayAvailability.innerHTML = `
     <section class="student-day-availability-card calendar-panel">
-      <div class="student-day-availability-heading">
-        <div>
-          <p class="eyebrow">所选日期 availability</p>
-          <h3>${formatDate(selectedDate)}</h3>
-        </div>
-        <span>${daySlots.length} 个可预约时段</span>
-      </div>
-      <div class="calendar-legend student-calendar-legend" aria-label="所选日期预约日历图例">
-        <span><i class="student-availability-swatch low"></i>可约教练少</span>
-        <span><i class="student-availability-swatch medium"></i>可约教练中等</span>
-        <span><i class="student-availability-swatch high"></i>可约教练多</span>
-        <span><i class="legend-dot blocked"></i>未开放</span>
-      </div>
+      <div class="student-calendar-scroll">
       <div class="student-day-calendar drag-calendar" aria-label="${formatDate(selectedDate)} 可预约时间">
         <div class="calendar-corner"></div>
-        <div class="calendar-day">Availability</div>
+        <div class="calendar-day">${formatDate(selectedDate)}</div>
         ${rows.join("")}
-      </div>
+      </div></div>
       ${
         daySlots.length
           ? ""
@@ -60,6 +49,9 @@ export function renderStudentDayAvailability(daySlots, selectedDate = getStudent
 }
 
 export function renderStudentViewModeButtons() {
+  elements.studentCalendarToolbar?.querySelectorAll('[data-action="student-week"]').forEach(button => {
+    button.setAttribute('aria-label', `${Number(button.dataset.offset) < 0 ? '上一' : '下一'}${getStudentViewMode() === 'day' ? '天' : '周'}`);
+  });
   elements.studentViewModeButtons?.forEach((button) => {
     const isActive = button.dataset.viewMode === getStudentViewMode();
     button.classList.toggle("active", isActive);
@@ -87,39 +79,27 @@ function renderStudentDayAvailabilityCell(date, minutes, cellSlots) {
     return `<div class="calendar-cell student-calendar-cell has-blocked" aria-label="${formatDate(date)} ${timeFromMinutes(minutes)} 未开放"></div>`;
   }
 
-  const slotIds = cellSlots.map((slot) => slot.id).join(",");
-  const count = isStudentService() ? new Set(cellSlots.map((slot) => slot.coachId)).size : cellSlots.length;
-  const availabilityLevel = getStudentAvailabilityLevel(count);
-  const visibleCoachNames = getStudentDayAvailabilityCoachNames(cellSlots);
-  const extraCount = count - visibleCoachNames.length;
-  const coachCountLabel = `${count} coach${count === 1 ? "" : "es"} available`;
-  return `
-    <div class="calendar-cell student-calendar-cell has-slot availability-${availabilityLevel}">
-      <button class="student-time-option" type="button" data-action="choose-time" data-ids="${escapeAttribute(slotIds)}" title="${count} 位教练可预约">
-        <span class="student-day-calendar-summary">
-          <strong>${coachCountLabel}</strong>
-          <small>· ${visibleCoachNames.map(escapeHtml).join(" · ")}${extraCount > 0 ? ` · +${extraCount} more` : ""}</small>
-        </span>
-      </button>
-    </div>
-  `;
+  return renderStudentCalendarCell(date, minutes, cellSlots);
 }
 
 function getStudentDayAvailabilityCoachNames(cellSlots) {
-  const distinct = isStudentService() ? [...new Map(cellSlots.map((slot) => [slot.coachId, slot])).values()] : cellSlots;
+  const distinct = [...new Map(cellSlots.map((slot) => [slot.coachId, slot])).values()];
   return distinct.slice(0, 3).map((slot) => (isStudentService() ? studentCoach(slot.coachId) : getCoach(slot.coachId)).name);
 }
 
 export function renderStudentAccessState() {
+  if (elements.studentSpecialRequests) elements.studentSpecialRequests.hidden = !studentHasFullAccess;
+  if (elements.multiCoachRequestTargets) elements.multiCoachRequestTargets.disabled = !isStudentService();
   if (elements.studentControls) {
     elements.studentControls.classList.toggle("is-hidden", !studentHasFullAccess);
+    if (elements.studentCalendarToolbar) elements.studentCalendarToolbar.hidden = !studentHasFullAccess;
   }
   if (elements.studentLoginPrompt) {
     elements.studentLoginPrompt.classList.toggle("is-hidden", studentHasFullAccess);
   }
   if (elements.studentAccessMessage) {
     elements.studentAccessMessage.textContent = studentHasFullAccess
-      ? "已登录：可查看完整教练、场馆、价格和预约信息。"
+      ? ""
       : `公开预览：只显示未来 ${publicStudentPreviewHours} 小时内是否有可预约时间，不显示教练、场馆和价格。`;
   }
 }
@@ -137,7 +117,7 @@ export function renderPublicStudentCalendar(windows) {
           <p class="eyebrow">公开预览</p>
           <h3>未来 ${publicStudentPreviewHours} 小时</h3>
         </div>
-        <span>弱化数据</span>
+        <span>不展示个人资料</span>
       </div>
       <div class="public-calendar-grid">
         <div class="public-calendar-time public-calendar-head">时间</div>
@@ -145,7 +125,7 @@ export function renderPublicStudentCalendar(windows) {
         ${rows}
       </div>
       ${emptyText}
-      <a class="ghost-button public-login-link" href="login/index.html">登录 / 注册查看完整时间表</a>
+
     </section>
   `;
 }
@@ -164,7 +144,7 @@ function renderPublicStudentCalendarRow(window) {
 
 export function renderFullStudentCalendar(weekStart, availableSlots, { unloaded = false } = {}) {
   const slotsByCell = availableSlots.reduce((groups, slot) => {
-    const key = `${slot.date}|${minutesFromTime(slot.start)}`;
+    const key = `${slot.date}|${Math.floor(minutesFromTime(slot.start) / 15) * 15}`;
     groups[key] = groups[key] || [];
     groups[key].push(slot);
     return groups;
@@ -184,31 +164,17 @@ export function renderFullStudentCalendar(weekStart, availableSlots, { unloaded 
   const hasOpenSlots = availableSlots.length > 0;
   elements.studentSlots.innerHTML = `
     <section class="student-calendar-card calendar-panel" aria-label="学生可预约周历">
-      <div class="panel-heading compact-heading student-calendar-header">
-        <div>
-          <p class="eyebrow">预约日历</p>
-          <h3>${formatDate(weekStart)} - ${formatDate(weekEnd)}</h3>
-        </div>
-      </div>
-      <div class="calendar-legend student-calendar-legend" aria-label="学生预约日历图例">
-        <span><i class="student-availability-swatch low"></i>空档少</span>
-        <span><i class="student-availability-swatch medium"></i>空档中等</span>
-        <span><i class="student-availability-swatch high"></i>空档多</span>
-        <span><i class="legend-dot blocked"></i>未开放</span>
-      </div>
-      <div class="calendar-week-frame">
-        <button class="calendar-side-arrow" type="button" data-action="student-week" data-offset="-7" aria-label="上一周">‹</button>
+      <div class="student-calendar-scroll">
         <div class="student-booking-calendar drag-calendar">
           <div class="calendar-corner"></div>
           ${dayLabels
             .map((label, index) => {
               const date = addDaysIso(weekStart, index);
-              return `<div class="calendar-day">${label}<span>${formatDate(date)}</span></div>`;
+              return `<div class="calendar-day">${["周一", "周二", "周三", "周四", "周五", "周六", "周日"][index]}<span>${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}</span></div>`;
             })
             .join("")}
           ${rows.join("")}
         </div>
-        <button class="calendar-side-arrow" type="button" data-action="student-week" data-offset="7" aria-label="下一周">›</button>
       </div>
       ${
         hasOpenSlots
@@ -224,16 +190,14 @@ function renderStudentCalendarCell(date, minutes, cellSlots) {
     return `<div class="calendar-cell student-calendar-cell has-blocked" aria-label="${formatDate(date)} ${timeFromMinutes(minutes)} 未开放"></div>`;
   }
 
-  const slotIds = cellSlots.map((slot) => slot.id).join(",");
-  const count = isStudentService() ? new Set(cellSlots.map((slot) => slot.coachId)).size : cellSlots.length;
-  const availabilityLevel = getStudentAvailabilityLevel(count);
-  return `
-    <div class="calendar-cell student-calendar-cell has-slot availability-${availabilityLevel}">
-      <button class="student-time-option" type="button" data-action="choose-time" data-ids="${escapeAttribute(slotIds)}" title="${count} 位教练可预约">
-        <span class="visually-hidden">${count} 位教练可预约</span>
-      </button>
-    </div>
-  `;
+  const starts = [...new Set(cellSlots.map(slot => slot.start))].sort();
+  return `<div class="calendar-cell student-calendar-cell has-slot" style="grid-template-columns:repeat(${starts.length},minmax(0,1fr))">${starts.map(start => {
+    const slots = cellSlots.filter(slot => slot.start === start);
+    const count = new Set(slots.map(slot => slot.coachId)).size;
+    const names = getStudentDayAvailabilityCoachNames(slots).join('、');
+    const label = `${start} · ${names} · ${count} 位教练可预约，选择课程`;
+    return `<button class="student-time-option availability-${getStudentAvailabilityLevel(count)}" type="button" data-action="choose-time" data-start="${escapeAttribute(start)}" data-ids="${escapeAttribute(slots.map(slot => slot.id).join(','))}" aria-label="${escapeAttribute(label)}" title="${escapeAttribute(label)}"><span class="student-available-start"><strong>${escapeHtml(start)}</strong><small>${count > 1 ? `${count} 位教练 · 选择课程` : escapeHtml(names)}</small></span></button>`;
+  }).join('')}</div>`;
 }
 
 function getStudentAvailabilityLevel(count) {
@@ -243,8 +207,5 @@ function getStudentAvailabilityLevel(count) {
 }
 
 function calendarMinutes(slots) {
-  const times = new Set();
-  for (let minutes = minutesFromTime(coreDayStart); minutes < minutesFromTime(coreDayEnd); minutes += calendarStep) times.add(minutes);
-  if (isStudentService()) for (const slot of slots) times.add(minutesFromTime(slot.start));
-  return [...times].sort((a, b) => a - b);
+  return studentTimeline(slots, { start: minutesFromTime(coreDayStart), end: minutesFromTime(coreDayEnd), step: 15 }).ticks;
 }

@@ -1,16 +1,8 @@
+import { createAccountIdentity } from "./account-control.js";
 import { productClient } from "./runtime.js";
 import { afterAuthPath, bookingContext, loginEntryPath, roleLabel, roleMismatchNotice } from "./navigation.js";
 const mounted = new WeakMap();
 
-// Shared account presentation, with safe text; navigation remains an explicit action.
-export function createAccountIdentity(documentRoot, user) {
-  const fragment = documentRoot.createDocumentFragment();
-  for (const [key, value] of [["name", user.name || ""], ["email", user.email || ""], ["role", roleLabel(user.role)]]) {
-    const line = documentRoot.createElement("p"); line.dataset.authIdentityField = key;
-    line.textContent = value; line.style.margin = "0"; fragment.append(line);
-  }
-  return fragment;
-}
 export function initializeAuthPage({ role, documentRoot = document, locationRoot = location, client = productClient, navigate = path => locationRoot.assign(path) }) {
   const form = documentRoot.querySelector("[data-auth-form]");
   const existing = mounted.get(form); if (existing) return existing;

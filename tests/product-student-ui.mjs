@@ -48,7 +48,7 @@ const change = (selector, value) => { const el = $(selector); if (el.type === 'c
 const submit = (selector) => $(selector).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
 const settled = async () => { for (let i = 0; i < 35; i++) { await new Promise(resolve => setTimeout(resolve, 2)); if (!api.studentCommands.read().busy) { await Promise.resolve(); return; } } throw Error('Operation did not settle'); };
 change('#studentDateFilter', date); $('[data-action="apply-student-date"]').click(); await settled();
-assert([...doc.querySelectorAll('.calendar-time')].some(el => el.textContent === '09:05'), 'Original minute offer must remain visible.');
+assert(doc.querySelector('[data-action="choose-time"][data-start="09:05"]')?.dataset.ids, 'Original minute offer must remain independently selectable on the uniform time axis.');
 assert([...doc.querySelectorAll('.calendar-time')].some(el => el.textContent === '09:15'), '15-minute offer must remain visible.');
 assert(!doc.querySelector('#external-name'), 'External names must never become HTML nodes.');
 $('[data-view-mode="day"]').click();
@@ -129,6 +129,7 @@ $('[data-student-service="undo"]').click(); await settled(); assert.equal(store.
 $('[data-action="new-student-request"]').click();
 change('#studentRequestDate', '2035-01-12'); change('#studentRequestStart', '14:00'); change('#studentRequestEnd', '14:30'); change('#studentRequestPrice', '80'); submit('#studentRequestForm'); await settled();
 let ongoing = store.readWorkspace().data.bookingRequests.at(-1);
+assert.equal($('[data-student-request-detail]').dataset.studentRequestDetail, ongoing.id, 'A newly created request opens its conversation.');
 let messageForm = $(`form[data-student-request-message="${ongoing.id}"]`);
 messageForm.elements.message.value = 'Unsent message survives refresh';
 await api.studentCommands.refresh();
@@ -151,12 +152,12 @@ change('#studentRequestDate', '2035-01-13'); change('#studentRequestStart', '14:
 assert.equal(doc.querySelectorAll('[data-batch-coach]').length, 2);
 failOnCoach = 'coach2'; submit('#studentRequestForm'); await settled();
 const firstCount = store.readWorkspace().data.bookingRequests.filter(request => request.proposal.date === '2035-01-13').length;
-assert.equal(firstCount, 1); assert($('#studentBatchResults').textContent.includes('未确认'));
+assert.equal(firstCount, 1); assert($('#studentBatchResults').textContent.includes('未完成提交'));
 await api.studentCommands.refresh(); submit('#studentRequestForm'); await settled();
 assert.equal(store.readWorkspace().data.bookingRequests.filter(request => request.proposal.date === '2035-01-13').length, 2);
 // Expiry is projected by the real server state machine; no fake expire endpoint.
 transportNow = new Date('2035-01-05T15:00:00Z'); await api.studentCommands.refresh();
-assert($('#studentRequests').textContent.includes('expired'));
+assert($('#studentRequests').textContent.includes('已到期'));
 assert.equal(doc.querySelectorAll('[data-action="student-request-accept"]').length, 0);
 assert.equal(w.localStorage.getItem('ice-skating-coach-booking-slots-v12'), 'legacy-data-must-survive');
 assert(!JSON.stringify(service.bootstrap(store.findUserById('c1'), now)).includes('Private health'));

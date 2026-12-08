@@ -5,6 +5,6 @@ export const ready = startServicePage({ role: "coach", load: async () => {
   const { readProfileState, readAvailabilityChanges } = await import("./core/state.js");
   return { destroy: () => app.destroy(), beforeLogout() {
     if (!readProfileState().dirty && !readAvailabilityChanges().dirty) return true;
-    return window.confirm("你有尚未保存的更改，确定要放弃这些更改并切换账号吗？");
+    return window.confirm("你有尚未保存的更改，确定要放弃这些更改并退出当前账号吗？");
   } };
 } });

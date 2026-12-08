@@ -146,7 +146,6 @@ function bindCoachEvents(scope) {
   scope.listen(elements.closeBlockDialog, "click", closeBlockTimeDialog);
   scope.listen(elements.cancelBlockDialog, "click", closeBlockTimeDialog);
   scope.listen(elements.calendarRinkOptions, "click", selectCalendarRink);
-  scope.listen(elements.calendarUnavailableTool, "click", selectCalendarRink);
   scope.listen(elements.blockDialogStart, "change", () => syncEndTimeOptions(elements.blockDialogStart, elements.blockDialogEnd));
   [elements.blockDialogDate, elements.blockDialogStart, elements.blockDialogEnd].forEach((field) => {
     scope.listen(field, "input", clearBlockTimeDialogErrors);
@@ -187,7 +186,7 @@ function refreshCoachRequestState() {
 function handleCoachUndoKeydown(event) {
   if (document.documentElement.dataset.activeCoachPanel === "profilePanel") handleProfileUndoKeydown(event);
   else if (document.documentElement.dataset.activeCoachPanel === "bookingsPanel") handleCoachBookingUndoKeydown(event);
-  else handleAvailabilityUndoKeydown(event);
+  else handleAvailabilityUndoKeydown(event, cancelOpenCalendarInteraction);
 }
 
 // Mounted views receive confirmed owner facts, never retired operation callbacks.

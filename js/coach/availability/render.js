@@ -18,7 +18,6 @@ import {
   fullDayEnd,
   fullDayStart,
   rinks,
-  unavailableSelection,
 } from "../../core/config.js";
 import { findSlotAt, slotOverlapsBlockedException } from "../../core/scheduling-rules.js";
 import {
@@ -94,7 +93,7 @@ export function syncEndTimeOptions(startSelect, endSelect, preferredEnd = endSel
 
 export function syncLocationOptions() {
   const calendarLocation = elements.calendarLocationType.value;
-  elements.calendarLocationType.innerHTML = `<option value="">选择时间范围</option>${rinkOptionsForCoach(currentCoachId)}<option value="${unavailableSelection}">不可预约</option>`;
+  elements.calendarLocationType.innerHTML = `<option value="">选择时间范围</option>${rinkOptionsForCoach(currentCoachId)}`;
   elements.calendarLocationType.value = calendarLocation;
   renderCalendarRinkOptions();
   renderScheduleLegend();
@@ -106,6 +105,7 @@ export function renderCalendarRinkOptions() {
   const servedRinks = profile.servedRinks && profile.servedRinks.length ? profile.servedRinks : [profile.homeRink || rinks[0]];
   const authorizedRinks = coachAuthorizedRinks(servedRinks);
   const options = [
+    ["", "选择"],
     ...(authorizedRinks.length ? [["Any served rink", formatLocationLabel("Any served rink")]] : []),
     ...authorizedRinks.map((rink) => [rink, formatLocationLabel(rink)]),
     ["Zoom", "Zoom"],
@@ -116,17 +116,17 @@ export function renderCalendarRinkOptions() {
       const isActive = elements.calendarLocationType.value === value;
       return `
         <button class="rink-option coach-availability-paint-option ${isActive ? "active" : ""}" type="button" data-rink="${escapeHtml(value)}" aria-pressed="${isActive}" style="--rink-option-color:${getRinkColor(value)}">
-          <i class="legend-dot" aria-hidden="true"></i>
+          ${value ? '<i class="legend-dot" aria-hidden="true"></i>' : '<span aria-hidden="true">↖</span>'}
+          <span class="coach-calendar-tool-check" aria-hidden="true">✓</span>
           <span>${escapeHtml(label)}</span>
         </button>
       `;
     })
     .join("");
-  const unavailable = elements.calendarLocationType.value === unavailableSelection;
-  elements.calendarUnavailableTool.classList.toggle("active", unavailable);
-  elements.calendarUnavailableTool.setAttribute("aria-pressed", String(unavailable));
   const location = elements.calendarLocationType.value;
-  elements.calendarPaintHint.textContent = unavailable ? "点击或拖选目标范围，设为不可预约；已有预约不变。" : location ? `点击或拖选目标范围，设为 ${formatLocationLabel(location)} 开放；已有预约不变。` : "";
+  elements.calendarPaintHint.textContent = location
+    ? `当前绘制：${formatLocationLabel(location)}`
+    : '当前工具：选择';
 }
 
 function getScheduleLegendItems() {

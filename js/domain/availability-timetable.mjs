@@ -1,3 +1,4 @@
+import { applyAvailabilityClosures, availabilityClosuresOn } from './availability-closures.mjs';
 import { dayOf, dayOf as weekdayOf } from "./calendar-primitives.mjs";
 import { isScheduledBooking } from "./booking-status.mjs";
 import { subtractAvailability, availabilityRangesOverlap } from './availability-ranges.mjs';
@@ -69,7 +70,7 @@ export function underlyingAvailabilitySupply(slots, planning, blocked, coachId, 
   for (const block of blocked.filter((item) => item.coachId === coachId)) subtract(block);
   const supply = [];
   for (let node = first; node; node = node.next) if (node.range.start < node.range.end) supply.push(node.range);
-  return supply;
+  return applyAvailabilityClosures(supply, planning);
 }
 export function underlyingAvailabilityTimetable(slots, planning, blocked, coachId, start, end) {
   return availabilityTimetable(underlyingAvailabilitySupply(slots, planning, blocked, coachId, start, end), coachId, start, end).map((range) => ({ ...range, slotIds: range.slotIds.filter(Boolean) }));
@@ -108,7 +109,7 @@ export function dateForWeekday(start, weekday) {
 // Require a majority of at least two independent occurrences; a special day is not a rule.
 export function weeklyAvailabilityTimetable(slots, planning, coachId, start) {
   const template = planning.templates.filter((item) => item.coachId === coachId && item.workWeek && item.effectiveFrom <= start && (!item.effectiveUntil || item.effectiveUntil >= start)).sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
-  if (template) return template.workWeek.map((range) => ({ ...range }));
+  if (template) return closeWeek(template.workWeek, planning, coachId, start);
   // Optimized occurrences retain their original supply solely for inference of
   // legacy weekly calendars. Templates and future weekly rules remain untouched.
   const bases = planning.dateOverrides.filter((item) => item.coachId === coachId && item.kind === "optimization-basis");
@@ -132,7 +133,19 @@ export function weeklyAvailabilityTimetable(slots, planning, coachId, start) {
     }
     result.push(...availabilityTimetable(recurring, coachId, start, start).map(({ start, end, location }) => ({ weekday, start, end, location })));
   }
-  return result;
+  return closeWeek(result, planning, coachId, start);
+}
+
+function closeWeek(week, planning, coachId, start) {
+  // A single-date closure/reopening never becomes the source of a weekly rule.
+  const rows = planning.dateOverrides.filter(row => row.kind !== 'availability-closure' || row.recurrence === 'weekly-from')
+    .filter(row => !(row.source === 'manual' && row.reopensClosureIds));
+  if (!rows.some(row => row.kind === 'availability-closure' && row.coachId === coachId)) return week.map(range => ({ ...range }));
+  const recurring = { ...planning, dateOverrides: rows };
+  return week.flatMap(range => {
+    const date = dateForWeekday(start, range.weekday);
+    return subtractAvailability({ ...range, date }, availabilityClosuresOn(recurring, coachId, date)).map(part => ({ ...range, start: part.start, end: part.end }));
+  });
 }
 
 export function patchWeeklyAvailability(week, weekday, start, end, location = null, note = "") {

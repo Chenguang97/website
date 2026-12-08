@@ -1,19 +1,226 @@
-.student-service-toolbar { margin: 12px 0; padding: 12px; background: var(--panel, #fffdf6); border: 1px solid var(--border, #dce6d8); border-radius: 12px; }
-.student-service-toolbar[hidden], #studentServiceRecords[hidden], #studentBatchChoices[hidden] { display: none; }
-.student-service-toolbar p { margin: 4px 0 10px; }
-#studentServiceRecords article { padding: 14px 0; border-bottom: 1px solid var(--border, #dce6d8); }
-#studentServiceRecords form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-#studentServiceRecords textarea { flex: 1 1 220px; }
-#studentServiceRecords .student-request-events { max-height: 16rem; overflow: auto; }
-#studentServiceRecords .student-request-events p { white-space: pre-wrap; overflow-wrap: anywhere; }
-body[data-page="student"] dialog { max-width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
-body[data-page="student"] dialog form > label { display: grid; gap: 6px; margin: 12px 0; }
-body[data-page="student"] dialog input, body[data-page="student"] dialog select, body[data-page="student"] dialog textarea { min-width: 0; max-width: 100%; }
+/* Student-specific layout uses the same tokens and controls as the coach workspace. */
+html:has(body[data-page="student"]) { overflow-y: scroll; scrollbar-gutter: stable; }
+body[data-page="student"] .student-tab-panel[hidden],
+body[data-page="student"] [hidden] { display: none !important; }
 body[data-page="student"] [aria-busy="true"] { cursor: progress; }
-#studentAccountMessage { white-space: pre-wrap; }
-
-body[data-page="student"] .student-tab-panel[hidden] { display: none !important; }
-
+body[data-page="student"] .section-header { margin-bottom: 20px; }
+body[data-page="student"] .section-header h2 { font-size: clamp(26px, 3vw, 36px); }
+body[data-page="student"] #studentAccessMessage:empty { display: none; }
+.student-workspace-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; }
+body[data-page="student"] .student-page-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: fit-content; max-width: 100%; gap: 4px; padding: 6px; margin: 0; border: 0; border-radius: var(--radius-pill); }
+body[data-page="student"] .student-page-tabs.has-liquid-switch > .student-tab-liquid { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+body[data-page="student"] .student-page-tabs.has-liquid-switch > .student-page-tab { background: transparent; box-shadow: none; }
+body[data-page="student"] .student-page-tabs.has-liquid-switch > .student-page-tab.active { color: #fffdf5; }
+body[data-page="student"] .student-page-tab { position: relative; white-space: nowrap; padding: 12px 20px; font-size: 15px; }
+body[data-page="student"] .student-page-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.student-service-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 8px; margin-left: auto; max-width: 100%; }
+.student-service-toolbar p { margin: 0; font-size: 13px; color: var(--brand); max-width: 44rem; overflow-wrap: anywhere; }
+.student-service-toolbar p:empty { display: none; }
+.student-service-toolbar button { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.student-schedule-panel, body[data-page="student"] .student-simple-panel { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow); }
+body[data-page="student"] .student-simple-panel { display: grid; gap: 24px; }
+body[data-page="student"] .student-simple-panel h3 { margin: 0; font-size: 20px; }
+body[data-page="student"] .student-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 160px; align-items: start; padding: 0 0 20px; margin: 0; gap: 12px 20px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+body[data-page="student"] .student-controls > .student-filter-group { grid-column: auto; margin: 0; padding: 0; }
+body[data-page="student"] .student-controls > label { display: grid; gap: 8px; }
+body[data-page="student"] .student-filter-group legend { margin-bottom: 8px; }
+body[data-page="student"] .student-filter-compact { display: block; }
+body[data-page="student"] .student-filter-compact input { width: 100%; padding-right: 32px; }
+body[data-page="student"] .student-filter-group.is-filter-open { z-index: 50; }
+body[data-page="student"] .student-filter-panel { z-index: 51; max-height: min(360px, 55vh); overflow-y: auto; padding: 12px; top: 100%; }
+body[data-page="student"] .student-filter-panel .student-filter-toggle { width: 100%; margin-top: 12px; }
+body[data-page="student"] .student-controls:has(.student-filter-panel:not(.is-hidden))::before { display: none; }
+body[data-page="student"] .student-filter-chips { margin-top: 8px; }
+body[data-page="student"] .student-filter-chips:has(.is-all) { display: none; }
+body[data-page="student"] .student-filter-summary { display: none; }
+body[data-page="student"] .student-calendar-workspace { margin: 0; min-width: 0; }
+body[data-page="student"] .student-calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; padding: 20px 0 16px; border: 0; background: transparent; }
+.student-date-navigation { display: flex; align-items: end; gap: 8px; min-width: 0; }
+.student-date-navigation > label { display: grid; position: relative; gap: 6px; width: 185px; font-size: 0; }
+.student-date-navigation input { font-size: 15px; }
+body[data-page="student"] .student-date-navigation > button { padding: 8px 12px; min-width: 42px; }
+.student-date-navigation > button[data-action="student-week"] { font-size: 24px; line-height: 1; }
+.student-date-navigation .student-pending-date-message { position: absolute; top: 100%; z-index: 3; margin-top: 6px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+.student-date-navigation .student-date-actions { position: absolute; top: 100%; right: 0; z-index: 4; margin-top: 58px; font-size: 13px; }
+body[data-page="student"] .student-view-mode-control { margin-left: auto; }
+body[data-page="student"] .student-view-mode-buttons { border: 0; border-radius: var(--radius-pill); }
+body[data-page="student"] .student-view-date-range { flex: 1 0 100%; margin: 0; font-size: 14px; font-weight: 600; color: var(--brand); }
+body[data-page="student"] .student-calendar-card, body[data-page="student"] .student-day-availability-card { border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; background: transparent; }
+body[data-page="student"] .student-calendar-scroll { overflow: auto; max-height: 68vh; border: 1px solid var(--line); border-radius: var(--radius-control); }
+body[data-page="student"] .student-booking-calendar { min-width: 980px; }
+body[data-page="student"] :is(.student-booking-calendar, .student-day-calendar) { grid-auto-rows: 50px; grid-template-rows: 60px; max-height: none; overflow: visible; border: 0; border-radius: 0; touch-action: auto; user-select: auto; }
+body[data-page="student"] :is(.student-booking-calendar, .student-day-calendar) > :is(.calendar-cell, .calendar-time) { box-sizing: border-box; min-height: 0; height: 50px; overflow: hidden; }
+body[data-page="student"] .student-calendar-cell.has-blocked { background: #f3f1eb; }
+body[data-page="student"] .student-available-start { display: grid; gap: 2px; text-align: left; padding: 3px 5px; min-width: 0; }
+body[data-page="student"] .student-available-start strong { font-size: 14px; line-height: 18px; white-space: nowrap; }
+body[data-page="student"] .student-available-start small { display: block; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body[data-page="student"] .student-time-option { min-height: 0; height: 100%; min-width: 0; overflow: hidden; width: 100%; border-radius: 5px; }
+body[data-page="student"] .student-time-option:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+body[data-page="student"] .student-time-option.availability-low { background: #e7ecdf; }
+body[data-page="student"] .student-time-option.availability-medium { background: #c3d0b5; }
+body[data-page="student"] .student-time-option.availability-high { background: #9bb18a; }
+body[data-page="student"] .student-booking-note { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+body[data-page="student"] .empty-state { margin: 12px 0; }
+/* History shares the calendar language while keeping exact event geometry. */
+body[data-page="student"] .student-history-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+body[data-page="student"] .student-history-controls > label { display: grid; gap: 8px; flex: 0 1 170px; }
+body[data-page="student"] .student-history-controls > .student-view-mode-buttons { margin-left: auto; }
+body[data-page="student"] .student-history-week, body[data-page="student"] .student-history-pagination { display: flex; align-items: center; gap: 8px; }
+body[data-page="student"] .student-history-pagination { justify-content: center; padding: 12px; }
+body[data-page="student"] .student-history-controls > p { flex: 1 0 100%; margin: 0; color: var(--muted); font-size: 13px; }
+body[data-page="student"] .student-history-week-calendar { min-width: 0; overflow-x: auto; margin: 0; }
+body[data-page="student"] .student-history-week-calendar h4 { margin: 8px 0 12px; color: var(--brand); font-size: 15px; }
+body[data-page="student"] .student-history-calendar { touch-action: auto; user-select: auto; display: grid; grid-template-columns: 60px repeat(7, minmax(150px, 1fr)); min-width: 1110px; border: 1px solid var(--line); border-radius: 12px; overflow: auto; }
+body[data-page="student"] .student-history-calendar > :is(.calendar-time, .calendar-cell, .calendar-day, .calendar-corner) { min-height: 0; border-color: var(--line); }
+body[data-page="student"] .student-history-cell { padding: 0; background: var(--surface); }
+body[data-page="student"] .student-history-event { display: flex; align-items: center; gap: 3px; position: relative; z-index: 2; box-sizing: border-box; align-self: stretch; justify-self: start; min-height: 0; min-width: 0; height: 100%; padding: 2px 6px; overflow: hidden; border: 1px solid var(--brand-border); border-left: 3px solid var(--brand); border-radius: 5px; background: var(--brand-soft); color: var(--text); text-align: left; font-size: 12px; line-height: 16px; cursor: pointer; }
+body[data-page="student"] .student-history-event-copy { min-width: 0; flex: 1; display: grid; }
+body[data-page="student"] .student-history-event-copy > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body[data-page="student"] .student-history-event-copy strong { font-size: 13px; }
+body[data-page="student"] .student-history-event-copy small { font-size: 11px; color: var(--muted); }
+body[data-page="student"] .student-history-event.is-short .student-history-event-copy { display: flex; gap: 6px; }
+body[data-page="student"] .student-history-event.is-short small { display: none; }
+body[data-page="student"] .student-history-event.is-completed { background: var(--surface-strong); border-left-color: var(--muted); }
+body[data-page="student"] .student-history-event:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; z-index: 3; }
+body[data-page="student"] .student-history-calendar > :is(.calendar-corner, .calendar-day) { z-index: 5; }
+body[data-page="student"] .student-history-calendar > .calendar-time { z-index: 4; }
+body[data-page="student"] .student-history-event-more { flex: none; font-size: 16px; }
+body[data-page="student"] .student-mini-booking { padding: 18px; border-radius: var(--radius-panel); background: var(--surface-white); }
+body[data-page="student"] .student-mini-booking > div:first-child { display: grid; gap: 5px; }
+body[data-page="student"] .student-mini-booking span { font-size: 13px; font-weight: 400; }
+body[data-page="student"] .student-booking-section-heading h4 { color: var(--text); font-size: 15px; }
+body[data-page="student"] .student-mini-booking-actions { flex-wrap: wrap; }
+/* Account fields stay in one form; the persistent save rail belongs only to this panel. */
+body[data-page="student"] .student-account-form { gap: 24px; }
+body[data-page="student"] .student-account-section { display: grid; padding: 0 0 24px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; gap: 16px; }
+body[data-page="student"] .student-account-section h4 { font-size: 17px; }
+body[data-page="student"] .student-account-section > summary { font-size: 17px; font-weight: 600; color: var(--text); cursor: pointer; }
+body[data-page="student"] .student-account-section[open] > summary { margin-bottom: 16px; }
+body[data-page="student"] .student-account-grid { gap: 18px 24px; }
+body[data-page="student"] .student-account-section p { font-size: 13px; color: var(--muted); margin: 0; }
+body[data-page="student"] .student-account-checks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+body[data-page="student"] .student-account-checks label { font-weight: 400; }
+body[data-page="student"] .student-account-security { border: 0; padding: 0; }
+body[data-page="student"] #studentSafetyPrivacy { font-size: 12px; font-weight: 400; color: var(--muted); }
+.student-account-save { position: sticky; bottom: 12px; z-index: 10; display: flex; justify-content: end; align-items: center; gap: 12px; order: 1; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); }
+#studentAccountMessage { margin: 0; color: var(--brand); font-size: 13px; white-space: pre-wrap; }
+#studentAccountMessage:empty::before { content: '已保存'; }
+/* Dialog chrome is stable regardless of title length or command feedback. */
+body[data-page="student"] dialog { width: min(560px, calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); overflow: auto; }
+body[data-page="student"] dialog .dialog-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 16px; }
+body[data-page="student"] dialog .dialog-heading .icon-button { width: 40px; height: 40px; padding: 0; min-width: 40px; }
+body[data-page="student"] dialog .dialog-heading h3 { margin: 0; font-size: 22px; line-height: 1.45; }
+body[data-page="student"] dialog form { gap: 18px; }
+body[data-page="student"] dialog form > label { display: grid; gap: 8px; margin: 0; }
+body[data-page="student"] dialog form > label.checkbox-row { display: flex; align-items: center; gap: 10px; }
+body[data-page="student"] dialog input, body[data-page="student"] dialog select, body[data-page="student"] dialog textarea { min-width: 0; max-width: 100%; }
+body[data-page="student"] dialog form > button[type="submit"] { width: 100%; margin-top: 16px; }
+body[data-page="student"] dialog p { font-size: 13px; line-height: 1.6; color: var(--muted); }
+body[data-page="student"] [data-student-operation-feedback] { padding: 12px; background: var(--brand-soft); border-radius: var(--radius-control); }
+body[data-page="student"] [data-student-operation-feedback] button { margin: 8px 6px 0 0; }
+body[data-page="student"] .student-booking-summary { padding: 16px; margin: 0; color: var(--text); background: var(--brand-soft); border-radius: var(--radius-panel); font-size: 15px; line-height: 1.7; }
+body[data-page="student"] .student-request-targets { display: flex; flex-wrap: wrap; gap: 12px; }
+body[data-page="student"] .student-request-targets label { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface-white); }
+body[data-page="student"] .student-request-targets label:has(:checked) { border-color: var(--brand); background: var(--brand-soft); }
 .student-offer-sessions, .student-offer-session { display: block; }
 .student-offer-sessions { margin-top: 8px; white-space: normal; overflow-wrap: anywhere; }
-#studentBookingSessions[hidden] { display: none; }
+body[data-page="student"] .student-coach-option { padding: 16px; }
+/* Infrequent requests are separate from ordinary booking and remain fully actionable. */
+body[data-page="student"] .student-special-requests { padding-top: 20px; border-top: 1px solid var(--line); }
+body[data-page="student"] .student-special-requests summary { color: var(--brand); font-weight: 600; cursor: pointer; padding: 8px 0; }
+body[data-page="student"] .student-special-requests p { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 12px 0; }
+body[data-page="student"] .student-special-requests fieldset { display: grid; gap: 12px; padding: 12px 0; border: 0; }
+body[data-page="student"] .student-special-section { margin: 12px 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius-panel); }
+#studentWaitlists article { display: grid; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.student-discussion-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
+.student-discussion-heading h4 { margin: 0; font-size: 20px; }
+#studentRequestFeedback:empty { display: none; }
+#studentRequestFeedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px; border-radius: var(--radius-control); background: var(--brand-soft); font-size: 13px; }
+.student-request-workspace { display: grid; grid-template-columns: minmax(220px, 30%) minmax(0, 1fr); margin-top: 20px; }
+.student-request-master { display: grid; align-content: start; gap: 10px; min-width: 0; max-height: 650px; overflow-y: auto; padding: 0 20px 0 0; border-right: 1px solid var(--line); }
+.student-request-record { display: grid; gap: 6px; width: 100%; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); text-align: left; }
+.student-request-record:hover { border-color: #b9c7a5; background: #f7faef; }
+.student-request-record.is-selected { border-color: #cedbbd; background: #f1f6e9; box-shadow: inset 3px 0 0 var(--brand); }
+.student-request-record:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.student-request-record-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; }
+.student-request-record-heading strong { font-size: 15px; overflow-wrap: anywhere; }
+.student-request-record-heading span, .student-request-record > span:not(.student-request-record-heading) { font-size: 12px; color: var(--muted); }
+.student-request-detail { display: grid; align-content: start; gap: 16px; min-width: 0; padding-left: 24px; }
+.student-request-detail-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.student-request-detail-heading h4 { margin: 0; font-size: 18px; }
+.student-request-status { padding: 5px 10px; border-radius: var(--radius-pill); background: var(--brand-soft); color: var(--brand); font-size: 12px; }
+.student-request-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 14px; }
+.student-request-summary > div { display: grid; gap: 6px; padding: 10px; }
+.student-request-summary > div:nth-child(odd) { border-right: 1px solid var(--line); }
+.student-request-summary dt { color: var(--muted); font-size: 12px; }
+.student-request-summary dd { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.student-request-conversation { display: grid; gap: 12px; }
+.student-request-conversation h5 { margin: 0; font-size: 14px; }
+.student-request-events { display: grid; gap: 12px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+.student-request-message { display: grid; grid-template-columns: 34px minmax(0,1fr); align-items: start; gap: 9px; }
+.student-request-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-size: 12px; }
+.student-request-message > div { min-width: 0; padding: 10px 12px; border-radius: 12px; background: #f7f3eb; }
+.student-request-message.is-self > div { background: #eef3e6; }
+body[data-page="student"] .student-request-message p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 6px; }
+.student-request-message strong { color: var(--text); font-size: 13px; }
+.student-request-message time { color: var(--muted); font-size: 11px; }
+.student-request-message div > span { font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+body[data-page="student"] .student-request-system-event { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin: 0; font-size: 11px; overflow-wrap: anywhere; }
+.student-request-reply { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 10px; }
+.student-request-reply textarea { min-width: 0; min-height: 70px; resize: vertical; }
+body[data-page="student"] :is(.student-request-original, .student-request-meta) { margin: 0; }
+.student-request-unsent { white-space: pre-wrap; overflow-wrap: anywhere; }
+.student-request-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.student-request-actions > div { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.student-request-actions button { font-size: 13px; }
+.student-request-text-action { border: 0; padding: 8px 0; background: transparent; color: var(--brand); }
+.student-request-text-action.is-danger { color: var(--red); }
+.student-waitlist-section { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+@media (max-width: 1000px) {
+  .student-request-workspace { grid-template-columns: minmax(0,1fr); gap: 20px; }
+  .student-request-master { max-height: 240px; padding: 0 0 20px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .student-request-detail { padding-left: 0; }
+}
+@media (max-width: 700px) {
+  .student-request-summary { grid-template-columns: minmax(0,1fr); }
+  .student-request-summary > div:nth-child(odd) { border-right: 0; }
+  .student-request-reply { grid-template-columns: minmax(0,1fr); }
+  .student-request-reply button { justify-self: end; }
+}
+#studentBatchResults:empty { display: none; }
+body[data-page="student"] [data-batch-coach] { display: grid; gap: 14px; padding: 16px; margin: 8px 0; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface-white); }
+body[data-page="student"] [data-batch-coach] legend { padding: 0 6px; font-weight: 600; color: var(--brand); }
+body[data-page="student"] [data-batch-coach] label { display: grid; gap: 8px; }
+@media (min-width: 1200px) {
+  /* Equal side gutters keep every tab centered while leaving room for the save rail. */
+  body[data-page="student"] .student-app-shell { max-width: none; padding-inline: 128px; }
+  .student-account-save { position: fixed; right: 24px; bottom: 32px; width: 104px; display: grid; text-align: right; padding: 0; border: 0; background: transparent; }
+}
+@media (max-width: 1000px) {
+  body[data-page="student"] .student-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body[data-page="student"] .student-controls > label { max-width: 200px; }
+}
+@media (max-width: 700px) {
+  body[data-page="student"] .student-app-shell .workspace { padding: 16px; }
+  body[data-page="student"] .student-page-tabs { width: 100%; }
+  body[data-page="student"] .student-page-tab { padding: 12px 10px; font-size: 14px; }
+  .student-service-toolbar { justify-content: start; margin-left: 0; }
+  .student-schedule-panel, body[data-page="student"] .student-simple-panel { padding: 16px; }
+  body[data-page="student"] .student-controls { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  body[data-page="student"] .student-controls > label { max-width: none; }
+  body[data-page="student"] .student-controls .student-filter-panel { position: static; inset: auto; margin-top: 8px; box-shadow: none; }
+  body[data-page="student"] .student-calendar-toolbar { gap: 12px 8px; }
+  .student-date-navigation { display: grid; grid-template-columns: 36px minmax(0,1fr) auto 36px; width: 100%; gap: 4px; }
+  .student-date-navigation > label { width: auto; }
+  body[data-page="student"] .student-date-navigation > button { min-width: 0; padding: 8px; }
+  .student-date-navigation input { padding: 8px; font-size: 13px; }
+  body[data-page="student"] .student-view-mode-control { margin-left: 0; }
+  body[data-page="student"] .student-all-day { margin-left: auto; padding: 9px 12px; }
+  body[data-page="student"] .student-account-grid, body[data-page="student"] .student-account-checks { grid-template-columns: minmax(0,1fr); }
+  body[data-page="student"] .student-history-controls > label { flex: 1 1 120px; }
+  body[data-page="student"] .student-history-controls > .student-view-mode-buttons { margin-left: 0; }
+  body[data-page="student"] .student-mini-booking { align-items: start; flex-direction: column; }
+  body[data-page="student"] .student-mini-booking-actions { gap: 6px; }
+  body[data-page="student"] dialog form { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { body[data-page="student"] .student-page-tab { transition: none; } }

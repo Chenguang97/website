@@ -1,3 +1,4 @@
+import { applyAvailabilityClosures } from './availability-closures.mjs';
 // Pure v2/legacy schedule wire codec. No config, demo, storage or DOM dependencies.
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const compactSlotFields = [
@@ -22,7 +23,7 @@ function serializeSlots(slots, extra = {}) {
   return JSON.stringify({
     ...extra,
     version: 2,
-    slots: slots.map((slot) => {
+    slots: applyAvailabilityClosures(slots, extra.scheduling).map((slot) => {
       const row = compactSlotFields.map((field) => slot[field] ?? null);
       const extra = Object.fromEntries(Object.entries(slot).filter(([field]) => !compactSlotFieldSet.has(field)));
       if (Object.keys(extra).length) row.push(extra);
@@ -58,7 +59,7 @@ function decodeSchedule(stored) {
     return {
       envelope,
       readable: Boolean(slots),
-      slots: slots ? slots.map((slot) => ({ ...slot,
+      slots: slots ? applyAvailabilityClosures(slots, envelope?.scheduling).map((slot) => ({ ...slot,
         status: String(slot.status || "").toLocaleLowerCase() === "confirmed" ? "Booked" : slot.status,
         availabilityLocation: slot.availabilityLocation || slot.location,
       })) : null,

@@ -45,9 +45,10 @@ for(const signed of ['s1','c1','a1']){
  try {
   const bio=p.d.getElementById('coachBio');bio.value='Keep unsaved';bio.dispatchEvent(new p.w.Event('input',{bubbles:true}));bio.focus();bio.setSelectionRange(2,5);
   const old=p.api.owner.readProfileState('coach1'),snapshot=JSON.stringify(old),button=p.d.querySelector('[data-auth-logout]');assert.equal(button.textContent,'退出登录');
-  button.click();await tick();assert.equal(p.confirmations(),1);assert.equal(p.requests.filter(r=>r.url.endsWith('/logout')).length,0);assert.equal(JSON.stringify(p.api.owner.readProfileState('coach1')),snapshot);
-  p.confirm(true);button.click();await tick();assert.equal(p.requests.filter(r=>r.url.endsWith('/logout')).length,1);assert.equal(JSON.stringify(p.api.owner.readProfileState('coach1')),snapshot);assert.equal(p.api.client.readSession().user.id,'c1');assert.equal(p.d.activeElement,bio);assert.equal(bio.selectionEnd,5);
-  p.allowLogout();button.click();await tick();assert.equal(p.cookie(),null);assert.equal(p.api.client.readBootstrap(),null);assert.equal(p.d.getElementById('coachBio'),null,'successful logout destroys/hides old private DOM before fresh navigation');
+  const activateLogout=()=>{if(p.d.querySelector('[data-account-panel]').hidden)p.d.querySelector('[data-account-trigger]').click();button.click();};
+  activateLogout();await tick();assert.equal(p.confirmations(),1);assert.equal(p.requests.filter(r=>r.url.endsWith('/logout')).length,0);assert.equal(JSON.stringify(p.api.owner.readProfileState('coach1')),snapshot);
+  p.confirm(true);activateLogout();await tick();assert.equal(p.requests.filter(r=>r.url.endsWith('/logout')).length,1);assert.equal(JSON.stringify(p.api.owner.readProfileState('coach1')),snapshot);assert.equal(p.api.client.readSession().user.id,'c1');assert.equal(p.d.activeElement,bio);assert.equal(bio.selectionEnd,5);
+  p.allowLogout();activateLogout();await tick();assert.equal(p.cookie(),null);assert.equal(p.api.client.readBootstrap(),null);assert.equal(p.d.getElementById('coachBio'),null,'successful logout destroys/hides old private DOM before fresh navigation');
   const event=new p.w.Event('beforeunload',{cancelable:true});p.w.dispatchEvent(event);assert.equal(event.defaultPrevented,false,'app teardown removed old dirty beforeunload after already-confirmed logout');
   assert.deepEqual(p.errors,[]);
  }finally{p.api.client.destroy();p.dom.window.close();}

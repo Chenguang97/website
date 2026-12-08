@@ -530,3 +530,24 @@ html[data-input-modality="keyboard"] .liquid-switch > .method-button:focus { box
 .time-picker-error:empty { display: none; }
 
 .time-control.is-enhanced:has(input[aria-invalid="true"], input:user-invalid) { border-color: var(--red); }
+
+/* Shared signed-in account disclosure, scoped to its own navigation/component. */
+.role-page-nav.account-page-nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; padding: 0; background: transparent; border: 0; }
+.account-page-nav > .role-home-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted); text-decoration: none; }
+.account-control { position: relative; margin-inline-start: auto; min-width: 0; max-width: 100%; }
+.account-control .account-control-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 8px 14px; border: 1px solid var(--brand-border); border-radius: var(--radius-pill); background: var(--surface-white); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.account-control .account-control-trigger:hover, .account-control .account-control-trigger[aria-expanded="true"] { background: var(--brand-soft); border-color: var(--brand); }
+.account-control-name { min-width: 0; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-control-role { flex: none; color: var(--brand-hover); font-size: 12px; font-weight: 500; }
+.account-control-chevron { flex: none; width: 7px; height: 7px; margin: -3px 2px 0 4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.account-control-panel { position: fixed; z-index: 55; width: min(300px, calc(100vw - 16px)); max-height: min(420px, calc(100dvh - 16px)); overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow); }
+.account-control-panel[hidden], .account-control [hidden] { display: none !important; }
+.account-control-identity { display: grid; gap: 4px; padding: 4px 6px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.account-control-identity [data-auth-identity-field="name"] { font-weight: 600; }
+.account-control-identity [data-auth-identity-field="email"], .account-control-identity [data-auth-identity-field="role"] { color: var(--muted); font-size: 13px; }
+.account-control .account-control-action { display: block; width: 100%; min-height: 44px; padding: 10px; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.account-control .account-control-action:hover:not(:disabled) { background: var(--brand-soft); color: var(--brand-hover); }
+.account-control .account-control-action:disabled { opacity: .55; cursor: progress; }
+.account-control-feedback { margin: 8px 6px 4px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.account-control-feedback[data-tone="error"] { color: var(--red); }
+@media (prefers-reduced-motion: reduce) { .account-control .account-control-trigger { transition: none; } }

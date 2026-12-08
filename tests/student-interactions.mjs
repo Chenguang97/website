@@ -44,7 +44,8 @@ const submit = () => $("#bookingForm").dispatchEvent(new w.Event("submit", { bub
 const visibleIds = () => [...doc.querySelectorAll(".student-time-option")].flatMap((button) => button.dataset.ids.split(",")).sort();
 const chooseDate = (value) => { change($("#studentDateFilter"), value); $('[data-action="apply-student-date"]').click(); };
 chooseDate(date);
-assert.deepEqual(visibleIds(), ["alex-open", "any", "maya-open", "zoom"]);
+assert.deepEqual(visibleIds(), ["alex-open", "any", "maya-open", "minute-fit", "zoom"]);
+assert(doc.querySelector('[data-action="choose-time"][data-start="15:05"][data-ids="minute-fit"]'), "Uniform time rows must keep the actual 15:05 published start independently reachable.");
 const detachedSelection = api.getStudentFilterInputs("studentCoachFilter");
 detachedSelection.clear();
 assert.equal(api.getStudentFilterInputs("studentCoachFilter").size, 3, "Read snapshots must not mutate the selection owner.");

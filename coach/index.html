@@ -25,12 +25,15 @@
     <link rel="stylesheet" href="../css/design-system.css?v=coach-auto-schedule-revert-23" />
     <link rel="stylesheet" href="../css/coach-workspace.css?v=structure-1" />
   <link rel="stylesheet" href="../css/coach-service.css" />
+    <link rel="stylesheet" href="../css/coach-calendar-tools.css" />
   </head>
   <body data-page="coach">
     <main class="app-shell coach-app-shell">
       <section class="workspace">
         <div class="coach-workspace-container">
-          <a class="role-home-link coach-global-home" href="../index.html"><svg class="coach-operation-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/></svg><span>切换入口</span></a>
+          <nav class="role-page-nav page-back-nav" data-account-host aria-label="页面导航">
+          <a class="role-home-link" href="../index.html"><svg class="coach-operation-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/></svg><span>角色入口</span></a>
+          </nav>
           <section id="coachView" class="view active" aria-labelledby="coachHeading">
             <div class="section-header coach-action-bar">
               <div class="coach-header-identity coach-welcome-row">
@@ -296,8 +299,7 @@
                     <span class="rink-picker-label">设置开放状态</span>
                   </div>
                   <div class="coach-availability-paint-tools">
-                    <div id="calendarRinkOptions" class="rink-option-grid" role="group" aria-label="新增开放时段的授课地点"></div>
-                    <button id="calendarUnavailableTool" class="ghost-button coach-availability-paint-option coach-availability-unavailable" type="button" data-rink="Unavailable" aria-pressed="false"><svg class="coach-operation-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>不可预约</span></button>
+                    <div id="calendarRinkOptions" class="rink-option-grid" role="group" aria-label="日历工具：选择或绘制开放时段"></div>
                   </div>
                   <div class="coach-calendar-feedback-row">
                     <p id="calendarPaintHint" class="coach-filter-note" role="status" aria-live="polite"></p>
@@ -308,15 +310,8 @@
                   </select>
                 </div>
 
-                <div id="coachOpenActions" class="coach-open-actions" role="group" aria-label="日历开放时段操作">
-                  <button type="button" class="ghost-button" data-open-action="add">添加开放时段</button>
-                  <button type="button" class="ghost-button" data-open-action="select" aria-pressed="true">选择时段</button>
-                  <button type="button" class="ghost-button" data-open-action="edit" disabled>编辑</button>
-                  <button type="button" class="ghost-button" data-open-action="copy" disabled>复制</button>
-                  <button type="button" class="ghost-button" data-open-action="paste" disabled>粘贴</button>
-                  <button type="button" class="ghost-button" data-open-action="delete" disabled>删除</button>
-                  <p id="coachOpenSelectionStatus" class="coach-filter-note" role="status" aria-live="polite">单击时段或日期表头选择操作目标。</p>
-                </div>
+                <p id="coachOpenSelectionStatus" class="coach-filter-note" role="status" aria-live="polite">未选中</p>
+
                 <p class="coach-filter-note">细轮廓表示选区或未保存修改；调整开放时间不会更改已有预约。</p>
                 <div id="coachOpenContextMenu" class="coach-open-context-menu" role="menu" aria-label="开放时段操作" hidden></div>
                 <div id="coachSchedulerSuggestionRow" class="planner-suggestion-row" hidden><p id="coachSchedulerSuggestions" class="coach-filter-note" role="status"></p><button id="reviewCoachScheduleSuggestions" class="ghost-button" type="button">查看优化建议</button></div>
@@ -637,6 +632,24 @@
 
 
 
+    <dialog id="coachCalendarDeleteDialog" class="booking-dialog coach-calendar-delete-dialog" aria-labelledby="coachCalendarDeleteTitle" aria-describedby="coachCalendarDeleteSelection coachCalendarDeleteImpact">
+      <form id="coachCalendarDeleteForm">
+        <h3 id="coachCalendarDeleteTitle">删除开放时段</h3>
+        <p id="coachCalendarDeleteSelection"></p>
+        <fieldset>
+          <legend>删除范围</legend>
+          <label><input type="radio" name="calendarDeleteMode" value="once" checked />仅本次</label>
+          <label><input type="radio" name="calendarDeleteMode" value="weekly-from" />从所选日期起删除对应每周时段</label>
+        </fieldset>
+        <p id="coachCalendarDeleteImpact"></p>
+        <p>已有预约的时间、地点和价格保持不变。删除仅修改草稿，仍需保存后发布。</p>
+        <p id="coachCalendarDeleteMessage" class="form-message" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cancelCoachCalendarDelete" class="ghost-button" type="button">取消</button>
+          <button class="danger-button" type="submit">确认删除</button>
+        </div>
+      </form>
+    </dialog>
     <script type="module" src="../js/coach-entry.js?v=lunch-modes-42"></script>
   </body>
 </html>

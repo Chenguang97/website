@@ -1,3 +1,4 @@
+import { isAvailabilityClosure, validAvailabilityClosure, applyAvailabilityClosures, compileAvailabilityClosures } from '../../js/domain/availability-closures.mjs';
 import { minuteOf, validRange } from "../../js/domain/calendar-primitives.mjs";
 import { isValidCancellationLeadMinutes } from "../../js/domain/booking-policy.mjs";
 import { profileFields } from "./profile-values.mjs";
@@ -101,8 +102,12 @@ function publishAvailability(ctx, payload) {
   const nowWall = ctx.time.wall(ctx.now), cutoff = ctx.time.currentMinute(ctx.now);
   const future = (row) => row.date > nowWall.date || row.date === nowWall.date && (!row.start || Number(row.start.slice(0, 2)) * 60 + Number(row.start.slice(3)) >= cutoff);
   const original = ctx.data.slots;
+  const closureCompilation = compileAvailabilityClosures(original, Array.isArray(payload.planning?.dateOverrides) ? { ...ctx.data.scheduling, dateOverrides: payload.planning.dateOverrides.map(row => ({ ...row, coachId: row.coachId || coachId })) } : ctx.data.scheduling);
+  const closureParents = new Map(closureCompilation.metadataSources);
+  const closureFragments = new Map(closureCompilation.slots.map(row => [row.id, row]));
   const originalById = new Map(original.map(row => [row.id, row]));
   const factIds = new Set(original.filter((row) => row.booked || row.coachId !== coachId || !future(row)).map((row) => row.id));
+  for (const row of closureCompilation.slots) if (row.booked || row.coachId !== coachId || !future(row)) factIds.add(row.id);
   const ids = /* @__PURE__ */ new Set();
   const open = payload.openSlots.map((input) => {
     keys(input, ["id", "date", "start", "end", "location", "note", "planningSource", "metadataSourceId"]);
@@ -118,6 +123,16 @@ function publishAvailability(ctx, payload) {
     text(id, "时段ID", 180);
     if (ids.has(id) || factIds.has(id)) fail("id-conflict", "时段ID重复或与既有事实冲突。", 409);
     ids.add(id);
+    const expectedFragment = closureFragments.get(id);
+    const closureParent = closureParents.get(id);
+    const closureSource = originalById.get(closureParent);
+    // This is a server-derived split of its original record, not a client
+    // metadataSourceId claim. Future cuts may retain metadata on the untouched
+    // past portion of an already-started broad supply record.
+    const closureMetadata = closureSource && !closureSource.booked && closureSource.coachId === coachId
+      && String(closureSource.status || '').trim().toLowerCase() !== 'cancelled'
+      && expectedFragment.date === input.date && expectedFragment.start === input.start && expectedFragment.end === input.end && expectedFragment.location === input.location
+      ? supplyMetadata(closureSource) : {};
     const inherited = Object.hasOwn(input, "metadataSourceId")
       ? inheritedSupplyMetadata(input, originalById.get(input.metadataSourceId), coachId, future) : {};
     const previous = original.find((row) => row.id === id && !row.booked && row.coachId === coachId);
@@ -127,7 +142,7 @@ function publishAvailability(ctx, payload) {
     // an obsolete pointer after the parent is replaced by its new fragments.
     delete retained.metadataSourceId;
     delete fields.metadataSourceId;
-    return { ...copy(inherited), ...retained, ...fields, id, coachId, location, booked: false, availabilityLocation: location };
+    return { ...copy(closureMetadata), ...copy(inherited), ...retained, ...fields, id, coachId, location, booked: false, availabilityLocation: location };
   });
   const dates = new Set([...original.filter((row) => row.coachId === coachId && future(row)), ...open].map((row) => row.date));
   if (payload.planning) {
@@ -139,6 +154,8 @@ function publishAvailability(ctx, payload) {
       const candidates = rows.map((input) => {
         object(input,"排程项");
         if (input.coachId && input.coachId !== coachId) fail("forbidden", "不能发布其它教练的占用。", 403);
+        if (Object.hasOwn(input, "reopensClosureIds") && (key !== "dateOverrides" || input.kind !== "open" || !Array.isArray(input.reopensClosureIds) || input.reopensClosureIds.some(id => typeof id !== "string" || !id))) fail("invalid", "重新开放的关闭来源无效。", 422);
+        if (isAvailabilityClosure(input) && (key !== "dateOverrides" || !validAvailabilityClosure(input))) fail("invalid", "日历关闭例外无效。", 422);
         if (input.date) {
           if (!isCalendarDate(input.date)) fail("invalid-range", "占用日期无效。");
           if (input.kind === "lunch-policy") {
@@ -186,7 +203,9 @@ function publishAvailability(ctx, payload) {
     if (blockedIds.has(row.id)) fail("id-conflict", "不可预约ID重复。", 409);
     blockedIds.add(row.id);
   }
-  ctx.data.slots = [...original.filter((row) => row.booked || row.coachId !== coachId || !future(row)), ...clipOpenAroundBookings(open, original, ctx.idFactory)];
+  const retainedFacts = applyAvailabilityClosures(original.filter(row => row.booked || row.coachId !== coachId || !future(row)), ctx.data.scheduling);
+  ctx.data.slots = [...retainedFacts.filter(row => row.booked || !ids.has(row.id)), ...clipOpenAroundBookings(open, original, ctx.idFactory)];
+  ctx.data.slots = applyAvailabilityClosures(ctx.data.slots, ctx.data.scheduling);
   ctx.data.scheduling.configs[coachId] = config;
   validatePublishedCandidate(ctx.data, coachId, [...dates], config, ctx.now, ctx.time);
   ctx.data.scheduling.generatedConfigFingerprints[coachId] = schedulingConfigFingerprint(config);

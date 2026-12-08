@@ -12,7 +12,7 @@ import { currentCoachId } from "../../core/config.js";
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { getLastStorageRecoveryMessage } from "../../core/state.js";
 import { getPlanningScope } from "./planner-state.js";
-import { changeCoachOpenAvailability, prepareAvailabilityPublication, publishCoachAvailability } from "../../core/availability-operations.js";
+import { editCoachCalendarAvailability, changeCoachOpenAvailability, prepareAvailabilityPublication, publishCoachAvailability } from "../../core/availability-operations.js";
 import { renderDragCalendar, renderAvailabilityData, } from "./render.js";
 import { renderExceptionCalendarAvailability } from "../bookings/calendar-render.js";
 import { addDaysIso, nextWeekdayIso, startOfWeekIso, todayIso } from "../../core/utils-data.js";
@@ -41,6 +41,18 @@ function shiftCalendarWeek(direction) {
 function goToCurrentCalendarWeek() {
   setAvailabilityWeek(todayIso());
   renderWeeklyAvailabilityViews();
+}
+
+export function changeCalendarAvailability(command, options) {
+  if (!coachCanManage()) return { ok: false, reason: 'unauthorized', message: '申请待审核，目前仅可完善资料。' };
+  const result = editCoachCalendarAvailability(currentCoachId, command, options);
+  if (result.ok && result.changed) {
+    renderAvailabilityChanges();
+    renderAvailabilityStatus();
+    showFormMessage("");
+    clearCalendarFeedback();
+  }
+  return result;
 }
 
 export function changeOpenAvailability(removals, additions, editingScope, options = {}) {

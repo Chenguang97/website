@@ -3,20 +3,15 @@ import { coachElements as elements } from '../../dom/coach-elements.js';
 import { coreDayStart, coreDayEnd, fullDayStart, fullDayEnd, currentCoachId } from '../../core/config.js';
 import { getCoachUnderlyingAvailability } from '../../core/scheduling-rules.js';
 import { addDaysIso } from '../../core/utils-data.js';
-import { minuteOf } from "../../domain/calendar-primitives.mjs";
+import { minuteOf, timeOf } from "../../domain/calendar-primitives.mjs";
 import { formatLocationShortLabel } from '../../ui/display.js';
 import { getRinkColor } from '../calendar-colors.js';
 import { availabilityShowsFullDay } from './view-state.js';
 import { selectOpenRange } from '../../domain/open-availability-operations.mjs';
-import { getOpenSelection, setOpenSelection, getOpenClipboard, getOpenPasteTarget, setOpenPasteTarget } from './calendar-selection.js';
-import { getPlanningScope } from './planner-state.js';
+import { getOpenSelection, setOpenSelection, getOpenClipboard, getOpenPasteTarget, setOpenPasteTarget, openSelectionRanges } from './calendar-selection.js';
 export function visibleOpenRanges() {
   const week = elements.calendarWeekStart.value;
   return getCoachUnderlyingAvailability(currentCoachId, week, addDaysIso(week, 6));
-}
-export function operationScopeLabel() {
-  const scope = getPlanningScope();
-  return scope.mode === 'weekly' ? `每周重复 · ${scope.start} 至 ${scope.end}；保留单日特殊安排` : '指定日期 · 仅修改所选日期';
 }
 export function placeOpenBlock(node, range) {
   const start = minuteOf(availabilityShowsFullDay() ? fullDayStart : coreDayStart);
@@ -36,7 +31,7 @@ export function renderOpenAvailabilityBlocks() {
   const ranges = visibleOpenRanges();
   let selected = getOpenSelection();
   if (selected?.kind === 'range') {
-    selected = { ...selected, ranges: selectOpenRange(ranges, selected.date, minuteOf(selected.start), minuteOf(selected.end)).ranges };
+    selected = { ...selected, ranges: openSelectionRanges(selected).flatMap((range) => selectOpenRange(ranges, range.date, minuteOf(range.start), minuteOf(range.end)).ranges) };
     setOpenSelection(selected);
   }
   for (const [index, range] of ranges.entries()) {
@@ -50,7 +45,7 @@ export function renderOpenAvailabilityBlocks() {
     node.classList.toggle('is-open-selected', Boolean(active));
     node.setAttribute('aria-pressed', String(Boolean(active)));
     const label = `${range.date} ${range.start}–${range.end} · ${formatLocationShortLabel(range.location)}`;
-    node.setAttribute('aria-label', `${label}；单击选中后可用日历操作栏编辑`);
+    node.setAttribute('aria-label', `${label}；右键或 Shift+F10 查看编辑、复制与删除操作`);
     node.title = label;
     calendar.append(node);
   }
@@ -59,7 +54,7 @@ export function renderOpenAvailabilityBlocks() {
     const active = selected?.kind === 'day' && selected.date === header.dataset.date;
     header.classList.toggle('is-open-day-selected', Boolean(active));
     header.setAttribute('aria-pressed', String(Boolean(active)));
-    header.setAttribute('aria-label', `${header.dataset.date}；单击选中当天全部开放时段，可用日历操作栏复制或粘贴`);
+    header.setAttribute('aria-label', `${header.dataset.date}；单击选中当天全部开放时段，右键或 Shift+F10 复制、粘贴或删除`);
 
   });
   renderOpenSelection();
@@ -87,29 +82,29 @@ export function renderOpenSelection() {
     header.classList.toggle('is-open-day-selected', Boolean(active)); header.setAttribute('aria-pressed', String(Boolean(active)));
   });
   renderRangeSelection(selected);
+  elements.dragCalendar.querySelectorAll('.calendar-paste-target').forEach((node) => node.remove());
+  const target = getOpenPasteTarget();
+  if (target && !elements.calendarLocationType.value) {
+    const marker = document.createElement('div');
+    marker.className = 'calendar-paste-target';
+    const label = `粘贴目标 ${target.date} ${timeOf(target.minutes)}`;
+    marker.setAttribute('role', 'img');
+    marker.setAttribute('aria-label', label);
+    if (placeOpenBlock(marker, { date: target.date, start: timeOf(target.minutes), end: timeOf(Math.min(1440, target.minutes + target.duration)) })) elements.dragCalendar.append(marker);
+  }
 }
 
 function renderOpenActions(selected) {
   const clipboard = getOpenClipboard(), target = getOpenPasteTarget();
-  const painting = Boolean(elements.calendarLocationType.value);
-  const available = {
-    edit: !painting && selected?.kind === 'range' && selected.ranges.length === 1,
-    copy: !painting && selected?.ranges.length > 0,
-    paste: !painting && clipboard && target && (clipboard.kind === 'day') === (target.kind === 'day'),
-    delete: !painting && selected?.ranges.length > 0,
-  };
-  for (const button of elements.coachOpenActions.querySelectorAll('[data-open-action]')) {
-    const action = button.dataset.openAction;
-    if (action in available) button.disabled = !available[action];
-    if (action === 'select') button.setAttribute('aria-pressed', String(!painting));
-  }
-  const label = selected ? `${selected.date} ${selected.kind === 'day' ? '全天' : `${selected.start}–${selected.end}`}` : '单击时段或日期表头选择操作目标';
-  const copied = clipboard ? `已复制${clipboard.kind === 'day' ? '全天安排' : `${clipboard.start}–${clipboard.end}`}；请选择${clipboard.kind === 'day' ? '目标日期表头' : '目标时间格'}后粘贴。` : '';
-  elements.coachOpenSelectionStatus.textContent = `${label}。${selected ? `${operationScopeLabel()}。` : ''}${copied}`;
+  const ranges = openSelectionRanges(selected);
+  const label = selected ? ranges.map((range) => `${range.date} ${range.start}–${range.end}`).join('；') : '未选中';
+  const copied = clipboard ? `已复制 ${clipboard.ranges.length} 段开放安排。` : '';
+  const destination = target ? `粘贴目标：${target.date} ${timeOf(target.minutes)}。` : '';
+  elements.coachOpenSelectionStatus.textContent = `${label}。${copied}${destination}`;
 }
 
 function selectionRegions(selected, ranges) {
-  if (selected?.kind === 'range') return [selected];
+  if (selected?.kind === 'range') return openSelectionRanges(selected);
   return selected?.kind === 'day' ? ranges.filter((range) => range.date === selected.date) : [];
 }
 function drawContours(regions, className, exclusions = []) {
@@ -152,20 +147,6 @@ function renderRangeSelection(selected) {
   const node = document.createElement('div'); node.className = 'calendar-open-selection';
   if (!placeOpenBlock(node, bounds)) return;
   node.setAttribute('aria-label', `选区 ${bounds.date} ${bounds.start}–${bounds.end}`);
-  if (!elements.calendarLocationType.value && selected.kind === 'range' && selected.ranges.length) {
-    const handle = document.createElement('button'); handle.type = 'button'; handle.className = 'calendar-open-move'; handle.dataset.openMove = '';
-    handle.setAttribute('aria-label', `移动选区 ${selected.start}–${selected.end}`);
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); icon.setAttribute('viewBox', '0 0 8 12'); icon.setAttribute('aria-hidden', 'true');
-    for (const x of [2, 6]) for (const y of [2, 6, 10]) { const dot = document.createElementNS(icon.namespaceURI, 'circle'); dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '1'); icon.append(dot); }
-    handle.append(icon); node.append(handle);
-  }
+
   calendar.append(node);
-}
-export function updateOpenSelectionHover(x, y) {
-  const node = elements.dragCalendar.querySelector('.calendar-open-selection');
-  if (!node) return;
-  const rect = node.getBoundingClientRect();
-  const inside = Number.isFinite(x) && Number.isFinite(y) && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-  if (inside && !node.classList.contains('is-hovered')) node.style.setProperty('--open-handle-top', `${Math.max(10, Math.min(rect.height - 10, y - rect.top))}px`);
-  node.classList.toggle('is-hovered', inside);
 }

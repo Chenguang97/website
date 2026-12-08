@@ -1,3 +1,4 @@
+import { availabilityClosuresOn, isAvailabilityClosure } from './availability-closures.mjs';
 import { createAvailabilityDraft, setAvailabilityOverlay, projectAvailabilityDraft, revealAvailabilityUnderOverlay } from './availability-draft.mjs';
 import { underlyingAvailabilitySupply, weeklyAvailabilityTimetable, weekdayOf } from './availability-timetable.mjs';
 import { subtractAvailability, availabilityRangesOverlap } from './availability-ranges.mjs';
@@ -22,10 +23,24 @@ export function captureAvailabilityModel(slots, planning, blocked) {
   }
   let model = createAvailabilityDraft(base);
   planning.dateOverrides.forEach((item, index) => {
-    if (!item.start || !item.end || !item.location) return;
+    if (isAvailabilityClosure(item) || !item.start || !item.end || !item.location) return;
     model = setAvailabilityOverlay(model, { id: `published:${item.id || index}`, cuts: item.location === 'Unavailable' ? [item] : [], ranges: item.location === 'Unavailable' || item.kind === 'rest' ? [] : [{ ...item, booked: false }], provenance: { kind: item.source || 'date-override', sourceIds: [item.id].filter(Boolean) } });
   });
-  return model;
+  return constrainAvailabilityModel(model, planning);
+}
+
+// Derived masks are rebuilt from persisted instructions; they are never a
+// second supply history and cannot be covered by a later optimizer overlay.
+export function constrainAvailabilityModel(model, planning) {
+  const overlays = model.overlays.filter(item => item.provenance?.kind !== 'calendar-closure');
+  if (!(planning.dateOverrides || []).some(isAvailabilityClosure)) return overlays.length === model.overlays.length ? model : { base: model.base, overlays };
+  const dates = new Map();
+  for (const row of [...model.base, ...overlays.flatMap(item => item.ranges)]) {
+    if (!dates.has(row.coachId)) dates.set(row.coachId, new Set());
+    dates.get(row.coachId).add(row.date);
+  }
+  const cuts = [...dates].flatMap(([coachId, values]) => [...values].flatMap(date => availabilityClosuresOn(planning, coachId, date)));
+  return { base: model.base, overlays: cuts.length ? [...overlays, { id: 'persistent-calendar-closures', cuts, ranges: [], provenance: { kind: 'calendar-closure' } }] : overlays };
 }
 
 export function availabilitySourceOverlays(model, removals) {

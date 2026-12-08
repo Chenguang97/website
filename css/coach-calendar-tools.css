@@ -1,0 +1,17 @@
+/* Calendar tools only: existing venue and calendar surfaces keep their owners. */
+body[data-page="coach"] .coach-calendar-tool-check { visibility: hidden; width: 0; overflow: hidden; }
+body[data-page="coach"] .coach-availability-paint-option[aria-pressed="true"] .coach-calendar-tool-check { visibility: visible; width: auto; }
+#coachOpenContextMenu { max-height: calc(100dvh - 16px); overflow-y: auto; }
+#coachOpenContextMenu[hidden] { display: none !important; }
+#coachOpenContextMenu button { flex-wrap: wrap; }
+#coachOpenContextMenu button small { flex: 1 0 100%; text-align: left; white-space: normal; font-size: 11px; font-weight: 400; }
+#coachOpenContextMenu button:disabled { cursor: not-allowed; }
+#dragCalendar .calendar-paste-target { position: relative; z-index: 5; min-width: 0; min-height: 0; border: 2px dashed var(--brand); pointer-events: none; }
+#dragCalendar .calendar-paste-target::after { content: "粘贴目标"; position: absolute; top: 0; right: 0; padding: 0 3px; color: var(--brand-hover); background: var(--surface); font-size: 10px; line-height: 16px; }
+#coachCalendarDeleteDialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+#coachCalendarDeleteDialog form { display: grid; gap: 16px; }
+#coachCalendarDeleteDialog h3, #coachCalendarDeleteDialog p { margin: 0; }
+#coachCalendarDeleteDialog fieldset { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-control); }
+#coachCalendarDeleteDialog label { display: flex; align-items: baseline; gap: 8px; }
+#coachCalendarDeleteDialog input[type="radio"] { width: auto; flex: 0 0 auto; }
+#coachCalendarDeleteMessage[hidden] { display: none !important; }

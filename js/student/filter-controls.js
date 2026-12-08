@@ -72,11 +72,6 @@ export function renderStudentFilterControls() {
       `<label><input type="checkbox" name="studentRinkFilter" value="Zoom" checked /> Zoom</label>`,
     ].join("");
   }
-  if (elements.multiCoachRequestTargets) {
-    elements.multiCoachRequestTargets.innerHTML = coaches
-      .map((coach) => `<option value="${escapeAttribute(coach.id)}">${escapeHtml(coach.name)}</option>`)
-      .join("");
-  }
   for (const name of Object.keys(choices)) renderFilterCheckboxes(name);
   renderFilterInputSummaries();
 }
@@ -94,6 +89,9 @@ function renderFilterInputSummaries() {
   updateStudentFilterSummary("studentCoachFilter", elements.studentCoachFilterSummary, "位教练");
   updateStudentFilterSummary("studentRinkFilter", elements.studentRinkFilterSummary, "个冰场");
   renderStudentFilterChips();
+  if (elements.studentCoachSearch) elements.studentCoachSearch.placeholder = getStudentFilterInputs('studentCoachFilter').size === choices.studentCoachFilter.length ? '全部教练' : `已选 ${getStudentFilterInputs('studentCoachFilter').size} 位教练`;
+  if (elements.studentRinkSearch) elements.studentRinkSearch.placeholder = getStudentFilterInputs('studentRinkFilter').size === choices.studentRinkFilter.length ? '全部冰场 / Zoom' : `已选 ${getStudentFilterInputs('studentRinkFilter').size} 个地点`;
+
 }
 
 function updateStudentFilterSummary(name, summaryElement, unit) {
@@ -144,7 +142,7 @@ export function closeStudentFilterPanel(event) {
   const panelType = event.currentTarget.dataset.studentFilterPanel;
   const panel = panelType === "coach" ? elements.studentCoachFilterPanel : elements.studentRinkFilterPanel;
   if (!panel) return;
-  panel.classList.add("is-hidden");
+  setPanelOpen(panel, false);
   if (panelType === "coach" && elements.studentCoachSearch) elements.studentCoachSearch.value = "";
   if (panelType === "rink" && elements.studentRinkSearch) elements.studentRinkSearch.value = "";
 }
@@ -155,10 +153,11 @@ export function openStudentFilterPanel(event) {
   const optionGroup = search === elements.studentCoachSearch ? elements.studentCoachFilterGroup : elements.studentRinkFilterGroup;
   if (!panel) return;
   if (panel.classList.contains("is-hidden")) {
-    search.value = "";
+    if (event.type !== "input") search.value = "";
     optionGroup?.querySelectorAll("label").forEach((label) => label.classList.remove("is-hidden"));
   }
-  panel.classList.remove("is-hidden");
+  for (const other of [elements.studentCoachFilterPanel, elements.studentRinkFilterPanel]) if (other !== panel) setPanelOpen(other, false);
+  setPanelOpen(panel, true);
 }
 
 export function handleStudentFilterSearch(event) {
@@ -174,12 +173,30 @@ export function handleStudentFilterSearch(event) {
   });
 }
 
+function setPanelOpen(panel, open) {
+  if (!panel) return;
+  panel.classList.toggle("is-hidden", !open);
+  panel.closest(".student-filter-group")?.classList.toggle("is-filter-open", open);
+  const input = panel === elements.studentCoachFilterPanel ? elements.studentCoachSearch : elements.studentRinkSearch;
+  input?.setAttribute("aria-expanded", String(open));
+  input?.setAttribute("aria-controls", panel.id);
+}
 export function handleStudentFilterOutsideClick(event) {
-  if (!elements.studentControls || elements.studentControls.contains(event.target)) return;
-  elements.studentCoachFilterPanel?.classList.add("is-hidden");
-  elements.studentRinkFilterPanel?.classList.add("is-hidden");
-  if (elements.studentCoachSearch) elements.studentCoachSearch.value = "";
-  if (elements.studentRinkSearch) elements.studentRinkSearch.value = "";
+  for (const panel of [elements.studentCoachFilterPanel, elements.studentRinkFilterPanel]) {
+    if (!panel?.closest(".student-filter-group")?.contains(event.target)) setPanelOpen(panel, false);
+  }
+}
+export function handleStudentFilterKeydown(event) {
+  if (event.key !== "Escape") return;
+  const group = event.target.closest(".student-filter-group"), panel = group?.querySelector(".student-filter-panel");
+  if (!panel || panel.classList.contains("is-hidden")) return;
+  event.preventDefault(); event.stopPropagation();
+  const input = group.querySelector("input[type=search]");
+  input?.focus(); setPanelOpen(panel, false);
+}
+export function handleStudentFilterFocusOut(event) {
+  const group = event.target.closest(".student-filter-group");
+  if (group && event.relatedTarget && !group.contains(event.relatedTarget)) setPanelOpen(group.querySelector(".student-filter-panel"), false);
 }
 
 function changeFilterCheckbox(name, value, checked) {

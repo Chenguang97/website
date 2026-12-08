@@ -55,7 +55,7 @@ export function createStudentCommands({ execute, retry, refresh, readSession, id
         // confirmed replay can. A definite rejection may be deliberately re-edited.
         const completing = last?.ok && last.committed === true;
         if (completing) { last = { ...last, applied: true }; complete(); }
-        else if (last?.committed !== 'unknown') { last = null; callback = null; message = '已同步，保留了输入；请检查后重新提交。'; }
+        else if (last?.committed !== 'unknown') { message = last ? '已同步，保留了输入；请检查后重新提交。' : '已刷新。'; last = null; callback = null; }
         else message = '已同步最新资料，原提交仍待确认，请使用原请求重试。';
         if (!completing) onProjection();
       }

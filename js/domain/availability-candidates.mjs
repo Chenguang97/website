@@ -7,7 +7,7 @@ import { isActiveBooking, slotSort } from "./scheduling.mjs";
 import { recordDateOverride, setWeeklyTemplate } from "./planning-draft.mjs";
 import { recordAvailabilityPlan } from "./availability-provenance.mjs";
 import { retainsRestWithoutLunch } from "./schedule-review.mjs";
-import { underlyingAvailabilityTimetable } from "./availability-timetable.mjs";
+import { underlyingAvailabilityTimetable, weekdayOf } from "./availability-timetable.mjs";
 import { schedulingConfigFingerprint } from "./scheduling-config.mjs";
 import { looseMinuteOf as minutesFromTime, timeOf as timeFromMinutes } from "./calendar-primitives.mjs";
 const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -40,6 +40,16 @@ function buildOpenAvailabilityCandidate({
   }
   const planning = { ...sourcePlanning };
   const record = (range, location) => {
+    if (scope.mode === 'weekly') {
+      planning.dateOverrides = planning.dateOverrides.flatMap(item => item.coachId === coachId && item.source === 'weekly' && item.reopensClosureIds
+        ? subtractAvailability(item, [range]).map((part, index) => index ? { ...part, id: createId() } : part) : [item]);
+      const closes = planning.dateOverrides.some(item => item.coachId === coachId && item.kind === 'availability-closure'
+        && (item.date === range.date || item.recurrence === 'weekly-from' && item.date <= range.date && weekdayOf(item.date) === weekdayOf(range.date)));
+      if (location !== 'Unavailable' && closes) {
+        recordDateOverride(planning, createId, coachId, range.date, range.start, range.end, location, 'weekly', range.note);
+        return;
+      }
+    }
     if (scope.mode === "dates") recordDateOverride(planning, createId, coachId, range.date, range.start, range.end, location, "manual", range.note);
     else for (const booking of bookings.filter((item) => item.date === range.date && item.start < range.end && item.end > range.start)) {
       recordDateOverride(planning, createId, coachId, range.date, range.start > booking.start ? range.start : booking.start, range.end < booking.end ? range.end : booking.end, location, "weekly", range.note);
@@ -83,7 +93,7 @@ function buildOptimizationCandidate({
   const nextSlots = [...slots.filter((slot) => slot.coachId !== coachId || !mutable(slot)), ...generated].sort(slotSort);
   planning.blocks = [...planning.blocks.filter((block) => block.coachId !== coachId || !dates.has(block.date) || block.locked || block.source === "manual" || retainsRestWithoutLunch(block, config) || days.some((day) => day.date === block.date && minutesFromTime(block.start) < (day.notBefore || 0))), ...days.flatMap((day) => day.blocks.filter((block) => block.source !== "manual" && !block.locked))];
   planning.dateOverrides = [
-    ...planning.dateOverrides.filter((item) => item.coachId !== coachId || !dates.has(item.date) || item.source === "manual" || item.source === "weekly"),
+    ...planning.dateOverrides.filter((item) => item.coachId !== coachId || !dates.has(item.date) || item.kind === "availability-closure" || item.source === "manual" || item.source === "weekly"),
     ...bases,
     ...days.flatMap((day) => [
       ...day.open.map((open) => ({ ...open, id: createId(), coachId, kind: "open", source: "optimization" })),

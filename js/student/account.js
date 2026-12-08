@@ -26,6 +26,11 @@ export function mountStudentAccount(scope, root = document) {
     const value = get(profile, key(field));
     return [key(field), field.type === 'checkbox' ? value === true : value === undefined || value === null ? '' : String(value)];
   })); }
+  // Read native controls against the existing saved base. No event/checkpoint is
+  // required: autofill/IME values are visible here without mutating draft/history.
+  function hasUnsavedChanges() {
+    return fields.some(field => (field.type === 'checkbox' ? field.checked : field.value) !== base[key(field)]);
+  }
   function dirty() { return fields.some((field) => draft[key(field)] !== base[key(field)]); }
   function controls() {
     for (const field of fields) { if (field.type === 'checkbox') field.checked = draft[key(field)] === true; else field.value = draft[key(field)] ?? ''; }
@@ -57,7 +62,7 @@ export function mountStudentAccount(scope, root = document) {
   if (!session?.user) {
     for (const element of form.elements) element.disabled = true;
     message.textContent = '请先登录后保存本人资料。';
-    return { receive };
+    return { receive, hasUnsavedChanges };
   }
   function updateDraft(event) {
     const field = event.target.closest('[data-student-profile]'); if (!field) return;
@@ -95,5 +100,5 @@ export function mountStudentAccount(scope, root = document) {
     if (!receipt.ok) { passwordMessage.textContent = receipt.message; return; }
     passwordForm.reset(); passwordMessage.textContent = '密码已更新，正在重新验证登录。'; location.reload();
   });
-  return { receive };
+  return { receive, hasUnsavedChanges };
 }

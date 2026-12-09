@@ -8,8 +8,7 @@ import {
 } from "./booking-actions.js";
 import { studentElements } from "../dom/student-elements.js";
 import { refreshStudentCalendar } from "./calendar-controller.js";
-import { renderStudentDatePendingState } from "./calendar-render.js";
-import { getStudentViewMode, getStudentDateDraft, setStudentDateDraft, cancelStudentDateDraft, getStudentSelectedDate, selectStudentDate, setStudentViewMode } from "./view-state.js";
+import { getStudentViewMode, getStudentSelectedDate, selectStudentDate, setStudentViewMode } from "./view-state.js";
 import { addDaysIso, nextWeekdayIso, todayIso } from "../core/utils-data.js";
 
 const elements = studentElements;
@@ -25,15 +24,12 @@ export function handleStudentAction(event) {
   } else if (action === "student-week") {
     const offset = Math.sign(Number(button.dataset.offset || 0)) * (getStudentViewMode() === "day" ? 1 : 7);
     selectStudentDate(addDaysIso(getStudentSelectedDate() || nextWeekdayIso(), offset));
-    elements.studentDateFilter.value = getStudentSelectedDate();
     refreshStudentCalendar();
   } else if (action === "student-show-all-day") {
     document.querySelectorAll(".student-calendar-scroll").forEach(scroller => { scroller.scrollTop = 0; });
   } else if (action === "set-student-view-mode") {
     setStudentViewMode(button.dataset.viewMode);
     refreshStudentCalendar();
-  } else if (action === "apply-student-date") {
-    applyStudentDateSelection();
   } else if (action === "remove-student-filter") {
     removeStudentFilterChip(button.dataset.filterName, button.dataset.filterValue);
     refreshStudentCalendar();
@@ -52,27 +48,10 @@ export function handleStudentAction(event) {
   }
 }
 
-export function handleStudentDateDraftChange() {
-  setStudentDateDraft(elements.studentDateFilter.value);
-  renderStudentDatePendingState();
-}
-
-function applyStudentDateSelection() {
-  selectStudentDate(getStudentDateDraft() || getStudentSelectedDate() || nextWeekdayIso());
-  elements.studentDateFilter.value = getStudentSelectedDate();
+// Confirmation is the only picker event entering the existing explicit refresh policy.
+export function applyStudentDateSelection(date) {
+  selectStudentDate(date);
   refreshStudentCalendar();
-}
-
-function cancelStudentDateSelection() {
-  cancelStudentDateDraft();
-  elements.studentDateFilter.value = getStudentSelectedDate() || nextWeekdayIso();
-  renderStudentDatePendingState();
-}
-
-export function handleStudentDateOutsideClick(event) {
-  if (!elements.studentDateActions || elements.studentDateActions.classList.contains("is-hidden")) return;
-  if (event.target.closest("#studentDateFilter") || event.target.closest("#studentDateActions")) return;
-  cancelStudentDateSelection();
 }
 
 export function applyStudentFilterPanel(event) {

@@ -1,18 +1,24 @@
+import { createDatePickerMenu } from './date-picker-menu.js';
 // DOM presentation only; no business values or document-level event ownership.
-export function createDatePickerView({ popover, template, idPrefix }) {
+export function createDatePickerView({ popover, template, idPrefix, onMonthChange, onYearChange }) {
   const document = popover.ownerDocument, previous = [...popover.childNodes];
   popover.replaceChildren(template.content.cloneNode(true));
-  const month = popover.querySelector('[data-date-month]'), year = popover.querySelector('[data-date-year]'), grid = popover.querySelector('[data-date-grid]');
-  month.id = `${idPrefix}Month`; year.id = `${idPrefix}Year`; grid.id = `${idPrefix}DateGrid`;
-  function option(value, text, selected, disabled) {
-    const node = document.createElement('option'); node.value = String(value); node.textContent = text; node.selected = selected; node.disabled = disabled; return node;
+  function menuTrigger(selector, label) {
+    const source = popover.querySelector(selector), button = document.createElement('button');
+    button.type = 'button'; button.setAttribute(selector.slice(1, -1), '');
+    button.setAttribute('aria-label', source.getAttribute('aria-label') || label);
+    source.replaceWith(button); return button;
   }
+  const month = menuTrigger('[data-date-month]', '月份'), year = menuTrigger('[data-date-year]', '年份'), grid = popover.querySelector('[data-date-grid]');
+  month.id = `${idPrefix}Month`; year.id = `${idPrefix}Year`; grid.id = `${idPrefix}DateGrid`;
+  const monthMenu = createDatePickerMenu({ trigger: month, onSelect: onMonthChange });
+  const yearMenu = createDatePickerMenu({ trigger: year, onSelect: onYearChange });
   return {
     month, year, grid,
     focus(date) { grid.querySelector(`[data-date="${date}"]`)?.focus(); },
     render(state) {
-      month.replaceChildren(...state.months.map(item => option(item.value, `${item.value + 1}月`, item.value === state.month, item.disabled)));
-      year.replaceChildren(...state.years.map(item => option(item.value, `${item.value}年`, item.value === state.year, item.disabled)));
+      monthMenu.render(state.months.map(item => ({ ...item, label: `${item.value + 1}月` })), state.month);
+      yearMenu.render(state.years.map(item => ({ ...item, label: `${item.value}年` })), state.year);
       grid.replaceChildren(...state.days.map(day => {
         const button = document.createElement('button'); button.type = 'button'; button.dataset.date = day.date;
         button.setAttribute('role', 'gridcell');
@@ -26,6 +32,7 @@ export function createDatePickerView({ popover, template, idPrefix }) {
       popover.querySelector('[data-date-action="previous-month"]').disabled = !state.previousAllowed;
       popover.querySelector('[data-date-action="next-month"]').disabled = !state.nextAllowed;
     },
-    destroy() { popover.replaceChildren(...previous); },
+    closeMenus() { monthMenu.close(); yearMenu.close(); },
+    destroy() { monthMenu.destroy(); yearMenu.destroy(); popover.replaceChildren(...previous); },
   };
 }

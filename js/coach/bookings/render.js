@@ -20,7 +20,7 @@ function renderCoachSlots(model = captureCoachBookingReadModel()) {
   }
   if (elements.coachBookingListSort) elements.coachBookingListSort.textContent = isHistory ? "按上课时间从新到旧" : "按上课时间由近到远";
   if (!visible.length) {
-    elements.coachSlots.innerHTML = `<div class="empty-state coach-booking-empty"><strong>${model.hasStudentFilter ? "所选学生暂无" : "暂无"}${isHistory ? "课程历史记录" : "即将上课的预约"}</strong><p>可切换预约列表分类，或调整上方学生筛选。列表包含所有周的预约。</p></div>`;
+    elements.coachSlots.innerHTML = `<div class="empty-state coach-booking-empty"><strong>${model.hasStudentFilter ? "所选学生暂无" : "暂无"}${isHistory ? "课程历史记录" : "即将上课的预约"}</strong><p>列表包含所有周的预约。</p></div>`;
     return;
   }
   elements.coachSlots.innerHTML = model.groups.map(group => renderCoachBookingDateGroup(group, model)).join("");

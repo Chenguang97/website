@@ -35,7 +35,7 @@ function createProjections({ time, secret = randomBytes(32) }) {
     let offers = [];
     if (!user || user.role === "student") {
       const end = user ? addCalendarDays(today, 30) : time.wall(new Date(now.getTime() + 3 * 36e5)).date;
-      const queryData = { ...data, slots: data.slots.filter((row) => row.booked || approved.has(row.coachId)) };
+      const queryData = { ...data, slots: data.slots.filter((row) => row.booked || approved.has(row.coachId)), scheduling: { ...data.scheduling, templates: data.scheduling.templates.filter(row => approved.has(row.coachId)) } };
       offers = queryAvailability({ data: queryData, actor: user || { role: "student" }, input: { start: today, end }, now, time });
       common.availabilityWindow = { start: today, end };
     }
@@ -64,7 +64,7 @@ function createProjections({ time, secret = randomBytes(32) }) {
       common.slots = copy(data.slots.filter(own));
       common.blockedExceptions = copy(data.blockedExceptions.filter(own));
       for (const key of ["locks", "blocks", "templates", "dateOverrides", "suggestions"]) common.scheduling[key] = copy(data.scheduling[key].filter(own));
-      for (const key of ["configs", "generatedConfigFingerprints"]) if (Object.hasOwn(data.scheduling[key], user.coachId)) common.scheduling[key][user.coachId] = copy(data.scheduling[key][user.coachId]);
+      for (const key of ["configs", "generatedConfigFingerprints", "editingScopes"]) if (Object.hasOwn(data.scheduling[key] || {}, user.coachId)) (common.scheduling[key] ||= {})[user.coachId] = copy(data.scheduling[key][user.coachId]);
       common.bookingRequests = data.bookingRequests.filter(own).map((row) => requestDto(row));
       return common;
     }

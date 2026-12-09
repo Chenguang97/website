@@ -1,3 +1,4 @@
+import { confirmStudentDate, stageStudentDate } from './fixtures/student-date-picker.mjs';
 import { installStaticServiceTransport } from "./fixtures/static-service.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -51,11 +52,11 @@ for (const access of ["&access=full", ""]) {
     const date = "2035-01-08";
     api.fixture.installDraftSlots([{ id: "life-slot", coachId: "alex", date, start: "09:00", end: "11:00", location: "Polar Ice Rink", booked: false, futureMetadata: { preserve: [1, 2] } }]);
     assert(api.publishAvailabilityDraft().ok);
-    change($("#studentDateFilter"), date); $('[data-action="apply-student-date"]').click();
+    confirmStudentDate(doc, date);
     $('[data-view-mode="day"]').click();
     // Keep an unapplied checkbox change and date draft across subscription rebuild.
     $('input[name="studentCoachFilter"][value="maya"]').click();
-    change($("#studentDateFilter"), "2035-01-09");
+    stageStudentDate(doc, "2035-01-09");
     const view = $("#studentDayAvailability").innerHTML;
     const selection = Array.from(api.getStudentFilterInputs("studentCoachFilter"));
     const displayed = Array.from(api.readAppliedStudentFilters().coaches);
@@ -74,7 +75,7 @@ for (const access of ["&access=full", ""]) {
     first.destroy(); // An old controller cannot dispose a newer mount.
     assert.equal(api.initializeStudentApp(), second);
     assert.equal($("#studentDayAvailability").innerHTML, view);
-    assert.equal($("#studentDateFilter").value, "2035-01-09");
+    assert.equal(api.getStudentDateDraft(), "2035-01-09");
     assert.deepEqual(Array.from(api.getStudentFilterInputs("studentCoachFilter")), selection);
     assert.deepEqual(Array.from(api.readAppliedStudentFilters().coaches), displayed);
     assert.equal(JSON.stringify(api.fixture.inspect().publishedSlots), business);

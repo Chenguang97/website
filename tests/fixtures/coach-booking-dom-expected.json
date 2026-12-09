@@ -5520,8 +5520,8 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "ad351463c215c0e24961241ecde84463f2ea05e4bc397473e4fb3d06cd876802",
-        "text": "所选学生暂无课程历史记录可切换预约列表分类，或调整上方学生筛选。列表包含所有周的预约。",
+        "htmlHash": "3d86819f111f0227d260e6b1ada28d8345f392e15b6bd87fe8edf22c922924c7",
+        "text": "所选学生暂无课程历史记录列表包含所有周的预约。",
         "classes": [
           [
             "DIV",

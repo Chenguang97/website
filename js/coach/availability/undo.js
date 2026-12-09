@@ -1,16 +1,18 @@
 import { renderAvailabilityStatus, showFormMessage, showCalendarFeedback } from './status.js';
 import { renderDragCalendar } from './render.js';
 import { renderExceptionDragCalendar } from '../bookings/calendar-render.js';
-import { undoAvailabilityDraft, redoAvailabilityDraft } from '../../core/state.js';
-import { resetSchedulingSettingsEditor } from './planner-render.js';
+import { undoAvailabilityDraft, redoAvailabilityDraft, getSchedulingConfig } from '../../core/state.js';
+import { renderWorkTimetable, resetSchedulingSettingsEditor } from './planner-render.js';
 
 function restore(change, label) {
+  const previousConfig = JSON.stringify(getSchedulingConfig());
   const result = change();
   if (!result.ok) {
     showCalendarFeedback(result.message || `没有可${label}的修改`, true);
     return result;
   }
-  resetSchedulingSettingsEditor();
+  if (JSON.stringify(getSchedulingConfig()) !== previousConfig) resetSchedulingSettingsEditor();
+  else renderWorkTimetable();
   renderDragCalendar();
   renderExceptionDragCalendar();
   renderAvailabilityStatus();

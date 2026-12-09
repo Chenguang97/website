@@ -7,7 +7,7 @@ const isoDate = (year, month, day) => {
 };
 const parts = value => { const [year, month, day] = value.split('-').map(Number); return { year, month: month - 1, day }; };
 const shiftMonth = (year, month, offset) => { const date = new Date(year, month + offset, 1); return { year: date.getFullYear(), month: date.getMonth() }; };
-export function createDatePickerModel({ getValue, getMin = () => '', getMax = () => '', isValueCurrent = (selected, value) => selected === value }) {
+export function createDatePickerModel({ getValue, getMin = () => '', getMax = () => '', isValueCurrent = (selected, value) => selected === value, resetOnOpen = false }) {
   let selected = '', active = '', year = 0, month = 0;
   const clamp = date => getMin() && date < getMin() ? getMin() : getMax() && date > getMax() ? getMax() : date;
   const monthAllowed = (y, m) => (!getMin() || isoDate(y, m + 1, 0) >= getMin()) && (!getMax() || isoDate(y, m, 1) <= getMax());
@@ -16,7 +16,7 @@ export function createDatePickerModel({ getValue, getMin = () => '', getMax = ()
     get active() { return active; },
     open() {
       const value = getValue();
-      if (!selected || !isValueCurrent(selected, value)) selected = datesInRange(value, value).length ? value : '';
+      if (resetOnOpen || !selected || !isValueCurrent(selected, value)) selected = datesInRange(value, value).length ? value : '';
       active = clamp(selected || todayIso()); boundView();
     },
     select(date) { if (clamp(date) !== date) return false; selected = active = date; return true; },
@@ -46,7 +46,7 @@ export function createDatePickerModel({ getValue, getMin = () => '', getMax = ()
         return { value, disabled: Boolean((getMin() && `${value}-12-31` < getMin()) || (getMax() && `${value}-01-01` > getMax())) };
       });
       const previous = shiftMonth(year, month, -1), next = shiftMonth(year, month, 1);
-      return { year, month, active, selected, days, years, months: Array.from({ length: 12 }, (_, value) => ({ value, disabled: !monthAllowed(year, value) })), previousAllowed: monthAllowed(previous.year, previous.month), nextAllowed: monthAllowed(next.year, next.month) };
+      return { year, month, active, selected, canConfirm: Boolean(selected && clamp(selected) === selected), days, years, months: Array.from({ length: 12 }, (_, value) => ({ value, disabled: !monthAllowed(year, value) })), previousAllowed: monthAllowed(previous.year, previous.month), nextAllowed: monthAllowed(next.year, next.month) };
     },
   };
 }

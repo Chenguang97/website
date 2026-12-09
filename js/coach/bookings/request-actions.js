@@ -111,16 +111,16 @@ export function sendCoachRequestReply() {
     elements.coachRequestMessage.textContent = "回复未保存，请检查商议状态或稍后重试。输入已保留。";
     return;
   }
-  refreshRequests("回复已保存，现在等待学生回应。Demo 内未发送真实通知。");
+  refreshRequests("回复已保存，等待学生回应；未发送通知。");
 }
 
 export function extendCurrentCoachRequest() {
-  if (coachUsesService()) return requestCommand('extend-request', {}, '已延长商议；没有接受或变更行动方。');
+  if (coachUsesService()) return requestCommand('extend-request', {}, '商议已延长；不代表接受，回应方不变。');
   if (!extendCoachBookingRequestResult(elements.coachRequestId.value).ok) {
     elements.coachRequestMessage.textContent = "延长商议未能保存，请重试。";
     return;
   }
-  refreshRequests("已从现在起延长商议；延长不代表接受，也没有改变当前行动方。Demo 内已记录事件。");
+  refreshRequests("商议已从现在起延长；不代表接受，回应方不变。");
 }
 
 export function endCurrentCoachRequest() {
@@ -132,7 +132,7 @@ export function endCurrentCoachRequest() {
     elements.coachRequestMessage.textContent = "结束商议未能保存，原状态已保留，请重试。";
     return;
   }
-  refreshRequests("商议已结束，操作方已记录。Demo 内未发送真实通知。");
+  refreshRequests("商议已结束，记录已保留；未发送通知。");
 }
 
 export function counterCurrentCoachRequest() {
@@ -153,12 +153,12 @@ export function counterCurrentCoachRequest() {
     elements.coachRequestMessage.textContent = "请填写未来的有效上课时间、地点和价格。";
     return;
   }
-  if (coachUsesService()) return requestCommand('propose-request', { proposal }, '新方案已保存；旧版本的接受已失效，未发送外部通知。');
+  if (coachUsesService()) return requestCommand('propose-request', { proposal }, '新方案已保存，旧方案的同意已失效；未发送外部通知。');
   if (!counterCoachBookingRequestResult(elements.coachRequestId.value, proposal).ok) {
     elements.coachRequestMessage.textContent = "新方案未能保存，输入已保留，请重试。";
     return;
   }
-  refreshRequests("已生成新版本；旧版本的接受结果已失效，现在等待学生回应。Demo 内未发送真实通知。");
+  refreshRequests("新方案已保存，旧方案的同意已失效；等待学生回应，未发送通知。");
 }
 
 export function acceptCurrentCoachRequest() {
@@ -170,14 +170,14 @@ export function acceptCurrentCoachRequest() {
   }
   if (coachUsesService()) {
     if (!request) return;
-    return requestCommand('accept-request', { proposalVersion: request.proposal.version }, '服务器已确认本次接受结果，预约以最新服务记录为准。');
+    return requestCommand('accept-request', { proposalVersion: request.proposal.version }, '接受结果已确认，请以最新预约记录为准。');
   }
   const result = acceptCoachBookingRequest(elements.coachRequestId.value);
   if (!result.accepted) {
     refreshRequests(result.message || (result.reason === "conflict" ? "当前时段已被预约，不能接受；请提交其他时间的新方案。" : "当前请求不需要教练回应。"));
     return;
   }
-  refreshRequests("双方已接受同一版本，方案已达成并应用。Demo 内未发送真实通知。");
+  refreshRequests("双方已同意，方案已生效；未发送通知。");
 }
 
 function requestCommand(type, fields, message, success) {

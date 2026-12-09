@@ -46,7 +46,7 @@ try {
   api.fixture.clearHistory();
   const field = (id, value) => { const node = d.getElementById(id); node.value = value; node.dispatchEvent(new w.Event('change', { bubbles: true })); };
   d.querySelector('[data-coach-panel="availabilityPanel"]').click();
-  field('calendarWeekStart', date); field('coachPlannerFrom', date); field('coachPlannerTo', '2035-01-31'); field('coachPlannerScope', 'dates');
+  field('calendarWeekStart', date); field('coachPlannerFrom', date); field('coachPlannerTo', '2035-01-31');
   api.renderCoachPage();
   const calendar = d.getElementById('dragCalendar');
   const tool = () => d.getElementById('calendarLocationType');
@@ -79,7 +79,75 @@ try {
   assert.equal(tool().value, ''); assert.equal(button('').getAttribute('aria-pressed'), 'true');
   assert.equal(d.querySelector('#coachOpenActions'), null);
   assert.equal(d.querySelector('#calendarUnavailableTool'), null);
+  api.fixture.clearHistory(); // Scope setup is now a real owner command; gesture checks start after it.
   const pristine = state(), initialStorage = storage(), initialPublished = published();
+  const menuBefore = state(), historyBefore = JSON.stringify(api.readAvailabilityHistory());
+  const compactMenu = context(cell(6, 900));
+  assert.deepEqual([...compactMenu.querySelectorAll('.coach-open-menu-label')].map(node => node.textContent), ['编辑', '复制', '粘贴', '删除', '撤销', '重做']);
+  assert.equal(compactMenu.querySelector('small, p'), null, 'No permanent rule or disabled explanation rows');
+  const disabledEdit = menuAction('edit');
+  assert.equal(disabledEdit.getAttribute('aria-disabled'), 'true');
+  assert.equal(d.activeElement, compactMenu.querySelector('[aria-disabled="false"]') || disabledEdit, 'Prefer first available action before disabled fallback');
+  disabledEdit.focus();
+  assert.equal(d.activeElement, disabledEdit, 'Disabled items participate in roving keyboard focus');
+  const tooltip = d.getElementById(disabledEdit.getAttribute('aria-describedby'));
+  assert.equal(tooltip.hidden, false); assert.match(tooltip.textContent, /请选择/);
+  disabledEdit.click(); key('Enter', disabledEdit); key(' ', disabledEdit);
+  assert.equal(d.getElementById('coachWorkTimeDialog').open, false);
+  assert.equal(state(), menuBefore); assert.equal(JSON.stringify(api.readAvailabilityHistory()), historyBefore);
+  disabledEdit.dispatchEvent(new w.MouseEvent('mouseenter'));
+  disabledEdit.dispatchEvent(new w.MouseEvent('mouseleave'));
+  assert.equal(tooltip.hidden, false, 'Mouse leave preserves the focused disabled reason');
+  disabledEdit.dispatchEvent(new w.MouseEvent('mouseenter'));
+  menuAction('copy').focus();
+  assert.equal(tooltip.hidden, false, 'Blur preserves a hovered disabled reason');
+  disabledEdit.dispatchEvent(new w.MouseEvent('mouseleave'));
+  assert.equal(tooltip.hidden, true, 'Only loss of both hover and focus hides the reason');
+  disabledEdit.focus(); key('ArrowDown', disabledEdit);
+  assert.equal(d.activeElement, menuAction('copy'));
+  assert.equal(compactMenu.querySelectorAll('[tabindex="0"]').length, 1);
+  key('Tab', menuAction('copy')); assert.equal(compactMenu.hidden, true);
+  assert.equal(d.getElementById('coachCalendarActionTooltip'), null, 'Closing menu removes transient tooltip');
+  // Exercise the actual showMenu caller with root-zoom geometry, not only the
+  // placement helper. The old viewport-as-CSS-inset path yields right=648 here.
+  calendar.tabIndex = 0; calendar.focus();
+  const menuNode = d.getElementById('coachOpenContextMenu');
+  const nativeMenuRect = menuNode.getBoundingClientRect;
+  const nativeWidth = Object.getOwnPropertyDescriptor(w, 'innerWidth');
+  const nativeHeight = Object.getOwnPropertyDescriptor(w, 'innerHeight');
+  let viewportWidth = 540, viewportHeight = 1000, menuZoom = 1.5;
+  const menuWidth = () => Math.min(190, parseFloat(menuNode.style.maxWidth) || Infinity);
+  const menuHeight = () => Math.min(220.78125, parseFloat(menuNode.style.maxHeight) || Infinity);
+  Object.defineProperties(w, {
+    innerWidth: { configurable: true, get: () => viewportWidth },
+    innerHeight: { configurable: true, get: () => viewportHeight },
+  });
+  Object.defineProperty(menuNode, 'offsetWidth', { configurable: true, get: menuWidth });
+  menuNode.getBoundingClientRect = () => {
+    const left = (parseFloat(menuNode.style.left) || 0) * menuZoom;
+    const top = (parseFloat(menuNode.style.top) || 0) * menuZoom;
+    return { left, top, right: left + menuWidth() * menuZoom, bottom: top + menuHeight() * menuZoom, width: menuWidth() * menuZoom, height: menuHeight() * menuZoom };
+  };
+  for (const width of [540, 1440]) for (const zoom of [1, 1.5]) for (const height of [1000, 180]) {
+    viewportWidth = width; viewportHeight = height; menuZoom = zoom;
+    cell(6, 900).dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: width === 540 ? 242 : width - 20, clientY: height - 20 }));
+    const bounds = menuNode.getBoundingClientRect();
+    assert(bounds.left >= 8 && bounds.right <= width - 8 + .001 && bounds.top >= 8 && bounds.bottom <= height - 8 + .001, JSON.stringify({ width, zoom, height, bounds }));
+    assert.equal(d.activeElement, menuNode.querySelector('[aria-disabled="false"]'), 'Positioning retains first available menu focus');
+    assert.equal(menuNode.querySelectorAll('button').length, 6);
+    if (height === 180) assert.equal(menuNode.style.overflowY, 'auto', 'Short viewport keeps the full list scrollable');
+    key('Escape', d.activeElement);
+    assert.equal(menuNode.hidden, true); assert.equal(d.activeElement, calendar);
+    assert.equal(d.getElementById('coachCalendarActionTooltip'), null);
+    assert.equal(state(), menuBefore); assert.equal(JSON.stringify(api.readAvailabilityHistory()), historyBefore);
+  }
+  menuNode.getBoundingClientRect = nativeMenuRect;
+  delete menuNode.offsetWidth;
+  Object.defineProperty(w, 'innerWidth', nativeWidth);
+  Object.defineProperty(w, 'innerHeight', nativeHeight);
+  d.getElementById('nextCalendarWeek').click();
+  d.getElementById('previousCalendarWeek').click();
+  assert.equal(api.getOpenPasteTarget(), null, 'Leaving the viewed week clears the menu probe target');
   gesture(cell(0, 540), cell(1, 600));
   assert.equal(state(), pristine, 'Select gesture has zero business changes');
   assert.equal(api.getOpenSelection().selections.length, 2, 'Selection spans days without editing them');
@@ -89,11 +157,13 @@ try {
   button('Zoom').click();
   hit = cell(0, 780); pointer('pointerdown', hit, 10, 10);
   field('coachPlannerTo', '2035-01-30');
+  const scopeChanged = state();
   pointer('pointerup', calendar, 10, 10);
   calendar.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); hit = null;
-  assert.equal(state(), pristine, 'A gesture captured under an older editing scope must not commit');
+  assert.equal(state(), scopeChanged, 'An explicit scope edit remains, but a gesture captured under the older scope must not commit');
   assert.match(d.getElementById('coachOpenOperationMessage').textContent, /编辑范围已变化/);
   field('coachPlannerTo', '2035-01-31');
+  api.fixture.clearHistory(); // Isolate gesture history after restoring the scope fixture.
   button('Any served rink').click(); assert.equal(tool().value, 'Any served rink');
   button('Any served rink').click(); assert.equal(tool().value, 'Any served rink', 'Clicking a paint tool again keeps it active');
   button('Zoom').click();
@@ -140,7 +210,9 @@ try {
   key('z', calendar, { ctrlKey: true }); assert.equal(state(), pristine, 'One undo reverses the complete paste');
   openBlock().click();
   const menu = context(openBlock());
-  assert.equal(menu.hidden, false); assert.equal(menuAction('copy').disabled, false);
+  assert.equal(menu.hidden, false); assert.equal(menuAction('copy').getAttribute('aria-disabled'), 'false');
+  assert.equal(d.activeElement, menuAction('edit'), 'Prefer the first available action');
+  assert.equal(d.getElementById('coachCalendarActionTooltip').hidden, true);
   assert(!menu.textContent.includes('覆盖目标'));
   key('End', d.activeElement); assert.equal(d.activeElement, menuAction('redo'));
   key('Escape', d.activeElement); assert.equal(menu.hidden, true); assert.equal(d.activeElement, calendar);
@@ -193,7 +265,7 @@ try {
   assert.equal(state(), pristine);
   cell(2, 900).click();
   context(cell(2, 900));
-  assert.equal(menuAction('paste').disabled, false);
+  assert.equal(menuAction('paste').getAttribute('aria-disabled'), 'false');
   menuAction('paste').click();
   assert(api.readScheduleState().slots.some(row => row.date === '2035-01-03' && row.start === '15:00' && row.note === '保留备注'));
   key('z', calendar, { ctrlKey: true }); assert.equal(state(), pristine);
@@ -222,7 +294,7 @@ try {
   gesture(cell(0,540),cell(0,630)); key('c',calendar,{ctrlKey:true});
   assert.equal(api.getOpenClipboard().version,2);
   assert.deepEqual(JSON.parse(JSON.stringify(api.getOpenClipboard().footprint)),[{date,start:'09:00',end:'11:00'}]);
-  cell(2,540).click(); context(cell(2,540)); assert.equal(menuAction('paste').disabled,false); menuAction('paste').click();
+  cell(2,540).click(); context(cell(2,540)); assert.equal(menuAction('paste').getAttribute('aria-disabled'), 'false'); menuAction('paste').click();
   const targetRows=()=>api.readScheduleState().slots.filter(r=>!r.booked&&r.date==='2035-01-03');
   assert.deepEqual(JSON.parse(JSON.stringify(targetRows().map(r=>[r.start,r.end,r.note]))),[['08:00','09:00','old target'],['09:17','09:42','保留备注'],['11:00','13:00','old target']]);
   const replaced=state(); key('z',calendar,{ctrlKey:true}); assert.equal(state(),replacementBefore); assert.equal(api.readAvailabilityHistory().canUndo,false);

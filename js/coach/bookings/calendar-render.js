@@ -12,7 +12,7 @@ import { getBookedRinkColor, getRinkColor } from "../calendar-colors.js";
 import { renderCoachCalendarFilterSummary } from "./render.js";
 
 export function renderExceptionDragCalendar() {
-  const weekStart = startOfWeekIso(elements.exceptionCalendarWeekStart.value || elements.calendarWeekStart.value || todayIso());
+  const weekStart = startOfWeekIso(elements.exceptionCalendarWeekStart.value || todayIso());
   const weekEnd = addDaysIso(weekStart, 6);
   const [startYear, startMonth, startDay] = weekStart.split("-").map(Number);
   const [endYear, endMonth, endDay] = weekEnd.split("-").map(Number);

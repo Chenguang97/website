@@ -1,13 +1,13 @@
-import { readScheduleState, setPlanningPreviewDraft } from "../../core/state.js";
+import { readScheduleState, readCoachAvailabilityScopeForMode, setPlanningPreviewDraft } from "../../core/state.js";
 import { todayIso, addDaysIso, startOfWeekIso } from "../../core/utils-data.js";
-let scope = { mode: "weekly", start: "", end: "" };
-export function getPlanningScope() {
-  return Object.freeze({ ...scope });
+import { currentCoachId } from "../../core/config.js";
+let defaultScope = null;
+// Only the legacy empty-editor fallback is local. Effective scopes belong to core.
+export function initializeDefaultPlanningScope(start) {
+  if (!defaultScope) defaultScope = Object.freeze({ mode: 'weekly', start, end: addDaysIso(start, 6) });
 }
-export function setPlanningScope(value) {
-  for (const key of ["mode", "start", "end"]) {
-    if (value[key] !== undefined) scope[key] = value[key];
-  }
+export function getPlanningScope() {
+  return readCoachAvailabilityScopeForMode(currentCoachId, 'weekly').scope || defaultScope || Object.freeze({ mode: 'weekly', start: startOfWeekIso(todayIso()), end: addDaysIso(startOfWeekIso(todayIso()), 6) });
 }
 
 let optimizationPreset = "today";

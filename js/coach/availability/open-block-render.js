@@ -97,10 +97,12 @@ export function renderOpenSelection() {
 function renderOpenActions(selected) {
   const clipboard = getOpenClipboard(), target = getOpenPasteTarget();
   const ranges = openSelectionRanges(selected);
-  const label = selected ? ranges.map((range) => `${range.date} ${range.start}–${range.end}`).join('；') : '';
-  const copied = clipboard ? `已复制选区（含空白），其中 ${clipboard.ranges.length} 段开放安排。` : '';
-  const destination = target ? `粘贴目标：${target.date} ${timeOf(target.minutes)}。` : '';
-  elements.coachOpenSelectionStatus.textContent = `${label ? `${label}。已有预约保持不变。` : ''}${copied}${destination}`;
+  const label = ranges.length > 1
+    ? `已选 ${ranges.length} 个范围`
+    : ranges.map((range) => `${range.date} ${range.start}–${range.end}`).join('');
+  const copied = clipboard ? `已复制 ${clipboard.ranges.length} 段` : '';
+  const destination = target ? `目标 ${target.date} ${timeOf(target.minutes)}` : '';
+  elements.coachOpenSelectionStatus.textContent = [label, copied, destination].filter(Boolean).join(' · ');
   elements.coachOpenSelectionStatus.hidden = !selected && !clipboard && !target;
 }
 

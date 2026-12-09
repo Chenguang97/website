@@ -1,3 +1,5 @@
+import { applyWeeklyTemplateLifetime, templateForDate } from '../../js/domain/weekly-supply.mjs';
+import { normalizeAvailabilityScope } from '../../js/domain/availability-scope.mjs';
 import { isAvailabilityClosure, validAvailabilityClosure, applyAvailabilityClosures, compileAvailabilityClosures } from '../../js/domain/availability-closures.mjs';
 import { minuteOf, validRange } from "../../js/domain/calendar-primitives.mjs";
 import { isValidCancellationLeadMinutes } from "../../js/domain/booking-policy.mjs";
@@ -95,9 +97,15 @@ function inheritedSupplyMetadata(input, source, coachId, future) {
 }
 
 function publishAvailability(ctx, payload) {
-  keys(payload, ["coachId", "openSlots", "config", "planning", "blockedExceptions"]);
+  keys(payload, ["coachId", "openSlots", "config", "planning", "blockedExceptions", "editingScope"]);
   const coachId = ownCoach(ctx, payload.coachId);
   if (!Array.isArray(payload.openSlots) || payload.openSlots.length > 3e4) fail("invalid", "请提供有效开放时间数组。");
+  if (payload.editingScope !== undefined) {
+    keys(payload.editingScope, ["mode", "start", "end"]);
+    const scope = normalizeAvailabilityScope(payload.editingScope);
+    if (!scope) fail("invalid-scope", "编辑范围无效，单次安排必须有结束日期。", 422);
+    ctx.data.scheduling.editingScopes = { ...ctx.data.scheduling.editingScopes, [coachId]: scope };
+  }
   const config = configFor(ctx.data, coachId, payload.config);
   const nowWall = ctx.time.wall(ctx.now), cutoff = ctx.time.currentMinute(ctx.now);
   const future = (row) => row.date > nowWall.date || row.date === nowWall.date && (!row.start || Number(row.start.slice(0, 2)) * 60 + Number(row.start.slice(3)) >= cutoff);
@@ -176,6 +184,19 @@ function publishAvailability(ctx, payload) {
           if (input.date < nowWall.date || input.date === nowWall.date && input.start && !future(input)) fail("past", "不能改写已开始的占用。", 409);
           dates.add(input.date);
         } else if (key !== "templates") fail("invalid", "占用日期缺失。");
+        if (key === "templates" && !Object.hasOwn(input, "workWeek")) {
+          const prior = ctx.data.scheduling.templates.find(row => row.coachId === coachId && row.id === input.id);
+          if (!prior || signature({ ...prior, coachId }) !== signature({ ...input, coachId })) fail("invalid-template", "非周规则旧模板只能原样保留。", 422);
+        }
+        if (key === "templates" && Object.hasOwn(input, "workWeek")) {
+          if (!isCalendarDate(input.effectiveFrom) || ![undefined, null, ""].includes(input.effectiveUntil) && (!isCalendarDate(input.effectiveUntil) || input.effectiveUntil < input.effectiveFrom)
+            || !Array.isArray(input.workWeek) || input.workWeek.length > 1000) fail("invalid-template", "每周规则日期或范围无效。", 422);
+          for (const part of input.workWeek) {
+            if (!Number.isInteger(part.weekday) || part.weekday < 0 || part.weekday > 6) fail("invalid-template", "每周规则星期无效。", 422);
+            range({ ...part, date: input.effectiveFrom });
+            authorizeLocation(ctx.data, coachId, part.location);
+          }
+        }
         const id = input.id || ctx.idFactory();
         if (ownIds.has(id) || preserved.some((row) => row.id === id)) fail("id-conflict", "排程ID重复。", 409);
         ownIds.add(id);
@@ -210,6 +231,11 @@ function publishAvailability(ctx, payload) {
   const retainedFacts = applyAvailabilityClosures(original.filter(row => row.booked || row.coachId !== coachId || !future(row)), retainedPlanning);
   ctx.data.slots = [...retainedFacts.filter(row => row.booked || !ids.has(row.id)), ...clipOpenAroundBookings(open, original, ctx.idFactory)];
   ctx.data.slots = applyAvailabilityClosures(ctx.data.slots, ctx.data.scheduling);
+  if (payload.editingScope?.mode === "weekly") {
+    const template = templateForDate(ctx.data.scheduling, coachId, payload.editingScope.start);
+    if (template && (template.effectiveUntil || null) !== payload.editingScope.end) fail("scope-template", "编辑期限与真实每周规则不一致。", 422);
+    if (template) ctx.data.slots = applyWeeklyTemplateLifetime(ctx.data.slots, ctx.data.scheduling, ctx.data.blockedExceptions, coachId, payload.editingScope);
+  }
   ctx.data.scheduling.configs[coachId] = config;
   validatePublishedCandidate(ctx.data, coachId, [...dates], config, ctx.now, ctx.time);
   ctx.data.scheduling.generatedConfigFingerprints[coachId] = schedulingConfigFingerprint(config);

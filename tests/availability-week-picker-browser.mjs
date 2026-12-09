@@ -18,18 +18,41 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const popup = page.locator('#availabilityWeekPopover');
 const trigger = page.locator('#availabilityWeekTrigger');
-const ensureRange = async () => { if (!(await page.locator('#coachBaseAvailabilitySettings').isVisible())) await page.locator('#coachEditingRangeTrigger').click(); };
+// Use actual menu input events; month/year selection is separate from day confirmation.
+async function chooseMenu(popup, field, value, { keyboard = false } = {}) {
+  const menu = popup.locator(`[data-date-${field}]`);
+  assert.equal(await menu.getAttribute('role'), 'combobox');
+  if (keyboard) await menu.press('Enter'); else await menu.click();
+  const list = page.locator(`[id="${await menu.getAttribute('aria-controls')}"]`);
+  assert.equal(await list.isVisible(), true);
+  const option = list.locator(`[role="option"][data-value="${value}"]`);
+  assert.equal(await option.getAttribute('aria-disabled'), 'false');
+  if (keyboard) {
+    await menu.press('Home');
+    const values = await list.locator('[role="option"][aria-disabled="false"]').evaluateAll(nodes => nodes.map(node => node.dataset.value));
+    const index = values.indexOf(String(value)); assert.ok(index >= 0);
+    for (let step = 0; step < index; step++) await menu.press('ArrowDown');
+    assert.equal(await menu.getAttribute('aria-activedescendant'), await option.getAttribute('id'));
+    await menu.press('Enter');
+  } else await option.click();
+  assert.equal(await list.isVisible(), false);
+  assert.equal(await list.locator(`[role="option"][data-value="${value}"]`).getAttribute('aria-selected'), 'true');
+  assert.equal(await popup.isVisible(), true, 'Menu selection keeps the date picker open');
+}
+const ensureRange = async () => { for (const id of ['coachPlannerFrom', 'coachPlannerTo']) assert.equal(await page.locator(`#${id}`).isVisible(), true); };
 const snapshot = () => page.evaluate(async () => {
-  const { state } = await import('/js/core/state.js');
+  const { readScheduleState, readAvailabilityChanges } = await import('/js/core/state.js');
+  const state = readScheduleState();
   const { getPlanningScope } = await import('/js/coach/availability/planner-state.js');
-  return JSON.stringify({ slots: state.slots, scheduling: state.scheduling, publishedSlots: state.publishedSlots, publishedScheduling: state.publishedScheduling, requests: state.bookingRequests, dirty: state.hasUnsavedAvailabilityChanges, scope: getPlanningScope(), from: document.querySelector('#coachPlannerFrom').value, to: document.querySelector('#coachPlannerTo').value, bookingWeek: document.querySelector('#exceptionCalendarWeekStart').value });
+  return JSON.stringify({ slots: state.slots, scheduling: state.scheduling, publishedSlots: state.publishedSlots, publishedScheduling: state.publishedScheduling, requests: state.bookingRequests, dirty: readAvailabilityChanges().dirty, scope: getPlanningScope(), from: document.querySelector('#coachPlannerFrom').value, to: document.querySelector('#coachPlannerTo').value, bookingWeek: document.querySelector('#exceptionCalendarWeekStart').value });
 });
 async function selectDay(date) {
   await trigger.click();
   assert.equal(await popup.isVisible(), true);
-  await popup.locator('[data-date-year]').selectOption(date.slice(0, 4));
-  await popup.locator('[data-date-month]').selectOption(String(Number(date.slice(5, 7)) - 1));
+  await chooseMenu(popup, 'year', date.slice(0, 4));
+  await chooseMenu(popup, 'month', String(Number(date.slice(5, 7)) - 1), { keyboard: true });
   await popup.locator(`[data-date="${date}"]`).click();
+  await popup.locator('[data-date-action="confirm"]').click();
   assert.equal(await popup.isVisible(), false);
 }
 async function checkWeek(start, label) {
@@ -51,14 +74,13 @@ try {
     const start = u.startOfWeekIso(u.addDaysIso(u.todayIso(), 14));
     return { start, end: u.addDaysIso(start, 6), todayWeek: u.startOfWeekIso(u.todayIso()) };
   });
-  assert.equal(await page.locator('#coachBaseAvailabilitySettings').evaluate(node => node.tagName), 'SECTION');
+  assert.equal(await page.locator('#coachEditingRangeFields').getAttribute('role'), 'group');
   assert.equal(await page.locator('[id^="coachAdd"]').count(), 0, 'Permanent add fields stay removed');
   for (const [id, value] of [['coachPlannerFrom', dates.start], ['coachPlannerTo', dates.end]]) {
     await ensureRange();
     await page.locator(`#${id}`).fill(value);
     await page.locator(`#${id}`).press('Tab');
   }
-  await page.selectOption('#coachPlannerScope', 'dates');
   await selectDay(dates.start);
   await page.locator('[data-method="dropdownPanel"]').click();
   await page.locator('#dropdownOpenSlots [data-planner-action="add-work-range"]').last().click();
@@ -79,7 +101,7 @@ try {
       await selectDay(date);
       await checkWeek(start, label);
       await trigger.click();
-      assert.equal(await popup.locator(`[data-date="${date}"]`).getAttribute('aria-selected'), 'true');
+      assert.equal(await popup.locator(`[data-date="${start}"]`).getAttribute('aria-selected'), 'true');
       await page.keyboard.press('Escape');
       assert.equal(await trigger.evaluate(node => node === document.activeElement), true);
     }
@@ -90,9 +112,12 @@ try {
     await page.locator('#todayCalendarWeek').click();
     await checkWeek(dates.todayWeek);
     await trigger.click();
-    assert.equal(await popup.locator('[data-date-month]').inputValue(), String(Number(dates.todayWeek.slice(5, 7)) - 1));
+    assert.equal(await popup.locator('[data-date-month]').getAttribute('role'), 'combobox');
+    const monthList = page.locator(`[id="${await popup.locator('[data-date-month]').getAttribute('aria-controls')}"]`);
+    assert.equal(await monthList.locator('[role="option"][aria-selected="true"]').getAttribute('data-value'), String(Number(dates.todayWeek.slice(5, 7)) - 1));
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
+    await popup.locator('[data-date-action="confirm"]').click();
     await checkWeek(dates.todayWeek);
     await trigger.click();
     await ensureRange();
@@ -105,12 +130,12 @@ try {
     assert.equal(await snapshot(), draft, 'Navigation preserves drafts, scope, published data and booking week');
     await selectDay(dates.start);
     await checkWeek(dates.start);
-    assert.equal(await page.locator('#coachBaseAvailabilitySettings').evaluate(node => node.tagName), 'SECTION');
+    assert.equal(await page.locator('#coachEditingRangeFields').getAttribute('role'), 'group');
     assert.equal(await page.locator('[id^="coachAdd"]').count(), 0, 'Permanent add fields stay removed');
     await trigger.click();
     await page.screenshot({ path: path.join(output, `${view}-week.png`), fullPage: true });
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('#coachBaseAvailabilitySettings').evaluate(node => node.tagName), 'SECTION');
+    assert.equal(await page.locator('#coachEditingRangeFields').getAttribute('role'), 'group');
     assert.equal(await page.locator('[id^="coachAdd"]').count(), 0, 'Permanent add fields stay removed');
   }
   assert.match(await page.locator('#dropdownOpenSlots').innerText(), /09:47–11:12/);

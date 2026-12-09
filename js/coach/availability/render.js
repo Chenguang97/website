@@ -1,3 +1,4 @@
+import { syncPlanningScopeFields } from './editing-range.js';
 import { coachAuthorizedRinks } from "../profile/rink-directory.js";
 import {
   readAvailabilityChanges,
@@ -123,11 +124,8 @@ export function renderCalendarRinkOptions() {
       `;
     })
     .join("");
-  const location = elements.calendarLocationType.value;
-  elements.calendarPaintHint.textContent = location
-    ? `当前绘制：${formatLocationLabel(location)}；已有预约不变。`
-    : '';
-  elements.calendarPaintHint.hidden = !location;
+  elements.calendarPaintHint.textContent = '';
+  elements.calendarPaintHint.hidden = true;
 }
 
 function getScheduleLegendItems() {
@@ -191,6 +189,7 @@ function paintPreciseAvailabilityCell(cell, start, daySlots, changes) {
 }
 
 export function renderCalendarAvailability() {
+  syncPlanningScopeFields();
   const snapshot = readScheduleState();
   const changes = readAvailabilityChanges();
   if (!elements.dragCalendar || !elements.dragCalendar.children.length) return;

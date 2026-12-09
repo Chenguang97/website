@@ -1,19 +1,21 @@
 import { coachElements as elements } from "../../dom/coach-elements.js";
-import { createCoachDatePicker } from "../date-picker.js";
+import { createDatePicker } from "../../ui/date-picker.js";
 import { renderExceptionDragCalendar } from "./calendar-render.js";
 import { startOfWeekIso, todayIso } from "../../core/utils-data.js";
 const owners = new WeakMap();
 export function initializeCoachScheduleDatePicker() {
   const existing = owners.get(elements.coachScheduleDateTrigger);
   if (existing) return existing;
-  const picker = createCoachDatePicker({
+  const picker = createDatePicker({
     trigger: elements.coachScheduleDateTrigger, popover: elements.coachScheduleDatePopover,
-    template: elements.coachDatePickerTemplate, idPrefix: "coachSchedule",
+    idPrefix: "coachSchedule",
+    confirmSelection: true, fitViewport: true,
     getValue: () => startOfWeekIso(elements.exceptionCalendarWeekStart.value || todayIso()),
     isValueCurrent: (selected, value) => startOfWeekIso(selected) === value,
     onSelect: (date) => { elements.exceptionCalendarWeekStart.value = startOfWeekIso(date); renderExceptionDragCalendar(); }
   });
   const controller = {
+    get isOpen() { return picker.isOpen; },
     open(options) { picker.open(options); },
     close(options) { picker.close(options); },
     destroy() {

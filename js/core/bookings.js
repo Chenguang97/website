@@ -2,7 +2,7 @@ import { calendarStep, readServiceContext } from "./config.js";
 import { readProfileState, readScheduleState, recordBookingUndo } from "./state.js";
 import { createDefaultLessonOptions } from "./demo-data.js";
 import { createId, minutesFromTime, timeFromMinutes } from "./utils-data.js";
-import { canCancelBooking, canFitLessonFromSlot, checkCoachScheduledBooking, isPastStudentBooking } from "./scheduling-rules.js";
+import { getPublishedAvailabilitySource, canCancelBooking, canFitLessonFromSlot, checkCoachScheduledBooking, isPastStudentBooking } from "./scheduling-rules.js";
 import { persistBookingSchedule, refreshLocalScheduleFacts } from "./scheduling-transactions.js";
 import { cancelBookingInSchedule, changeBookingInSchedule, reserveBooking } from "../domain/bookings.mjs";
 import { getAvailabilityLocation, isActiveBooking } from "../domain/scheduling.mjs";
@@ -29,7 +29,8 @@ function commitBooking(result, { undo = true, requests } = {}) {
 
 export function bookLesson({ slotId, lessonId, student, location }, now = new Date()) {
   if (refreshLocalScheduleFacts()) return staleSchedule();
-  const slot = readScheduleState().publishedSlots.find((item) => item.id === slotId && !item.booked);
+  const resolved = getPublishedAvailabilitySource(slotId);
+  const slot = resolved?.slot;
   const lesson = slot && getBookingLessonOptions(slot.coachId).find((item) => item.id === lessonId);
   if (!slot || !lesson || !canFitLessonFromSlot(slot, Number(lesson.duration), { source: "published" })) {
     return failure("unavailable", "这个时间已经无法完整容纳所选课程时长，请重新选择。");
@@ -44,7 +45,7 @@ export function bookLesson({ slotId, lessonId, student, location }, now = new Da
   };
   const eligibility = checkCoachScheduledBooking(booking, { requireOpen: true });
   if (!eligibility.allowed) return { ...failure("schedule", eligibility.message), scheduling: eligibility };
-  return commitBooking(reserveBooking(readScheduleState().publishedSlots, booking));
+  return commitBooking(reserveBooking(resolved.slots, booking));
 }
 
 export function updateBookingStudent(bookingId, student, now = new Date()) {

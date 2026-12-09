@@ -1,3 +1,4 @@
+import { templateForDate } from './weekly-supply.mjs';
 import { looseMinuteOf as minutesFromTime } from "./calendar-primitives.mjs";
 import { weekdayOf } from "./availability-timetable.mjs";
 
@@ -15,15 +16,27 @@ export function recordDateOverride(planning, createId, coachId, date, start, end
 
 export function setWeeklyTemplate(planning, { createId, addDaysIso }, coachId, workWeek, scope) {
   replaceScopedTemplate(planning, createId, addDaysIso, coachId, scope, { workWeek });
-  planning.dateOverrides = planning.dateOverrides.map((item) => item.coachId === coachId && item.kind === "optimization-basis" && item.date >= scope.start && item.date <= scope.end
+  planning.dateOverrides = planning.dateOverrides.map((item) => item.coachId === coachId && item.kind === "optimization-basis" && item.date >= scope.start && (!scope.end || item.date <= scope.end)
     ? { ...item, ranges: workWeek.filter((range) => range.weekday === weekdayOf(item.date)).map(({ start, end, location }) => ({ start, end, location })) }
     : item);
 }
 function replaceScopedTemplate(planning, createId, addDaysIso, coachId, scope, value) {
   const retained = planning.templates.flatMap((item) => {
-    if (item.coachId !== coachId || item.effectiveFrom > scope.end || (item.effectiveUntil && item.effectiveUntil < scope.start)) return [item];
+    if (item.coachId !== coachId || (scope.end && item.effectiveFrom > scope.end) || (item.effectiveUntil && item.effectiveUntil < scope.start)) return [item];
     return [item.effectiveFrom < scope.start ? { ...item, effectiveUntil: addDaysIso(scope.start, -1) } : null,
-      !item.effectiveUntil || item.effectiveUntil > scope.end ? { ...item, id: createId(), effectiveFrom: addDaysIso(scope.end, 1) } : null].filter(Boolean);
+      scope.end && (!item.effectiveUntil || item.effectiveUntil > scope.end) ? { ...item, id: createId(), effectiveFrom: addDaysIso(scope.end, 1) } : null].filter(Boolean);
   });
   planning.templates = [...retained, { id: createId(), coachId, effectiveFrom: scope.start, effectiveUntil: scope.end, ...value }];
+}
+
+// Changing a rule's lifetime is different from a bounded range edit: there is
+// no automatic right-hand tail after an explicitly chosen expiry.
+export function setWeeklyTemplateLifetime(planning, { createId, addDaysIso }, coachId, workWeek, scope, previousScope) {
+  const target = planning.templates.find(row => row.coachId === coachId && row.workWeek
+    && row.effectiveFrom === previousScope?.start && (row.effectiveUntil || null) === previousScope?.end) || templateForDate(planning, coachId, scope.start);
+  planning.templates = planning.templates.flatMap(row => row !== target ? [row] : row.effectiveFrom < scope.start
+    ? [{ ...row, id: createId(), effectiveUntil: addDaysIso(scope.start, -1) }] : []);
+  const template = { ...target, id: target?.id || createId(), coachId, effectiveFrom: scope.start, effectiveUntil: scope.end, workWeek };
+  planning.templates.push(template);
+  return template;
 }

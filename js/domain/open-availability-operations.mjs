@@ -1,3 +1,4 @@
+import { availabilityOperationScope } from './availability-scope.mjs';
 import { minuteOf, timeOf, datesInRange } from './calendar-primitives.mjs';
 import { patchWeeklyAvailability, weekdayOf, underlyingAvailabilityTimetable } from './availability-timetable.mjs';
 import { availabilityRangesOverlap as overlaps, subtractAvailability } from './availability-ranges.mjs';
@@ -12,6 +13,8 @@ export function expandOpenAvailabilityRanges(ranges, scope, today) {
 }
 export function planOpenAvailabilityChange({ removals = [], additions = [], scope, slots, planning, blocked, week, coachId, today, locations, preserveProtected = false, underlying = [], replacements = [], replaceManual = false }) {
   const fail = (error) => ({ error });
+  scope = availabilityOperationScope(scope, [...removals, ...additions, ...replacements]);
+  if (!scope) return fail('请选择有效编辑范围，单次安排必须有结束日期。');
   const owned = slots.filter((slot) => slot.coachId === coachId);
   const locks = planning.locks.filter((lock) => lock.coachId === coachId);
   const exceptions = [...blocked, ...planning.blocks.filter((item) => item.kind !== "open")].filter((item) => item.coachId === coachId);

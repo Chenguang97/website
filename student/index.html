@@ -33,15 +33,19 @@
   <body data-page="student">
     <main class="app-shell student-app-shell">
       <section class="workspace">
-        <nav class="role-page-nav page-back-nav" aria-label="页面导航">
-          <a class="role-home-link" href="../index.html">← 角色入口</a>
+        <div class="student-workspace-container">
+        <nav class="role-page-nav page-back-nav" data-account-host aria-label="页面导航">
+          <a class="role-home-link" href="../index.html"><svg class="role-home-link-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/></svg><span>角色入口</span></a>
         </nav>
 
         <section id="studentView" class="view active" aria-labelledby="studentHeading">
-          <div class="section-header">
-            <div>
-              <p class="eyebrow">学生工作台</p>
-              <h2 id="studentHeading">我的滑冰课程</h2>
+          <div class="section-header student-welcome-header">
+            <div class="student-welcome-copy">
+              <div class="student-welcome-row">
+                <h2 id="studentHeading" lang="en">Welcome!</h2>
+                <img class="student-welcome-mascot" src="../assets/snowball-welcome.png" alt="" width="48" height="48" />
+              </div>
+              <p id="studentWelcomeMode" class="heading-note" hidden></p>
               <p id="studentAccessMessage" class="heading-note">未登录时只显示未来 3 小时内是否有可预约时间；登录后可查看教练、场馆、价格并预约。</p>
             </div>
             <a id="studentLoginPrompt" class="primary-button" href="login/index.html">登录查看完整时间表</a>
@@ -67,6 +71,7 @@
 
           <section class="student-tab-panel active" id="studentBookPanel" role="tabpanel" aria-labelledby="studentBookPanelTab" data-student-content="studentBookPanel">
             <div class="student-schedule-panel">
+              <div class="student-panel-heading"><h3>预约课程</h3></div>
             <div id="studentControls" class="student-controls">
               <fieldset class="student-filter-group">
                 <legend>教练</legend>
@@ -102,17 +107,15 @@
             </div>
             <div class="student-calendar-workspace">
             <div id="studentCalendarToolbar" class="student-calendar-toolbar">
-<div class="student-date-navigation">
-<button type="button" class="ghost-button" data-action="student-week" data-offset="-7" aria-label="上一周">‹</button>
-              <label>
-                选择日期
-                <input id="studentDateFilter" type="date" />
-                <span id="studentPendingDateMessage" class="student-pending-date-message is-hidden">日期已暂选，点击确定后切换。</span>
-                <span id="studentDateActions" class="student-date-actions is-hidden">
-                  <button class="primary-button" type="button" data-action="apply-student-date">确定</button>
-                </span>
-              </label>
-<button type="button" class="ghost-button" data-action="student-today">今天</button><button type="button" class="ghost-button" data-action="student-week" data-offset="7" aria-label="下一周">›</button>
+              <div class="student-date-navigation">
+                <p id="studentViewDateRange" class="student-view-date-range" aria-live="polite"></p>
+                <div class="student-date-navigation-actions" role="group" aria-label="日期导航">
+                  <button type="button" class="ghost-button" data-action="student-week" data-offset="-7" aria-label="上一周"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m14 6-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="ghost-button" data-action="student-today">今天</button>
+                  <button type="button" class="ghost-button" data-action="student-week" data-offset="7" aria-label="下一周"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m10 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button id="studentDateTrigger" type="button" class="ghost-button student-date-trigger" aria-label="选择日期" title="选择日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="studentDatePopover"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4m10-4v4M3 11h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+                </div>
+                <div id="studentDatePopover" class="coach-schedule-date-popover student-date-popover" role="dialog" aria-label="选择日期" hidden></div>
               </div>
               <div class="student-view-mode-control" aria-label="查看方式">
                 <div class="student-view-mode-buttons" role="group" aria-label="选择日视图或周视图">
@@ -121,7 +124,6 @@
                 </div>
               </div>
               <button class="ghost-button student-all-day" type="button" data-action="student-show-all-day">显示全天</button>
-              <p id="studentViewDateRange" class="student-view-date-range" aria-live="polite"></p>
             </div>
             <div id="studentDayAvailability" class="student-day-availability is-hidden" aria-live="polite"></div>
             <div id="studentSlots" class="booking-grid" aria-live="polite"></div>
@@ -132,9 +134,7 @@
 
           <section class="student-tab-panel" id="studentBookingsPanel" role="tabpanel" aria-labelledby="studentBookingsPanelTab" data-student-content="studentBookingsPanel">
             <div class="student-simple-panel">
-              <div>
-                <h3>预约记录</h3>
-              </div>
+              <div class="student-panel-heading"><h3>我的预约</h3></div>
               <div id="studentHistoryControls" class="student-history-controls">
 <label>预约状态<select id="studentHistoryStatus"><option value="all">全部状态</option><option value="upcoming">未结束</option><option value="completed">已结束</option><option value="cancelled">已取消</option></select></label>
 <label>日期范围<select id="studentHistoryRange"><option value="all">全部日期</option><option value="week">所选周</option></select></label>
@@ -174,12 +174,9 @@
 
           <section class="student-tab-panel" id="studentAccountPanel" role="tabpanel" aria-labelledby="studentAccountPanelTab" data-student-content="studentAccountPanel">
             <div class="student-simple-panel">
-              <div>
-                <h3>账户资料</h3>
-
-              </div>
+              <div class="student-panel-heading"><h3>账户资料</h3></div>
               <form method="post" id="studentAccountForm" class="student-account-form">
-                <p id="studentIdentityNote" class="heading-note">登录邮箱不可在这里更改。</p><section class="student-account-section">
+                <section class="student-account-section">
                   <h4>联系方式</h4>
                   <div class="student-account-grid">
                     <label>
@@ -193,6 +190,7 @@
                     <label>
                       邮箱
                       <input id="studentAccountEmail" readonly aria-describedby="studentIdentityNote" type="email" value="student@example.com" autocomplete="email" />
+                      <span id="studentIdentityNote" class="heading-note">登录邮箱不可在这里更改。</span>
                     </label>
                     <label>
                       首选联系渠道
@@ -296,6 +294,7 @@
             </div>
           </section>
         </section>
+        </div>
       </section>
     </main>
 

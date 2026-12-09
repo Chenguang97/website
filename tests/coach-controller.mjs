@@ -121,8 +121,7 @@ try {
   const expected = new Date(original+'T12:00:00Z'); expected.setUTCDate(expected.getUTCDate()+7);
   assert.equal(input.value, expected.toISOString().slice(0,10), 'Rebuilt click advances once, not twice');
   assert.equal(snapshot(), dataBeforeWeek, 'Navigation does not mutate business data');
-  d.getElementById('coachEditingRangeTrigger').click();
-  assert.equal(d.getElementById('coachBaseAvailabilitySettings').hidden, false);
+  assert.equal(d.getElementById('coachEditingRangeFields').hidden, false, 'Inline range has no independent hidden/open state');
   d.getElementById('coachPlannerFromTrigger').click();
   assert.equal(d.getElementById('coachPlannerFromPopover').hidden, false);
   second.destroy();
@@ -132,7 +131,7 @@ try {
   assert.equal(d.getElementById('blockDialogDate').value, '2099-03-07', 'Closing a native resource does not reset its unsubmitted field');
   assert.equal(resources.observers.size, 0);
   assert.equal(resources.media.reduce((sum, listeners) => sum + listeners.size, 0), 0);
-  assert.equal(d.getElementById('coachBaseAvailabilitySettings').hidden, true);
+  assert.equal(d.getElementById('coachEditingRangeFields').hidden, false);
   assert.equal(d.getElementById('coachPlannerFromPopover').hidden, true, 'Destroy cleans open child controls');
   assert.deepEqual(errors, []);
   process.stdout.write('Coach controller PASS: idempotent owner, render zero business/storage writes, explicit request lifecycle, destroy/reinit once-only callbacks, range input preservation, nested cleanup.\n');

@@ -1,3 +1,8 @@
+import { dayOf } from '../domain/calendar-primitives.mjs';
+import { normalizeAvailabilityScope } from '../domain/availability-scope.mjs';
+import { weeklyAvailabilityTimetable } from '../domain/availability-timetable.mjs';
+import { applyWeeklyTemplateLifetime, templateForDate } from '../domain/weekly-supply.mjs';
+import { setWeeklyTemplateLifetime } from '../domain/planning-draft.mjs';
 import { buildCalendarAvailabilityEdit } from '../domain/calendar-availability-edit.mjs';
 import { applyAvailabilityClosures, compileAvailabilityClosures } from '../domain/availability-closures.mjs';
 import { deriveServiceReceipt } from "../domain/service-receipt.mjs";
@@ -68,11 +73,45 @@ commit({ publishedSlots: state.slots, publishedScheduling: state.scheduling, pub
 // Construction provenance is owner-private and keyed by trusted immutable
 // records. It is not persisted and does not retain removed records/history.
 const availabilityDisplayKinds = new WeakMap();
+const availabilityWeeklyMetadata = new WeakMap();
+// Carry only owner-recorded provenance through immutable row replacement.
+// Kernel commits can additionally register their canonical weekly cache fields;
+// fixture/general installation and receipt rebase can only carry existing proof.
+function retainAvailabilityProvenance(previous, { constructedWeekly = false } = {}) {
+  const previousRecords = new Set(previous);
+  const byId = new Map(previous.map(row => [row.id, row]));
+  const sources = new Map();
+  for (const row of previous) if (availabilityWeeklyMetadata.has(row)) {
+    const key = JSON.stringify([row.coachId, row.date, row.location]);
+    if (!sources.has(key)) sources.set(key, []);
+    sources.get(key).push(row);
+  }
+  for (const row of state.slots) {
+    if (row.booked || availabilityWeeklyMetadata.has(row)) continue;
+    const prior = byId.get(row.id);
+    if (prior && availabilityDisplayKinds.has(prior)) availabilityDisplayKinds.set(row, availabilityDisplayKinds.get(prior));
+    const source = (sources.get(JSON.stringify([row.coachId, row.date, row.location])) || [])
+      .find(old => old.start <= row.start && old.end >= row.end && old.weeklyTemplateId === row.weeklyTemplateId && old.weekday === row.weekday);
+    if (source) { availabilityWeeklyMetadata.set(row, availabilityWeeklyMetadata.get(source)); continue; }
+    if (!constructedWeekly || previousRecords.has(row)) continue;
+    const template = templateForDate(state.scheduling, row.coachId, row.date);
+    if (!template || row.weeklyTemplateId !== template.id) continue;
+    // These fields are created by the weekly kernel, not general metadata.
+    const weekday = dayOf(row.date);
+    if (!template.workWeek.some(part => part.weekday === weekday && part.location === row.location
+        && part.start <= row.start && part.end >= row.end)) continue;
+    const fields = { weeklyTemplateId: row.weeklyTemplateId };
+    if (Object.hasOwn(row, 'weekday') && row.weekday === weekday) fields.weekday = weekday;
+    availabilityWeeklyMetadata.set(row, ownership.own(fields));
+  }
+}
 function retainConstructionKinds(additions = {}) {
   for (const row of state.slots) if (Object.hasOwn(additions, row.id)) availabilityDisplayKinds.set(row, additions[row.id]);
 }
 function installDraftSlots(nextSlots) {
+  const previous = state.slots;
   commit({ slots: nextSlots.slice().sort(slotSort) });
+  retainAvailabilityProvenance(previous);
   availabilityModel = null;
 }
 function getAvailabilityLesson(coachId = currentCoachId) {
@@ -140,6 +179,7 @@ function restoreAvailabilityDraft(input) {
     { slots: state.publishedSlots, planning: state.publishedScheduling, blocked: state.publishedBlockedExceptions }) : null;
   candidate.slots = applyAvailabilityClosures(candidate.slots, candidate.scheduling);
   commit(candidate);
+  retainAvailabilityProvenance(snapshot.slots);
   acceptAvailabilityModel(nextModel);
   refreshAvailabilityChangeSet();
 }
@@ -311,6 +351,66 @@ export function redoAvailabilityDraft() {
 export function readAvailabilityHistory() {
   return Object.freeze({ canUndo: state.undoStack.some(item => item.type === "availability"), canRedo: availabilityRedo.length > 0 });
 }
+function availabilityPlanningForRead(source) {
+  if (!["draft", "published"].includes(source)) throw new TypeError("Unknown scheduling source");
+  return ownership.snapshot(source === "published" ? "publishedScheduling" : "scheduling");
+}
+export function readCoachAvailabilityScope(coachId, source = "draft") {
+  const planning = availabilityPlanningForRead(source);
+  const stored = planning.editingScopes?.[coachId];
+  if (stored) { const normalized = normalizeAvailabilityScope(stored); return normalized ? ownership.own(normalized) : null; }
+  // Multiple eras are ambiguous without an explicit owner-held choice. Reads
+  // must not pick a future open-ended rule and convert an old finite editor.
+  const templates = planning.templates.filter(row => row.coachId === coachId && row.workWeek);
+  if (templates.length !== 1) return null;
+  const template = templates[0];
+  const scope = normalizeAvailabilityScope({ mode: "weekly", start: template.effectiveFrom, end: template.effectiveUntil || null });
+  return scope ? ownership.own(scope) : null;
+}
+// Restore an editor mode from explicit owner data or one unambiguous real
+// weekly rule. This is a read projection, never a mode switch or draft update.
+export function readCoachAvailabilityScopeForMode(coachId, mode, source = "draft") {
+  if (!["weekly", "dates"].includes(mode)) throw new TypeError("Unknown availability mode");
+  const planning = availabilityPlanningForRead(source);
+  const current = normalizeAvailabilityScope(planning.editingScopes?.[coachId]);
+  if (current?.mode === mode) return ownership.own({ scope: current, origin: "owner" });
+  if (mode === "dates") return ownership.own({ scope: null, origin: "none" });
+
+  const candidates = planning.templates.filter(template => template.coachId === coachId
+    && typeof template.id === "string" && template.id.trim().length > 0 && Array.isArray(template.workWeek))
+    .flatMap(template => {
+      const until = template.effectiveUntil;
+      // Preserve the documented missing/null/empty legacy date convention,
+      // without coercing malformed numbers/booleans into an unlimited rule.
+      if (until !== undefined && until !== null && typeof until !== "string") return [];
+      const scope = normalizeAvailabilityScope({ mode: "weekly", start: template.effectiveFrom, end: until || null });
+      return scope ? [scope] : [];
+    });
+  if (candidates.length !== 1) return ownership.own({ scope: null, origin: candidates.length ? "ambiguous" : "none" });
+  return ownership.own({ scope: candidates[0], origin: "template" });
+}
+
+export function setAvailabilityEditingScope(coachId, input, basis) {
+  if (readServiceContext().service && readServiceSession()?.user?.coachId !== coachId) return { ok: false, reason: "owner", message: "不能修改其它教练的编辑范围。" };
+  if (basis !== readScheduleRevision()) return { ok: false, reason: "stale", message: "安排已变化，请重新检查编辑范围。" };
+  const scope = normalizeAvailabilityScope(input);
+  if (!scope) return { ok: false, reason: "scope", message: "单次安排必须有结束日期；每周长期请使用有效开始日期。" };
+  if (JSON.stringify(readCoachAvailabilityScope(coachId)) === JSON.stringify(scope)) return { ok: true, changed: false, basis };
+  const snapshot = captureAvailabilitySnapshot();
+  const planning = { ...state.scheduling, editingScopes: { ...state.scheduling.editingScopes, [coachId]: scope } };
+  const previousScope = readCoachAvailabilityScope(coachId);
+  const week = scope.mode === "weekly" ? weeklyAvailabilityTimetable(state.slots, state.scheduling, coachId, previousScope?.start || scope.start) : [];
+  const template = week.length ? setWeeklyTemplateLifetime(planning, { createId, addDaysIso }, coachId, week, scope, previousScope) : null;
+  const slots = template ? applyWeeklyTemplateLifetime(state.slots, planning, state.blockedExceptions, coachId, scope).slice().sort(slotSort) : state.slots;
+  commit({ scheduling: planning, slots });
+  retainAvailabilityProvenance(snapshot.slots, { constructedWeekly: true });
+  acceptAvailabilityModel(null);
+  pushHistory(snapshot);
+  refreshAvailabilityChangeSet();
+  return { ok: true, changed: true, basis: readScheduleRevision(), patternApplied: week.length > 0,
+    message: scope.mode === "weekly" && !week.length ? "编辑范围已成为草稿；尚无可靠每周开放模式，请绘制开放时间后保存。" : "编辑范围和每周规则期限已成为草稿，仍需保存发布。" };
+}
+
 export function applyCalendarAvailabilityEdit(coachId, command, context, basis, { preflight = false } = {}) {
   if (basis !== readScheduleRevision()) return { ok: false, reason: "stale", message: "安排已变化，请重新检查选区。" };
   const lesson = getAvailabilityLesson(coachId);
@@ -325,6 +425,8 @@ export function applyCalendarAvailabilityEdit(coachId, command, context, basis, 
   if (!candidate.ok || preflight) return candidate.ok ? { ok: true, basis } : candidate;
   if (candidate.unchanged) return { ok: true, changed: false, basis };
   commit({ slots: applyAvailabilityClosures(candidate.slots, candidate.planning), scheduling: candidate.planning });
+  retainAvailabilityProvenance(snapshot.slots, { constructedWeekly: true });
+  retainConstructionKinds(candidate.displayKinds);
   acceptAvailabilityModel(candidate.availabilityModel);
   pushHistory(snapshot);
   refreshAvailabilityChangeSet();
@@ -341,6 +443,7 @@ export function applyOpenAvailabilityPlan(coachId, plan, scope, options = {}) {
     createId, addDays: addDaysIso, restoreUnderlying: options.restoreUnderlying,
     restoration: options.restoration, sourceRemovals: options.sourceRemovals });
   commit({ slots: applyAvailabilityClosures(candidate.slots, candidate.planning), scheduling: candidate.planning });
+  retainAvailabilityProvenance(snapshot.slots, { constructedWeekly: true });
   retainConstructionKinds(candidate.displayKinds);
   acceptAvailabilityModel(candidate.availabilityModel);
   pushHistory(snapshot);
@@ -420,6 +523,7 @@ export function applyAvailabilityOptimization(coachId, config, days, scope) {
     model: snapshot.availabilityModel, coachId, config, days, scope,
     profile: readProfileState(coachId).saved, blocked: snapshot.blockedExceptions, createId });
   commit({ slots: applyAvailabilityClosures(candidate.slots, candidate.planning), scheduling: candidate.planning });
+  retainAvailabilityProvenance(snapshot.slots, { constructedWeekly: true });
   retainConstructionKinds(candidate.displayKinds);
   acceptAvailabilityModel(candidate.availabilityModel);
   pushHistory(snapshot);
@@ -669,6 +773,7 @@ function installServiceProjection(packet, submission = null) {
   commit({ ...candidate.schedule, publishedSlots: next.slots, publishedScheduling: next.scheduling, publishedBlockedExceptions: next.blockedExceptions,
     coachProfiles: nextData.coachProfiles, bookingRequests: nextData.bookingRequests, coachProfileDraft: candidate.profileDraft, hasUnsavedProfileChanges: candidate.profileDirty,
     undoStack: candidate.history, unsavedRecurringCellKeys: candidate.recurring });
+  retainAvailabilityProvenance(current.slots);
   acceptAvailabilityModel(candidate.availabilityModel);
   serviceProjection = nextData; serviceRevision = packet.revision; serviceSequence = packet.sequence ?? serviceSequence + 1;
   refreshAvailabilityChangeSet();
@@ -697,7 +802,7 @@ function captureServicePublication(resource, { coachId = currentCoachId, command
     : JSON.stringify(availability) === JSON.stringify({ slots: state.slots, scheduling: state.scheduling, blockedExceptions: state.blockedExceptions });
   serviceSubmissions.set(submission, { ...submission, matches, profile: ownership.own(requestedProfile), profileSequence: profileEditSequence,
     closureMetadata: resource === "availability" ? ownership.own(compileAvailabilityClosures(state.publishedSlots, availability.scheduling).metadataSources.map(([id, parentId]) => ({ id, saved: state.publishedSlots.find(row => row.id === parentId) }))) : [],
-    availability: ownership.own(availability), acceptedSafety: safety ? ownership.own({ prepared: safety.accepted, inheritance: safety.inheritance }) : null, availabilityAtCapture: ownership.own({ slots: state.slots, scheduling: state.scheduling, blockedExceptions: state.blockedExceptions }), history: new Set(state.undoStack),
+    weeklyDerivations: ownership.own(compiled?.weeklyDerivations || []), availability: ownership.own(availability), acceptedSafety: safety ? ownership.own({ prepared: safety.accepted, inheritance: safety.inheritance }) : null, availabilityAtCapture: ownership.own({ slots: state.slots, scheduling: state.scheduling, blockedExceptions: state.blockedExceptions }), history: new Set(state.undoStack),
     recurring: state.unsavedRecurringCellKeys, recurringVersion: ownership.version("unsavedRecurringCellKeys"), confirmed: false });
   return { ok: true, submission };
 }
@@ -724,7 +829,7 @@ function servicePublicationContext(coachId, requiresClock = false) {
     draft: { slots: state.slots, scheduling: state.scheduling, blockedExceptions: state.blockedExceptions },
     published: { slots: state.publishedSlots, scheduling: state.publishedScheduling, blockedExceptions: state.publishedBlockedExceptions },
     profile: readProfileState(coachId).saved, lesson: getAvailabilityLesson(coachId),
-    effectiveConfig: getSchedulingConfig(coachId), displayKinds: ownership.own(Object.fromEntries(state.slots.filter(row => availabilityDisplayKinds.has(row)).map(row => [row.id, availabilityDisplayKinds.get(row)]))), actorId: serviceActorId,
+    effectiveConfig: getSchedulingConfig(coachId), weeklyMetadata: ownership.own(Object.fromEntries(state.slots.filter(row => availabilityWeeklyMetadata.has(row)).map(row => [row.id, availabilityWeeklyMetadata.get(row)]))), displayKinds: ownership.own(Object.fromEntries(state.slots.filter(row => availabilityDisplayKinds.has(row)).map(row => [row.id, availabilityDisplayKinds.get(row)]))), actorId: serviceActorId,
     revision: readScheduleRevision(), clock: requiresClock ? captureProductClock() : null,
   };
 }

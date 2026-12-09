@@ -1,3 +1,4 @@
+import { resolveWeeklySupply } from './weekly-supply.mjs';
 import { retainOnlineBufferSource } from "./schedule-connections.mjs";
 import { revealAvailabilityUnderOverlay } from "./availability-draft.mjs";
 import { reviewDaySchedule, retainsRestWithoutLunch, daySchedulingConfig, reservationLocks, inspectScheduleDay } from "./schedule-review.mjs";
@@ -59,7 +60,7 @@ export function reviewContextScheduleDay(context, coachId, date, config, now = c
 export function checkContextBooking(context, candidate, { requireOpen = false } = {}) {
   const planning = context.planning;
   const config = { ...daySchedulingConfig(context.config, planning, candidate.coachId, candidate.date), enabled: true, workHoursSource: "availability" };
-  const slots = context.slots;
+  const slots = resolveWeeklySupply(context.slots, planning, context.blocked, candidate.coachId, candidate.date, candidate.date);
   const blocks = reservationLocks(planning, candidate.coachId, candidate.date);
   const currentMinute = candidate.date === context.today ? context.now.getHours() * 60 + context.now.getMinutes() : 0;
   const notBefore = currentMinute + (candidate.date === context.today && context.now.getSeconds() > 0 ? 1 : 0);

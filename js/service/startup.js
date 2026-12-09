@@ -118,7 +118,7 @@ export function startServicePage({ role, load, publicCoachId = null, publicPage 
     } else if (user) {
       const host = documentRoot.querySelector(".header-actions, .role-page-nav") || main || documentRoot.body;
       if (user.status === "pending") { const pending = documentRoot.createElement("span"); pending.textContent = "申请待审核 · 可完善资料"; host.append(pending); }
-      if (['student', 'coach'].includes(role) && !publicPage) {
+      if (['student', 'coach', 'admin'].includes(role) && !publicPage) {
         const accountHost = documentRoot.querySelector('[data-account-host], .role-page-nav') || host;
         accountHost.classList.add('account-page-nav');
         accountControl = mountAccountControl({ host: accountHost, user, endSession });

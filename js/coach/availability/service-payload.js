@@ -16,5 +16,6 @@ export function buildCoachAvailabilityPayload(snapshot, coachId, config, clock =
   ]));
   const blockedExceptions = snapshot.blockedExceptions.filter(ownFuture)
     .map(row => select(row, ['id', 'date', 'start', 'end', 'note', 'reason']));
-  return { coachId, openSlots, config, planning, blockedExceptions };
+  const editingScope = snapshot.scheduling.editingScopes?.[coachId];
+  return { coachId, openSlots, config, planning, blockedExceptions, ...(editingScope ? { editingScope: { ...editingScope } } : {}) };
 }

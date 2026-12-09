@@ -1,3 +1,5 @@
+import { resolveWeeklySupply } from './weekly-supply.mjs';
+import { normalizeAvailabilityScope, availabilityOperationScope } from './availability-scope.mjs';
 import { planOpenAvailabilityChange, expandOpenAvailabilityRanges } from './open-availability-operations.mjs';
 import { buildOpenAvailabilityCandidate } from './availability-candidates.mjs';
 import { weeklyAvailabilityTimetable, underlyingAvailabilityTimetable } from './availability-timetable.mjs';
@@ -48,7 +50,7 @@ export function buildCalendarAvailabilityEdit({ slots, planning, blocked, model,
     && !subtractAvailability(range, own.filter(row => !row.booked && row.location === range.location && (range.note === undefined || (row.note || '') === range.note))).length)) return { ok: true, unchanged: true };
   if (command.kind !== 'delete' && command.scope) {
     const scope = command.scope;
-    if (!['weekly', 'dates'].includes(scope.mode) || !isCalendarDate(scope.start) || !isCalendarDate(scope.end) || scope.start > scope.end) return fail('scope', '请检查当前编辑范围。');
+    if (!normalizeAvailabilityScope(scope) || !availabilityOperationScope(scope, ranges)) return fail('scope', '请检查当前编辑范围。');
     const past = currentMinute > 0 ? [{ coachId, date: today, start: '00:00', end: timeOf(Math.min(currentMinute, 1440)) }] : [];
     const plan = planOpenAvailabilityChange({ additions: ranges, replacements: command.kind === 'draw' ? ranges : [],
       removals: [], scope, slots, planning, blocked: [...blocked, ...past], week: weeklyAvailabilityTimetable(slots, planning, coachId, scope.start),
@@ -64,7 +66,8 @@ export function buildCalendarAvailabilityEdit({ slots, planning, blocked, model,
   const nextPlanning = { ...planning, dateOverrides: planning.dateOverrides.slice() };
   const cuts = [], additions = [];
   if (command.kind === 'delete') {
-    const visible = [...own.filter(row => !row.booked), ...own.filter(isActiveBooking).flatMap(row => (row.consumedAvailabilitySlots?.length ? row.consumedAvailabilitySlots : [row]).map(source => ({ ...source, date: row.date })))];
+    const selectedSupply = [...new Set(ranges.map(row => row.date))].flatMap(date => resolveWeeklySupply(slots, planning, blocked, coachId, date, date).filter(row => row.coachId === coachId && row.date === date && !row.booked));
+    const visible = [...own.filter(row => !row.booked), ...selectedSupply, ...own.filter(isActiveBooking).flatMap(row => (row.consumedAvailabilitySlots?.length ? row.consumedAvailabilitySlots : [row]).map(source => ({ ...source, date: row.date })))];
     const useful = ranges.filter(range => {
       const previousIndex = planning.dateOverrides.findLastIndex(row => row.kind === 'availability-closure' && row.coachId === coachId && row.date === range.date && row.start === range.start && row.end === range.end && row.recurrence === command.mode);
       if (previousIndex >= 0 && !planning.dateOverrides.some(row => row.kind === 'open' && row.reopensClosureIds?.includes(planning.dateOverrides[previousIndex].id))) return false;
@@ -112,8 +115,9 @@ function buildPasteCandidate({ slots, planning, blocked, model, coachId, command
   if (replacements.some(row => row.date < today || row.date === today && minuteOf(row.start) < currentMinute)) return fail('past', '不能替换已经开始或过去的时间。');
   if (additions.some(row => !locations.includes(row.location) || row.note !== undefined && typeof row.note !== 'string')) return fail('location', '请选择有效地点及文字备注。');
   const scope = command.scope || { mode: 'dates', start: replacements[0].date, end: replacements.at(-1).date };
-  if (!['weekly', 'dates'].includes(scope.mode) || !isCalendarDate(scope.start) || !isCalendarDate(scope.end) || scope.start > scope.end) return fail('scope', '请检查当前编辑范围。');
-  const expanded = expandOpenAvailabilityRanges(replacements, scope, today);
+  if (!normalizeAvailabilityScope(scope) || !availabilityOperationScope(scope, replacements)) return fail('scope', '请检查当前编辑范围。');
+  const operationScope = availabilityOperationScope(scope, replacements);
+  const expanded = expandOpenAvailabilityRanges(replacements, operationScope, today);
   const protectedRanges = [...blocked, ...planning.locks, ...planning.blocks.filter(row => row.kind !== 'open'), ...planning.dateOverrides.filter(row => row.kind === 'rest')].filter(row => row.coachId === coachId);
   if (expanded.some(row => row.date === today && minuteOf(row.start) < currentMinute)) return fail('past', '粘贴展开范围包含已经开始的时间，未修改任何安排。');
   if (expanded.some(row => protectedRanges.some(part => intersects(row, part)))) return fail('protected', '替换选区包含锁定、休息或不可预约占用，未修改任何安排。');
@@ -136,7 +140,7 @@ function buildPasteCandidate({ slots, planning, blocked, model, coachId, command
     }
     return JSON.stringify(merged);
   };
-  const currentSupply = underlyingAvailabilityTimetable(slots, planning, blocked, coachId, scope.start, scope.end)
+  const currentSupply = underlyingAvailabilityTimetable(slots, planning, blocked, coachId, operationScope.start, operationScope.end)
     .flatMap(row => masks.filter(mask => intersects(row, mask)).map(mask => ({ ...row, start: timeOf(Math.max(minuteOf(row.start), minuteOf(mask.start))), end: timeOf(Math.min(minuteOf(row.end), minuteOf(mask.end))) })));
   const templateUnchanged = scope.mode !== 'weekly' || semanticRanges(plan.week.map(row => ({ ...row, date: String(row.weekday) })))
     === semanticRanges(weeklyAvailabilityTimetable(slots, planning, coachId, scope.start).map(row => ({ ...row, date: String(row.weekday) })));

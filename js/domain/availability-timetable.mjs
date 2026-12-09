@@ -1,3 +1,4 @@
+import { resolveWeeklySupply } from './weekly-supply.mjs';
 import { applyAvailabilityClosures, availabilityClosuresOn } from './availability-closures.mjs';
 import { dayOf, dayOf as weekdayOf } from "./calendar-primitives.mjs";
 import { isScheduledBooking } from "./booking-status.mjs";
@@ -19,6 +20,8 @@ export function availabilityTimetable(slots, coachId, start, end) {
 // Reconstruct the editable supply beneath reference bookings. Overrides remain in
 // the existing scheduling draft, so closing a booked period never edits a booking.
 export function underlyingAvailabilitySupply(slots, planning, blocked, coachId, start, end) {
+  // Model capture uses sentinel bounds: only its existing facts, never enumerate infinity.
+  if (start !== "0000-01-01" && end !== "9999-12-31") slots = resolveWeeklySupply(slots, planning, blocked, coachId, start, end);
   const owned = slots.filter((slot) => slot.coachId === coachId && slot.date >= start && slot.date <= end);
   // Keep the legacy global record order while visiting only the affected date.
   // Linked positions preserve the placement/order of split remnants exactly.

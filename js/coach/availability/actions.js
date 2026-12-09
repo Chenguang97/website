@@ -3,7 +3,7 @@ import { publishCoachAvailability as publishServiceAvailability } from "../../se
 import { readScheduleState, getSchedulingConfig } from "../../core/state.js";
 import { buildCoachAvailabilityPayload } from "./service-payload.js";
 import { renderWorkTimetable } from "./planner-render.js";
-import { validatePlanningRange } from './editing-range.js';
+import { ensureEditingRange, hasLegacyDatesScope } from './editing-range.js';
 import { setAvailabilityWeek } from "./week-navigation.js";
 import { availabilityShowsFullDay, toggleAvailabilityFullDay } from "./view-state.js";
 import { renderAvailabilityStatus, showFormMessage, clearCalendarFeedback } from "./status.js";
@@ -45,6 +45,8 @@ function goToCurrentCalendarWeek() {
 
 export function changeCalendarAvailability(command, options) {
   if (!coachCanManage()) return { ok: false, reason: 'unauthorized', message: '申请待审核，目前仅可完善资料。' };
+  if (hasLegacyDatesScope()) return { ok: false, reason: 'legacy', message: '请先保存或放弃原日期草稿，再进入每周安排。' };
+  if (command.kind !== 'delete' && command.scope?.mode !== 'weekly') return { ok: false, reason: 'scope', message: '当前入口仅支持每周安排，请重新选择范围。' };
   const result = editCoachCalendarAvailability(currentCoachId, command, options);
   if (result.ok && result.changed) {
     renderAvailabilityChanges();
@@ -57,11 +59,11 @@ export function changeCalendarAvailability(command, options) {
 
 export function changeOpenAvailability(removals, additions, editingScope, options = {}) {
   if (!coachCanManage()) return '申请待审核，目前仅可完善资料。';
-  if (!validatePlanningRange()) return '请先打开「编辑范围」修正日期，再重试。';
+  if (!ensureEditingRange()) return '请修正编辑范围中的日期，再重试。';
   const scope = getPlanningScope();
   if (JSON.stringify(scope) !== JSON.stringify(editingScope)) return "编辑范围已变化，请重试。";
   const result = changeCoachOpenAvailability(currentCoachId, removals, additions, scope, options);
-  if (!result.ok) return result.message;
+  if (!result.ok) return result.message?.includes('单日特殊安排') ? '当前入口只编辑每周安排；该日期特殊安排保持不变。' : result.message;
   renderAvailabilityStatus();
   renderAvailabilityChanges();
   showFormMessage("");
@@ -73,6 +75,7 @@ export function changeWorkTimeRange(day, original, next, editingScope) {
 }
 function saveAvailabilityChanges() {
   if (isCoachScheduleSaving() || !coachCanManage()) return;
+  if (!ensureEditingRange({ allowLegacySave: true })) { showFormMessage("请先修正编辑范围后再保存。", true); return; }
   const prepared = prepareAvailabilityPublication(currentCoachId);
   if (!prepared.ok) {
     if (prepared.reason === "stale") renderAvailabilityChanges();

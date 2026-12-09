@@ -3,17 +3,12 @@ import { currentCoachId } from "../../core/config.js";
 import { todayIso, addDaysIso, startOfWeekIso } from "../../core/utils-data.js";
 import { getCoachWeeklyAvailability, getCoachUnderlyingAvailability } from "../../core/scheduling-rules.js";
 import { dateForWeekday, weekdayOf } from "../../domain/availability-timetable.mjs";
-import { datesInRange } from "../../domain/calendar-primitives.mjs";
 import { getPlanningScope } from "./planner-state.js";
 export function workTimeDays() {
   const scope = getPlanningScope();
   if (!scope.start) return [];
-  if (scope.mode === 'weekly') {
-    const week = getCoachWeeklyAvailability(currentCoachId, scope.start);
-    return Array.from({ length: 7 }, (_, weekday) => ({ key: String(weekday), weekday, date: dateForWeekday(scope.start > todayIso() ? scope.start : todayIso(), weekday), label: `周${'一二三四五六日'[weekday]}`, ranges: week.filter((range) => range.weekday === weekday) }));
-  }
-  const ranges = getCoachUnderlyingAvailability(currentCoachId, scope.start, scope.end);
-  return datesInRange(scope.start, scope.end).map((date) => ({ key: date, date, label: `${date} · 周${'日一二三四五六'[new Date(`${date}T12:00:00Z`).getUTCDay()]}`, ranges: ranges.filter((range) => range.date === date) }));
+  const week = getCoachWeeklyAvailability(currentCoachId, scope.start);
+  return Array.from({ length: 7 }, (_, weekday) => ({ key: String(weekday), weekday, date: dateForWeekday(scope.start > todayIso() ? scope.start : todayIso(), weekday), label: `周${'一二三四五六日'[weekday]}`, ranges: week.filter((range) => range.weekday === weekday) }));
 }
 
 // Both overview and calendar display the same dated draft, including exceptions.
@@ -38,7 +33,7 @@ export function resolveWorkTimeTarget(dayKey, rangeIndex, calendarRange = null, 
   let range = calendarRange || (rangeIndex === undefined ? null : day.ranges[rangeIndex]);
   if (rangeIndex !== undefined && !range) return null;
   const scope = getPlanningScope();
-  if (overviewDay && range && scope.mode === 'weekly') {
+  if (overviewDay && range) {
     const weeklyDay = workTimeDays().find((item) => item.weekday === weekdayOf(day.date));
     const matching = weeklyDay?.ranges.filter((rule) => (
       rule.location === range.location && rule.start < range.end && rule.end > range.start

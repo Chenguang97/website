@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { build } from "./fixtures/owner-build.mjs";
 import { JSDOM } from 'jsdom';
 const bundle = (await build({ stdin: { contents: `
-  export { createCoachDatePicker } from './js/coach/date-picker.js';
+  export { createDatePicker } from './js/ui/date-picker.js';
   export { createNonModalLayer } from './js/ui/non-modal-layer.js';
   export { initializeTimePickers } from './js/ui/time-picker.js';
 `, resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', globalName: 'testControls' })).outputFiles[0].text;
-const template = `<template id="template"><button data-date-action="previous-month">前月</button><select data-date-month></select><select data-date-year></select><button data-date-action="next-month">后月</button><div data-date-grid></div></template>`;
+const template = `<template id="template"><button data-date-action="previous-month">前月</button><button type="button" data-date-month aria-label="月份"></button><button type="button" data-date-year aria-label="年份"></button><button data-date-action="next-month">后月</button><div data-date-grid></div></template>`;
 const dom = new JSDOM(`${template}<section id="outer"><button id="range">范围</button><div id="range-panel" hidden><button id="date">日期</button><div id="calendar" hidden><i data-original>original</i></div></div></section><button id="outside">其他</button><label>时间<input id="time" type="time" value="09:07" data-unknown="keep" aria-controls="external" aria-haspopup="listbox"></label>`, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://controls.test/' });
 try {
   const w = dom.window, d = w.document;
@@ -44,13 +44,13 @@ try {
   const api = w.testControls, trigger = d.getElementById('date'), popup = d.getElementById('calendar');
   let selected = '2035-01-14', calls = 0;
   const options = { trigger, popover: popup, template: d.getElementById('template'), idPrefix: 'lifecycle', getValue: () => selected, getMin: () => '2035-01-01', getMax: () => '2035-01-31', onSelect: value => { selected = value; calls++; } };
-  const old = api.createCoachDatePicker(options);
-  const picker = api.createCoachDatePicker(options);
+  const old = api.createDatePicker(options);
+  const picker = api.createDatePicker(options);
   old.open(); assert.equal(popup.hidden, true, 'replaced controller cannot resurrect');
   const siblings = [];
   for (let index = 0; index < 12; index++) {
     const button = d.createElement('button'), panel = d.createElement('div'); d.body.append(button, panel);
-    siblings.push(api.createCoachDatePicker({ ...options, trigger: button, popover: panel, idPrefix: `sibling-${index}` }));
+    siblings.push(api.createDatePicker({ ...options, trigger: button, popover: panel, idPrefix: `sibling-${index}` }));
   }
   assert.equal(count(d, 'click'), 1, 'many date instances share a single capture listener');
   assert.equal(count(d, 'keydown'), 1); assert.equal(count(w, 'resize'), 1);
@@ -85,12 +85,32 @@ try {
   picker.destroy(); picker.destroy(); range.destroy(); siblings.forEach(item => item.destroy());
   assert.ok(popup.querySelector('[data-original]'), 'destroy restores caller-owned original DOM');
   assert.equal(count(d), 0); assert.equal(count(w), 0);
-  const fresh = api.createCoachDatePicker(options); fresh.open(); assert.equal(fresh.isOpen, true); fresh.destroy();
+  const fresh = api.createDatePicker(options); fresh.open(); assert.equal(fresh.isOpen, true); fresh.destroy();
+
+  const deferred = api.createDatePicker({ ...options, confirmSelection: true, fitViewport: true });
+  deferred.open();
+  const callsBefore = calls, applied = selected;
+  popup.querySelector('[data-date="2035-01-20"]').click();
+  assert.equal(selected, applied); assert.equal(calls, callsBefore); assert.equal(deferred.isOpen, true);
+  popup.querySelector('[data-date-action="cancel"]').click();
+  deferred.open(); assert.equal(popup.querySelector('[data-date][aria-selected="true"]').dataset.date, applied);
+  assert.equal(popup.querySelector('[data-date-action="previous-month"]').disabled, true);
+  assert.equal(popup.querySelector('[data-date-action="next-month"]').disabled, true);
+  popup.querySelector('[data-date="2035-01-22"]').click();
+  popup.querySelector('[data-date-action="confirm"]').click();
+  assert.equal(selected, '2035-01-22'); assert.equal(calls, callsBefore + 1);
+  assert.equal(d.activeElement, trigger);
+  deferred.open();
+  assert.equal(popup.style.overflowY, 'auto');
+  deferred.destroy(); deferred.open();
+  for (const name of ['left', 'top', 'maxWidth', 'maxHeight', 'overflowY', 'boxSizing']) assert.equal(popup.style[name], '', `destroy restores ${name}`);
+  assert.equal(count(d), 0); assert.equal(count(w), 0);
+  assert(popup.querySelector('[data-original]')); assert.equal(popup.querySelector('[data-date-action="confirm"]'), null);
 
   const foreignDOM = new JSDOM(`${template}<button id="foreign-trigger">日期</button><div id="foreign-panel" hidden></div>`, { pretendToBeVisual: true });
   const foreignDoc = foreignDOM.window.document;
-  const local = api.createCoachDatePicker(options);
-  const foreign = api.createCoachDatePicker({ ...options, trigger: foreignDoc.getElementById('foreign-trigger'), popover: foreignDoc.getElementById('foreign-panel'), template: foreignDoc.getElementById('template'), idPrefix: 'foreign' });
+  const local = api.createDatePicker(options);
+  const foreign = api.createDatePicker({ ...options, trigger: foreignDoc.getElementById('foreign-trigger'), popover: foreignDoc.getElementById('foreign-panel'), template: foreignDoc.getElementById('template'), idPrefix: 'foreign' });
   local.open(); foreign.open();
   assert.equal(local.isOpen, true, 'a second document does not replace the first document active layer');
   foreign.destroy(); assert.equal(local.isOpen, true); local.destroy(); foreignDOM.window.close();

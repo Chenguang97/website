@@ -1,5 +1,4 @@
 import { applyStudentFilters, renderStudentLessonDurationFilter } from './filter-controls.js';
-import { studentElements as elements } from '../dom/student-elements.js';
 import { studentHasFullAccess } from '../core/config.js';
 import { addDaysIso, nextWeekdayIso, startOfWeekIso } from '../core/utils-data.js';
 import { getStudentSelectedDate, cancelStudentDateDraft } from './view-state.js';
@@ -24,7 +23,6 @@ function applyCalendarRefresh() {
   if (!studentHasFullAccess) return;
   renderStudentLessonDurationFilter(applyStudentFilters());
   cancelStudentDateDraft();
-  elements.studentDateFilter.value = getStudentSelectedDate() || nextWeekdayIso();
 }
 
 export function refreshStudentPage() {

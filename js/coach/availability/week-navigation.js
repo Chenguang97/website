@@ -1,6 +1,6 @@
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { startOfWeekIso, todayIso } from "../../core/utils-data.js";
-import { createCoachDatePicker } from "../date-picker.js";
+import { createDatePicker } from "../../ui/date-picker.js";
 
 // The hidden field is the single current-week value used by both availability views.
 export function setAvailabilityWeek(date) {
@@ -8,10 +8,11 @@ export function setAvailabilityWeek(date) {
 }
 
 export function initializeAvailabilityWeekPicker(onWeekChange) {
-  return createCoachDatePicker({
+  return createDatePicker({
     trigger: elements.availabilityWeekTrigger,
     popover: elements.availabilityWeekPopover,
-    template: elements.coachDatePickerTemplate,
+    confirmSelection: true,
+    fitViewport: true,
     idPrefix: "availabilityWeek",
     getValue: () => elements.calendarWeekStart.value,
     isValueCurrent: (selected, value) => startOfWeekIso(selected) === value,

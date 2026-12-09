@@ -1,3 +1,4 @@
+import { confirmStudentDate } from './fixtures/student-date-picker.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,7 +48,7 @@ const $ = (selector) => { const el = doc.querySelector(selector); assert(el, `Mi
 const change = (selector, value) => { const el = $(selector); if (el.type === 'checkbox') el.checked = value; else el.value = value; el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); };
 const submit = (selector) => $(selector).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
 const settled = async () => { for (let i = 0; i < 35; i++) { await new Promise(resolve => setTimeout(resolve, 2)); if (!api.studentCommands.read().busy) { await Promise.resolve(); return; } } throw Error('Operation did not settle'); };
-change('#studentDateFilter', date); $('[data-action="apply-student-date"]').click(); await settled();
+confirmStudentDate(doc, date); await settled();
 assert(doc.querySelector('[data-action="choose-time"][data-start="09:05"]')?.dataset.ids, 'Original minute offer must remain independently selectable on the uniform time axis.');
 assert([...doc.querySelectorAll('.calendar-time')].some(el => el.textContent === '09:15'), '15-minute offer must remain visible.');
 assert(!doc.querySelector('#external-name'), 'External names must never become HTML nodes.');
@@ -57,14 +58,14 @@ $('[data-view-mode="week"]').click();
 assert.equal([...doc.querySelectorAll('input[name="studentCoachFilter"]:checked')].filter(el => el.value !== 'all').length, 1);
 // Navigation initiates loading; render alone never fetches. Unloaded is distinct from empty.
 const previousQueries = queries.length;
-change('#studentDateFilter', '2035-02-12'); $('[data-action="apply-student-date"]').click();
+confirmStudentDate(doc, '2035-02-12');
 assert($('#studentQueryMessage').textContent.includes('正在查询'));
 assert($('#studentSlots').textContent.includes('尚未取得'));
 await new Promise(resolve => setTimeout(resolve, 10));
 assert.equal(queries.length, previousQueries + 1);
 for (let i = 0; i < 4; i++) api.renderStudentSlots();
 assert.equal(queries.length, previousQueries + 1, 'Pure render must never start another query.');
-change('#studentDateFilter', date); $('[data-action="apply-student-date"]').click();
+confirmStudentDate(doc, date);
 const start = $('.student-time-option'); start.click();
 assert($('#studentSlotOptionsDialog').open);
 $('#studentSlotOptionsList [data-action="book"]').click();

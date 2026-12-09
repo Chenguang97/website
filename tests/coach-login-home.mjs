@@ -4,7 +4,7 @@ import path from 'node:path';
 import { JSDOM } from 'jsdom';
 
 const local = fs.readFileSync('css/service-auth.css', 'utf8');
-const marker = '\n/* Coach login home entry:';
+const marker = '\n/* The same visible home control';
 const priorLocal = local.slice(0, local.indexOf(marker));
 const theme = fs.readFileSync('css/design-system.css', 'utf8').split('}')[0];
 const tokens = Object.fromEntries([...theme.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]));
@@ -21,14 +21,9 @@ for (const role of ['coach', 'student', 'admin']) {
   try {
     const w = dom.window, d = w.document, link = d.querySelector('.auth-back-link');
     const localSheet = d.querySelector('style[data-source="../../css/service-auth.css"]');
-    const additions = [...localSheet.sheet.cssRules].filter(rule => rule.selectorText?.includes('coach-login-home'));
+    const additions = [...localSheet.sheet.cssRules].filter(rule => rule.selectorText?.includes('site-home-link'));
     assert.equal(additions.length, 4);
-    if (role !== 'coach') {
-      assert.equal(d.querySelector('.coach-login-home'), null);
-      for (const rule of additions) assert.equal(link.matches(rule.selectorText), false, `${role} entry remains outside the coach-only selectors`);
-      continue;
-    }
-    const rawAnchor = source.match(/<a class="auth-back-link student-page-back coach-login-home"[\s\S]*?<\/a>/)?.[0];
+    const rawAnchor = source.match(/<a class="auth-back-link student-page-back site-home-link"[\s\S]*?<\/a>/)?.[0];
     assert(rawAnchor);
     assert.equal(link.textContent.trim(), '返回首页'); assert.equal(link.getAttribute('href'), '../../index.html');
     assert.equal(link.closest('form'), null); assert.equal(link.hasAttribute('data-auth-logout'), false);
@@ -53,4 +48,4 @@ for (const role of ['coach', 'student', 'admin']) {
     link.click(); assert.equal(destination, '/website/index.html'); assert.equal(submissions, 0, 'Home remains ordinary navigation, never a form submit/logout');
   } finally { dom.window.close(); }
 }
-console.log('Coach login home PASS: visible proportional text/icon/frame, hover/focus/native anchor, original prefixed destination and student/admin scope isolation. Real layout/fonts/zoom/click hit-testing require parent Chrome.');
+console.log('Shared login home PASS: visible proportional text/icon/frame, hover/focus/native anchor, same visible control across student/coach/admin, original prefixed destinations and no form commands. Real layout/fonts/zoom/click hit-testing require parent Chrome.');

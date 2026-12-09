@@ -1,19 +1,20 @@
+import { confirmStudentDate } from './fixtures/student-date-picker.mjs';
 import assert from 'node:assert/strict';
 import { freshStudentExperience } from './fixtures/student-experience.mjs';
 const page = await freshStudentExperience();
 try {
   const { $, doc, w, api } = page;
-  const chooseDate = value => { $('#studentDateFilter').value = value; $('#studentDateFilter').dispatchEvent(new w.Event('change', { bubbles: true })); $('[data-action="apply-student-date"]').click(); };
+  const chooseDate = value => confirmStudentDate(doc, value);
   chooseDate('2035-01-31');
   $('[data-view-mode="day"]').click();
   $('[data-action="student-week"][data-offset="7"]').click();
-  assert.equal($('#studentDateFilter').value, '2035-02-01', 'Day navigation crosses a month by one day.');
+  assert.equal(api.getStudentSelectedDate(), '2035-02-01', 'Day navigation crosses a month by one day.');
   assert.equal($('[data-action="student-week"][data-offset="7"]').getAttribute('aria-label'), '下一天');
   $('[data-action="student-week"][data-offset="-7"]').click();
-  assert.equal($('#studentDateFilter').value, '2035-01-31');
+  assert.equal(api.getStudentSelectedDate(), '2035-01-31');
   $('[data-view-mode="week"]').click();
   $('[data-action="student-week"][data-offset="7"]').click();
-  assert.equal($('#studentDateFilter').value, '2035-02-07', 'Week navigation still advances seven days.');
+  assert.equal(api.getStudentSelectedDate(), '2035-02-07', 'Week navigation still advances seven days.');
   assert.equal($('[data-action="student-week"][data-offset="7"]').getAttribute('aria-label'), '下一周');
   assert([...doc.querySelectorAll('[data-history-week-control]')].every(control => control.hidden), 'All-dates history must not display an unrelated selected week.');
   $('#studentHistoryRange').value = 'week'; $('#studentHistoryRange').dispatchEvent(new w.Event('change', { bubbles: true }));

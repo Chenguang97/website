@@ -1,10 +1,11 @@
+import { resolveWeeklySupply, weeklySourceDate } from '../domain/weekly-supply.mjs';
 import { captureProductClock } from "./product-clock.js";
 import { indexScheduleSnapshot } from "./schedule-index.js";
 import { availabilityRestoration } from "../domain/availability-provenance.mjs";
 import { normalizeSchedulingConfig } from "../domain/scheduling-config.mjs";
 import { withTravelPresets } from "./rink-catalog.js";
 import { calendarStep, fullDayEnd, rinks } from "./config.js";
-import { readProfileState, getSchedulingConfig, readSchedulingInputs, readAvailabilityModel, readScheduleRevision } from "./state.js";
+import { readProfileState, readScheduleState, getSchedulingConfig, readSchedulingInputs, readAvailabilityModel, readScheduleRevision } from "./state.js";
 import { hasBookingLocationChange as hasLocationChange, isPastBooking } from "../domain/scheduling.mjs";
 import { resolveCancellationLeadMinutes, getCancellationEligibility } from "../domain/booking-policy.mjs";
 import { fitLesson, findContextSlot, coveredContextSlots, overlapsContextBlock, weeklyContextAvailability, underlyingContextAvailability, optimizationContextInput, checkContextBooking, contextBookingEffects, planContextOpenAvailabilityChange } from "../domain/scheduling-context.mjs";
@@ -29,7 +30,8 @@ function contextConfiguration(planning, profile, coachId, service) {
   return coaches.get(key);
 }
 export function captureSchedulingContext(coachId, source = "draft", now = new Date(), selection = null) {
-  const inputs = readSchedulingInputs(coachId, source, selection);
+  const rawInputs = readSchedulingInputs(coachId, source, selection);
+  const inputs = selection?.date ? { ...rawInputs, slots: resolveWeeklySupply(rawInputs.slots, rawInputs.planning, rawInputs.blocked, coachId, selection.date, selection.date) } : rawInputs;
   const clock = captureProductClock(now);
   return {
     ...inputs, config: contextConfiguration(inputs.planning, inputs.profile, coachId, clock.service),
@@ -130,4 +132,34 @@ export function captureSchedulingOperation(coachId, { source = "draft", now = ne
     checkBooking: (candidate, options) => checkContextBooking(owned(candidate), candidate, options),
     optimizationInput: (date, config = context.config) => optimizationContextInput(context, coachId, date, config, context.now),
   });
+}
+
+export function getPublishedAvailabilitySlots(coachIds, start, end) {
+  const snapshot = readScheduleState();
+  let slots = snapshot.publishedSlots;
+  for (const coachId of coachIds) slots = resolveWeeklySupply(slots, snapshot.publishedScheduling, snapshot.publishedBlockedExceptions, coachId, start, end);
+  const freeze = value => { if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
+  return freeze(slots);
+}
+export function getPublishedAvailabilitySource(slotId) {
+  const snapshot = readScheduleState();
+  const original = snapshot.publishedSlots.find(row => row.id === slotId && !row.booked);
+  const date = original?.date || weeklySourceDate(slotId);
+  if (!date) return null;
+  const ids = original ? [original.coachId] : new Set(snapshot.publishedScheduling.templates.map(row => row.coachId));
+  for (const coachId of ids) {
+    const slots = getPublishedAvailabilitySlots([coachId], date, date);
+    const slot = slots.find(row => row.id === slotId && !row.booked);
+    if (slot) return Object.freeze({ slot, slots });
+  }
+  return null;
+}
+
+export function captureAvailabilitySelection(coachId, selections, source = "draft") {
+  const context = captureSchedulingContext(coachId, source);
+  let slots = context.slots;
+  for (const date of new Set((Array.isArray(selections) ? selections : []).map(row => row?.date).filter(date => typeof date === 'string'))) {
+    slots = resolveWeeklySupply(slots, context.planning, context.blocked, coachId, date, date);
+  }
+  return { ...context, slots };
 }

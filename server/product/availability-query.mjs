@@ -1,3 +1,4 @@
+import { resolveWeeklySupply } from '../../js/domain/weekly-supply.mjs';
 import { intersectFreestyleAvailability } from "../../js/domain/freestyle-sessions.mjs";
 import { sessionOfferDetails } from "./session-details.mjs";
 import { profileIsPublished } from "./profile-values.mjs";
@@ -14,6 +15,11 @@ function queryAvailability({ data, actor, input, now, time }) {
   const dates = boundedDates(start, end, 31);
   if (!dates.length || dates.length > 31) fail("invalid-range", "查询须为1到31个有效日期。");
   if (input.duration !== void 0 && (!Number.isInteger(Number(input.duration)) || Number(input.duration) <= 0)) fail("invalid", "课程分钟数无效。");
+  let resolved = data.slots;
+  for (const coachId of new Set(data.scheduling.templates.filter(row => !input.coachId || row.coachId === input.coachId).map(row => row.coachId))) {
+    resolved = resolveWeeklySupply(resolved, data.scheduling, data.blockedExceptions, coachId, start, end);
+  }
+  data = { ...data, slots: resolved };
   const dateSet = new Set(dates), slots = [], configs = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Set();
   const days = /* @__PURE__ */ new Map();
   for (const row of data.slots) if (dateSet.has(row.date)) {

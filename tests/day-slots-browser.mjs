@@ -39,7 +39,7 @@ const result = await run(`(async () => {
   const u = await import('/js/core/utils-data.js');
   const start = u.startOfWeekIso(u.addDaysIso(u.todayIso(), 7));
   q('[data-coach-panel="availabilityPanel"]').click();
-  field('calendarWeekStart', start); field('coachPlannerFrom', start); field('coachPlannerTo', u.addDaysIso(start, 13)); field('coachPlannerScope', 'dates');
+  field('calendarWeekStart', start); field('coachPlannerFrom', start); field('coachPlannerTo', u.addDaysIso(start, 13));
   const booking = {id:'day-slot-booking',coachId:'maya',date:u.addDaysIso(start,6),start:'09:00',end:'09:30',location:'Zoom',booked:true,status:'Booked'};
   const initial = readScheduleState();
   receivePublishedSchedule({ slots: [booking], scheduling: initial.publishedScheduling, blockedExceptions: initial.publishedBlockedExceptions });
@@ -56,7 +56,7 @@ const result = await run(`(async () => {
   q('#coachWorkTimeForm').requestSubmit(); check(card(), 'Sunday add missing');
   card().click(); check(q('#coachWorkTimeMemo').value === '周日分钟备注','Note missing');
   field('coachWorkTimeEnd','15:21'); q('#coachWorkTimeForm').requestSubmit();
-  const scope = ['coachPlannerFrom','coachPlannerTo','coachPlannerScope'].map(id => q('#'+id).value);
+  const scope = ['coachPlannerFrom','coachPlannerTo'].map(id => q('#'+id).value);
   q('[data-method="calendarPanel"]').click();
   const block = () => [...document.querySelectorAll('.calendar-open-block')].find(node => node.getAttribute('aria-label').includes('14:07–15:21'));
   check(block(),'Overview edit missing from calendar');
@@ -66,7 +66,7 @@ const result = await run(`(async () => {
   check(q('#coachWorkTimeLocation').value === 'Polar Ice Rink' && q('#coachWorkTimeMemo').value === '日历修改备注', 'Calendar location/note edit missing from overview');
   q('#cancelCoachWorkTime').click();
   check(JSON.stringify(readScheduleState().publishedSlots) === published,'Draft unexpectedly published');
-  check(JSON.stringify(scope) === JSON.stringify(['coachPlannerFrom','coachPlannerTo','coachPlannerScope'].map(id => q('#'+id).value)),'Switch reset scope');
+  check(JSON.stringify(scope) === JSON.stringify(['coachPlannerFrom','coachPlannerTo'].map(id => q('#'+id).value)),'Switch reset scope');
   check(JSON.stringify(readScheduleState().slots.find(slot => slot.id === booking.id)) === JSON.stringify(booking),'Booking changed');
   q('[data-method="calendarPanel"]').click();
   q('#calendarRinkOptions [data-rink="Zoom"]').click();
@@ -93,7 +93,7 @@ await call('Page.reload'); await new Promise(resolve => setTimeout(resolve, 500)
 await run(`(async () => {
   const q=s=>document.querySelector(s), check=(ok,m)=>{if(!ok)throw Error(m);};
   const field=(id,value)=>{q('#'+id).value=value;q('#'+id).dispatchEvent(new Event('change',{bubbles:true}));};
-  field('calendarWeekStart',${JSON.stringify(result.start)});field('coachPlannerFrom',${JSON.stringify(result.start)});field('coachPlannerTo',${JSON.stringify(result.scope[1])});field('coachPlannerScope','dates');
+  field('calendarWeekStart',${JSON.stringify(result.start)});field('coachPlannerFrom',${JSON.stringify(result.start)});field('coachPlannerTo',${JSON.stringify(result.scope[1])});
   q('[data-coach-panel="availabilityPanel"]').click();q('[data-method="dropdownPanel"]').click();
   const day=()=>document.querySelectorAll('.availability-week-day')[6];
   const card=()=>[...day().querySelectorAll('.availability-range-card')].find(node=>node.textContent.includes('14:07–15:21'));

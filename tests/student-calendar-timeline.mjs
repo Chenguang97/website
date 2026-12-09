@@ -1,3 +1,4 @@
+import { confirmStudentDate } from './fixtures/student-date-picker.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as cssTree from 'css-tree';
@@ -64,7 +65,7 @@ try {
   $('[data-history-view="calendar"]').click(); assert.deepEqual(allRows(), cancelled);
   for (const id of cancelled) { show(id); assert.equal($('#studentHistoryDetailsBody').querySelectorAll('[data-action]').length, 0); $('[data-history-close]').click(); }
   // Real offers keep their individual start and source/lesson choices in the existing chooser.
-  $('#studentDateFilter').value = '2035-01-08'; $('#studentDateFilter').dispatchEvent(new w.Event('change', { bubbles: true })); $('[data-action="apply-student-date"]').click();
+  confirmStudentDate(doc, '2035-01-08');
   await waitFor(() => !!doc.querySelector('#studentSlots [data-start="09:05"]'), 'Actual future offers must load.');
   const offerButtons = [...doc.querySelectorAll('#studentSlots [data-action="choose-time"]')];
   assert(offerButtons.some(button => button.dataset.start === '09:05')); assert(offerButtons.some(button => button.dataset.start === '09:15'));

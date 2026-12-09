@@ -10,6 +10,26 @@ function assert(condition, message) {
 
 function calendarMenuLabel(node) { return node.querySelector('.coach-open-menu-label')?.textContent || node.textContent; }
 
+// Interact through the public combobox/listbox contract, never native select state.
+function chooseDateMenu(win, popup, selector, value, { keyboard = false } = {}) {
+  const menu = popup.querySelector(selector);
+  assert(menu?.tagName === 'BUTTON' && menu.getAttribute('role') === 'combobox', 'Year/month uses a button combobox.');
+  const key = key => menu.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  if (keyboard) key('Enter'); else menu.click();
+  const list = win.document.getElementById(menu.getAttribute('aria-controls'));
+  assert(list?.getAttribute('role') === 'listbox' && !list.hidden, 'Year/month opens its associated listbox.');
+  const option = list.querySelector(`[role="option"][data-value="${value}"]`);
+  assert(option && option.getAttribute('aria-disabled') === 'false', 'Requested year/month is enabled.');
+  if (keyboard) {
+    key('Home');
+    const enabled = [...list.querySelectorAll('[role="option"][aria-disabled="false"]')];
+    for (let index = 0; index < enabled.indexOf(option); index++) key('ArrowDown');
+    assert(menu.getAttribute('aria-activedescendant') === option.id, 'Keyboard highlight reaches the requested option.');
+    key('Enter');
+  } else option.click();
+  assert(list.hidden && list.querySelector(`[role="option"][data-value="${value}"]`).getAttribute('aria-selected') === 'true', 'Confirming year/month closes the list and selects the option.');
+}
+
 const testPages = new Set();
 async function loadPage(fileName, options = {}) {
   const [filePathPart, query = ""] = fileName.split("?");
@@ -24,6 +44,7 @@ async function loadPage(fileName, options = {}) {
       import ${JSON.stringify(entryPoint)};
       import { readProfileState, replaceCoachProfileDraft } from ${JSON.stringify(path.resolve("js/core/state.js"))};
       Object.assign(globalThis, { readProfileState, replaceCoachProfileDraft });
+      import { changeCoachOpenAvailability } from ${JSON.stringify(path.resolve("js/core/availability-operations.js"))};
       import { fixture, readScheduleState, publishAvailabilityDraft, publishBookingRequests, publishCoachProfileDraft, setSchedulingConfig, getSchedulingConfig } from ${JSON.stringify(path.resolve("js/core/state.js"))};
       import { createSchedulingConfig } from ${JSON.stringify(path.resolve("js/domain/scheduling-config.mjs"))};
       import { acceptCoachBookingRequest } from ${JSON.stringify(path.resolve("js/core/booking-requests.js"))};
@@ -61,6 +82,8 @@ async function loadPage(fileName, options = {}) {
         syncBookingForSelf, synchronizeBookingRequestConflictsResult, synchronizeExpiredBookingRequestsResult, ensureLocationChangeDemoBookings, todayIso, weekdayIndex,
         createSchedulingConfig, setSchedulingConfig, getSchedulingConfig, publishAvailabilityDraft, publishBookingRequests, renderSchedulingSettings, acceptCoachBookingRequest,
         cancelBooking, pushAvailabilityUndoState, undoAvailabilityChange,
+        changeCoachOpenAvailability,
+        setTestAvailabilityPlanning: fixture.installDraftPlanning,
         setTestAvailabilityDraft: fixture.installDraftSlots,
         getTestPublishedSchedule: () => JSON.parse(JSON.stringify({ slots: fixture.inspect().publishedSlots, planning: fixture.inspect().publishedScheduling })),
       });
@@ -610,7 +633,7 @@ async function testCoachProfileDraftAndSave() {
   assert(personalLayout.children[3].classList.contains("profile-specialties-field") && personalLayout.children[3].querySelector(".profile-row-label").textContent.trim() === "教学专长" && personalLayout.children[3].querySelector(".profile-row-hint").textContent.trim() === "选填，可多选", "Teaching specialties and helper copy are not placed in the shared form layout.");
   assert(doc.querySelector("#coachBio").rows === 4, "Biography did not retain its resizable four-row initial height.");
   assert(!doc.querySelector("#coachCity") && !doc.querySelector(".profile-city-field"), "The removed city field is still present in the profile editor.");
-  assert(!doc.querySelector("#coachBioHint") && !doc.querySelector("#coachBio").hasAttribute("aria-describedby") && doc.querySelector("#coachBio").placeholder === "介绍你擅长帮助哪些学员、通常如何开展教学，也可以分享相关经历。", "The biography field guidance is missing or duplicated.");
+  assert(!doc.querySelector("#coachBioHint") && !doc.querySelector("#coachBio").hasAttribute("aria-describedby") && doc.querySelector("#coachBio").placeholder === "教学方向与经历（选填）", "The biography field guidance is missing or duplicated.");
   assert(doc.querySelector(".profile-specialties-field").getAttribute("aria-describedby") === "coachSpecialtiesHint", "The specialty helper copy is not associated with the group.");
   assert(!doc.querySelector(".profile-specialties-field").textContent.includes("用刀"), "The edge specialty contains the incorrect blade wording.");
   const locationSections = [...doc.querySelector(".teaching-location-grid").children];
@@ -1032,8 +1055,6 @@ async function testRecurringAvailabilityAcceptance() {
   };
   const coachPage = await loadPage("coach/index.html", { localStorage: emptyStorage });
   const { document, Event } = coachPage.dom.window;
-  document.querySelector("#coachPlannerScope").value = "weekly";
-  document.querySelector("#coachPlannerScope").dispatchEvent(new Event("change", { bubbles: true }));
 
   assertNoRuntimeErrors("coach/index.html recurring availability setup", coachPage.errors);
   const saturday = nextWeekdayByIndex(coachPage.dom.window, 6);
@@ -1076,8 +1097,6 @@ async function testRecurringAvailabilityAcceptance() {
   assert(createdSlots.length === 1 && repeatedSlots.length === 1, "Saved recurring availability did not persist after reload.");
 
   const editDocument = reloadedCoachPage.dom.window.document;
-  editDocument.querySelector("#coachPlannerScope").value = "weekly";
-  editDocument.querySelector("#coachPlannerScope").dispatchEvent(new reloadedCoachPage.dom.window.Event("change", { bubbles: true }));
   overviewDate(editDocument, saturday);
   const editRow = [...editDocument.querySelectorAll('#dropdownOpenSlots [data-work-day]')].find((node) => node.dataset.workDay === saturday);
   editRow.querySelector('[data-planner-action="edit-work-range"]').click();
@@ -1091,8 +1110,8 @@ async function testRecurringAvailabilityAcceptance() {
   const studentPage = await loadPage("student/index.html?access=full", { localStorage: dumpLocalStorage(reloadedCoachPage.dom.window) });
   assertNoRuntimeErrors("student/index.html recurring availability", studentPage.errors);
   const studentDocument = studentPage.dom.window.document;
-  studentDocument.querySelector("#studentDateFilter").value = saturday;
-  studentDocument.querySelector("#studentDateFilter").dispatchEvent(new studentPage.dom.window.Event("change", { bubbles: true }));
+  const { confirmStudentDate } = await import("./fixtures/student-date-picker.mjs");
+  confirmStudentDate(studentDocument, saturday);
   const studentSlot = studentPage.dom.window.slots.find((slot) => slot.coachId === "maya" && slot.date === saturday && slot.start === "17:00" && slot.location === "Zoom" && !slot.booked);
   assert(studentSlot, "Student page did not receive a slot generated from recurring availability.");
   assert([...studentDocument.querySelectorAll(".student-time-option")].some((button) => button.dataset.ids.split(",").includes(studentSlot.id)), "Student calendar did not show the generated bookable time.");
@@ -1111,8 +1130,6 @@ async function testRecurringAvailabilityAcceptance() {
   deletePage.dom.window.document.querySelector('#coachPlannerTo').dispatchEvent(new deletePage.dom.window.Event('change', { bubbles: true }));
   assertNoRuntimeErrors("coach/index.html recurring availability delete", deletePage.errors);
   const deleteDocument = deletePage.dom.window.document;
-  deleteDocument.querySelector("#coachPlannerScope").value = "weekly";
-  deleteDocument.querySelector("#coachPlannerScope").dispatchEvent(new deletePage.dom.window.Event("change", { bubbles: true }));
   overviewDate(deleteDocument, saturday);
   const deleteButton = deleteDocument.querySelector(`#dropdownOpenSlots [data-work-day="${saturday}"] [data-planner-action="edit-work-range"]`);
   assert(deleteButton, 'Recurring availability delete action must be available.');
@@ -1425,14 +1442,14 @@ async function testCoachScheduleFilters() {
   assert(!doc.querySelector("#coachBookingStudentFilter") && pickerTrigger.tagName === "BUTTON" && pickerSummary.textContent === "全部学生" && search.placeholder === "搜索姓名或邮箱", "Student filtering must keep a read-only summary trigger separate from the panel search field.");
   assert(doc.querySelector("#openBlockDialog").parentElement.classList.contains("coach-booking-calendar-actions") && doc.querySelector("#toggleExceptionCalendarHours").parentElement === doc.querySelector("#openBlockDialog").parentElement, "Calendar actions must share the feedback bar without duplicate buttons.");
   assert(doc.querySelector(".bookings-panel").contains(doc.querySelector("#exceptionDragCalendar")) && !doc.querySelector(".bookings-panel .calendar-panel"), "Appointment heading, tools and calendar must remain in one outer card without a nested calendar card.");
-  assert(doc.querySelector(".bookings-panel .heading-note").textContent === "查看已成立的预约与安排不可预约时间" && doc.querySelector("#coachBookingStudentLabel").textContent === "查看学生" && doc.querySelector(".bookings-panel .coach-booking-date-filter > .coach-booking-filter-label").textContent === "查看日期", "Appointment heading or aligned filter labels are missing.");
+  assert(!doc.querySelector("#coachBookingContentNote") && doc.querySelector("#coachBookingStudentLabel").textContent === "查看学生" && doc.querySelector("#coachScheduleWeekRange").tagName === "H4" && !doc.querySelector("#coachScheduleWeekRange").closest("button") && !doc.querySelector(".bookings-panel .coach-booking-date-filter"), "Appointment heading or aligned filter labels are missing.");
   const bookingPanelHeading = doc.querySelector(".coach-booking-schedule-workspace > .coach-panel-heading");
   const availabilityPanelHeading = doc.querySelector(".availability-panel > .coach-panel-heading");
   assert(bookingPanelHeading && availabilityPanelHeading && !availabilityPanelHeading.querySelector(".eyebrow"), "Coach schedule cards must share one header structure without the repeated availability eyebrow.");
   assert(!doc.querySelector("#availabilityScheduleLegend") && doc.querySelector("#scheduleLegend .schedule-legend-row"), "Availability must remove its duplicate legend while preserving the booking-management legend.");
-  assert(bookingPanelHeading.children[0].tagName === "H3" && bookingPanelHeading.children[1].classList.contains("heading-note") && bookingPanelHeading.nextElementSibling.classList.contains("coach-booking-content-nav") && availabilityPanelHeading.children[0].tagName === "H3" && availabilityPanelHeading.children[1].classList.contains("liquid-switch") && !availabilityPanelHeading.querySelector(".heading-note") && doc.querySelector('.availability-shared-week').contains(doc.getElementById('openCoachScheduler')) && doc.querySelector('.availability-date-region').contains(doc.getElementById('availabilityWeekTrigger')) && doc.querySelector('.availability-date-region').contains(doc.getElementById('coachEditingRangeTrigger')), "Coach headers retain their title/view navigation while shared availability dates/range/scheduler use the approved header region.");
+  assert(bookingPanelHeading.children[0].tagName === "H3" && !bookingPanelHeading.querySelector(".heading-note") && bookingPanelHeading.nextElementSibling.classList.contains("coach-booking-content-nav") && availabilityPanelHeading.children[0].tagName === "H3" && availabilityPanelHeading.children[1].classList.contains("liquid-switch") && !availabilityPanelHeading.querySelector(".heading-note") && doc.querySelector('.availability-shared-week').contains(doc.getElementById('openCoachScheduler')) && doc.querySelector('.availability-week-row').contains(doc.getElementById('availabilityWeekTrigger')) && doc.querySelector('.availability-date-region').contains(doc.getElementById('coachPlannerFrom')) && !doc.getElementById('coachPlannerScope'), "Coach headers retain their title/view navigation while shared availability dates/range/scheduler use the approved header region.");
   assert(!doc.querySelector(".bookings-panel .calendar-help") && !doc.querySelector(".coach-booking-filters"), "Removed appointment help or filter panels remain visible.");
-  assert(doc.querySelector(".bookings-panel").dataset.bookingView === "calendar" && win.getComputedStyle(doc.querySelector(".bookings-panel .coach-booking-date-filter")).display !== "none" && win.getComputedStyle(doc.querySelector("#toggleExceptionCalendarHours")).display !== "none", "Calendar view must retain its week navigation and display settings.");
+  assert(doc.querySelector(".bookings-panel").dataset.bookingView === "calendar" && win.getComputedStyle(doc.querySelector(".bookings-panel .booking-week-navigation")).display !== "none" && win.getComputedStyle(doc.querySelector("#toggleExceptionCalendarHours")).display !== "none", "Calendar view must retain its week navigation and display settings.");
   assert(rowIds() === "ada-near,bea-near,ada-far,other-ada", "Upcoming appointments must be chronological across weeks and limited to this coach.");
   assert(!doc.querySelector("#coachSlots .student-booking-group"), "Coach list must not group students or rinks.");
   assert(doc.querySelectorAll("#coachSlots .coach-booking-date-group").length === 3 && doc.querySelector('[data-booking-date="' + future + '"] .coach-booking-date-list').children.length === 2, "Coach appointments on the same day must share one date heading.");
@@ -1532,16 +1549,16 @@ async function testCoachScheduleFilters() {
   assert(rowIds() === "ada-near,ada-far", "Applying after unchecking one student must retain the remaining selection.");
   listTab.click();
   assert(rowIds() === "ada-near,ada-far", "Selected student must display continuously across rinks and weeks, without matching same-name students.");
-  assert(doc.querySelector(".bookings-panel").dataset.bookingView === "list" && win.getComputedStyle(doc.querySelector(".bookings-panel .coach-booking-date-filter")).display === "none" && win.getComputedStyle(doc.querySelector("#toggleExceptionCalendarHours")).display === "none", "List view must hide week navigation and calendar-only display settings.");
+  assert(doc.querySelector(".bookings-panel").dataset.bookingView === "list" && win.getComputedStyle(doc.querySelector(".bookings-panel .booking-week-navigation")).display === "none" && win.getComputedStyle(doc.querySelector("#toggleExceptionCalendarHours")).display === "none", "List view must hide week navigation and calendar-only display settings.");
   assert(!doc.querySelector("#bookingCalendarSection").classList.contains("active") && doc.querySelector("#bookingListSection").classList.contains("active") && doc.querySelector("#scheduleLegend").closest(".booking-section") === doc.querySelector("#bookingCalendarSection"), "List view must hide the calendar and its dedicated legend while keeping the list active.");
   assert(doc.querySelector("#coachBookingListSummary").textContent === "共 2 节预约" && doc.querySelector("#coachBookingListSort").textContent === "按上课时间由近到远", "List count must reflect the applied student filter across weeks, with its chronological sort described separately.");
   assert(doc.querySelector('[data-booking-date="' + future + '"] .coach-booking-date-heading span').textContent === "1 节", "Filtering students must update the date heading's count along with the visible appointments.");
-  assert(doc.querySelector("#coachBookingContentNote").textContent === "查看即将开始和历史预约", "The list must describe upcoming and historical appointments.");
+  assert(!doc.querySelector("#coachBookingContentNote") && doc.querySelector("#coachBookingContentTitle").textContent === "预约记录", "The list keeps its record title without the retired permanent description.");
   assert(pickerTrigger === doc.querySelector("#coachListStudentFilterMount #coachBookingStudentTrigger") && doc.querySelector("#coachBookingStudentLabel").textContent === "学生：", "The list's secondary filter row must reuse the existing picker and its applied selection.");
   assert(win.getComputedStyle(pickerTrigger).display !== "none" && !doc.querySelector("#saveProfileChanges").hidden, "List view must retain student filtering and the common header save entry.");
   calendarTab.click();
-  assert(pickerSummary.textContent === "Ada" && doc.querySelector(".bookings-panel").dataset.bookingView === "calendar" && win.getComputedStyle(doc.querySelector(".bookings-panel .coach-booking-date-filter")).display !== "none", "Calendar/list switching must preserve the selected student and restore calendar controls.");
-  assert(doc.querySelector("#coachBookingContentNote").textContent === "查看已成立的预约与安排不可预约时间", "Returning to the calendar must restore its existing description.");
+  assert(pickerSummary.textContent === "Ada" && doc.querySelector(".bookings-panel").dataset.bookingView === "calendar" && win.getComputedStyle(doc.querySelector(".bookings-panel .booking-week-navigation")).display !== "none", "Calendar/list switching must preserve the selected student and restore calendar controls.");
+  assert(!doc.querySelector("#coachBookingContentNote") && doc.querySelector("#coachBookingContentTitle").textContent === "预约记录", "Returning to the calendar keeps its title without recreating the retired description.");
   assert(pickerTrigger === doc.querySelector("#coachScheduleStudentFilterMount #coachBookingStudentTrigger") && doc.querySelector("#coachBookingStudentLabel").textContent === "查看学生", "Returning to the calendar must restore the original picker placement and label without duplicating it.");
   const dayIndex = (win.weekdayIndex(future) + 6) % 7;
   const cellAt = (time) => doc.querySelector(`#exceptionDragCalendar [data-day-index="${dayIndex}"][data-minutes="${win.minutesFromTime(time)}"]`);
@@ -1696,8 +1713,8 @@ async function testCoachScheduleWeekNavigation() {
   assert(doc.querySelector('[data-coach-panel="bookingsPanel"]').textContent === "预约管理", "Coach navigation must use the appointment management name.");
   assert(doc.querySelector('.bookings-panel h3').textContent === "预约记录" && !doc.querySelector('.bookings-panel .panel-heading .eyebrow'), "Appointment title must describe established booking records.");
   assert(doc.querySelectorAll('#previousScheduleWeek').length === 1 && doc.querySelectorAll('#nextScheduleWeek').length === 1, "Week arrows must not be duplicated.");
-  assert(doc.querySelector('#previousScheduleWeek').parentElement === trigger.parentElement && doc.querySelector('#nextScheduleWeek').parentElement === trigger.parentElement, "Both arrows must stay immediately around the date-range control.");
-  assert(input.type === "hidden" && trigger.getAttribute("aria-haspopup") === "dialog" && popover.hidden && !doc.body.textContent.includes("跳转到日期"), "The week range must directly expose one themed date panel without an intermediate input popover.");
+  assert(doc.querySelector('#previousScheduleWeek').parentElement === trigger.parentElement && doc.querySelector('#nextScheduleWeek').parentElement === trigger.parentElement, "Week arrows and the independent calendar button must share the navigation action group.");
+  assert(input.type === "hidden" && trigger.getAttribute("aria-haspopup") === "dialog" && popover.hidden && !doc.body.textContent.includes("跳转到日期"), "The independent calendar button must expose one themed date panel without an intermediate input popover.");
   trigger.click();
   assert(!popover.hidden && doc.querySelectorAll("#coachScheduleDateGrid [data-date]").length === 42 && doc.querySelector("#coachScheduleDateGrid .is-selected"), "Opening the range must show one accessible Monday-first calendar grid.");
   doc.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -1712,17 +1729,29 @@ async function testCoachScheduleWeekNavigation() {
     assert(headers.length === 7 && headers[0].dataset.date === start && headers[6].dataset.date === end, "Range must match the actual seven calendar dates.");
     headers.forEach((header, index) => assert(header.dataset.date === win.addDaysIso(start, index), "Calendar days must be consecutive."));
   }
-  function choose(date) {
-    trigger.click();
-    const [year, month] = date.split("-").map(Number);
-    const yearSelect = doc.querySelector("#coachScheduleYear");
-    const monthSelect = doc.querySelector("#coachScheduleMonth");
-    yearSelect.value = String(year);
-    yearSelect.dispatchEvent(new win.Event("change", { bubbles: true }));
-    monthSelect.value = String(month - 1);
-    monthSelect.dispatchEvent(new win.Event("change", { bubbles: true }));
+  function temporarilyChoose(date) {
+    const applied = input.value;
+    chooseDateMenu(win, popover, '[data-date-year]', date.slice(0, 4));
+    chooseDateMenu(win, popover, '[data-date-month]', String(Number(date.slice(5, 7)) - 1), { keyboard: true });
+    assert(input.value === applied && !popover.hidden, 'Year/month confirmation changes only the calendar view.');
     doc.querySelector(`#coachScheduleDateGrid [data-date="${date}"]`).click();
-    assert(popover.hidden && doc.activeElement === trigger, "Choosing a date must close the panel and return focus to the range trigger.");
+    assert(input.value === applied && !popover.hidden, 'Temporary date selection waits for explicit confirmation.');
+  }
+  for (const dismissal of ['cancel', 'escape', 'outside']) {
+    const applied = input.value;
+    trigger.click(); temporarilyChoose('2027-01-15');
+    if (dismissal === 'cancel') popover.querySelector('[data-date-action="cancel"]').click();
+    if (dismissal === 'escape') doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    if (dismissal === 'outside') doc.body.click();
+    assert(popover.hidden && input.value === applied, 'Dismissal never applies a temporary booking date.');
+    trigger.click();
+    assert(popover.querySelector('[data-date][aria-selected="true"]').dataset.date === applied, 'Reopening resets temporary selection to the applied week.');
+    popover.querySelector('[data-date-action="cancel"]').click();
+  }
+  function choose(date) {
+    trigger.click(); temporarilyChoose(date);
+    popover.querySelector('[data-date-action="confirm"]').click();
+    assert(popover.hidden && doc.activeElement === trigger, 'Confirming a date closes the panel and returns focus to the calendar trigger.');
   }
   choose("2026-10-29");
   assertWeek("2026-10-26", "2026-11-01", "2026年10月26日—11月1日");
@@ -1740,7 +1769,7 @@ async function testCoachScheduleWeekNavigation() {
   assertWeek("2028-02-28", "2028-03-05", "2028年2月28日—3月5日");
   assert(!doc.querySelector('#exceptionDragCalendar [aria-current="date"]'), "A week away from today must not highlight a different day as today.");
   const currentWeekButton = doc.querySelector('#todayScheduleWeek');
-  assert(currentWeekButton.textContent === "本周", "Return button must say current week.");
+  assert(currentWeekButton.textContent === "今天", "Return button must say today while navigating to its containing week.");
   currentWeekButton.click();
   const today = win.todayIso();
   const start = win.startOfWeekIso(today);
@@ -1786,7 +1815,7 @@ async function testCoachPendingRequestFlow() {
   doc.querySelector("#coachRequestSectionTrigger").click();
   assert(!doc.querySelector("#coachRequestWorkspace").hidden && !doc.querySelector("#bookingCalendarSection").classList.contains("active") && !doc.querySelector("#bookingListSection").classList.contains("active"), "The top-level special-request entry must show only the shared request workspace.");
   assert(doc.querySelector('.bookings-panel h3').textContent === "特殊请求" && doc.querySelector("#coachRequestSectionTrigger").classList.contains("active") && !doc.querySelector("#coachBookingRecordsTrigger").classList.contains("active") && win.getComputedStyle(doc.querySelector(".coach-booking-content-nav")).display === "none" && doc.querySelector('[data-request-filter="all"]').classList.contains("active"), "Special requests must select the side entry, name the content, and hide record view controls.");
-  assert(doc.querySelector("#coachBookingContentNote").hidden && doc.querySelector("#coachBookingStudentLabel").textContent === "学生", "Special requests must keep one page title and a compact auxiliary student label.");
+  assert(!doc.querySelector("#coachBookingContentNote") && doc.querySelector("#coachBookingStudentLabel").textContent === "学生", "Special requests must keep one page title and a compact auxiliary student label.");
   assert(win.getComputedStyle(doc.querySelector("#coachBookingStudentPicker")).display === "flex" && win.getComputedStyle(doc.querySelector("#coachBookingStudentTrigger")).height === "36px" && ["400", "normal"].includes(win.getComputedStyle(doc.querySelector("#coachBookingStudentTrigger")).fontWeight), "The shared student picker must render as a compact secondary filter in the request workspace without inheriting its wider calendar presentation.");
   assert(doc.querySelector("#coachRequestScopeCount").textContent === "4" && doc.querySelector("#coachRequestAllCount").textContent === "4" && doc.querySelector("#coachRequestFilterBadge").textContent === "2" && doc.querySelector("#coachRequestStudentCount").textContent === "2", "Current request and status counts must describe the same student-filtered ongoing scope.");
   assert(doc.querySelector("#coachBookingStudentPicker").parentElement.id === "coachRequestStudentFilterMount", "Special requests must move the single student filter into the request master column.");
@@ -2060,7 +2089,7 @@ async function testCoachScheduleCalendarGrid() {
   doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
   const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
   const dragDate = win.addDaysIso(weekStart, 6);
-  for (const [id, value] of [['coachPlannerScope', 'dates'], ['coachPlannerFrom', weekStart], ['coachPlannerTo', dragDate]]) { const field = doc.getElementById(id); field.value = value; field.dispatchEvent(new win.Event('change', { bubbles: true })); }
+  for (const [id, value] of [['coachPlannerFrom', weekStart], ['coachPlannerTo', dragDate]]) { const field = doc.getElementById(id); field.value = value; field.dispatchEvent(new win.Event('change', { bubbles: true })); }
   const context = (node) => node.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
   const command = (label) => { const button = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((item) => calendarMenuLabel(item) === label); assert(button && !button.disabled, `Missing calendar command: ${label}`); button.click(); };
   const dragCell = () => doc.querySelector('#dragCalendar .calendar-cell[data-day-index="6"][data-minutes="840"]');
@@ -2071,7 +2100,7 @@ async function testCoachScheduleCalendarGrid() {
   assert(win.slots.some((slot) => slot.date === dragDate && slot.start === '14:00' && !slot.booked), 'Explicit selection commands must create draft availability.');
   doc.querySelector('#saveProfileChanges').click();
   assert(doc.querySelector('#availabilitySaveMessage').textContent.includes('已保存'), 'Selection commands must retain the established save behavior.');
-  context(dragCell()); command('删除选中开放时段'); ui.confirmDelete('once');
+  context(dragCell()); command('删除'); ui.confirmDelete('once');
   assert(!win.slots.some((slot) => slot.date === dragDate && slot.start === '14:00' && !slot.booked), 'Delete must only remove the selected range.');
   doc.querySelector('#saveProfileChanges').click();
   assertNoRuntimeErrors("Coach calendar grid", errors);
@@ -2160,7 +2189,7 @@ async function testCompactCommutePlanner() {
   win.slots = [make('travel-open-a', '08:00', '09:00', from), booking, make('travel-open-b', '10:00', '12:00', to)];
   doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
   const field = (id, value) => { const node = doc.getElementById(id); node.value = value; node.dispatchEvent(new win.Event('change', { bubbles: true })); };
-  field('coachPlannerScope', 'dates'); field('coachPlannerFrom', date); field('coachPlannerTo', date); field('calendarWeekStart', date);
+  field('coachPlannerFrom', date); field('coachPlannerTo', date); field('calendarWeekStart', date);
   doc.querySelector('[data-optimize-scope="tomorrow"]').click();
   win.renderSchedulingSettings(); win.renderDragCalendar();
   const root = doc.getElementById('coachSchedulerConfig'), details = () => root.querySelector('[data-travel-details]');
@@ -2217,7 +2246,7 @@ async function testLunchSettingModes() {
   assert(modes().length === 3 && modes()[0].checked && !root.querySelector('select[data-lunch="mode"]') && fields().hidden && !fields().querySelector('input'), 'Self-managed lunch must show no irrelevant time or duration fields.');
   assert(note().hidden, 'Self-managed lunch hides the automatic lunch explanation.');
   change('flexible');
-  assert(!note().hidden && note().textContent === '系统将在指定范围内，根据课程与通勤安排一段连续午休。' && note().nextElementSibling === fields(), 'Automatic lunch shows its muted explanation above the time fields.');
+  assert(!note().hidden && note().textContent === '午休需连续，通勤不计入午休。' && note().nextElementSibling === fields(), 'Automatic lunch shows its muted explanation above the time fields.');
   assert(!fields().hidden && fields().querySelector('legend').textContent === '可安排范围' && fields().textContent.includes('休息时长') && fields().querySelectorAll('input[type="time"]').length === 2 && fields().querySelectorAll('input[type="number"]').length === 1, 'Flexible lunch must expose a range and a separate continuous break duration.');
   set('start', '12:00'); set('end', '14:00'); set('duration', '30');
   assert(win.getSchedulingConfig().lunch.duration === 30 && win.getSchedulingConfig().lunch.end === '14:00', 'Flexible range and break length must stay separate in shared settings.');
@@ -2245,7 +2274,7 @@ async function testCalendarSettingTools() {
   assert(win.publishAvailabilityDraft().ok, 'The isolated contour fixture must start from matching saved and draft layers.');
   const published = JSON.stringify(win.getTestPublishedSchedule());
   const field = (id, value) => { const node = doc.getElementById(id); node.value = value; node.dispatchEvent(new win.Event('change', { bubbles: true })); };
-  field('coachPlannerScope', 'dates'); field('coachPlannerFrom', week); field('coachPlannerTo', date(13)); field('calendarWeekStart', week); win.renderDragCalendar(); win.renderSchedulingSettings();
+  field('coachPlannerFrom', week); field('coachPlannerTo', date(13)); field('calendarWeekStart', week); win.renderDragCalendar(); win.renderSchedulingSettings();
   const calendar = doc.getElementById('dragCalendar'), tool = () => doc.getElementById('calendarLocationType');
   const button = (value) => doc.querySelector(`.coach-availability-paint-tools [data-rink="${value}"][aria-pressed]`);
   const cell = (day, minute) => calendar.querySelector(`.calendar-cell[data-day-index="${day}"][data-minutes="${minute}"]`);
@@ -2264,9 +2293,9 @@ async function testCalendarSettingTools() {
   cell(0, 600).click(); start(0, 600); extend(0, 630); finish();
   assert(JSON.stringify(win.captureAvailabilityUndoState()) === pristine && !calendar.querySelector('[data-open-move]'), 'Default clicks and range drags only select; there is no mutation grip beneath a reference booking.');
   button(other).click();
-  assert(tool().value === other && button(other).getAttribute('aria-pressed') === 'true' && !calendar.querySelector('.calendar-open-selection') && doc.getElementById('calendarPaintHint').textContent.startsWith('当前绘制：'), 'A selected rink must activate direct setting and clear an old selection.');
+  assert(tool().value === other && button(other).getAttribute('aria-pressed') === 'true' && !calendar.querySelector('.calendar-open-selection') && doc.getElementById('calendarPaintHint').hidden && doc.getElementById('calendarPaintHint').textContent === '', 'A selected rink must activate direct setting and clear an old selection.');
   start(0, 600); pointer(calendar, 'pointerup', 100); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  assert(!doc.getElementById('formMessage').textContent && !doc.getElementById('saveProfileChanges').disabled && doc.getElementById('calendarPaintHint').textContent.startsWith('当前绘制：'), 'Calendar changes retain compact tool status and existing unsaved feedback.');
+  assert(!doc.getElementById('formMessage').textContent && !doc.getElementById('saveProfileChanges').disabled && doc.getElementById('calendarPaintHint').hidden && doc.getElementById('calendarPaintHint').textContent === '', 'Calendar changes retain compact tool status and existing unsaved feedback.');
   assert(at(0, '09:47').includes('10:00') && at(0, '10:00').includes('10:30') && at(0, '10:30').includes('11:12') && at(0, '10:00').includes(other.split(' ')[0]), 'A setting click must replace just one cell, preserve minute-exact neighbors and update the booked underlay.');
   assert(JSON.stringify(win.slots.find((item) => item.id === booking.id)) === JSON.stringify(booking), 'Setting under a lesson must never mutate that appointment.');
   overviewDate(doc, date(0)); assert([...doc.querySelectorAll('#dropdownOpenSlots [data-rink]')].some((node) => node.dataset.rink === other), 'Direct setting must synchronize the existing list.');
@@ -2289,10 +2318,10 @@ async function testCalendarSettingTools() {
   button(location).click(); start(0, 600); extend(0, 660); esc(); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
   assert(tool().value === '' && !calendar.hasAttribute('data-open-gesture') && JSON.stringify(win.captureAvailabilityUndoState()) === pristine, 'Escape must cancel an active setting drag and tool without changing data.');
   button(location).click(); esc(button(location)); assert(tool().value === '', 'Escape from a focused tool must also return to selection.');
-  button(location).click(); field('coachPlannerScope', 'weekly');
+  button(location).click(); field('coachPlannerFrom', week); field('coachPlannerTo', date(13));
   cell(1, 600).click(); assert(win.slots.some((item) => item.date === date(8) && item.start === '10:00' && item.end === '10:30' && item.location === location), `Direct setting must follow the same bounded weekly editing scope: ${doc.getElementById('coachOpenOperationMessage').textContent}; ${doc.getElementById('calendarWeekStart').value}; ${doc.getElementById('coachPlannerFrom').value}-${doc.getElementById('coachPlannerTo').value}`); win.undoAvailabilityChange();
   // Isolated fixture: neighboring dates retain different venues inside one concave outline.
-  field('coachPlannerScope', 'dates'); button('Zoom').click(); start(1, 600); extend(1, 630); finish();
+  button('Zoom').click(); start(1, 600); extend(1, 630); finish();
   button(other).click(); start(2, 630); extend(2, 660); finish();
   const concave = calendar.querySelectorAll('.calendar-edit-contours path');
   assert(concave.length === 1 && (concave[0].getAttribute('d').match(/L/g) || []).length === 7, 'Adjacent dates with offset ranges must form one stepped outline, excluding both unselected corners.');
@@ -2315,7 +2344,7 @@ async function testCalendarClipboardShortcuts() {
     const published = JSON.stringify(win.getTestPublishedSchedule());
     doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
     const field = (id, value) => { const node = doc.getElementById(id); node.value = value; node.dispatchEvent(new win.Event('change', { bubbles: true })); };
-    field('coachPlannerScope', 'dates'); field('coachPlannerFrom', week); field('coachPlannerTo', date(6)); field('calendarWeekStart', week);
+    field('coachPlannerFrom', week); field('coachPlannerTo', date(6)); field('calendarWeekStart', week);
     win.renderDragCalendar(); win.renderSchedulingSettings();
     const calendar = doc.getElementById('dragCalendar');
     const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
@@ -2324,7 +2353,7 @@ async function testCalendarClipboardShortcuts() {
     const block = (day, start) => [...calendar.querySelectorAll('.calendar-open-block')].find((node) => node.getAttribute('aria-label').startsWith(`${date(day)} ${start}`));
     const key = (letter, target = calendar, extra = {}) => { const event = new win.KeyboardEvent('keydown', { key: letter, ctrlKey: !mac, metaKey: mac, bubbles: true, cancelable: true, ...extra }); target.dispatchEvent(event); return event; };
     const context = (node) => node.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-    const command = (label) => { const button = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => calendarMenuLabel(node) === label); assert(button && !button.disabled, `Missing shortcut menu command: ${label}`); button.click(); };
+    const command = (label) => { const button = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => calendarMenuLabel(node) === label); assert(button && button.getAttribute('aria-disabled') === 'false', `Missing shortcut menu command: ${label}`); button.click(); };
     cell(0, 600).click(); assert(key('c').defaultPrevented, 'Calendar copy must handle its platform modifier.');
     const beforeEditing = JSON.stringify(win.captureAvailabilityUndoState());
     for (const tag of ['input', 'textarea', 'select', 'div']) {
@@ -2349,7 +2378,7 @@ async function testCalendarClipboardShortcuts() {
     cell(0, 600).click(); key('c'); context(cell(1, 570));
     const pasteItem = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => node.dataset.calendarAction === 'paste');
     assert(pasteItem.querySelector('kbd').textContent === (mac ? '⌘V' : 'Ctrl+V'), 'Paste menu must show the matching platform shortcut.');
-    assert(!pasteItem.disabled, 'Existing open supply does not disable the replacement menu command.');
+    assert(pasteItem.getAttribute('aria-disabled') === 'false', 'Existing open supply does not disable the replacement menu command.');
     context(cell(3, 570)); ui.action('paste').click();
     assert(block(3, '09:30')?.getAttribute('aria-label').includes('10:55'), 'Mouse paste to empty space preserves the exact 85-minute source.'); win.undoAvailabilityChange();
     header(0).click();
@@ -2376,28 +2405,32 @@ async function testOpenCalendarButtons() {
     { id: 'button-after', coachId: 'maya', date: date(0), start: '10:30', end: '11:12', location, booked: false },
     { id: 'button-target', coachId: 'maya', date: date(2), start: '08:00', end: '14:00', location: 'Any served rink', booked: false }
   ];
+  // This editor now targets weekly rules, not an isolated historical date row.
+  const planning = win.getTestPublishedSchedule().planning;
+  win.setTestAvailabilityPlanning({...planning, templates:[{id:'button-weekly-source',coachId:'maya',effectiveFrom:week,effectiveUntil:date(13),workWeek:[{weekday:0,start:'09:47',end:'11:12',location}]}]});
+  assert(win.publishAvailabilityDraft().ok, 'The weekly editor fixture is explicitly published before interaction.');
   const published = JSON.stringify(win.getTestPublishedSchedule()), bookingBefore = JSON.stringify(booking);
   doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
   doc.querySelector('[data-method="calendarPanel"]').click();
   const field = (id, value) => { doc.getElementById(id).value = value; doc.getElementById(id).dispatchEvent(new win.Event('change', { bubbles: true })); };
-  field('coachPlannerScope', 'dates'); field('coachPlannerFrom', week); field('coachPlannerTo', date(13)); field('calendarWeekStart', week);
+  field('coachPlannerFrom', week); field('coachPlannerTo', date(13)); field('calendarWeekStart', week);
   const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
   const action = (name) => { ui.key('F10', ui.calendar, { shiftKey: true }); return ui.action(name); };
   const cell = (day, minute) => doc.querySelector(`#dragCalendar .calendar-cell[data-day-index="${day}"][data-minutes="${minute}"]`);
   const block = (day, start) => [...doc.querySelectorAll('#dragCalendar .calendar-open-block')].find((node) => node.getAttribute('aria-label').startsWith(`${date(day)} ${start}`));
-  assert(!doc.querySelector('#coachOpenActions, #calendarUnavailableTool') && action('edit').disabled && action('paste').disabled, 'Only the actual context menu exposes selection commands; old toolbar and unavailable brush are removed.');
+  assert(!doc.querySelector('#coachOpenActions, #calendarUnavailableTool') && (action('edit').getAttribute('aria-disabled') === 'true') && (action('paste').getAttribute('aria-disabled') === 'true'), 'Only the actual context menu exposes selection commands; old toolbar and unavailable brush are removed.');
   doc.querySelector('[data-method="dropdownPanel"]').click();
   assert(doc.querySelectorAll('#dropdownOpenSlots [data-planner-action="add-work-range"]').length === 7 && !doc.getElementById('coachWorkTimeDialog').open, 'The overview retains seven daily add entries without permanent fields.');
   doc.querySelector('[data-method="calendarPanel"]').click();
   cell(0, 600).click();
-  assert(!action('edit').disabled && !action('copy').disabled && !action('delete').disabled && doc.getElementById('coachOpenSelectionStatus').textContent.includes('09:47–11:12'), 'Single click must expose precise selected-block actions, including booking underlay.');
+  assert(!(action('edit').getAttribute('aria-disabled') === 'true') && !(action('copy').getAttribute('aria-disabled') === 'true') && !(action('delete').getAttribute('aria-disabled') === 'true') && doc.getElementById('coachOpenSelectionStatus').textContent.includes('09:47–11:12'), 'Single click must expose precise selected-block actions, including booking underlay.');
   action('edit').click(); field('coachWorkTimeEnd', '11:17'); doc.getElementById('cancelCoachWorkTime').click();
   assert(block(0, '09:47').getAttribute('aria-label').includes('11:12') && JSON.stringify(win.getTestPublishedSchedule()) === published, 'Cancel must discard the editor fields.');
   action('edit').click(); field('coachWorkTimeEnd', '11:17'); submit(doc.getElementById('coachWorkTimeForm'));
   assert(block(0, '09:47').getAttribute('aria-label').includes('11:17'), 'Ordinary edit uses the existing draft editor.');
   win.undoAvailabilityChange(); cell(0, 600).click(); action('copy').click();
   field('calendarWeekStart', date(7));
-  assert(action('paste').disabled && action('edit').disabled, 'Changing week must clear the old source/target while retaining the clipboard.');
+  assert((action('paste').getAttribute('aria-disabled') === 'true') && (action('edit').getAttribute('aria-disabled') === 'true'), 'Changing week must clear the old source/target while retaining the clipboard.');
   cell(0, 600).click();
   assert(doc.getElementById('coachOpenSelectionStatus').textContent.includes(date(7)), 'Cross-week paste target must be explicitly visible.');
   action('paste').click();
@@ -2405,12 +2438,12 @@ async function testOpenCalendarButtons() {
   win.undoAvailabilityChange(); field('calendarWeekStart', week);
   cell(0, 600).click(); action('copy').click(); cell(2, 600).click();
   const beforeConflict = JSON.stringify(win.captureAvailabilityUndoState());
-  assert(!action('paste').disabled, 'An occupied open target remains available for whole-selection replacement.');
+  assert(!(action('paste').getAttribute('aria-disabled') === 'true'), 'An occupied open target remains available for whole-selection replacement.');
   ui.key('v', ui.calendar, { ctrlKey: true });
   assert(block(2, '08:00')?.getAttribute('aria-label').includes('10:00') && block(2, '11:25')?.getAttribute('aria-label').includes('14:00') && !win.slots.some(row=>!row.booked&&row.date===date(2)&&row.start<'10:43'&&row.end>'10:13'), 'Keyboard replacement retains outside supply and clears the copied booked-gap blank.'); win.undoAvailabilityChange(); assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeConflict, 'Undo restores all replaced fragments and planning.');
 
   doc.querySelector(`#dragCalendar .calendar-day[data-date="${date(0)}"]`).click(); action('copy').click();
-  assert(action('edit').disabled, 'A full day is not a single-range edit.');
+  assert((action('edit').getAttribute('aria-disabled') === 'true'), 'A full day is not a single-range edit.');
   doc.querySelector(`#dragCalendar .calendar-day[data-date="${date(3)}"]`).click(); action('paste').click();
   assert(block(3, '09:47')?.getAttribute('aria-label').includes('10:00') && block(3, '10:30')?.getAttribute('aria-label').includes('11:12'), 'Day copy preserves exact open times and leaves the booking gap uncopied.');
   win.undoAvailabilityChange();
@@ -2421,7 +2454,7 @@ async function testOpenCalendarButtons() {
   ui.selectTool('Zoom'); assert(doc.getElementById('calendarLocationType').value === 'Zoom', 'The real paint tool remains distinct from selection.');
   ui.selectTool(); cell(0, 600).click(); action('edit').click(); field('coachWorkTimeEnd', '11:19'); submit(doc.getElementById('coachWorkTimeForm'));
   doc.getElementById('saveProfileChanges').click();
-  assert(win.getTestPublishedSchedule().planning.dateOverrides.some((range) => range.date === date(0) && range.end === '11:19') && JSON.stringify(win.slots.find((item) => item.id === booking.id)) === bookingBefore, 'Saving ordinary edits must persist the dated override and preserve the appointment.');
+  assert(win.getTestPublishedSchedule().planning.templates.some((template) => template.workWeek?.some(range => range.weekday === 0 && range.end === '11:19')) && JSON.stringify(win.slots.find((item) => item.id === booking.id)) === bookingBefore, 'Saving ordinary edits must persist the weekly rule and preserve the appointment.');
   assertNoRuntimeErrors('Ordinary calendar buttons', errors); dom.window.close();
 }
 
@@ -2433,17 +2466,21 @@ async function testOpenCalendarOperations() {
   const slot = (id, day, start, end, place = location, booked = false) => ({ id, coachId: 'maya', date: date(day), start, end, location: place, availabilityLocation: place, booked, status: booked ? 'Booked' : 'Open', lessonName: '私教课', lessonDuration: 30, lessonPrice: 60 });
   const booking = { ...slot('reference', 0, '10:00', '10:30', other, true), availabilityLocation: location, student: { name: 'Reference student', email: 'reference@example.com' } };
   win.slots = [slot('before', 0, '09:00', '10:00'), booking, slot('after', 0, '10:30', '11:00'), slot('second-place', 0, '11:00', '12:00', 'Zoom'), slot('target', 2, '08:00', '14:00', 'Any served rink'), slot('precise', 4, '09:47', '11:12'), slot('base', 5, '10:00', '12:00', 'Any served rink')];
+  // This editor now targets weekly rules, not an isolated historical date row.
+  const planning = win.getTestPublishedSchedule().planning;
+  win.setTestAvailabilityPlanning({...planning, templates:[{id:'operations-weekly-source',coachId:'maya',effectiveFrom:week,effectiveUntil:date(6),workWeek:[{weekday:0,start:'09:00',end:'11:00',location},{weekday:0,start:'11:00',end:'12:00',location:'Zoom'},{weekday:2,start:'08:00',end:'14:00',location:'Any served rink'},{weekday:4,start:'09:47',end:'11:12',location},{weekday:5,start:'10:00',end:'12:00',location:'Any served rink'}]}]});
+  assert(win.publishAvailabilityDraft().ok, 'The weekly editor fixture is explicitly published before interaction.');
   const published = JSON.stringify(win.getTestPublishedSchedule()), bookingBefore = JSON.stringify(booking);
   doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
   const field = (id, value) => { doc.getElementById(id).value = value; doc.getElementById(id).dispatchEvent(new win.Event('change', { bubbles: true })); };
-  field('coachPlannerScope', 'dates'); field('coachPlannerFrom', week); field('coachPlannerTo', date(6)); field('calendarWeekStart', week);
+  field('coachPlannerFrom', week); field('coachPlannerTo', date(6)); field('calendarWeekStart', week);
   win.renderDragCalendar(); win.renderSchedulingSettings();
   const calendar = doc.getElementById('dragCalendar');
   const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
   const cell = (day, minute) => calendar.querySelector(`.calendar-cell[data-day-index="${day}"][data-minutes="${minute}"]`);
   const block = (day, start) => [...calendar.querySelectorAll('.calendar-open-block')].find((node) => node.getAttribute('aria-label').startsWith(`${date(day)} ${start}`));
   const context = (node) => node.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 250 }));
-  const command = (text) => { const button = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => calendarMenuLabel(node) === text); assert(button && !button.disabled, `Missing menu action: ${text}`); button.click(); };
+  const command = (text) => { const button = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => calendarMenuLabel(node) === text); assert(button && button.getAttribute('aria-disabled') === 'false', `Missing menu action: ${text}`); button.click(); };
   let hit = null;
   doc.elementsFromPoint = () => hit ? [hit] : [];
   const pointer = (node, type, x, y) => { const event = new win.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }); Object.defineProperty(event, 'pointerId', { value: 17 }); node.dispatchEvent(event); };
@@ -2485,7 +2522,7 @@ async function testOpenCalendarOperations() {
   assert(!win.slots.some((item) => item.date === date(1) && item.location === other), 'The reference lesson location must never become copied availability.');
   context(cell(2, 570));
   const conflictBefore = JSON.stringify(win.captureAvailabilityUndoState());
-  assert(!ui.action('paste').disabled, 'Occupied open targets accept the same replacement command as empty targets.');
+  assert(ui.action('paste').getAttribute('aria-disabled') === 'false', 'Occupied open targets accept the same replacement command as empty targets.');
   ui.key('v', calendar, { ctrlKey: true });
   assert(block(2, '08:00')?.getAttribute('aria-label').includes('09:30') && block(2, '11:30')?.getAttribute('aria-label').includes('14:00') && !win.slots.some(row=>!row.booked&&row.date===date(2)&&row.start<'10:30'&&row.end>'10:00'), 'Replacement preserves target prefix/suffix and copies the selected blank as blank.'); win.undoAvailabilityChange(); assert(JSON.stringify(win.captureAvailabilityUndoState()) === conflictBefore, 'One undo restores the replaced target exactly.');
   // Exact offsets use copy/paste; selection dragging itself never moves the source.
@@ -2502,7 +2539,7 @@ async function testOpenCalendarOperations() {
   assert(!calendar.querySelector('.calendar-open-drop') && JSON.stringify(win.captureAvailabilityUndoState()) === beforeEscape, 'Escape cancels a selection gesture without any draft mutation.');
   assert(!calendar.hasAttribute('data-open-gesture') && [...calendar.querySelectorAll('[title]')].some((node) => node.title), 'Cancelling selection retains ordinary hover information and clears gesture state.');
   // Closing the supply below an established appointment changes only its underlay.
-  choose(0, 600, 600); context(cell(0, 600)); command('删除选中开放时段'); ui.confirmDelete('once');
+  choose(0, 600, 600); context(cell(0, 600)); command('删除'); ui.confirmDelete('once');
   assert(!block(0, '09:00').getAttribute('aria-label').includes('11:00') && doc.querySelector('.coach-calendar-booking.is-availability-booking'), 'Closing a booked period must split availability while retaining the reference card.');
   assert(JSON.stringify(win.slots.find((item) => item.id === 'reference')) === bookingBefore, 'Established appointment records must remain byte-for-byte unchanged.');
   overviewDate(doc, date(0));
@@ -2518,11 +2555,11 @@ async function testOpenCalendarOperations() {
   win.undoAvailabilityChange(); win.undoAvailabilityChange();
   assert(block(5, '10:00')?.getAttribute('aria-label').includes('不限冰场') && !block(6, '10:00'), 'Separate whole-step undos restore the original source location and remove the paste.');
   const header = (day) => calendar.querySelector(`.calendar-day[data-date="${date(day)}"]`);
-  context(header(0)); command('复制当天安排'); context(header(6)); ui.action('paste').click();
+  context(header(0)); command('复制'); context(header(6)); ui.action('paste').click();
   assert(block(6, '09:00')?.getAttribute('aria-label').includes('10:00') && block(6, '10:30')?.getAttribute('aria-label').includes('11:00') && block(6, '11:00')?.getAttribute('aria-label').includes('Zoom') && !win.slots.some((item) => item.date === date(6) && item.booked), 'Day copy must include the underlying supply without copying bookings.');
   assert(JSON.stringify(win.getTestPublishedSchedule()) === published && JSON.stringify(win.slots.find((item) => item.id === 'reference')) === bookingBefore, 'All changes must remain draft-only and preserve the appointment.');
   // Save uses the same persistence and keeps the closing override beneath the booking.
-  choose(0, 600, 600); context(cell(0, 600)); command('删除选中开放时段'); ui.confirmDelete('once'); doc.getElementById('saveProfileChanges').click();
+  choose(0, 600, 600); context(cell(0, 600)); command('删除'); ui.confirmDelete('once'); doc.getElementById('saveProfileChanges').click();
   const saved = win.getTestPublishedSchedule();
   assert(JSON.stringify(saved.slots.find((item) => item.id === 'reference')) === bookingBefore && saved.planning.dateOverrides.some((item) => item.date === date(0) && item.start === '10:00' && item.end === '10:30' && item.kind === 'availability-closure' && item.recurrence === 'once'), 'Save must persist the underlying closure and preserve the original booking.');
   assertNoRuntimeErrors('Partial open calendar operations', errors); dom.window.close();
@@ -2537,9 +2574,12 @@ async function testPreciseAvailabilitySave() {
   config.locations.forEach((place) => { place.included = place.name === location; });
   win.setSchedulingConfig('maya', config);
   win.slots = [{ id: 'precise-save', coachId: 'maya', date, start: '09:47', end: '11:12', location, booked: false }];
+  const planning = win.getTestPublishedSchedule().planning;
+  win.setTestAvailabilityPlanning({...planning, templates:[{id:'precise-weekly',coachId:'maya',effectiveFrom:date,effectiveUntil:date,workWeek:[{weekday:(new Date(date+'T12:00:00Z').getUTCDay()+6)%7,start:'09:47',end:'11:12',location}]}]});
+  assert(win.publishAvailabilityDraft().ok, 'The exact-minute editor fixture has an explicit weekly base rule.');
   doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
   const field = (id, value) => { doc.getElementById(id).value = value; doc.getElementById(id).dispatchEvent(new win.Event('change', { bubbles: true })); };
-  field('coachPlannerScope', 'dates'); field('coachPlannerFrom', date); field('coachPlannerTo', date); win.renderSchedulingSettings();
+  field('coachPlannerFrom', date); field('coachPlannerTo', date); win.renderSchedulingSettings();
   doc.querySelector('#dropdownOpenSlots .availability-range-card').click(); field('coachWorkTimeEnd', '11:13'); submit(doc.getElementById('coachWorkTimeForm'));
   doc.getElementById('saveProfileChanges').click();
   assert(win.getTestPublishedSchedule().slots.some((slot) => slot.start === '09:47' && slot.end === '11:13'), 'Save changes must publish precise endpoints without rounding or losing trailing minutes.');
@@ -2586,14 +2626,16 @@ async function testUnifiedPlannerRangeAndPicker() {
   const original = JSON.parse(JSON.stringify(win.slots)), published = JSON.stringify(win.getTestPublishedSchedule());
   doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
   const field = (id, value) => { const node = doc.getElementById(id); node.value = value; node.dispatchEvent(new win.Event('change', { bubbles: true })); };
-  const scheduler = doc.getElementById('coachSchedulerPanel'), base = doc.getElementById('coachBaseAvailabilitySettings');
+  const scheduler = doc.getElementById('coachSchedulerPanel'), base = doc.getElementById('coachEditingRangeFields');
   const ids = [...doc.querySelectorAll('[id]')].map(node => node.id);
   assert(new Set(ids).size === ids.length, 'Coach page must expose one control per ID so visible date fields bind to the shared draft.');
-  assert(base.contains(doc.getElementById('coachPlannerScope')) && base.contains(doc.getElementById('coachPlannerFrom')) && base.contains(doc.getElementById('coachPlannerTo')) && base.hidden, 'Foundation mode and dates belong to the collapsed editing-range panel.');
+  assert(base.contains(doc.getElementById('coachPlannerFrom')) && base.contains(doc.getElementById('coachPlannerTo')) && !base.closest('[hidden], .is-hidden'), 'Foundation mode and dates remain directly visible in the shared editing-range region.');
   assert(!scheduler.querySelector('#coachPlannerScope, #coachPlannerFrom, #coachPlannerTo, #coachAddOpenForm') && scheduler.querySelectorAll('[data-optimize-scope]').length === 3, 'Optimization exposes only Today/Tomorrow/This week as its date controls.');
   assert(doc.getElementById('coachOptimizationDates').textContent === today, 'Today shows its concrete date.');
   // The existing range remains the scope for editing the foundation, independently of optimization.
   field('coachPlannerFrom', next); field('coachPlannerTo', win.addDaysIso(next, 6));
+  const scopeEdited = JSON.parse(JSON.stringify(win.slots));
+  for (const slot of original.filter(slot => slot.booked || slot.start < '06:00')) assert(JSON.stringify(win.slots.find(item => item.id === slot.id)) === JSON.stringify(slot), 'Explicit scope command preserves established bookings and started facts.');
   doc.getElementById('coachPlannerToTrigger').click();
   const picker = doc.getElementById('coachPlannerToPopover');
   assert(!picker.hidden && picker.querySelectorAll('[data-date]').length === 42, 'Foundation editing retains the existing themed date picker.');
@@ -2611,7 +2653,7 @@ async function testUnifiedPlannerRangeAndPicker() {
   assert(JSON.stringify(win.getTestPublishedSchedule()) === published, 'Applying remains a draft until Save.');
   const after = win.captureAvailabilityUndoState();
   assert(JSON.stringify(after.scheduling.templates) === JSON.stringify(JSON.parse(before).scheduling.templates), 'Date optimization never rewrites weekly templates.');
-  for (const slot of original.filter((slot) => slot.id !== 'today-base')) assert(JSON.stringify(win.slots.find((item) => item.id === slot.id)) === JSON.stringify(slot), 'Future weekly supply, started supply and fixed bookings remain exact.');
+  for (const slot of scopeEdited.filter((slot) => slot.id !== 'today-base')) assert(JSON.stringify(win.slots.find((item) => item.id === slot.id)) === JSON.stringify(slot), 'Future weekly supply, started supply and fixed bookings remain exact.');
   assert(win.slots.filter((slot) => !slot.booked && slot.date === today && slot.start >= '06:00').every((slot) => slot.start >= '09:15'), 'The manually reviewed trim is applied.');
   doc.querySelector('[data-optimize-scope="week"]').click();
   doc.getElementById('generateCoachSchedule').click(); await new Promise((resolve) => setTimeout(resolve, 60));
@@ -2645,8 +2687,6 @@ async function testPlannerDateRange() {
   win.setSchedulingConfig('maya', config);
   win.slots = [{ id: 'range-open', coachId: 'maya', date, start: '09:00', end: '10:00', location, booked: false }];
   doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
-  doc.getElementById('coachPlannerScope').value = 'dates';
-  doc.getElementById('coachPlannerScope').dispatchEvent(new win.Event('change', { bubbles: true }));
   const change = (input, value, type = 'change') => { input.value = value; input.dispatchEvent(new win.Event(type, { bubbles: true })); };
   change(from, date); change(to, date);
   win.renderSchedulingSettings();
@@ -2679,10 +2719,8 @@ async function testPlannerDateRange() {
 async function testWeeklyWorkTimeOperations() {
   const { dom, errors } = await loadPage("coach/index.html");
   const win = dom.window, doc = win.document;
-  assert(doc.getElementById('coachPlannerScope').value === 'weekly', 'Work hours must open as a general weekly schedule by default.');
+  assert(!doc.getElementById('coachPlannerScope'), 'Main editing has no hidden dates mode selector.');
   assert(!doc.getElementById('coachAddOpenForm') && doc.querySelector('#dropdownOpenSlots [data-planner-action="add-work-range"]'), 'Daily add controls must replace the permanent form.');
-  doc.getElementById('coachPlannerScope').value = 'dates';
-  doc.getElementById('coachPlannerScope').dispatchEvent(new win.Event('change', { bubbles: true }));
   const monday = nextWeekdayByIndex(win, 1);
   const [location, other] = win.readProfileState('maya').saved.servedRinks;
   const make = (date, start, end, location, booked = false) => ({ id: `week-${date}-${start}`, coachId: 'maya', date, start, end, location, booked, status: booked ? 'Booked' : 'Open', lessonName: '私教课', lessonDuration: 30, lessonPrice: 60 });
@@ -2693,10 +2731,12 @@ async function testWeeklyWorkTimeOperations() {
   const field = (id, value) => { doc.getElementById(id).value = value; doc.getElementById(id).dispatchEvent(new win.Event('change', { bubbles: true })); };
   field('coachPlannerFrom', monday); field('coachPlannerTo', win.addDaysIso(monday, 27));
   field('calendarWeekStart', win.startOfWeekIso(win.addDaysIso(monday, 7)));
-  // Create an actual single-date exception through the existing overview.
-  doc.querySelector(`#dropdownOpenSlots [data-work-day="${win.addDaysIso(monday, 7)}"] [data-planner-action="edit-work-range"]`).click();
-  field('coachWorkTimeLocation', other); submit(doc.getElementById('coachWorkTimeForm'));
-  field('coachPlannerScope', 'weekly');
+  // Existing date exceptions remain supported by core; the weekly-only UI
+  // cannot be used to manufacture a legacy dates editing session.
+  const exceptionDate = win.addDaysIso(monday, 7);
+  const legacyException = win.changeCoachOpenAvailability('maya', [{date:exceptionDate,start:'09:00',end:'10:00',location}], [{date:exceptionDate,start:'09:00',end:'10:00',location:other}], {mode:'dates',start:exceptionDate,end:exceptionDate});
+  assert(legacyException.ok, 'The compatibility fixture creates a valid real dates exception.');
+  field('coachPlannerFrom', monday); field('coachPlannerTo', win.addDaysIso(monday, 27));
   field('calendarWeekStart', win.startOfWeekIso(monday));
   const table = () => doc.querySelector('#dropdownOpenSlots');
   assert(table().querySelectorAll('[data-work-day]').length === 7, 'The overview must retain seven days.');
@@ -2735,8 +2775,7 @@ async function testWeeklyWorkTimeOperations() {
   doc.getElementById('dragCalendar').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
   (await import('./fixtures/calendar-ui.mjs')).calendarUI(win).confirmDelete('weekly-from');
   assert(saturday().textContent.includes('暂无安排') && !win.slots.some((slot) => slot.date === firstSaturday), 'Deletion must update both weekly rules and calendar occurrences.');
-  field('coachPlannerScope', 'dates');
-  assert(doc.getElementById('coachEditingRangeSummary').textContent.includes('指定日期'), 'Date mode must be reflected in the shared range summary.');
+
   assertNoRuntimeErrors('Weekly work time operations', errors);
   dom.window.close();
 }
@@ -2744,12 +2783,16 @@ async function testWeeklyWorkTimeOperations() {
 async function testWorkTimeTimetable() {
   const { dom, errors } = await loadPage("coach/index.html", { now: "2035-01-01T06:00:00" });
   const win = dom.window, doc = win.document;
-  doc.getElementById('coachPlannerScope').value = 'dates';
-  doc.getElementById('coachPlannerScope').dispatchEvent(new win.Event('change', { bubbles: true }));
   const date = win.addDaysIso(win.todayIso(), 2);
   const location = win.readProfileState("maya").saved.servedRinks[0];
   const make = (id, start, end, booked = false) => ({ id, coachId: "maya", date, start, end, location, booked, status: booked ? "Booked" : "Open", lessonName: "私教课", lessonDuration: 30, lessonPrice: 60 });
-  win.slots = [make("table-a", "09:00", "09:30"), make("table-b", "09:30", "10:00"), make("table-booked", "11:00", "11:30", true)];
+  // Weekly editing protects booked underlay instead of treating it as an open
+  // collision. Add a genuinely independent open range for the conflict check.
+  win.slots = [make("table-a", "09:00", "09:30"), make("table-b", "09:30", "10:00"), make("table-booked", "11:00", "11:30", true), make("table-conflict", "16:00", "16:30")];
+  const planning = win.getTestPublishedSchedule().planning;
+  const weekday = (new Date(date+'T12:00:00Z').getUTCDay()+6)%7;
+  win.setTestAvailabilityPlanning({...planning,templates:[{id:'table-weekly',coachId:'maya',effectiveFrom:date,effectiveUntil:date,workWeek:[{weekday,start:'09:00',end:'10:00',location},{weekday,start:'11:00',end:'11:30',location},{weekday,start:'16:00',end:'16:30',location}]}]});
+  assert(win.publishAvailabilityDraft().ok, 'Timetable edits target explicit weekly rules while retaining the established booking.');
   const config = win.createSchedulingConfig(win.readProfileState("maya").saved.servedRinks);
   config.locations.forEach((place) => { place.included = false; place.windows = [{ days: [], start: 'bad', end: '' }]; });
   win.setSchedulingConfig("maya", config);
@@ -2770,7 +2813,7 @@ async function testWorkTimeTimetable() {
   doc.getElementById('cancelCoachWorkTime').click();
   assert(JSON.stringify(win.slots) === before, "Cancel must leave the shared draft unchanged.");
   table().querySelector('.availability-range-card').click();
-  doc.getElementById('coachWorkTimeEnd').value = '11:30';
+  doc.getElementById('coachWorkTimeEnd').value = '16:30';
   submit(doc.getElementById('coachWorkTimeForm'));
   assert(doc.getElementById('coachWorkTimeMessage').textContent.includes('开放安排冲突') && JSON.stringify(win.slots) === before, "Extending into another underlying availability range must reject the edit atomically.");
   doc.getElementById('coachWorkTimeEnd').value = '10:30';
@@ -2814,52 +2857,42 @@ async function testStudentPublishedAvailability() {
   dom.window.close();
 }
 
-async function testEditingRangePopover() {
+async function testInlineEditingRange() {
   const { dom, errors } = await loadPage('coach/index.html', { now: '2035-01-01T06:00:00' });
   const win = dom.window, doc = win.document;
   doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
-  const trigger = doc.getElementById('coachEditingRangeTrigger'), panel = doc.getElementById('coachBaseAvailabilitySettings');
-  const summary = doc.getElementById('coachEditingRangeSummary');
+  const fields = doc.getElementById('coachEditingRangeFields');
   const from = doc.getElementById('coachPlannerFrom'), to = doc.getElementById('coachPlannerTo');
-  const before = JSON.stringify(win.captureAvailabilityUndoState()), storage = JSON.stringify(dumpLocalStorage(win));
+  const before = JSON.stringify(win.slots.filter(slot => slot.booked)), published = JSON.stringify(win.getTestPublishedSchedule()), storage = JSON.stringify(dumpLocalStorage(win));
   const change = (input, value) => { input.value = value; input.dispatchEvent(new win.Event('change', { bubbles: true })); };
   const escape = () => doc.activeElement.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-  assert(panel.hidden && trigger.getAttribute('aria-expanded') === 'false' && summary.textContent.includes(from.value), 'Range starts collapsed with the actual scope summary.');
-  trigger.click(); await Promise.resolve();
-  assert(!panel.hidden && doc.activeElement === doc.getElementById('coachPlannerScope'), 'Opening must expose the original controls and focus the mode.');
+  assert(!fields.closest('[hidden], .is-hidden') && !doc.querySelector('#coachEditingRangeTrigger, #coachEditingRangeSummary, #closeCoachEditingRange'), 'Range fields start visible without a hidden legacy layer.');
   const start = win.addDaysIso(win.todayIso(), 7), end = win.addDaysIso(start, 13);
   change(from, start); change(to, end);
-  assert(summary.textContent.includes(start) && summary.textContent.includes(end) && summary.textContent.includes('每周安排'), 'Valid changes immediately update the actual range summary.');
+  assert(from.value === start && to.value === end && !doc.getElementById('coachPlannerScope') && to.min === start, 'Visible weekly fields retain bounds and minimum without a mode selector.');
   from.click();
   const popup = doc.getElementById('coachPlannerFromPopover');
-  assert(!popup.hidden && !panel.hidden, 'Nested date picker must stay inside the range layer.');
-  const month = popup.querySelector('[data-date-month]'); month.focus(); month.dispatchEvent(new win.Event('change', { bubbles: true }));
-  assert(!popup.hidden && !panel.hidden, 'Month selection must not close the outer layer.');
-  escape();
-  assert(popup.hidden && !panel.hidden && doc.activeElement === doc.getElementById('coachPlannerFromTrigger'), 'First Escape closes only the nested calendar and returns its focus.');
-  escape();
-  assert(panel.hidden && doc.activeElement === trigger, 'Second Escape closes the range and returns trigger focus.');
-  trigger.click(); await Promise.resolve(); from.click();
-  doc.getElementById('closeCoachEditingRange').click();
-  assert(panel.hidden && popup.hidden && doc.activeElement === trigger, 'Explicit close cleans the inner picker without reverting range.');
-  trigger.click(); await Promise.resolve(); from.click();
-  const outside = doc.getElementById('todayCalendarWeek'); outside.focus();
-  assert(panel.hidden && popup.hidden && doc.activeElement === outside, 'Tab or focus outside closes both layers without stealing external focus.');
-  trigger.click(); await Promise.resolve(); from.click(); doc.body.click();
-  assert(panel.hidden && popup.hidden && doc.activeElement === trigger, 'Outside background click closes both layers and restores trigger focus.');
-  trigger.click(); await Promise.resolve(); change(to, ''); doc.getElementById('closeCoachEditingRange').click();
-  assert(!doc.getElementById('coachEditingRangeError').hidden && trigger.getAttribute('aria-invalid') === 'true' && summary.textContent.includes(end), 'Invalid fields retain the actual scope summary with a visible correction entry.');
+  assert(!popup.hidden && !fields.closest('[hidden]'), 'Date picker opens from the visible input.');
+  const month = popup.querySelector('[data-date-month]');
+  chooseDateMenu(win, popup, '[data-date-month]', String(Number(start.slice(5, 7)) - 1), { keyboard: true });
+  assert(!popup.hidden && from.value === start && to.value === end && doc.activeElement === month, 'Confirmed month browsing preserves range values and keeps the date picker open.');
+  escape(); assert(popup.hidden && doc.activeElement === doc.getElementById('coachPlannerFromTrigger'), 'Escape closes only the picker and returns field trigger focus.');
+  escape(); assert(!fields.closest('[hidden]'), 'A second Escape cannot hide inline range fields.');
+  from.click(); const outside = doc.getElementById('todayCalendarWeek'); outside.focus();
+  assert(popup.hidden && doc.activeElement === outside, 'External focus closes the picker without stealing focus.');
+  from.click(); doc.body.click(); assert(popup.hidden && !fields.closest('[hidden]'), 'Outside background click closes the picker without hiding fields.');
+  change(to, '');
+  assert(!doc.getElementById('coachEditingRangeError').hidden && to.getAttribute('aria-invalid') === 'true', 'Invalid end remains visibly correctable.');
+  doc.querySelector('[data-method="dropdownPanel"]').click();
   doc.querySelector('#dropdownOpenSlots [data-planner-action="add-work-range"]').click(); await Promise.resolve();
-  assert(!panel.hidden && doc.activeElement === to && !doc.getElementById('coachWorkTimeDialog').open, 'Adding with invalid range opens and focuses correction instead of using stale scope.');
-  assert(!doc.getElementById('generateCoachSchedule').disabled, 'Independent Today optimization must stay available.');
-  change(to, end); change(doc.getElementById('coachPlannerScope'), 'dates');
-  assert(doc.getElementById('coachEditingRangeError').hidden && summary.textContent.includes('指定日期'), 'Correction clears the error and mode changes immediately update the summary.');
-  doc.getElementById('closeCoachEditingRange').click();
-  doc.querySelector('[data-method="dropdownPanel"]').click(); trigger.click(); await Promise.resolve();
-  assert(!panel.hidden && summary.textContent.includes(start) && summary.textContent.includes(end), 'Both views share the same range controls and summary.');
-  doc.getElementById('closeCoachEditingRange').click();
-  assert(JSON.stringify(win.captureAvailabilityUndoState()) === before && JSON.stringify(dumpLocalStorage(win)) === storage, 'Range UI and picker actions must not mutate schedule, bookings, drafts or storage.');
-  assertNoRuntimeErrors('Editing range', errors); dom.window.close();
+  assert(doc.activeElement === to && !doc.getElementById('coachWorkTimeDialog').open, 'Invalid range focuses the visible field and blocks stale-scope addition.');
+  assert(!doc.getElementById('generateCoachSchedule').disabled, 'Independent Today optimization remains available.');
+  change(to, end);
+  assert(doc.getElementById('coachEditingRangeError').hidden && !doc.getElementById('coachPlannerScope'), 'Correction clears errors in the fixed weekly editor.');
+  doc.querySelector('[data-method="calendarPanel"]').click();
+  assert(!fields.closest('[hidden], .is-hidden') && from.value === start && to.value === end, 'Both views share the same always-visible range fields.');
+  assert(JSON.stringify(win.slots.filter(slot => slot.booked)) === before && JSON.stringify(win.getTestPublishedSchedule()) === published && JSON.stringify(dumpLocalStorage(win)) === storage && !doc.getElementById('saveProfileChanges').disabled, 'Explicit scope changes are dirty owner commands; bookings, published facts and storage remain unchanged.');
+  assertNoRuntimeErrors('Inline editing range', errors); dom.window.close();
 }
 
 async function testOnDemandOpenEditor() {
@@ -2889,9 +2922,9 @@ async function testOnDemandOpenEditor() {
   doc.querySelector(`#dropdownOpenSlots [data-work-day="${sunday}"] .availability-range-card`).click();
   assert(doc.getElementById('coachWorkTimeMemo').value === '新入口备注', 'Reopening retains the precise draft note.');
   doc.getElementById('cancelCoachWorkTime').click();
-  field('coachPlannerScope', 'dates'); add(monday);
+  field('coachPlannerFrom', monday); field('coachPlannerTo', monday); add(monday);
   field('coachWorkTimeStart', '16:11'); field('coachWorkTimeEnd', '17:19'); submit(form);
-  assert(win.slots.filter(slot => slot.start === '16:11').length === 1 && win.slots.some(slot => slot.date === monday && slot.end === '17:19'), 'Date mode must add only the selected day.');
+  assert(win.slots.filter(slot => slot.start === '16:11').length === 1 && win.slots.some(slot => slot.date === monday && slot.end === '17:19'), 'A finite one-day weekly range must add exactly the selected occurrence.');
   const before = JSON.stringify(win.slots);
   add(monday); field('coachWorkTimeStart', '18:00'); field('coachWorkTimeEnd', '15:00'); submit(form);
   assert(JSON.stringify(win.slots) === before && doc.getElementById('coachWorkTimeDialog').open && doc.getElementById('coachWorkTimeMessage').textContent, 'Invalid times must be rejected atomically.');
@@ -2899,10 +2932,10 @@ async function testOnDemandOpenEditor() {
   assert(JSON.stringify(win.slots) === before && doc.getElementById('coachWorkTimeMessage').textContent.includes('编辑范围'), 'Confirm must also reject invalid range without committing through stale scope.');
   doc.getElementById('cancelCoachWorkTime').click();
   field('coachPlannerFrom', 'invalid'); add(monday);
-  assert(JSON.stringify(win.slots) === before && !doc.getElementById('coachWorkTimeDialog').open && !doc.getElementById('coachBaseAvailabilitySettings').hidden && !doc.getElementById('coachEditingRangeError').hidden, 'Invalid scope must reveal the correction entry and block addition through stale scope.');
+  assert(JSON.stringify(win.slots) === before && !doc.getElementById('coachWorkTimeDialog').open && !doc.getElementById('coachEditingRangeFields').closest('[hidden], .is-hidden') && !doc.getElementById('coachEditingRangeError').hidden, 'Invalid scope must reveal the correction entry and block addition through stale scope.');
   doc.querySelector(`#dropdownOpenSlots [data-work-day="${sunday}"] .availability-range-card`).click();
   assert(!doc.getElementById('coachWorkTimeDialog').open && JSON.stringify(win.slots) === before, 'Invalid scope must also block editing.');
-  field('coachPlannerFrom', monday); doc.getElementById('closeCoachEditingRange').click();
+  field('coachPlannerFrom', monday);
   doc.getElementById('saveProfileChanges').click();
   const saved = dumpLocalStorage(win);
   const reloaded = await loadPage('coach/index.html', { now: '2035-01-01T06:00:00', localStorage: saved });
@@ -2920,7 +2953,7 @@ async function testAvailabilityWeekOverview() {
   const monday = win.startOfWeekIso(win.addDaysIso(win.todayIso(), 7));
   const sunday = win.addDaysIso(monday, 6);
   field('calendarWeekStart', monday);
-  field('coachPlannerFrom', monday); field('coachPlannerTo', sunday); field('coachPlannerScope', 'dates');
+  field('coachPlannerFrom', monday); field('coachPlannerTo', sunday);
   const booking = { id: 'overview-booking', coachId: 'maya', date: sunday, start: '09:00', end: '09:30', location: 'Zoom', booked: true, status: 'Booked' };
   win.slots = [booking]; win.render();
   const published = JSON.stringify(win.getTestPublishedSchedule());
@@ -2937,7 +2970,7 @@ async function testAvailabilityWeekOverview() {
   card().click();
   assert(doc.getElementById('coachWorkTimeMemo').value === '精确分钟备注', 'Reopening must preserve the note in a dated override.');
   field('coachWorkTimeEnd', '15:21'); submit(doc.getElementById('coachWorkTimeForm'));
-  const scope = ['coachPlannerFrom', 'coachPlannerTo', 'coachPlannerScope'].map((id) => doc.getElementById(id).value);
+  const scope = ['coachPlannerFrom', 'coachPlannerTo'].map((id) => doc.getElementById(id).value);
   doc.querySelector('[data-method="calendarPanel"]').click();
   const block = [...doc.querySelectorAll('.calendar-open-block')].find((node) => node.getAttribute('aria-label').includes('14:07–15:21'));
   assert(block, 'The calendar must immediately show unsaved form edits.');
@@ -2946,7 +2979,7 @@ async function testAvailabilityWeekOverview() {
   field('coachWorkTimeEnd', '15:27'); submit(doc.getElementById('coachWorkTimeForm'));
   doc.querySelector('[data-method="dropdownPanel"]').click();
   assert(card().textContent.includes('15:27'), 'Editing from the calendar must immediately update the form card.');
-  assert(JSON.stringify(scope) === JSON.stringify(['coachPlannerFrom', 'coachPlannerTo', 'coachPlannerScope'].map((id) => doc.getElementById(id).value)), 'View changes must retain editing mode and date bounds.');
+  assert(JSON.stringify(scope) === JSON.stringify(['coachPlannerFrom', 'coachPlannerTo'].map((id) => doc.getElementById(id).value)), 'View changes must retain editing mode and date bounds.');
   card().click(); doc.getElementById('deleteCoachWorkTime').click();
   assert(!card() && ![...doc.querySelectorAll('.calendar-open-block')].some((node) => node.getAttribute('aria-label').includes('14:07')), 'Deleting must synchronize both draft views.');
   assert(JSON.stringify(win.slots.find((slot) => slot.id === booking.id)) === JSON.stringify(booking) && JSON.stringify(win.getTestPublishedSchedule()) === published, 'Draft editing must preserve bookings and published data.');
@@ -2955,7 +2988,7 @@ async function testAvailabilityWeekOverview() {
 
 async function main() {
   await testOpenCalendarButtons();
-  await testEditingRangePopover();
+  await testInlineEditingRange();
   await testOnDemandOpenEditor();
   await testAvailabilityWeekOverview();
   await testLunchSettingModes();

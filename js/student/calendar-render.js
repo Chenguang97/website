@@ -1,7 +1,6 @@
 import { studentTimeline } from './calendar-layout.mjs';
 import { isStudentService, studentCoach } from "./service-data.js";
 import { escapeAttribute, escapeHtml } from "../ui/safe-html.mjs";
-import { getStudentDateDraft } from "./view-state.js";
 import { coreDayEnd, coreDayStart, dayLabels, publicStudentPreviewHours, studentHasFullAccess } from "../core/config.js";
 import { studentElements as elements } from "../dom/student-elements.js";
 import { getStudentSelectedDate, getStudentViewMode } from "./view-state.js";
@@ -61,17 +60,11 @@ export function renderStudentViewModeButtons() {
 
 export function renderStudentViewDateRange(selectedDate, weekStart = startOfWeekIso(selectedDate)) {
   if (!elements.studentViewDateRange) return;
-  const text = getStudentViewMode() === "week"
-    ? `${formatDate(weekStart)} - ${formatDate(addDaysIso(weekStart, 6))}`
-    : formatDate(selectedDate);
-  elements.studentViewDateRange.textContent = text;
-}
-
-export function renderStudentDatePendingState() {
-  if (!elements.studentDateFilter) return;
-  const hasPendingDate = Boolean(getStudentSelectedDate() && getStudentDateDraft() && getStudentDateDraft() !== getStudentSelectedDate());
-  elements.studentPendingDateMessage?.classList.toggle("is-hidden", !hasPendingDate);
-  elements.studentDateActions?.classList.toggle("is-hidden", !hasPendingDate);
+  const label = (date, year = true) => `${year ? Number(date.slice(0, 4)) + '年' : ''}${Number(date.slice(5, 7))}月${Number(date.slice(8))}日`;
+  const weekEnd = addDaysIso(weekStart, 6);
+  elements.studentViewDateRange.textContent = getStudentViewMode() === "week"
+    ? `${label(weekStart)}–${label(weekEnd, weekStart.slice(0, 4) !== weekEnd.slice(0, 4))}`
+    : label(selectedDate);
 }
 
 function renderStudentDayAvailabilityCell(date, minutes, cellSlots) {

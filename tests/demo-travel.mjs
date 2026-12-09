@@ -78,7 +78,7 @@ try {
   assert(!root.querySelector('[data-travel-details]').open);
   assert.equal(root.querySelectorAll('[data-travel-direction]').length, 6);
   assert(!root.querySelector('[data-travel-rule], [data-field="mapDate"], [data-field="address"], [data-config="travelBuffer"], [data-route-service-status], [data-planner-action="estimate"]'));
-  assert(root.querySelector('.planner-commute-section').textContent.includes('临时演示估算'));
+  assert.equal(root.querySelector('.planner-travel-estimate-note').textContent, '通勤为演示估算，非地图结果；已含缓冲，请核对。');
   let read = api.readSchedulingSettings();
   assert.equal(read.travelBuffer, 17); assert.equal(read.locations[0].address, initial.locations[0].address);
   assert.equal(JSON.stringify(read.travelRules.slice().sort((a, b) => a.id.localeCompare(b.id))), JSON.stringify(initial.travelRules.slice().sort((a, b) => a.id.localeCompare(b.id))), 'Untouched compact controls must preserve every legacy time-specific rule.');

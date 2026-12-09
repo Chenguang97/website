@@ -1,3 +1,4 @@
+import { confirmStudentDate } from './fixtures/student-date-picker.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,7 +66,7 @@ async function page(anonymous = false) {
 const main = await page();
 const { doc, w, api } = main;
 const $ = selector => { const element = doc.querySelector(selector); assert(element, selector); return element; };
-const chooseDate = date => { $('#studentDateFilter').value = date; $('#studentDateFilter').dispatchEvent(new w.Event('change', { bubbles: true })); $('[data-action="apply-student-date"]').click(); };
+const chooseDate = date => confirmStudentDate(doc, date);
 chooseDate(base.date);
 const times = [...doc.querySelectorAll('.student-time-option')];
 times[0].click();

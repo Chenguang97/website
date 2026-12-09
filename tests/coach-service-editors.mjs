@@ -51,7 +51,7 @@ try {
   assert.equal(node('openCoachRequestProposal').hidden,true);
   // Planner owns native inputs. Background facts update route membership only;
   // existing matched directions retain the actual raw node, not a read/restore copy.
-  api.scope.setPlanningScope({mode:'dates',start:date,end:date});
+  for (const [id, value] of [['coachPlannerFrom', date], ['coachPlannerTo', date]]) { const input = d.getElementById(id); input.value = value; input.dispatchEvent(new w.Event('change', { bubbles: true })); }
   const base = [...plain(api.owner.readScheduleState().slots),open('routeA','09:00','10:00','A','coach1','2035-01-01')];
   api.owner.fixture.installDraftSlots([...base,open('routeB','10:00','11:00','B','coach1','2035-01-01')]);
   api.planner.openSchedulingSettings();

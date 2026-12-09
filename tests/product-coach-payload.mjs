@@ -41,3 +41,13 @@ assert.deepEqual(provenancePayload.openSlots, [
 assert.equal(JSON.stringify(provenanceSource), provenanceBefore);
 console.log('Coach payload PASS: full own future supply, stable IDs, booked/history/past/ongoing excluded, template range/metadata + special basis/lunch/prep preserved, no source mutation.');
 console.log('Coach provenance PASS: generated + locked manual transmitted, legacy omission preserved, booked rows and price/student/unknown fields excluded.');
+
+// The payload is frozen from its explicit snapshot, never another/global owner.
+const scope = { mode: 'weekly', start: '2035-01-01', end: null };
+const scopedSnapshot = { ...source, scheduling: { ...source.scheduling, editingScopes: { c: scope, other: { mode: 'dates', start: '2035-02-01', end: '2035-02-02' } } } };
+const capturedPayload = buildCoachAvailabilityPayload(scopedSnapshot, 'c', config, clock);
+assert.deepEqual(capturedPayload.editingScope, scope);
+assert.equal(Object.hasOwn(result, 'editingScope'), false, 'A legacy snapshot omits the optional field');
+assert.equal(Object.hasOwn(capturedPayload.openSlots[0], 'weeklyTemplateId'), false);
+scope.end = '2035-01-31';
+assert.equal(capturedPayload.editingScope.end, null, 'Captured DTO is independent of later mutable fixture edits');

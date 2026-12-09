@@ -44,6 +44,9 @@ for (const [file, dependencies] of graph) {
     if (relative.startsWith(`domain${path.sep}`)) {
       assert(target.startsWith(`domain${path.sep}`), `${relative} must not bind pure rules to ${target}.`);
     }
+    if (relative.startsWith(`ui${path.sep}date-picker`)) {
+      assert(!["coach", "student", "admin", "dom"].includes(target.split(path.sep)[0]), `${relative} must not depend on role-owned ${target}.`);
+    }
     if (relative.startsWith(`core${path.sep}`)) {
       assert(["core", "domain"].includes(target.split(path.sep)[0]), `${relative} must not depend on page or DOM module ${target}.`);
     }

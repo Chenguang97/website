@@ -44,8 +44,7 @@ const { document: d } = dom.window;
 d.querySelectorAll('link[rel="stylesheet"]').forEach(node => node.remove());
 const style = d.createElement('style'); d.head.append(style);
 const home = d.querySelector('.page-back-nav > .role-home-link');
-const range = d.getElementById('coachEditingRangeTrigger'), summary = d.getElementById('coachEditingRangeSummary');
-summary.textContent = '每周安排 · 2026-12-07 — 2026-12-13';
+const range = d.getElementById('coachEditingRangeFields');
 const modes = [...d.querySelectorAll('.availability-method-switch > button')];
 try {
   for (const width of [540, 760, 1024, 1440]) {
@@ -61,13 +60,11 @@ try {
       assert.equal(css(home.querySelector('svg')).width, '20px');
       assert.notEqual(css(home).position, 'fixed');
     }
-    // Task2: equal line-height, baseline alignment within a centered/wrappable row.
-    assert.equal(css(range).alignItems, 'baseline'); assert.equal(css(range).alignContent, 'center');
-    assert.equal(css(range).lineHeight, '20px'); assert.equal(css(summary).lineHeight, '20px');
-    assert.equal(css(summary).fontSize, '12px'); assert.equal(css(summary).fontWeight, '400');
-    assert.equal(css(range).fontSize, '14px'); assert.equal(css(range).flexWrap, 'wrap');
-    assert.equal(css(summary).overflowWrap, 'anywhere');
-    assert.equal(range.getAttribute('aria-controls'), 'coachBaseAvailabilitySettings');
+    // Scope fields are directly visible and remain separate from week browsing.
+    assert.equal(range.getAttribute('role'), 'group');
+    assert.equal(range.closest('[hidden]'), null);
+    assert.equal(d.querySelector('#coachEditingRangeTrigger, #coachEditingRangeSummary, #closeCoachEditingRange'), null);
+    for (const id of ['coachPlannerFrom', 'coachPlannerTo']) assert(range.contains(d.getElementById(id)));
     // Task3: independently sized buttons with real SVG, no static selected fill.
     assert.equal(css(modes[0].parentElement).width, 'max-content');
     for (const button of modes) {
@@ -88,7 +85,7 @@ try {
   // center their union bounds; this does not claim anti-aliased browser pixels.
   const rules = [];
   cssTree.walk(cssTree.parse(source), { visit: 'Rule', enter(rule) { rules.push({ selector: cssTree.generate(rule.prelude), values: Object.fromEntries([...rule.block.children].filter(n => n.type === 'Declaration').map(n => [n.property, cssTree.generate(n.value)])) }); } });
-  const chevron = rules.find(rule => rule.selector.includes('coach-schedule-week-navigation>.calendar-side-arrow::before'));
+  const chevron = rules.find(rule => rule.selector.includes('availability-week-actions') && rule.selector.endsWith('.calendar-side-arrow:not(.availability-calendar-trigger)::before'));
   const left = rules.find(rule => rule.selector.includes('#previousCalendarWeek,#previousScheduleWeek)::before'));
   const size = parseFloat(chevron.values.width), border = parseFloat(chevron.values['border-top']);
   assert.equal(size, 8); assert.equal(border, 2);

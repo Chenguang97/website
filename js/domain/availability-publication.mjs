@@ -1,3 +1,4 @@
+import { applyWeeklyTemplateLifetime, templateForDate } from './weekly-supply.mjs';
 import { availabilityDisplayDefaults } from "./availability-slot.mjs";
 import { schedulingConfigFingerprint } from "./scheduling-config.mjs";
 import { slotSort, isCancelledBooking } from "./scheduling.mjs";
@@ -111,6 +112,21 @@ export function confirmedServiceAvailabilityBasis(submission, next) {
       const inherited = Object.fromEntries(Object.entries(saved).filter(([key, value]) => !['id','date','start','end','coachId','booked','student','status','consumedAvailabilitySlots','cancellation','cancelledAt','cancelledBy','bookedAt','studentUserId','version','specialRequestId'].includes(key)
         && Object.hasOwn(raw, key) && sameValue(raw[key], value) && Object.hasOwn(fact, key) && sameValue(fact[key], value)));
       return { ...row, ...inherited };
+    }) };
+  }
+  if (submission.weeklyDerivations?.length) {
+    const facts = new Map(next.slots.map(row => [row.id, row]));
+    const derivations = new Map(submission.weeklyDerivations.map(item => [item.id, item]));
+    const originals = new Map(submission.availabilityAtCapture.slots.map(row => [row.id, row]));
+    availability = { ...availability, slots: availability.slots.map(row => {
+      const proof = derivations.get(row.id), fact = facts.get(row.id);
+      if (!proof || !fact || fact.booked || fact.coachId !== submission.coachId
+          || !['date', 'start', 'end', 'location'].every(key => fact[key] === proof.expected[key])) return row;
+      // Only private kernel provenance can map a captured cache field back to
+      // its raw shape, and only after this receipt confirms its canonical value.
+      const fields = Object.fromEntries(Object.entries(proof.fields).filter(([key]) =>
+        sameValue(fact[key], proof.expected[key])));
+      return serviceSubmissionValue(originals.get(row.id), { ...row, ...fields });
     }) };
   }
   if (!submission.acceptedSafety) return availability;
@@ -244,6 +260,7 @@ function submittedServiceAvailability(context, coachId, payload, compilation = n
     ? submittedServiceRows(context, coachId, context.draft.slots, context.published.slots, compilation?.basisRows || payload.openSlots, "open", compilation?.sourceIds).sort(slotSort)
     : context.published.slots;
   const scheduling = { ...context.published.scheduling };
+  if (payload.editingScope !== undefined) scheduling.editingScopes = { ...scheduling.editingScopes, [coachId]: payload.editingScope };
   if (record(payload.config)) {
     scheduling.configs = { ...scheduling.configs, [coachId]: submittedServiceConfig(context, coachId, payload.config) };
     const fingerprint = context.draft.scheduling.generatedConfigFingerprints[coachId];
@@ -270,7 +287,20 @@ export function compileAvailabilitySubmission(context, coachId, payload, accepte
     safety = captureAcceptedServiceSafety(context, coachId, payload, acceptedSafety);
     if (!safety.ok) return safety;
   }
-  return { ok: true, availability: submittedServiceAvailability(context, coachId, payload, safety), safety };
+  const availability = submittedServiceAvailability(context, coachId, payload, safety);
+  const weeklyDerivations = [];
+  if (payload.editingScope?.mode === "weekly" && templateForDate(availability.scheduling, coachId, payload.editingScope.start)) {
+    const projected = applyWeeklyTemplateLifetime(availability.slots, availability.scheduling, availability.blockedExceptions, coachId, payload.editingScope);
+    const expected = new Map(projected.map(row => [row.id, row]));
+    for (const raw of context.draft.slots) {
+      const fields = context.weeklyMetadata?.[raw.id], fact = expected.get(raw.id);
+      if (!raw.booked && raw.coachId === coachId && fields && fact) weeklyDerivations.push({ id: raw.id, fields, expected: Object.fromEntries(['date', 'start', 'end', 'location', 'weeklyTemplateId', 'weekday'].filter(key => Object.hasOwn(fact, key)).map(key => [key, fact[key]])) });
+    }
+  }
+  // Keep the raw selective submission basis. Derived rows absent from the
+  // draft are receipt additions, not already-existing draft rows; treating them
+  // as the latter would suppress their adoption during three-way rebase.
+  return { ok: true, availability, safety, weeklyDerivations };
 }
 
 export function compileAvailabilityPublication(context, coachId, payload, accepted) {

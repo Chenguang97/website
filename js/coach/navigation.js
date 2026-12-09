@@ -82,8 +82,6 @@ export function activateBookingSection(sectionId, { animate = false } = {}) {
   if (!showsRequests) recordSection = targetSectionId;
   elements.coachBookingPanel.dataset.bookingView = showsRequests ? "requests" : showsList ? "list" : "calendar";
   elements.coachBookingContentTitle.textContent = showsRequests ? "特殊请求" : "预约记录";
-  elements.coachBookingContentNote.textContent = showsRequests ? "处理需要双方商议的例外安排" : showsList ? "查看即将开始和历史预约" : "查看已成立的预约与安排不可预约时间";
-  elements.coachBookingContentNote.hidden = showsRequests;
   elements.openBlockDialog.textContent = showsList ? "＋ 设置不可预约时间" : "＋ 不可预约时间";
   elements.coachBookingRecordsTrigger.classList.toggle("active", !showsRequests);
   elements.coachBookingRecordsTrigger.setAttribute("aria-pressed", String(!showsRequests));

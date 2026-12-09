@@ -36,6 +36,7 @@ function createDomainService({ store, timeZone = "America/Phoenix", idFactory = 
     const actor = actorFor(user), snapshot = store.readWorkspace(), data = workspace(snapshot.data);
     const activeCoaches = new Set(store.listUsers().filter((user2) => user2.role === "coach" && user2.status === "active").map((user2) => user2.coachId));
     data.slots = data.slots.filter((row) => row.booked || activeCoaches.has(row.coachId));
+    data.scheduling.templates = data.scheduling.templates.filter(row => activeCoaches.has(row.coachId));
     return { ok: true, revision: snapshot.revision, slots: queryAvailability({ data, actor, input, now, time }) };
   }
   function publicCoach(coachId) {

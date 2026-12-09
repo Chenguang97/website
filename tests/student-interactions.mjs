@@ -1,3 +1,4 @@
+import { confirmStudentDate, stageStudentDate } from './fixtures/student-date-picker.mjs';
 import { installStaticServiceTransport } from "./fixtures/static-service.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -42,7 +43,7 @@ const $ = (selector) => { const el = doc.querySelector(selector); assert(el, `Mi
 const change = (el, value) => { el.value = value; el.dispatchEvent(new w.Event("change", { bubbles: true })); };
 const submit = () => $("#bookingForm").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
 const visibleIds = () => [...doc.querySelectorAll(".student-time-option")].flatMap((button) => button.dataset.ids.split(",")).sort();
-const chooseDate = (value) => { change($("#studentDateFilter"), value); $('[data-action="apply-student-date"]').click(); };
+const chooseDate = value => confirmStudentDate(doc, value);
 chooseDate(date);
 assert.deepEqual(visibleIds(), ["alex-open", "any", "maya-open", "minute-fit", "zoom"]);
 assert(doc.querySelector('[data-action="choose-time"][data-start="15:05"][data-ids="minute-fit"]'), "Uniform time rows must keep the actual 15:05 published start independently reachable.");
@@ -59,15 +60,15 @@ assert([...doc.querySelectorAll('#studentSlotOptionsList [data-id="maya-open"]')
 $("#closeStudentSlotOptions").click();
 change($("#studentLessonDurationFilter"), "all");
 $('[data-view-mode="day"]').click(); assert.deepEqual(visibleIds(), weekIds, "Day/week must expose the same starts.");
-change($("#studentDateFilter"), "2035-01-09");
+stageStudentDate(doc, "2035-01-09");
 assert.equal(api.getStudentSelectedDate(), date);
 assert.equal(api.getStudentDateDraft(), "2035-01-09");
-assert(!$("#studentDateActions").classList.contains("is-hidden"));
+assert(!$("#studentDatePopover").hidden && !$("#studentDatePopover [data-date-action=confirm]").disabled);
 $("#studentViewDateRange").click();
-assert.equal($("#studentDateFilter").value, date, "Outside click cancels date draft.");
-change($("#studentDateFilter"), "2035-01-09");
+assert.equal(api.getStudentDateDraft(), date, "Outside click cancels date draft.");
+stageStudentDate(doc, "2035-01-09");
 $('[data-view-mode="week"]').click();
-assert.equal($("#studentDateFilter").value, date, "View change preserves existing discard-date-draft behavior.");
+assert.equal(api.getStudentDateDraft(), date, "View change preserves existing discard-date-draft behavior.");
 // Chips retain configured option order even when chosen in reverse order.
 $('input[name="studentCoachFilter"][value="alex"]').click();
 $('input[name="studentCoachFilter"][value="maya"]').click();

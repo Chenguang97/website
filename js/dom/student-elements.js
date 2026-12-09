@@ -1,6 +1,7 @@
 import { selectElements } from "./select-elements.js";
 
 export const studentElements = selectElements({
+  studentHeading: "#studentHeading", studentWelcomeMode: "#studentWelcomeMode",
   studentHistoryDetailsDialog: "#studentHistoryDetailsDialog", studentHistoryDetailsBody: "#studentHistoryDetailsBody",
   studentSpecialRequests: "#studentSpecialRequests", studentSpecialMessage: "#studentSpecialMessage",
   studentCalendarToolbar: "#studentCalendarToolbar",
@@ -14,8 +15,8 @@ export const studentElements = selectElements({
   studentCoachFilterPanel: "#studentCoachFilterPanel", studentRinkFilterPanel: "#studentRinkFilterPanel",
   multiCoachRequestTargets: "#multiCoachRequestTargets", studentSlots: "#studentSlots", studentOwnBookings: "#studentOwnBookings",
   studentAccessMessage: "#studentAccessMessage", studentLoginPrompt: "#studentLoginPrompt", studentControls: "#studentControls",
-  studentDateFilter: "#studentDateFilter", studentLessonDurationFilter: "#studentLessonDurationFilter",
-  studentPendingDateMessage: "#studentPendingDateMessage", studentDateActions: "#studentDateActions",
+  studentDateTrigger: "#studentDateTrigger", studentDatePopover: "#studentDatePopover",
+  studentLessonDurationFilter: "#studentLessonDurationFilter",
   studentViewDateRange: "#studentViewDateRange", studentDayAvailability: "#studentDayAvailability",
   studentSlotOptionsDialog: "#studentSlotOptionsDialog", studentSlotOptionsTitle: "#studentSlotOptionsTitle",
   studentSlotOptionsList: "#studentSlotOptionsList", closeStudentSlotOptions: "#closeStudentSlotOptions",

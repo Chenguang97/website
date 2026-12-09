@@ -4,7 +4,7 @@ import { isOnlineBuffer } from "./schedule-connections.mjs";
 import { createAvailabilitySlot, createOptimizationSlot } from "./availability-slot.mjs";
 import { subtractAvailability } from "./availability-ranges.mjs";
 import { isActiveBooking, slotSort } from "./scheduling.mjs";
-import { recordDateOverride, setWeeklyTemplate } from "./planning-draft.mjs";
+import { recordDateOverride, setWeeklyTemplate, setWeeklyTemplateLifetime } from "./planning-draft.mjs";
 import { recordAvailabilityPlan } from "./availability-provenance.mjs";
 import { retainsRestWithoutLunch } from "./schedule-review.mjs";
 import { underlyingAvailabilityTimetable, weekdayOf } from "./availability-timetable.mjs";
@@ -60,7 +60,14 @@ function buildOpenAvailabilityCandidate({
   };
   if (!supplyReplacement) plan.removed.forEach((range) => record(range, "Unavailable"));
   plan.added.forEach((range) => record(range, range.location));
-  if (scope.mode === "weekly") setWeeklyTemplate(planning, { createId, addDaysIso: addDays }, coachId, plan.week, scope);
+  if (scope.mode === "weekly") {
+    if (scope.end === null) setWeeklyTemplateLifetime(planning, { createId, addDaysIso: addDays }, coachId, plan.week, scope, planning.editingScopes?.[coachId] || scope);
+    else setWeeklyTemplate(planning, { createId, addDaysIso: addDays }, coachId, plan.week, scope);
+    if (scope.end === null) {
+      const template = planning.templates.at(-1);
+      open = open.map(row => row.coachId === coachId && !beforeIds.has(row.id) ? { ...row, weeklyTemplateId: template.id } : row);
+    }
+  }
   const own = (ranges) => ranges.map((range) => ({ ...range, coachId }));
   const availabilityModel = recordAvailabilityPlan(model, { id: createId(), removed: own(plan.removed), added: own(plan.added), restoreUnderlying, restoration: own(restoration), sourceRemovals: own(sourceRemovals), provenance: { kind: "open-edit", coachId, scope: copy(scope) } });
   const nextSlots = [...open, ...slots.filter((slot) => slot.booked)].sort(slotSort);

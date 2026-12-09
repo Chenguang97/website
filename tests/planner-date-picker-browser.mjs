@@ -17,17 +17,39 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 1100
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
-const ensureRange = async () => { if (!(await page.locator('#coachBaseAvailabilitySettings').isVisible())) await page.locator('#coachEditingRangeTrigger').click(); };
+// Use actual menu input events; month/year selection is separate from day confirmation.
+async function chooseMenu(popup, field, value, { keyboard = false } = {}) {
+  const menu = popup.locator(`[data-date-${field}]`);
+  assert.equal(await menu.getAttribute('role'), 'combobox');
+  if (keyboard) await menu.press('Enter'); else await menu.click();
+  const list = page.locator(`[id="${await menu.getAttribute('aria-controls')}"]`);
+  assert.equal(await list.isVisible(), true);
+  const option = list.locator(`[role="option"][data-value="${value}"]`);
+  assert.equal(await option.getAttribute('aria-disabled'), 'false');
+  if (keyboard) {
+    await menu.press('Home');
+    const values = await list.locator('[role="option"][aria-disabled="false"]').evaluateAll(nodes => nodes.map(node => node.dataset.value));
+    const index = values.indexOf(String(value)); assert.ok(index >= 0);
+    for (let step = 0; step < index; step++) await menu.press('ArrowDown');
+    assert.equal(await menu.getAttribute('aria-activedescendant'), await option.getAttribute('id'));
+    await menu.press('Enter');
+  } else await option.click();
+  assert.equal(await list.isVisible(), false);
+  assert.equal(await list.locator(`[role="option"][data-value="${value}"]`).getAttribute('aria-selected'), 'true');
+  assert.equal(await popup.isVisible(), true, 'Menu selection keeps the date picker open');
+}
+const ensureRange = async () => { for (const id of ['coachPlannerFrom', 'coachPlannerTo']) assert.equal(await page.locator(`#${id}`).isVisible(), true); };
 const field = async (id, value) => { if (id.startsWith('coachPlanner')) await ensureRange(); await page.locator(`#${id}`).fill(value); await page.locator(`#${id}`).press('Tab'); };
 const scope = () => page.evaluate(async () => (await import('/js/coach/availability/planner-state.js')).getPlanningScope());
 const snapshot = () => page.evaluate(async () => {
-  const { state } = await import('/js/core/state.js');
+  const { readScheduleState } = await import('/js/core/state.js');
+  const state = readScheduleState();
   return JSON.stringify({ slots: state.slots, scheduling: state.scheduling, publishedSlots: state.publishedSlots, publishedScheduling: state.publishedScheduling, bookings: state.bookingRequests });
 });
 try {
   await page.goto(`${origin}/coach/`);
   await page.locator('[data-coach-panel="availabilityPanel"]').click();
-  assert.equal(await page.locator('#coachBaseAvailabilitySettings').evaluate(node => node.tagName), 'SECTION');
+  assert.equal(await page.locator('#coachEditingRangeFields').getAttribute('role'), 'group');
   assert.equal(await page.locator('[id^="coachAdd"]').count(), 0, 'Permanent add form is removed');
   await ensureRange();
   const dates = await page.evaluate(async () => {
@@ -37,12 +59,12 @@ try {
   });
   await field('coachPlannerFrom', dates.start);
   await field('coachPlannerTo', dates.end);
-  await page.selectOption('#coachPlannerScope', 'dates');
   await page.locator('#availabilityWeekTrigger').click();
   const weekPopup = page.locator('#availabilityWeekPopover');
-  await weekPopup.locator('[data-date-year]').selectOption(dates.start.slice(0, 4));
-  await weekPopup.locator('[data-date-month]').selectOption(String(Number(dates.start.slice(5, 7)) - 1));
+  await chooseMenu(weekPopup, 'year', dates.start.slice(0, 4));
+  await chooseMenu(weekPopup, 'month', String(Number(dates.start.slice(5, 7)) - 1), { keyboard: true });
   await weekPopup.locator(`[data-date="${dates.start}"]`).click();
+  await weekPopup.locator('[data-date-action="confirm"]').click();
   await page.locator('[data-method="dropdownPanel"]').click();
   // A real unsaved edit, including minute precision, must survive picker use and view switches.
   await page.locator('#dropdownOpenSlots [data-planner-action="add-work-range"]').last().click();
@@ -69,17 +91,17 @@ try {
       const selected = suffix === 'From' ? dates.start : dates.end;
       await popup.locator('[data-date-action="next-month"]').click();
       assert.equal(await popup.isVisible(), true, 'Internal month navigation keeps popup open');
-      await popup.locator('[data-date-year]').selectOption(selected.slice(0, 4));
-      await popup.locator('[data-date-month]').selectOption(String(Number(selected.slice(5, 7)) - 1));
+      await chooseMenu(popup, 'year', selected.slice(0, 4));
+      await chooseMenu(popup, 'month', String(Number(selected.slice(5, 7)) - 1), { keyboard: true });
       await popup.locator(`[data-date="${selected}"]`).click();
       assert.equal(await input.inputValue(), selected);
       assert.equal(await popup.isVisible(), false);
       assert.equal((await scope())[suffix === 'From' ? 'start' : 'end'], selected, 'Selection updates shared draft scope');
       await trigger.click();
       assert.equal(await popup.isVisible(), true, 'Icon opens picker');
-      await page.locator('#coachPlannerScope').click();
+      await page.locator('#openCoachScheduler').click();
       assert.equal(await popup.isVisible(), false, 'Outside interaction closes picker');
-      assert.equal(await page.locator('#coachPlannerScope').evaluate(node => node === document.activeElement), true, 'Outside focus is not stolen');
+      assert.equal(await page.locator('#openCoachScheduler').evaluate(node => node === document.activeElement), true, 'Outside focus is not stolen');
       await input.press('Alt+ArrowDown');
       assert.equal(await popup.isVisible(), true);
       assert.equal(await popup.locator('[data-date]:focus').count(), 1, 'Keyboard open focuses a day');
@@ -88,9 +110,15 @@ try {
       assert.equal(await popup.isVisible(), false, 'Keyboard selects a day');
       await field(`coachPlanner${suffix}`, selected);
       await trigger.click();
-      await popup.locator('[data-date-year]').focus();
-      await page.keyboard.press('Escape');
-      assert.equal(await popup.isVisible(), false, 'Escape also works from popup selects');
+      const yearMenu = popup.locator('[data-date-year]');
+      await yearMenu.press('Enter');
+      assert.equal(await yearMenu.getAttribute('aria-expanded'), 'true');
+      await yearMenu.press('Escape');
+      assert.equal(await yearMenu.getAttribute('aria-expanded'), 'false');
+      assert.equal(await popup.isVisible(), true, 'First Escape closes only the year list');
+      assert.equal(await yearMenu.evaluate(node => node === document.activeElement), true);
+      await yearMenu.press('Escape');
+      assert.equal(await popup.isVisible(), false, 'Second Escape closes the parent date picker');
       assert.equal(await trigger.evaluate(node => node === document.activeElement), true);
       await ensureRange();
       await input.click();
@@ -101,11 +129,11 @@ try {
     await ensureRange();
     await to.click();
     const popup = page.locator('#coachPlannerToPopover');
-    await popup.locator('[data-date-month]').selectOption(String(Number(dates.start.slice(5, 7)) - 1));
+    await chooseMenu(popup, 'month', String(Number(dates.start.slice(5, 7)) - 1), { keyboard: true });
     assert.equal(await popup.locator(`[data-date="${dates.earlier}"]`).isDisabled(), true);
-    await popup.locator('[data-date-year]').selectOption(String(Number(dates.start.slice(0, 4)) + 1));
-    await popup.locator('[data-date-month]').selectOption('0');
-    await popup.locator('[data-date-year]').selectOption(dates.start.slice(0, 4));
+    await chooseMenu(popup, 'year', String(Number(dates.start.slice(0, 4)) + 1));
+    await chooseMenu(popup, 'month', '0', { keyboard: true });
+    await chooseMenu(popup, 'year', dates.start.slice(0, 4));
     assert.equal(await popup.locator('[data-date]:not(:disabled)').count() > 0, true, 'Returning to boundary year shows an allowed month');
     await page.screenshot({ path: path.join(output, `${view}.png`), fullPage: true });
     await page.keyboard.press('Escape');
@@ -129,8 +157,8 @@ try {
   await field('coachPlannerTo', dates.end);
   await ensureRange();
   await from.click();
-  await page.locator('#coachPlannerFromPopover [data-date-year]').selectOption(dates.later.slice(0, 4));
-  await page.locator('#coachPlannerFromPopover [data-date-month]').selectOption(String(Number(dates.later.slice(5, 7)) - 1));
+  await chooseMenu(page.locator('#coachPlannerFromPopover'), 'year', dates.later.slice(0, 4));
+  await chooseMenu(page.locator('#coachPlannerFromPopover'), 'month', String(Number(dates.later.slice(5, 7)) - 1), { keyboard: true });
   await page.locator(`#coachPlannerFromPopover [data-date="${dates.later}"]`).click();
   assert.equal(await to.inputValue(), dates.later, 'Calendar start advancement synchronizes end');
   assert.equal((await scope()).end, dates.later);
@@ -143,10 +171,14 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await snapshot(), draft);
   await page.locator('[data-coach-panel="bookingsPanel"]').click();
+  const bookingWeek = await page.locator('#exceptionCalendarWeekStart').inputValue();
   await page.locator('#coachScheduleDateTrigger').click();
   assert.equal(await page.locator('#coachScheduleDatePopover').isVisible(), true, 'Existing booking picker remains compatible');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#coachScheduleDatePopover').isVisible(), true, 'Keyboard day selection waits for confirmation');
+  assert.equal(await page.locator('#exceptionCalendarWeekStart').inputValue(), bookingWeek);
+  await page.locator('#coachScheduleDatePopover [data-date-action="confirm"]').click();
   assert.equal(await page.locator('#coachScheduleDatePopover').isVisible(), false);
   await page.locator('#coachScheduleDateTrigger').click();
   await page.keyboard.press('Escape');

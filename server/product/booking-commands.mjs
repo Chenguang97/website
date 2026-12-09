@@ -1,3 +1,4 @@
+import { resolveWeeklySupply, weeklySourceDate } from '../../js/domain/weekly-supply.mjs';
 import { profileIsPublished } from "./profile-values.mjs";
 import { reserveBooking, cancelBookingInSchedule, changeBookingInSchedule } from "../../js/domain/bookings.mjs";
 import { resolveCancellationLeadMinutes } from "../../js/domain/booking-policy.mjs";
@@ -33,8 +34,19 @@ function customer(ctx, payload, original) {
   return student;
 }
 function pickedBooking(ctx, payload, original = null) {
-  const source = ctx.data.slots.find((row) => row.id === payload.slotId && !row.booked);
-  if (!source) fail("not-open", "开放时段已变化。", 409);
+  const stored = ctx.data.slots.find(row => row.id === payload.slotId && !row.booked);
+  const date = stored?.date || weeklySourceDate(payload.slotId);
+  if (!date) fail("not-open", "开放时段已变化。", 409);
+  let resolved = null, source = null;
+  for (const coachId of stored ? [stored.coachId] : new Set(ctx.data.scheduling.templates.map(row => row.coachId))) {
+    const candidate = resolveWeeklySupply(ctx.data.slots, ctx.data.scheduling, ctx.data.blockedExceptions, coachId, date, date);
+    const match = candidate.find(row => row.id === payload.slotId && !row.booked);
+    if (match) { resolved = candidate; source = match; break; }
+  }
+  if (!source) fail("not-open", "每周来源已变化，请刷新后重新选择。", 409);
+  // Materialize only this requested day inside the existing atomic transaction.
+  // The undo 'before' snapshot was captured before this expansion.
+  ctx.data.slots = resolved;
   if (original && source.coachId !== original.coachId) fail("forbidden", "不能通过改期更换教练。", 403);
   const coach = ctx.store.listUsers().find((user) => user.role === "coach" && user.coachId === source.coachId && user.status === "active");
   if (!coach) fail("coach-unavailable", "教练当前不能接受新预约。", 409);

@@ -1,3 +1,4 @@
+import { mountStudentDateNavigation } from "./date-navigation.js";
 import { mountStudentHistoryDetails } from './history-details.js';
 import { handleStudentHistoryEvent } from "./history-controls.js";
 import { loadStudentCalendarWindow, refreshStudentCalendar, refreshStudentPage } from "./calendar-controller.js";
@@ -5,7 +6,6 @@ import { isStudentService } from "./service-data.js";
 import { mountStudentService } from "./service-app.js";
 import {
   applyStudentFilterPanel, handleStudentAction,
-  handleStudentDateDraftChange, handleStudentDateOutsideClick,
 } from "./actions.js";
 import { confirmBooking, removeStudentBookingFromDetails, syncBookingForSelf } from "./booking-actions.js";
 import { activeStudentPanelStorageKey } from "../core/config.js";
@@ -40,7 +40,6 @@ function bindStudentEvents(scope) {
   listen(elements.studentRinkSearch, "focus", openStudentFilterPanel);
   listen(elements.studentRinkSearch, "click", openStudentFilterPanel);
   listen(elements.studentRinkSearch, "input", handleStudentFilterSearch);
-  listen(elements.studentDateFilter, "change", handleStudentDateDraftChange);
   listen(elements.studentLessonDurationFilter, "change", (event) => { selectStudentLessonDuration(event.target.value); refreshStudentCalendar(); });
   listen(elements.studentSlots, "click", handleStudentAction);
   listen(elements.studentDayAvailability, "click", handleStudentAction);
@@ -57,7 +56,6 @@ function bindStudentEvents(scope) {
   listen(bookingDetailsElements.removeBookingDetails, "click", removeStudentBookingFromDetails);
   listen(document, "keydown", handleStudentUndoKeydown);
   listen(document, "click", handleStudentFilterOutsideClick);
-  listen(document, "click", handleStudentDateOutsideClick);
 }
 
 let mounted = null;
@@ -80,13 +78,13 @@ export function initializeStudentApp() {
   bindStudentEvents(scope);
   mountStudentHistoryDetails(scope);
   initializeStudentNavigation(scope);
+  mountStudentDateNavigation(scope);
   if (isStudentService()) service = mountStudentService(scope, { renderPage: renderStudentPage, renderSlots: renderStudentSlots });
   if (initialized && isStudentService()) { void loadStudentCalendarWindow(); renderStudentPage(); }
   if (!initialized) {
     renderStudentFilterControls();
     if (isStudentService()) applyStudentBookingPreferences();
     const initialDate = nextWeekdayIso();
-    elements.studentDateFilter.value = initialDate;
     selectStudentDate(initialDate);
     activateStudentPanel(storageGetItem(activeStudentPanelStorageKey) || "studentBookPanel", false);
     void loadStudentCalendarWindow();

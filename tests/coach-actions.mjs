@@ -41,7 +41,7 @@ try {
   const field = (id, value) => { const n = d.getElementById(id); n.value = value; n.dispatchEvent(new w.Event('change', { bubbles: true })); };
   d.querySelector('[data-coach-panel="availabilityPanel"]').click();
   field('calendarWeekStart', api.startOfWeekIso(date));
-  field('coachPlannerFrom', date); field('coachPlannerTo', date); field('coachPlannerScope', 'dates');
+  field('coachPlannerFrom', date); field('coachPlannerTo', date);
   api.renderCoachPage(); d.querySelector('[data-method="dropdownPanel"]').click();
   const add = () => d.querySelector(`#dropdownOpenSlots [data-work-day="${date}"] .availability-day-add`).click();
   const submit = () => d.getElementById('coachWorkTimeForm').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));

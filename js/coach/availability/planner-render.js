@@ -1,3 +1,4 @@
+import { syncPlanningScopeFields } from './editing-range.js';
 import { coachUsesService } from "../service-controller.js";
 import { isPhysicalLocation } from "../../domain/schedule-connections.mjs";
 import {
@@ -40,9 +41,9 @@ export function resetSchedulingSettingsEditor() {
   const config = getSchedulingConfig();
   const travelOpen = coachElements.coachSchedulerConfig.querySelector("[data-travel-details]")?.open;
   coachElements.coachSchedulerConfig.innerHTML = `
-    <section class="planner-section planner-commute-section"><h4>课间与通勤</h4><label class="planner-gap-setting">课间休息<span><input data-config="sameRinkGap" type="number" min="0" step="1" value="${config.sameRinkGap}" aria-label="课间休息（分钟）"/> 分钟</span></label><label class="planner-gap-setting">线上课前准备时间<span><input data-config="onlinePreparationMinutes" type="number" min="0" step="1" value="${a(config.onlinePreparationMinutes ?? 0)}" aria-label="线上课前准备时间（分钟）"/> 分钟</span></label><p class="coach-filter-note">Zoom 不产生地点路线；课前准备与课间休息取较长时间，通勤另行预留。</p><p class="coach-filter-note">根据本次范围内的开放安排与已有预约自动列出路线，跨冰场授课时预留通勤时间。</p>
-    <details class="planner-travel-details" data-travel-details ${travelOpen ? 'open' : ''}><summary>查看／调整通勤时间</summary><div data-travel-routes></div></details><p class="coach-filter-note planner-travel-estimate-note">${coachUsesService() ? "地图服务尚未配置；请核对并录入实际通勤时间，已有手动设置保留。" : "系统预设为临时演示估算，非真实地图结果；时间已含缓冲。"}</p></section>
-    <section class="planner-section"><h4>午休与其他休息</h4><fieldset class="planner-lunch-modes"><legend>午休安排</legend><div class="planner-lunch-options">${[["none", "不预留午休"], ["flexible", "自动安排午休"], ["fixed", "固定午休时间"]].map(([mode, label]) => `<label><input type="radio" name="plannerLunchMode" data-lunch="mode" value="${mode}" ${config.lunch.mode === mode ? "checked" : ""}/><span>${label}</span></label>`).join("")}</div></fieldset><p class="coach-filter-note" data-lunch-note ${config.lunch.mode !== "flexible" ? "hidden" : ""}>系统将在指定范围内，根据课程与通勤安排一段连续午休。</p><div class="planner-lunch-fields" data-lunch-fields ${config.lunch.mode === "none" ? "hidden" : ""}>${lunchFields(config.lunch)}</div>
+    <section class="planner-section planner-commute-section"><h4>课间与通勤</h4><label class="planner-gap-setting">课间休息<span><input data-config="sameRinkGap" type="number" min="0" step="1" value="${config.sameRinkGap}" aria-label="课间休息（分钟）"/> 分钟</span></label><label class="planner-gap-setting">线上课前准备时间<span><input data-config="onlinePreparationMinutes" type="number" min="0" step="1" value="${a(config.onlinePreparationMinutes ?? 0)}" aria-label="线上课前准备时间（分钟）"/> 分钟</span></label><p class="coach-filter-note">Zoom 无通勤；课前准备与课间休息取较长值，通勤另计。</p>
+    <details class="planner-travel-details" data-travel-details ${travelOpen ? 'open' : ''}><summary>查看／调整通勤时间</summary><div data-travel-routes></div></details><p class="coach-filter-note planner-travel-estimate-note">${coachUsesService() ? "地图未配置，请核对并填写通勤时间；已有手动设置保留。" : "通勤为演示估算，非地图结果；已含缓冲，请核对。"}</p></section>
+    <section class="planner-section"><h4>午休与其他休息</h4><fieldset class="planner-lunch-modes"><legend>午休安排</legend><div class="planner-lunch-options">${[["none", "不预留午休"], ["flexible", "自动安排午休"], ["fixed", "固定午休时间"]].map(([mode, label]) => `<label><input type="radio" name="plannerLunchMode" data-lunch="mode" value="${mode}" ${config.lunch.mode === mode ? "checked" : ""}/><span>${label}</span></label>`).join("")}</div></fieldset><p class="coach-filter-note" data-lunch-note ${config.lunch.mode !== "flexible" ? "hidden" : ""}>午休需连续，通勤不计入午休。</p><div class="planner-lunch-fields" data-lunch-fields ${config.lunch.mode === "none" ? "hidden" : ""}>${lunchFields(config.lunch)}</div>
     <div>${config.rests.map((rest, index) => `<div class="planner-window" data-rest="${index}">${dayCheckboxes(rest.days, "days")}${timeInput("start", rest.start, "休息开始")}${timeInput("end", rest.end, "结束")}<button type="button" class="text-button" data-planner-action="remove-rest">移除</button></div>`).join("")}</div><button type="button" class="text-button planner-add-rest" data-planner-action="add-rest">＋添加其他休息</button></section>`;
   renderWorkTimetable();
 }
@@ -85,6 +86,7 @@ function renderTravelRoutes() {
   for (const node of remaining) node.remove();
 }
 export function renderWorkTimetable() {
+  syncPlanningScopeFields();
   const optimization = getOptimizationScope();
   coachElements.coachOptimizationDates.textContent = optimization.start === optimization.end ? optimization.start : `${optimization.start} — ${optimization.end}`;
   renderTravelRoutes();
@@ -93,7 +95,6 @@ export function renderWorkTimetable() {
     <div class="availability-week-ranges">${day.ranges.length ? day.ranges.map((range, index) => `<button type="button" class="availability-range-card" data-rink="${a(range.location)}" data-planner-action="edit-work-range" data-work-range="${index}" style="--rink-color:${a(getRinkColor(range.location))}" aria-label="${a(day.label + ' ' + range.start + '–' + range.end + ' ' + formatLocationShortLabel(range.location) + '，编辑开放时段')}"><strong>${e(range.start)}–${e(range.end)}</strong><span>${e(formatLocationShortLabel(range.location))}</span><small>${e(formatWorkDuration(range.start, range.end))}</small></button>`).join('') : '<p class="availability-week-empty">暂无安排</p>'}</div>
     <button type="button" class="text-button availability-day-add" data-planner-action="add-work-range" aria-label="${a(day.label + '添加时段')}">＋</button>
   </section>`).join('')}</div>`;
-  coachElements.selectedDateMeta.textContent = '与日历共享当前草稿 · 每天可添加时段，点击时段编辑，保存后发布';
   renderSchedulePreview();
 }
 function currentCalendarPreview() {

@@ -400,12 +400,50 @@ label {
 .coach-schedule-date-picker:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .coach-schedule-date-popover { position: absolute; top: calc(100% + 8px); left: 52px; z-index: 35; width: min(340px, calc(100vw - 32px)); padding: 14px; border: 1px solid #d8d1c5; border-radius: 14px; background: #fffdf8; box-shadow: 0 18px 48px rgba(58, 52, 43, 0.2); }
 .coach-schedule-date-popover[hidden] { display: none; }
-.coach-date-picker-heading { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; gap: 8px; margin-bottom: 12px; }
-.coach-date-picker-heading > button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #faf7f0; color: var(--text); font-size: 20px; cursor: pointer; }
+.coach-date-picker-heading { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-bottom: 12px; }
+/* One size owner for the whole navigation row, including later global select minima. */
+.coach-date-picker-heading > button,
+.coach-date-picker-heading .coach-date-menu-trigger {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.coach-date-picker-heading > button { display: grid; place-items: center; width: 44px; min-width: 44px; padding: 0; background: #faf7f0; color: var(--text); cursor: pointer; }
+.coach-date-picker-heading > button > svg { display: block; width: 16px; height: 16px; pointer-events: none; }
 .coach-date-picker-heading > button:hover { border-color: #bcb39f; background: var(--brand-soft); }
-.coach-date-picker-selects { display: flex; justify-content: center; gap: 6px; }
-.coach-date-picker-selects select { width: auto; min-width: 88px; height: 36px; padding: 4px 26px 4px 9px; border-color: var(--line); border-radius: 8px; background-color: #fffdf8; font-size: 13px; font-weight: 600; }
-.coach-date-picker-selects select:first-child { min-width: 72px; }
+.coach-date-picker-selects { display: flex; align-items: center; justify-content: center; justify-self: center; min-width: 0; gap: 8px; }
+.coach-date-menu-trigger {
+  width: auto;
+  min-width: 88px;
+  padding: 0 32px 0 10px;
+  background-color: #fffdf8;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='m3 4.5 3 3 3-3' stroke='%236e685d' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 12px 12px;
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.coach-date-menu:first-child .coach-date-menu-trigger { min-width: 72px; }
+.coach-date-menu { position: relative; min-width: 0; }
+.coach-date-menu-trigger:hover { border-color: #bcb39f; background-color: #faf8f3; }
+.coach-date-menu-trigger:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.coach-date-menu-list { position: fixed; z-index: 36; min-width: 72px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 4px; border: 1px solid #d8d1c5; border-radius: 10px; background: #fffdf8; box-shadow: 0 8px 24px rgba(58, 52, 43, .16); scrollbar-width: thin; }
+.coach-date-menu-list[hidden] { display: none; }
+.coach-date-menu-list [role="option"] { position: relative; box-sizing: border-box; min-height: 36px; padding: 8px 28px 8px 10px; border-radius: 6px; color: var(--text); font-size: 13px; font-weight: 500; line-height: 20px; white-space: nowrap; cursor: pointer; }
+.coach-date-menu-list [aria-selected="true"] { background: var(--brand-soft, #e5eadb); font-weight: 600; }
+.coach-date-menu-list [aria-selected="true"]::after { content: '✓'; position: absolute; right: 9px; color: var(--brand); }
+.coach-date-menu-list [role="option"]:not([aria-disabled="true"]):hover { background: #f0ede4; }
+.coach-date-menu-list [role="option"].is-active { outline: 2px solid var(--brand); outline-offset: -2px; }
+.coach-date-menu-list [aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+.coach-date-menu-trigger:disabled { opacity: .45; cursor: not-allowed; }
 .coach-date-picker-weekdays, .coach-date-picker-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .coach-date-picker-weekdays { margin-bottom: 4px; color: var(--muted); font-size: 11px; font-weight: 600; text-align: center; }
 .coach-date-picker-weekdays span { padding: 5px 0; }

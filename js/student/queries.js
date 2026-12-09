@@ -1,7 +1,7 @@
 import { isStudentService, studentProjection, studentAvailability } from "./service-data.js";
 import { getBookingLessonOptions } from "../core/bookings.js";
 import { readProfileState, readScheduleState } from "../core/state.js";
-import { canFitLessonFromSlot, slotOverlapsBlockedException, isPastStudentBooking } from "../core/scheduling-rules.js";
+import { getPublishedAvailabilitySlots, getPublishedAvailabilitySource, canFitLessonFromSlot, slotOverlapsBlockedException, isPastStudentBooking } from "../core/scheduling-rules.js";
 import { calendarStep, publicStudentPreviewHours, rinks } from "../core/config.js";
 import { availabilityProjection, fittingLessons, bookingHistory, publicAvailabilityWindows, servedLocations } from "./availability-query.mjs";
 
@@ -23,22 +23,25 @@ export function getStudentAvailability(selection) {
     const week = view.rows.filter((row) => row.date >= selection.from && row.date < selection.until && selection.coaches.has(row.coachId) && selection.rinks.has(row.location) && getFittingLessonOptionsForStart(row, selection.duration).length);
     return { week, day: week.filter((row) => row.date === selection.date), status: view.status, loaded: view.loaded };
   }
-  return availabilityProjection(readScheduleState().publishedSlots, selection, publishedRules);
+  return availabilityProjection(getPublishedAvailabilitySlots(selection.coaches, selection.from, selection.last), selection, publishedRules);
 }
 export function getStudentBookingHistory(now = new Date()) {
   return bookingHistory(readScheduleState().publishedSlots, slot => isPastStudentBooking(slot, now));
 }
 export function getPublicAvailabilityWindows(now = new Date()) {
   if (isStudentService()) return studentProjection()?.data.availability || [];
-  return publicAvailabilityWindows(readScheduleState().publishedSlots, { now, step: calendarStep, hours: publicStudentPreviewHours }, publishedRules.isBlocked);
+  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  const endDate = new Date(now.getTime() + publicStudentPreviewHours * 3600000);
+  const end = `${endDate.getFullYear()}-${String(endDate.getMonth()+1).padStart(2,"0")}-${String(endDate.getDate()).padStart(2,"0")}`;
+  const snapshot = readScheduleState();
+  return publicAvailabilityWindows(getPublishedAvailabilitySlots(Object.keys(snapshot.coachProfiles), today, end), { now, step: calendarStep, hours: publicStudentPreviewHours }, publishedRules.isBlocked);
 }
 export function getConcreteLocationsForCoach(coachId) {
   return [...servedLocations(readProfileState(coachId).saved, rinks[0]), "Zoom"];
 }
 export function getStudentSlotOptions(slotIds, duration) {
   if (isStudentService()) return slotIds.map((id) => studentAvailability.find(id)).filter(Boolean).flatMap((slot) => getFittingLessonOptionsForStart(slot, duration).map((lesson) => ({ slot, lesson })));
-  const slots = readScheduleState().publishedSlots;
-  return slotIds.map((id) => slots.find((slot) => slot.id === id)).filter(Boolean)
+  return slotIds.map((id) => getPublishedAvailabilitySource(id)?.slot).filter(Boolean)
     .filter((slot) => !slot.booked && !publishedRules.isBlocked(slot))
     .flatMap((slot) => getFittingLessonOptionsForStart(slot, duration).map((lesson) => ({ slot, lesson })));
 }

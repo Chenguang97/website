@@ -84,15 +84,15 @@
   transform: none;
 }
 
-/* Coach login home entry: a visible navigation control, not an enlarged empty hitbox. */
-.service-auth-page .coach-auth-shell .coach-login-home {
+/* The same visible home control is used at every role login entry. */
+.service-auth-page .site-home-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
   gap: 10px;
   max-width: 100%;
-  min-height: 48px;
+  min-height: var(--entry-control-height);
   margin-inline-start: auto;
   padding: 10px 16px;
   border: 1px solid var(--brand-border);
@@ -105,17 +105,25 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.service-auth-page .coach-auth-shell .coach-login-home > svg {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
+.service-auth-page .site-home-link > svg {
+  flex: 0 0 var(--entry-icon-size);
+  width: var(--entry-icon-size);
+  height: var(--entry-icon-size);
 }
-.service-auth-page .coach-auth-shell .coach-login-home:hover {
+.service-auth-page .site-home-link:hover {
   color: var(--brand-hover);
   background: var(--brand-soft);
   border-color: var(--brand);
 }
-.service-auth-page .coach-auth-shell .coach-login-home:focus-visible {
+.service-auth-page .site-home-link:focus-visible {
   outline: 3px solid var(--brand-hover);
   outline-offset: 3px;
 }
+
+/* Connection, mismatch and identity feedback share a readable inline surface. */
+.service-auth-page [data-auth-message] { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.service-auth-page [data-auth-message]:empty { display: none; }
+.service-auth-page [data-auth-message][role="alert"] { color: var(--red); }
+.service-auth-page [data-auth-identity] { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--brand-border); border-radius: var(--radius-control); background: var(--brand-soft); overflow-wrap: anywhere; }
+.service-auth-page [data-auth-identity-field="email"], .service-auth-page [data-auth-identity-field="role"] { color: var(--muted); font-size: 13px; }
+.service-auth-page [data-auth-role-link] { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }

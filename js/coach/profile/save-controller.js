@@ -57,7 +57,7 @@ function saveCoachProfile(event) {
         if (captureCoachProfileInputs() !== submittedInputs && !readProfileState(currentCoachId).dirty) recordProfileInputEdit();
         refreshProfileFeedback();
         if (!readProfileState(currentCoachId).dirty) acceptCoachProfileInputCheckpoint();
-        showProfileMessage(readProfileState(currentCoachId).dirty ? '提交的资料已保存，后来编辑仍未保存。' : '资料已保存到服务。');
+        showProfileMessage(readProfileState(currentCoachId).dirty ? '提交的资料已保存，后来编辑仍未保存。' : '资料已保存。');
         // Inputs may include later native/IME/photo edits. The owner rebases them;
         // a server acknowledgement must never rebuild this form over them.
         syncLocationOptions();

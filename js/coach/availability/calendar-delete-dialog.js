@@ -47,7 +47,7 @@ export function bindCalendarDeleteDialog(scope) {
     const result = changeCalendarAvailability(command(), { basis: pending.basis });
     if (!result.ok) { message(result.message); return; }
     closeCalendarDeleteDialog();
-    showCalendarFeedback(result.changed ? '已删除开放供给；已有预约不变，仍需保存。' : '没有需要修改的开放供给。');
+    showCalendarFeedback(result.changed ? '已删除开放时段；已有预约不变，仍需保存。' : '没有需要修改的开放时段。');
   });
   scope.add(() => {
     pending = null;

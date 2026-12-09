@@ -1,11 +1,11 @@
 import { copyAvailabilitySelection } from '../domain/calendar-availability-edit.mjs';
-import { applyCalendarAvailabilityEdit } from './state.js';
+import { applyCalendarAvailabilityEdit, setAvailabilityEditingScope } from './state.js';
 import { compileEditableAvailability } from "../domain/scheduling-context.mjs";
 import { differentRecords } from "../domain/record-differences.mjs";
 import { readScheduleState, readScheduleRevision, applyOpenAvailabilityPlan, publishAvailabilityDraft, applyAvailabilitySafety, applyAvailabilityOptimization, readPlanningPreview, setPlanningPreviewDraft, getSchedulingConfig, readServiceOwnerState } from './state.js';
 import { validateSchedulingConfig, schedulingConfigFingerprint } from '../domain/scheduling-config.mjs';
 import { minuteOf } from '../domain/calendar-primitives.mjs';
-import { captureSchedulingContext, planCoachOpenAvailabilityChange, getCoachOptimizationInputs } from './scheduling-rules.js';
+import { captureSchedulingContext, captureAvailabilitySelection, planCoachOpenAvailabilityChange, getCoachOptimizationInputs } from './scheduling-rules.js';
 import { refreshLocalScheduleFacts } from './scheduling-transactions.js';
 
 const fail = (reason, message) => ({ ok: false, reason, message });
@@ -64,6 +64,10 @@ export function editCoachCalendarAvailability(coachId, command, { basis = readSc
   return applyCalendarAvailabilityEdit(coachId, command, { today: context.today, currentMinute, locations: ["Any served rink", "Zoom", ...(context.profile.servedRinks || [])] }, basis, { preflight });
 }
 export function copyCoachAvailabilitySelection(coachId, selections) {
-  const snapshot = readScheduleState();
-  return copyAvailabilitySelection(snapshot.slots, coachId, selections, [...snapshot.blockedExceptions, ...snapshot.scheduling.blocks.filter(row => row.kind !== "open")]);
+  const context = captureAvailabilitySelection(coachId, selections);
+  return copyAvailabilitySelection(context.slots, coachId, selections, [...context.blocked, ...context.planning.blocks.filter(row => row.kind !== "open")]);
+}
+
+export function changeCoachAvailabilityScope(coachId, scope, { basis = readScheduleRevision() } = {}) {
+  return setAvailabilityEditingScope(coachId, scope, basis);
 }

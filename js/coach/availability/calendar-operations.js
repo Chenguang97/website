@@ -1,3 +1,4 @@
+import { positionViewportLayer } from '../../ui/anchored-position.js';
 import { createControlScope } from '../../ui/control-lifecycle.js';
 import { coachElements as elements } from '../../dom/coach-elements.js';
 import { currentCoachId } from '../../core/config.js';
@@ -141,10 +142,22 @@ function showMenu(x, y, focusNode) {
   menuReturnFocus = focusNode;
   menuScope = createControlScope();
   menu().replaceChildren();
-  const note = document.createElement('p');
-  note.className = 'coach-open-menu-note';
-  note.textContent = '粘贴替换整个选区（含空白），已有预约保留；锁定、休息或不可预约占用不能覆盖。';
-  menu().append(note);
+  const tooltip = document.createElement('div');
+  tooltip.id = 'coachCalendarActionTooltip';
+  tooltip.className = 'coach-calendar-action-tooltip';
+  tooltip.setAttribute('role', 'tooltip'); tooltip.hidden = true;
+  document.body.append(tooltip);
+  menuScope.add(() => tooltip.remove());
+  let hoveredReason = null, focusedReason = null;
+  function updateExplanation() {
+    const current = hoveredReason || focusedReason;
+    if (!current) { tooltip.hidden = true; return; }
+    explain(current.button, current.reason);
+  }
+  function explain(button, reason) {
+    tooltip.textContent = reason; tooltip.hidden = false;
+    positionViewportLayer({ anchor: button, panel: tooltip, gap: 4 });
+  }
   const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent);
   function item(label, action, reason = '', shortcut = '') {
     const button = document.createElement('button');
@@ -158,15 +171,29 @@ function showMenu(x, y, focusNode) {
       hint.setAttribute('aria-hidden', 'true'); button.append(hint);
       button.setAttribute('aria-keyshortcuts', shortcut === 'Delete' ? 'Delete' : `${mac ? 'Meta' : 'Control'}+${shortcut}`);
     }
-    button.disabled = Boolean(reason);
+    button.tabIndex = -1;
+    button.setAttribute('aria-disabled', String(Boolean(reason)));
     if (reason) {
-      button.title = reason;
-      const why = document.createElement('small'); why.textContent = reason;
-      why.id = `coachCalendarActionReason-${action}`;
-      button.setAttribute('aria-describedby', why.id);
-      button.append(why);
+      button.setAttribute('aria-describedby', tooltip.id);
+      menuScope.listen(button, 'mouseenter', () => { hoveredReason = { button, reason }; updateExplanation(); });
+      menuScope.listen(button, 'mouseleave', () => { hoveredReason = null; updateExplanation(); });
+      menuScope.listen(button, 'focus', () => { focusedReason = { button, reason }; updateExplanation(); });
+      menuScope.listen(button, 'blur', () => { focusedReason = null; updateExplanation(); });
     }
-    menuScope.listen(button, 'click', () => { closeMenu(true); perform(action); });
+    menuScope.listen(button, 'focus', () => {
+      for (const item of menu().querySelectorAll('button')) item.tabIndex = item === button ? 0 : -1;
+    });
+    menuScope.listen(button, 'click', event => {
+      if (reason) { event.preventDefault(); explain(button, reason); return; }
+      closeMenu(true); perform(action);
+    });
+    menuScope.listen(button, 'keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault(); event.stopPropagation();
+        if (reason) explain(button, reason);
+        else button.click();
+      }
+    });
     menu().append(button);
   }
   const selected = getOpenSelection(), selections = openSelectionRanges(selected);
@@ -176,16 +203,17 @@ function showMenu(x, y, focusNode) {
   const deleting = changeCalendarAvailability({ kind: 'delete', mode: 'once', ranges: selections }, { preflight: true });
   const history = readAvailabilityHistory();
   item('编辑', 'edit', selected?.kind === 'range' && selected.ranges.length === 1 ? '' : '请选择一个开放时段。');
-  item(selected?.kind === 'day' ? '复制当天安排' : '复制', 'copy', copying.ok ? '' : copying.message, 'C');
-  item('粘贴到选中目标', 'paste', pasting.ok ? '' : pasting.message, 'V');
-  item('删除选中开放时段', 'delete', deleting.ok ? '' : deleting.message, 'Delete');
+  item('复制', 'copy', copying.ok ? '' : copying.message, 'C');
+  item('粘贴', 'paste', pasting.ok ? '' : pasting.message, 'V');
+  item('删除', 'delete', deleting.ok ? '' : deleting.message, 'Delete');
   item('撤销', 'undo', history.canUndo ? '' : '没有可撤销的开放时间修改。', 'Z');
   item('重做', 'redo', history.canRedo ? '' : '没有可重做的开放时间修改。', 'Shift+Z');
   menu().hidden = false;
-  const rect = menu().getBoundingClientRect();
-  menu().style.left = `${Math.max(8, Math.min(x, window.innerWidth - rect.width - 8))}px`;
-  menu().style.top = `${Math.max(8, Math.min(y, window.innerHeight - rect.height - 8))}px`;
-  menu().querySelector('button:not(:disabled)')?.focus();
+  // Context-menu coordinates are viewport pixels, just like a DOM anchor rect.
+  // A zero-size virtual anchor lets the shared owner convert them to CSS insets.
+  const pointerAnchor = { getBoundingClientRect: () => ({ left: x, top: y, bottom: y }) };
+  positionViewportLayer({ anchor: pointerAnchor, panel: menu() });
+  (menu().querySelector('button[aria-disabled="false"]') || menu().querySelector('button'))?.focus();
 }
 function clearDrag(restore = false) {
   if (!drag) return;
@@ -270,7 +298,7 @@ export function initializeOpenCalendarOperations() {
     }
     const inMenu = !menu().hidden && menu().contains(node);
     if (inMenu && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-      const items = [...menu().querySelectorAll('button:not(:disabled)')];
+      const items = [...menu().querySelectorAll('button')];
       const index = items.indexOf(document.activeElement);
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
       items[next]?.focus(); event.preventDefault(); return;

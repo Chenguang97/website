@@ -1345,13 +1345,19 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
 /* Availability uses the booking page's header, switch, date controls and calendar.
    Its editing tools and rule settings remain specific to this page. */
 .coach-layout > .availability-panel { gap: 14px; }
-.availability-panel > .coach-panel-heading { grid-template-areas: "title switch" "note switch"; }
+.availability-panel > .coach-panel-heading { grid-template-areas: "title switch"; }
 .availability-panel > .coach-panel-heading > .liquid-switch { align-self: start; }
 .availability-panel #calendarPanel,
 .availability-panel #availabilityForm { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .availability-panel #calendarPanel { gap: 14px; }
-.availability-panel .coach-availability-calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.coach-availability-toolbar-actions { display: flex; align-items: center; gap: 8px; }
+.availability-panel .coach-availability-calendar-toolbar { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+.availability-panel .coach-availability-calendar-toolbar > .rink-picker { flex: 1 1 640px; min-width: 0; }
+.availability-panel .coach-availability-calendar-toolbar > #toggleCalendarHours { flex: 0 0 auto; margin-left: auto; }
+.availability-panel .coach-calendar-feedback-row { min-height: 0; gap: 4px 16px; }
+.availability-panel .coach-calendar-feedback-row:not(:has(> p:not([hidden]))) { display: none; }
+.availability-panel .coach-calendar-feedback-row > [hidden] { display: none !important; }
+.availability-panel #calendarRinkOptions > button[data-rink=""] { position: relative; margin-right: 20px; }
+.availability-panel #calendarRinkOptions > button[data-rink=""]::after { content: ""; position: absolute; right: -15px; top: 25%; height: 50%; width: 1px; background: var(--line); pointer-events: none; }
 .coach-availability-settings > summary { width: max-content; cursor: pointer; color: var(--brand-hover); font-size: 16px; font-weight: 600; }
 .coach-availability-settings { scroll-margin-top: 90px; }
 .planner-suggestion-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
@@ -1388,7 +1394,6 @@ body[data-page="coach"] .coach-schedule-week-navigation > .calendar-side-arrow::
 body[data-page="coach"] :is(#previousCalendarWeek, #previousScheduleWeek)::before { transform: translateX(2.12132px) rotate(225deg); }
 .availability-panel .coach-availability-week-picker { position: relative; }
 .availability-panel #toggleCalendarHours { height: 44px; min-height: 44px; }
-.availability-panel .coach-availability-location-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; }
 .availability-panel .coach-availability-paint-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .availability-panel .coach-availability-paint-option { display: inline-flex; align-items: center; justify-content: center; flex: 0 1 auto; width: fit-content; max-width: 100%; min-width: 0; gap: 6px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-white); color: var(--text); font-size: 13px; font-weight: 500; line-height: 22px; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
 .availability-panel .coach-availability-paint-option .legend-dot { width: 10px; height: 10px; flex: 0 0 10px; margin: 0; }
@@ -1412,7 +1417,6 @@ body[data-page="coach"] :is(#previousCalendarWeek, #previousScheduleWeek)::befor
 .availability-panel .coach-availability-feedback[data-tone="error"] { padding: 10px 12px; border: 1px solid #dbb6a8; border-radius: var(--radius-control); background: var(--danger-soft); }
 #conflictDialog .dialog-note { margin: 0; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.7; }
 @media (max-width: 760px) {
-  .availability-panel .coach-availability-calendar-toolbar { align-items: start; flex-wrap: wrap; }
   .availability-panel .coach-schedule-week-navigation { grid-template-columns: 44px minmax(140px, 1fr) 44px; }
 }
 
@@ -1517,10 +1521,15 @@ body[data-page="coach"] .coach-welcome-row h2 {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--time-control-width)), 1fr));
 }
 
-/* Shared scope controls beside the availability week navigation. */
-.availability-shared-week { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
-.coach-editing-range { min-width: 0; }
-#coachEditingRangeTrigger { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 4px 10px; max-width: 100%; min-height: 44px; line-height: 20px; text-align: left; }
+/* Shared date region: navigation above its range capsule, scheduler alongside.
+   Children remain the original controls and popover anchors in both views. */
+.availability-panel .availability-shared-week { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; margin: 0 0 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.availability-panel .availability-date-region { display: grid; justify-items: start; gap: 8px; flex: 1 1 460px; min-width: 0; }
+.availability-panel .availability-date-region > .coach-booking-date-filter { max-width: 100%; }
+.availability-panel .availability-date-region .coach-booking-date-controls { justify-content: flex-start; flex-wrap: wrap; }
+.availability-panel #openCoachScheduler { flex: 0 0 auto; margin-left: auto; }
+.availability-panel .coach-editing-range { min-width: 0; max-width: 100%; }
+#coachEditingRangeTrigger { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 4px 10px; max-width: 100%; min-height: 32px; padding: 6px 12px; border-radius: var(--radius-pill); font-size: 14px; line-height: 20px; text-align: left; }
 #coachEditingRangeTrigger > span { line-height: 20px; }
 #coachEditingRangeSummary { min-width: 0; font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
 .coach-editing-range-popover { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; display: grid; gap: 10px; width: min(590px, 100%); padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 30px #292d201f; }
@@ -1535,7 +1544,12 @@ body[data-page="coach"] .coach-welcome-row h2 {
 .availability-day-add { justify-self: start; }
 
 @media (max-width: 700px) {
-  .coach-editing-range { flex-basis: 100%; }
+  .availability-panel > .coach-panel-heading { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "switch"; }
+  .availability-panel > .coach-panel-heading > .liquid-switch { justify-self: start; }
+  .availability-panel .availability-date-region .coach-schedule-week-navigation { width: 100%; max-width: 100%; grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .availability-panel .availability-date-region .coach-booking-date-filter { width: 100%; }
+  .availability-panel .availability-date-region .coach-schedule-week-range { white-space: normal; overflow-wrap: anywhere; }
+  .availability-panel .coach-availability-week-picker { min-width: 0; }
   .coach-editing-range-popover .planner-scope-controls { flex-direction: column; align-items: stretch; }
   .coach-editing-range-popover .planner-scope-controls > :is(label, .planner-date-field) { flex: 0 1 auto; }
 }

@@ -125,8 +125,9 @@ export function renderCalendarRinkOptions() {
     .join("");
   const location = elements.calendarLocationType.value;
   elements.calendarPaintHint.textContent = location
-    ? `当前绘制：${formatLocationLabel(location)}`
-    : '当前工具：选择';
+    ? `当前绘制：${formatLocationLabel(location)}；已有预约不变。`
+    : '';
+  elements.calendarPaintHint.hidden = !location;
 }
 
 function getScheduleLegendItems() {

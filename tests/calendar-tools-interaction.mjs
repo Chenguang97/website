@@ -134,8 +134,9 @@ try {
   assert(pasted); assert.equal(pasted.end, '16:06'); assert.equal(pasted.location, 'Zoom');
   assert.equal(api.readAvailabilityHistory().canRedo, false, 'Actual edit clears redo');
   const afterPaste = state();
-  key('v', calendar, { ctrlKey: true }); assert.equal(state(), afterPaste, 'Conflicting paste is all-or-nothing');
-  assert.match(d.getElementById('coachOpenOperationMessage').textContent, /重叠|冲突/);
+  key('v', calendar, { ctrlKey: true }); assert.equal(state(), afterPaste, 'An equivalent repeat is a no-op, not another history entry');
+  assert.match(d.getElementById('coachOpenOperationMessage').textContent, /没有需要修改/);
+  assert(api.readScheduleState().slots.some(row=>row.date==='2035-01-03'&&row.start==='15:00'&&row.end==='16:06'&&row.note==='保留备注'));
   key('z', calendar, { ctrlKey: true }); assert.equal(state(), pristine, 'One undo reverses the complete paste');
   openBlock().click();
   const menu = context(openBlock());
@@ -211,5 +212,24 @@ try {
   assert.equal(JSON.stringify(api.readScheduleState().slots.find(row => row.id === booking.id)), protectedBooking);
   assert.equal(published(), initialPublished);
   assert.deepEqual(errors, []);
+  // Approved whole-footprint replacement: keyboard and menu share the same command.
+  const sourceExact={...open,id:'copy-exact',start:'09:17',end:'09:42'};
+  const destination={...open,id:'replace-target',date:'2035-01-03',start:'08:00',end:'13:00',note:'old target',unknown:{keep:true}};
+  api.fixture.installDraftSlots([sourceExact,destination,booking]);
+  api.fixture.installDraftPlanning({ ...api.readScheduleState().scheduling, templates:[],dateOverrides:[],blocks:[],locks:[] });
+  api.fixture.clearHistory(); api.renderCoachPage();
+  const replacementBefore=state();
+  gesture(cell(0,540),cell(0,630)); key('c',calendar,{ctrlKey:true});
+  assert.equal(api.getOpenClipboard().version,2);
+  assert.deepEqual(JSON.parse(JSON.stringify(api.getOpenClipboard().footprint)),[{date,start:'09:00',end:'11:00'}]);
+  cell(2,540).click(); context(cell(2,540)); assert.equal(menuAction('paste').disabled,false); menuAction('paste').click();
+  const targetRows=()=>api.readScheduleState().slots.filter(r=>!r.booked&&r.date==='2035-01-03');
+  assert.deepEqual(JSON.parse(JSON.stringify(targetRows().map(r=>[r.start,r.end,r.note]))),[['08:00','09:00','old target'],['09:17','09:42','保留备注'],['11:00','13:00','old target']]);
+  const replaced=state(); key('z',calendar,{ctrlKey:true}); assert.equal(state(),replacementBefore); assert.equal(api.readAvailabilityHistory().canUndo,false);
+  key('z',calendar,{ctrlKey:true,shiftKey:true});assert.equal(state(),replaced);
+  gesture(cell(3,540),cell(3,630));key('c',calendar,{metaKey:true});assert.equal(api.getOpenClipboard().ranges.length,0,'A pure blank selection is a real clipboard');
+  cell(2,540).click();key('v',calendar,{ctrlKey:true});assert(!targetRows().some(r=>r.start<'11:00'&&r.end>'09:00'),'Blank paste clears only its footprint');
+  key('z',calendar,{ctrlKey:true});assert.equal(state(),replaced);
+  assert.equal(JSON.stringify(api.readScheduleState().slots.find(r=>r.id===booking.id)),protectedBooking);
   console.log('Calendar UI PASS: data-free multi-day selection, continuous draw/Any/Escape, exact clipboard/target/atomic conflict, shared Delete dialog and modes, single-step undo/redo, text/context isolation, shared views, booking/publication protection.');
 } finally { dom.window.close(); }

@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { setup, users, now, date } from './product-domain-support/fixture.mjs';
+import { openProductStore } from '../server/product/store.mjs';
+import { hashPassword } from '../server/product/auth.mjs';
+import { createDomainService } from '../server/product/domain-service.mjs';
+import { buildCoachAvailabilityPayload } from '../js/coach/availability/service-payload.js';
+import { buildCalendarAvailabilityEdit, copyAvailabilitySelection } from '../js/domain/calendar-availability-edit.mjs';
+import { captureAvailabilityModel } from '../js/domain/availability-provenance.mjs';
+import { underlyingAvailabilityTimetable } from '../js/domain/availability-timetable.mjs';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'calendar-paste-'));const file=path.join(dir,'synthetic.sqlite');let store;
+try{
+ store=openProductStore({databasePath:file});const passwordHash=await hashPassword('SyntheticPaste2026!');for(const user of users)store.createUser({...user,passwordHash});
+ store.transaction(()=>store.writeWorkspace({expectedRevision:0,data:setup().store.readWorkspace().data}));let service=createDomainService({store}),serial=0,clock=now;
+ const run=(actor,type,payload)=>service.execute(store.findUserById(actor),{id:`paste-command-${++serial}`,expectedRevision:store.readWorkspace().revision,type,payload},clock);
+ const b1=run('s1','book',{slotId:'open1',start:'10:00',lessonId:'l30'}).result.bookingId;
+ const source=store.readWorkspace().data.slots.find(r=>r.coachId==='coach1'&&!r.booked&&r.start<='11:00'&&r.end>'11:00');
+ const b2=run('s2','book',{slotId:source.id,start:'11:00',lessonId:'l30'}).result.bookingId;
+ const before=store.readWorkspace().data;const bookings=before.slots.filter(r=>r.id===b1||r.id===b2);
+ const clipboard=copyAvailabilitySelection([{id:'clip',coachId:'coach1',date,start:'09:30',end:'10:30',location:'Zoom',note:'exact'}],'coach1',[{date,start:'09:00',end:'12:00'}]).clipboard;
+ const make=(data,clip)=>buildCalendarAvailabilityEdit({slots:data.slots,planning:data.scheduling,blocked:data.blockedExceptions,model:captureAvailabilityModel(data.slots,data.scheduling,data.blockedExceptions),coachId:'coach1',command:{kind:'paste',clipboard:clip,target:{date,start:'09:00'},scope:{mode:'dates',start:date,end:date}},today:'2035-01-01',locations:['A','B','Zoom'],lesson:{id:'l30',name:'Lesson30',duration:30,price:60},createId:()=>`paste-edit-${++serial}`});
+ const candidate=make(before,clipboard);assert(candidate.ok,candidate.message);
+ const wire=buildCoachAvailabilityPayload({slots:candidate.slots,scheduling:candidate.planning,blockedExceptions:before.blockedExceptions},'coach1',before.scheduling.configs.coach1,{today:'2035-01-01',now:new Date('2035-01-01T08:00:00')});
+ run('c1','publish-availability',wire);
+ let saved=store.readWorkspace().data;for(const booking of bookings)assert.deepEqual(saved.slots.find(r=>r.id===booking.id),booking);
+ assert(saved.slots.filter(r=>r.coachId==='coach1'&&!r.booked&&r.start>='12:00').every(r=>r.unknown.keep&&r.note==='PRIVATE-SUPPLY'),'Outside metadata survives real publication');
+ assert(!saved.slots.some(r=>r.coachId==='coach1'&&!r.booked&&r.start<'12:00'&&r.end>'10:30'));
+ run('s1','cancel-booking',{bookingId:b1});run('s2','cancel-booking',{bookingId:b2});saved=store.readWorkspace().data;
+ const supply=underlyingAvailabilityTimetable(saved.slots,saved.scheduling,saved.blockedExceptions,'coach1',date,date);
+ assert(supply.some(r=>r.location==='Zoom'&&r.start<='10:00'&&r.end>='10:30'),'Cancellation uses the new copied source');
+ assert(!supply.some(r=>r.start<'12:00'&&r.end>'10:30'),'Cancellation cannot restore blank underlay');
+ for(const booking of bookings){const after=saved.slots.find(r=>r.id===booking.id);assert.equal(after.lessonPrice,booking.lessonPrice);assert.equal(after.studentUserId,booking.studentUserId);assert.deepEqual(after.student,booking.student);}
+ const empty=copyAvailabilitySelection([],'coach1',[{date,start:'09:00',end:'12:00'}]).clipboard;const cleared=make(saved,empty);assert(cleared.ok);
+ run('c1','publish-availability',buildCoachAvailabilityPayload({slots:cleared.slots,scheduling:cleared.planning,blockedExceptions:saved.blockedExceptions},'coach1',saved.scheduling.configs.coach1,{today:'2035-01-01',now:new Date('2035-01-01T08:00:00')}));
+ store.close();store=openProductStore({databasePath:file});service=createDomainService({store});saved=store.readWorkspace().data;
+ assert(!saved.slots.some(r=>r.coachId==='coach1'&&!r.booked&&r.start<'12:00'&&r.end>'09:00'));
+ assert(!service.availability(store.findUserById('s1'),{coachId:'coach1',date},now).slots.some(r=>r.start<'12:00'&&r.end>'09:00'));
+ const broadId=store.readWorkspace().data.slots.find(r=>r.coachId==='coach1'&&!r.booked&&r.start==='12:00').id;
+ run('c1','publish-availability',{openSlots:[{id:broadId,date,start:'12:00',end:'17:00',location:'A',note:'PRIVATE-SUPPLY'}]});
+ clock=new Date('2035-01-08T20:00:00Z'); // Phoenix13:00; source12–17 already started.
+ const at=store.readWorkspace().data;
+ const startedClip=copyAvailabilitySelection([{id:'new-piece',coachId:'coach1',date,start:'14:15',end:'14:30',location:'Zoom'}],'coach1',[{date,start:'14:00',end:'15:00'}]).clipboard;
+ const started=buildCalendarAvailabilityEdit({slots:at.slots,planning:at.scheduling,blocked:[],model:captureAvailabilityModel(at.slots,at.scheduling,[]),coachId:'coach1',command:{kind:'paste',clipboard:startedClip,target:{date,start:'14:00'}},today:date,currentMinute:780,locations:['A','B','Zoom'],lesson:{id:'l30',name:'Lesson30',duration:30,price:60},createId:()=>`started-${++serial}`});assert(started.ok);
+ run('c1','publish-availability',buildCoachAvailabilityPayload({slots:started.slots,scheduling:started.planning,blockedExceptions:[]},'coach1',at.scheduling.configs.coach1,{today:date,now:new Date('2035-01-08T13:00:00')}));
+ const after=store.readWorkspace().data.slots.filter(r=>!r.booked&&r.coachId==='coach1');
+ assert(after.some(r=>r.start==='12:00'&&r.end==='14:00'&&r.unknown.keep));assert(after.some(r=>r.start==='15:00'&&r.end==='17:00'&&r.unknown.keep));
+ assert(after.some(r=>r.start==='14:15'&&r.end==='14:30'&&r.location==='Zoom'));
+ assert(!after.some(r=>r.start<'14:15'&&r.end>'14:00'));assert(!after.some(r=>r.start<'15:00'&&r.end>'14:30'));
+ assert.equal(new Set(store.readWorkspace().data.slots.map(r=>r.id)).size,store.readWorkspace().data.slots.length);
+ assert.equal(store.validate().integrity,'ok');
+ console.log('Paste service PASS actual SQLite NO TCP: content/blank across original bookings, outside unknowns, authoritative cancellation source/blank protection, blank replacement publish/restart/query.');
+}finally{store?.close();fs.rmSync(dir,{recursive:true,force:true});}

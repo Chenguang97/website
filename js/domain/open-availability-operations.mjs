@@ -10,7 +10,7 @@ export function expandOpenAvailabilityRanges(ranges, scope, today) {
     ? datesInRange(scope.start, scope.end).filter(date => date >= today && weekdayOf(date) === weekdayOf(range.date)).map(date => ({ ...range, date }))
     : [{ ...range }]);
 }
-export function planOpenAvailabilityChange({ removals = [], additions = [], scope, slots, planning, blocked, week, coachId, today, locations, preserveProtected = false, underlying = [], replacements = [] }) {
+export function planOpenAvailabilityChange({ removals = [], additions = [], scope, slots, planning, blocked, week, coachId, today, locations, preserveProtected = false, underlying = [], replacements = [], replaceManual = false }) {
   const fail = (error) => ({ error });
   const owned = slots.filter((slot) => slot.coachId === coachId);
   const locks = planning.locks.filter((lock) => lock.coachId === coachId);
@@ -27,7 +27,7 @@ export function planOpenAvailabilityChange({ removals = [], additions = [], scop
     if (weekly && !week.some((rule) => rule.weekday === weekdayOf(range.date) && rule.location === range.location && rule.start <= range.start && rule.end >= range.end)) return fail('该时段属于单日特殊安排，请切换到「指定日期」后操作。');
   }
   const expand = range => expandOpenAvailabilityRanges([range], scope, today);
-  const overrides = weekly ? planning.dateOverrides.filter((item) => item.coachId === coachId && item.source === 'manual') : [];
+  const overrides = weekly && !replaceManual ? planning.dateOverrides.filter((item) => item.coachId === coachId && item.source === 'manual') : [];
   let removed = [...removals, ...replacements].flatMap(expand).flatMap((range) => subtractAvailability(range, overrides));
   let added = additions.flatMap(expand).flatMap((range) => subtractAvailability(range, overrides));
   if (!preserveProtected && [...removed, ...added].some((range) => [...locks, ...exceptions].some((block) => overlaps(range, block)))) return fail('目标或原时段包含锁定、休息或不可用安排，未做修改。');

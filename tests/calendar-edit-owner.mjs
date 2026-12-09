@@ -23,7 +23,7 @@ try {
  assert(a.copyCoachAvailabilitySelection('maya',[cut]).ok);assert.equal(a.readAvailabilityHistory().canRedo,true);
  const before=JSON.stringify(a.readScheduleState());
  const copied=a.copyCoachAvailabilitySelection('maya',[cut,{date:'2035-01-08',start:'11:07',end:'11:13'}]).clipboard;
- assert.equal(a.editCoachCalendarAvailability('maya',{kind:'paste',clipboard:copied,target:{date:'2035-01-08',start:'09:07'}},{preflight:true}).ok,false);
+ assert.equal(a.editCoachCalendarAvailability('maya',{kind:'paste',clipboard:copied,target:{date:'2035-01-08',start:'09:07'}},{preflight:true}).ok,true);
  assert.equal(JSON.stringify(a.readScheduleState()),before);assert.equal(a.readAvailabilityHistory().canRedo,true);
  assert(a.redoAvailabilityDraft().ok);assert.equal(JSON.stringify(a.readScheduleState().slots),deleted);
  assert.equal(a.fixture.inspect().undoStack.filter(x=>x.type!=='availability').length,2,'Typed calendar history never consumes booking/profile');

@@ -113,7 +113,7 @@ function run(command) {
   }
   const result = changeCalendarAvailability(command);
   if (!result.ok) showCalendarFeedback(result.message, true);
-  else showCalendarFeedback(result.changed ? '草稿已修改，仍需保存后发布。' : '没有需要修改的安排。');
+  else showCalendarFeedback(result.changed ? command.kind === 'paste' ? '已替换目标选区（含空白），已有预约保留；仍需保存后发布。' : '草稿已修改，仍需保存后发布。' : '没有需要修改的安排。');
   return result;
 }
 // Keyboard and menu actions deliberately share this one controller entry.
@@ -124,10 +124,10 @@ function perform(action) {
     if (!result.ok) { showCalendarFeedback(result.message, true); return; }
     setOpenClipboard(result.clipboard);
     renderOpenSelection();
-    showCalendarFeedback('已复制开放时段，包含地点和备注；已有预约不会复制。');
+    showCalendarFeedback('已复制整个选区（含空白、地点和备注）；已有预约不会复制，粘贴保留目标预约。');
   } else if (action === 'paste') {
     const command = pasteCommand();
-    if (!command) { showCalendarFeedback('请先复制开放时段，再单击目标时间格。', true); return; }
+    if (!command) { showCalendarFeedback('请先复制选区，再单击目标时间格。', true); return; }
     run(command);
   } else if (action === 'delete') {
     openCalendarDeleteDialog(openSelectionRanges(selected), calendar());
@@ -143,7 +143,7 @@ function showMenu(x, y, focusNode) {
   menu().replaceChildren();
   const note = document.createElement('p');
   note.className = 'coach-open-menu-note';
-  note.textContent = '粘贴遇到冲突会整次拒绝；删除需确认仅本次或对应每周段。已有预约保持不变。';
+  note.textContent = '粘贴替换整个选区（含空白），已有预约保留；锁定、休息或不可预约占用不能覆盖。';
   menu().append(note);
   const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent);
   function item(label, action, reason = '', shortcut = '') {
@@ -172,7 +172,7 @@ function showMenu(x, y, focusNode) {
   const selected = getOpenSelection(), selections = openSelectionRanges(selected);
   const copying = copyCoachAvailabilitySelection(currentCoachId, selections);
   const command = pasteCommand();
-  const pasting = command ? changeCalendarAvailability(command, { preflight: true }) : { message: '先复制开放时段，再单击目标时间格。' };
+  const pasting = command ? changeCalendarAvailability(command, { preflight: true }) : { message: '先复制选区，再单击目标时间格。' };
   const deleting = changeCalendarAvailability({ kind: 'delete', mode: 'once', ranges: selections }, { preflight: true });
   const history = readAvailabilityHistory();
   item('编辑', 'edit', selected?.kind === 'range' && selected.ranges.length === 1 ? '' : '请选择一个开放时段。');

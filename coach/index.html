@@ -230,12 +230,12 @@
                   <button class="method-button active" type="button" data-method="calendarPanel" aria-selected="true"><svg class="booking-view-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v4M16 3.5v4M3.5 9.5h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>日历</span></button>
                   <button class="method-button" type="button" data-method="dropdownPanel" aria-selected="false"><svg class="booking-view-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="17.5" r="1.2" fill="currentColor"/><path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>时段总览</span></button>
                 </div>
-                <p class="heading-note">设置每周重复的可预约时间</p>
               </div>
 
               <section id="regularAvailabilitySection" class="availability-section active" data-availability-content="regularAvailabilitySection">
               <p id="formMessage" class="form-message coach-availability-feedback" role="status" aria-live="polite"></p>
               <div class="availability-shared-week">
+                <div class="availability-date-region">
                   <div class="coach-booking-date-filter">
                     <div class="coach-booking-date-controls">
                       <div class="coach-schedule-week-navigation" role="group" aria-label="切换开放时间周">
@@ -251,36 +251,38 @@
                       <button id="todayCalendarWeek" class="calendar-today-button" type="button">本周</button>
                     </div>
                   </div>
-                <div class="coach-editing-range">
-                  <button id="coachEditingRangeTrigger" class="ghost-button" aria-describedby="coachEditingRangeError" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachBaseAvailabilitySettings"><span>编辑范围</span><span id="coachEditingRangeSummary" aria-live="polite"></span></button>
-                  <p id="coachEditingRangeError" class="dialog-field-message" role="status" hidden></p>
-                  <section id="coachBaseAvailabilitySettings" class="coach-editing-range-popover" role="dialog" aria-modal="false" aria-label="编辑范围" hidden>
-                    <button id="closeCoachEditingRange" class="ghost-button" type="button">关闭</button>
-                  <div class="planner-scope-controls">
-                    <label>日历编辑方式<select id="coachPlannerScope"><option value="weekly" selected>每周安排</option><option value="dates">仅指定日期（拖选只改当天）</option></select></label>
-                    <div class="planner-date-field">
-                      <label for="coachPlannerFrom">开始日期</label>
-                      <div class="planner-date-control coach-schedule-date-picker">
-                        <input id="coachPlannerFrom" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" aria-describedby="coachPlannerFromError" autocomplete="off"/>
-                        <button id="coachPlannerFromTrigger" class="planner-date-toggle" type="button" aria-label="选择开始日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachPlannerFromPopover"><svg class="control-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 6 5 5 5-5" /></svg></button>
+                  <div class="coach-editing-range">
+                    <button id="coachEditingRangeTrigger" class="ghost-button" aria-describedby="coachEditingRangeError" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachBaseAvailabilitySettings"><span>编辑范围</span><span id="coachEditingRangeSummary" aria-live="polite"></span></button>
+                    <p id="coachEditingRangeError" class="dialog-field-message" role="status" hidden></p>
+                    <section id="coachBaseAvailabilitySettings" class="coach-editing-range-popover" role="dialog" aria-modal="false" aria-label="编辑范围" hidden>
+                      <button id="closeCoachEditingRange" class="ghost-button" type="button">关闭</button>
+                    <div class="planner-scope-controls">
+                      <label>日历编辑方式<select id="coachPlannerScope"><option value="weekly" selected>每周安排</option><option value="dates">仅指定日期（拖选只改当天）</option></select></label>
+                      <div class="planner-date-field">
+                        <label for="coachPlannerFrom">开始日期</label>
+                        <div class="planner-date-control coach-schedule-date-picker">
+                          <input id="coachPlannerFrom" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" aria-describedby="coachPlannerFromError" autocomplete="off"/>
+                          <button id="coachPlannerFromTrigger" class="planner-date-toggle" type="button" aria-label="选择开始日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachPlannerFromPopover"><svg class="control-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 6 5 5 5-5" /></svg></button>
+                        </div>
+                        <div id="coachPlannerFromPopover" class="coach-schedule-date-popover" role="dialog" aria-label="选择开始日期" hidden></div>
+                        <span id="coachPlannerFromError" class="dialog-field-message" hidden></span>
                       </div>
-                      <div id="coachPlannerFromPopover" class="coach-schedule-date-popover" role="dialog" aria-label="选择开始日期" hidden></div>
-                      <span id="coachPlannerFromError" class="dialog-field-message" hidden></span>
-                    </div>
-                    <div class="planner-date-field">
-                      <label for="coachPlannerTo">结束日期</label>
-                      <div class="planner-date-control coach-schedule-date-picker">
-                        <input id="coachPlannerTo" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" aria-describedby="coachPlannerToError" autocomplete="off"/>
-                        <button id="coachPlannerToTrigger" class="planner-date-toggle" type="button" aria-label="选择结束日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachPlannerToPopover"><svg class="control-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 6 5 5 5-5" /></svg></button>
+                      <div class="planner-date-field">
+                        <label for="coachPlannerTo">结束日期</label>
+                        <div class="planner-date-control coach-schedule-date-picker">
+                          <input id="coachPlannerTo" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" aria-describedby="coachPlannerToError" autocomplete="off"/>
+                          <button id="coachPlannerToTrigger" class="planner-date-toggle" type="button" aria-label="选择结束日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachPlannerToPopover"><svg class="control-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 6 5 5 5-5" /></svg></button>
+                        </div>
+                        <div id="coachPlannerToPopover" class="coach-schedule-date-popover" role="dialog" aria-label="选择结束日期" hidden></div>
+                        <span id="coachPlannerToError" class="dialog-field-message" hidden></span>
                       </div>
-                      <div id="coachPlannerToPopover" class="coach-schedule-date-popover" role="dialog" aria-label="选择结束日期" hidden></div>
-                      <span id="coachPlannerToError" class="dialog-field-message" hidden></span>
                     </div>
+                    <p id="coachPlannerRangeHint" class="coach-filter-note" role="status" aria-live="polite" hidden></p>
+                    <p id="coachPlannerScopeNote" class="coach-filter-note">在所选日期范围内，按每周安排重复。</p>
+                    </section>
                   </div>
-                  <p id="coachPlannerRangeHint" class="coach-filter-note" role="status" aria-live="polite" hidden></p>
-                  <p id="coachPlannerScopeNote" class="coach-filter-note">在所选日期范围内，按每周安排重复。</p>
-                  </section>
                 </div>
+                <button id="openCoachScheduler" class="ghost-button" type="button">自动排程</button>
               </div>
               <div id="dropdownPanel" class="method-panel is-hidden" data-method-panel="dropdownPanel">
                 <section class="dropdown-open-panel" aria-label="现有开放安排">
@@ -290,47 +292,39 @@
               </div>
 
               <div id="calendarPanel" class="calendar-panel method-panel" data-method-panel="calendarPanel">
-                <div class="coach-availability-calendar-toolbar">
-                  <div class="coach-availability-toolbar-actions"><button id="openCoachScheduler" class="ghost-button" type="button">自动排程</button><button id="toggleCalendarHours" class="ghost-button" type="button">显示全天</button></div>
+                <div class="coach-availability-calendar-toolbar" role="group" aria-label="日历工具">
+                  <div class="rink-picker" role="group" aria-label="设置开放状态">
+                    <div class="coach-availability-paint-tools">
+                      <div id="calendarRinkOptions" class="rink-option-grid" role="group" aria-label="日历工具：选择或绘制开放时段"></div>
+                    </div>
+                    <select id="calendarLocationType" class="hidden-control" aria-hidden="true" tabindex="-1">
+                      <option value="">选择时间范围</option>
+                    </select>
+                  </div>
+                  <button id="toggleCalendarHours" class="ghost-button" type="button">显示全天</button>
                 </div>
-
-                <div class="rink-picker" role="group" aria-label="设置开放状态">
-                  <div class="coach-availability-location-heading">
-                    <span class="rink-picker-label">设置开放状态</span>
-                  </div>
-                  <div class="coach-availability-paint-tools">
-                    <div id="calendarRinkOptions" class="rink-option-grid" role="group" aria-label="日历工具：选择或绘制开放时段"></div>
-                  </div>
-                  <div class="coach-calendar-feedback-row">
-                    <p id="calendarPaintHint" class="coach-filter-note" role="status" aria-live="polite"></p>
-                    <p id="coachOpenOperationMessage" class="coach-filter-note" role="status" aria-live="polite" hidden></p>
-                  </div>
-                  <select id="calendarLocationType" class="hidden-control" aria-hidden="true" tabindex="-1">
-                    <option value="">选择时间范围</option>
-                  </select>
+                <div class="coach-calendar-feedback-row">
+                  <p id="calendarPaintHint" class="coach-filter-note" role="status" aria-live="polite" hidden></p>
+                  <p id="coachOpenSelectionStatus" class="coach-filter-note" role="status" aria-live="polite" hidden></p>
+                  <p id="coachOpenOperationMessage" class="coach-filter-note" role="status" aria-live="polite" hidden></p>
                 </div>
-
-                <p id="coachOpenSelectionStatus" class="coach-filter-note" role="status" aria-live="polite">未选中</p>
-
-                <p class="coach-filter-note">细轮廓表示选区或未保存修改；调整开放时间不会更改已有预约。</p>
                 <div id="coachOpenContextMenu" class="coach-open-context-menu" role="menu" aria-label="开放时段操作" hidden></div>
                 <div id="coachSchedulerSuggestionRow" class="planner-suggestion-row" hidden><p id="coachSchedulerSuggestions" class="coach-filter-note" role="status"></p><button id="reviewCoachScheduleSuggestions" class="ghost-button" type="button">查看优化建议</button></div>
                 <div id="dragCalendar" class="drag-calendar coach-week-calendar" aria-label="可预约时间日历"></div>
-
-                <details id="coachSchedulerPanel" class="coach-availability-rules coach-availability-settings coach-scheduler-panel">
-                  <summary id="coachAvailabilityRulesTitle">自动排程设置</summary>
-                  <p class="coach-filter-note">每周开放时间是基础安排。优化仅修改选中的具体日期，保留已有预约；先预览和调整，再应用并保存。</p>
-                  <fieldset class="planner-lunch-modes planner-optimization-scope"><legend>本次优化范围</legend><div class="planner-lunch-options">
-                    <label><input type="radio" name="optimizationScope" data-optimize-scope="today" checked/><span>今天</span></label>
-                    <label><input type="radio" name="optimizationScope" data-optimize-scope="tomorrow"/><span>明天</span></label>
-                    <label><input type="radio" name="optimizationScope" data-optimize-scope="week"/><span>本周</span></label>
-                  </div><p id="coachOptimizationDates" class="coach-filter-note" aria-live="polite"></p><p class="coach-filter-note">仅优化尚未开始的安排，不改变每周基础规则。</p></fieldset>
-                  <div id="coachSchedulerConfig"></div>
-                  <div id="coachSchedulePreview" class="planner-section" hidden></div>
-                  <p id="coachSchedulerMessage" class="form-message" role="status" aria-live="polite"></p>
-                  <div class="planner-generate-actions"><button id="generateCoachSchedule" class="primary-button" type="button">生成开放草稿</button></div>
-                </details>
               </div>
+              <details id="coachSchedulerPanel" class="coach-availability-rules coach-availability-settings coach-scheduler-panel">
+                <summary id="coachAvailabilityRulesTitle">自动排程设置</summary>
+                <p class="coach-filter-note">每周开放时间是基础安排。优化仅修改选中的具体日期，保留已有预约；先预览和调整，再应用并保存。</p>
+                <fieldset class="planner-lunch-modes planner-optimization-scope"><legend>本次优化范围</legend><div class="planner-lunch-options">
+                  <label><input type="radio" name="optimizationScope" data-optimize-scope="today" checked/><span>今天</span></label>
+                  <label><input type="radio" name="optimizationScope" data-optimize-scope="tomorrow"/><span>明天</span></label>
+                  <label><input type="radio" name="optimizationScope" data-optimize-scope="week"/><span>本周</span></label>
+                </div><p id="coachOptimizationDates" class="coach-filter-note" aria-live="polite"></p><p class="coach-filter-note">仅优化尚未开始的安排，不改变每周基础规则。</p></fieldset>
+                <div id="coachSchedulerConfig"></div>
+                <div id="coachSchedulePreview" class="planner-section" hidden></div>
+                <p id="coachSchedulerMessage" class="form-message" role="status" aria-live="polite"></p>
+                <div class="planner-generate-actions"><button id="generateCoachSchedule" class="primary-button" type="button">生成开放草稿</button></div>
+              </details>
               <div class="availability-actions" hidden>
                 <button id="saveAvailability" class="primary-button" type="button">保存</button>
                 <span id="availabilitySaveMessage" class="save-status">没有未保存修改</span>

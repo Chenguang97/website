@@ -39,10 +39,11 @@ assert(copied.ok);assert.equal(copied.clipboard.ranges[0].note,'keep note');
 const pasted=buildCalendarAvailabilityEdit({...input,command:{kind:'paste',clipboard:copied.clipboard,target:{date:'2035-12-31',start:'09:09'}}});
 assert(pasted.ok);assert(pasted.slots.some(r=>r.date==='2036-01-01'&&r.start==='11:01'&&r.end==='12:03'&&r.note==='keep note'));
 const withLateConflict={...input,slots:[...slots,{...row('2036-01-01'),start:'11:30',end:'12:00',booked:true,status:'Booked'}]};
-assert.equal(buildCalendarAvailabilityEdit({...withLateConflict,command:{kind:'paste',clipboard:copied.clipboard,target:{date:'2035-12-31',start:'09:09'}}}).reason,'conflict','A conflict in the second relative day rejects the entire paste');
+const throughBooking=buildCalendarAvailabilityEdit({...withLateConflict,command:{kind:'paste',clipboard:copied.clipboard,target:{date:'2035-12-31',start:'09:09'}}});
+assert(throughBooking.ok);assert.strictEqual(throughBooking.slots.find(r=>r.booked),withLateConflict.slots.at(-1));assert(!throughBooking.slots.some(r=>!r.booked&&r.date==='2036-01-01'&&r.start<'12:00'&&r.end>'11:30')); // New approved replacement preserves the booking, clips only supply.
 const long=applyAvailabilityClosures([{...row('2035-01-08'),id:'x'.repeat(180)}],once.planning);
 assert(long.every(r=>r.id.length<=180));assert.deepEqual(long,applyAvailabilityClosures([{...row('2035-01-08'),id:'x'.repeat(180)}],once.planning));
-for (const target of [{date:'2035-01-08',start:'09:09'},{date:'2035-12-31',start:'23:59'}]) assert.equal(buildCalendarAvailabilityEdit({...input,command:{kind:'paste',clipboard:copied.clipboard,target}}).ok,false);
+for (const target of [{date:'2035-01-01',start:'09:09'},{date:'2035-12-31',start:'23:59'}]) assert.equal(buildCalendarAvailabilityEdit({...input,command:{kind:'paste',clipboard:copied.clipboard,target}}).ok,false);
 assert.equal(buildCalendarAvailabilityEdit({...input,command:{kind:'delete',mode:'once',ranges:[{...cut,date:'2035-01-01'}]}}).reason,'past');
 const reopen=buildCalendarAvailabilityEdit({...input,slots:weekly.slots,planning:weekly.planning,model:weekly.availabilityModel,command:{kind:'draw',ranges:[{...cut,location:'Zoom',note:'explicit reopening'}]}});
 assert(reopen.ok);assert(reopen.slots.some(r=>r.date===cut.date&&r.start===cut.start&&r.location==='Zoom'));

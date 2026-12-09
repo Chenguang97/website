@@ -1,4 +1,4 @@
-import { minuteOf, dayOf } from './calendar-primitives.mjs';
+import { minuteOf, dayOf, timeOf } from './calendar-primitives.mjs';
 import { isCalendarDate } from './calendar-date.mjs';
 import { subtractAvailability } from './availability-ranges.mjs';
 
@@ -40,10 +40,19 @@ export function compileAvailabilityClosures(slots, planning) {
   const result = slots.flatMap(slot => {
     if (slot.booked) return [slot];
     const key = JSON.stringify([slot.coachId, slot.date]);
-    if (!cache.has(key)) cache.set(key, availabilityClosuresOn(planning, slot.coachId, slot.date));
-    return subtractAvailability(slot, cache.get(key)).map((part, index) => {
+    if (!cache.has(key)) cache.set(key, {
+      cuts: availabilityClosuresOn(planning, slot.coachId, slot.date),
+      replacements: (planning.dateOverrides || []).filter(row => row.kind === 'availability-closure' && row.purpose === 'paste' && row.coachId === slot.coachId && row.date === slot.date),
+    });
+    const { cuts, replacements } = cache.get(key);
+    const boundaries = replacements.filter(row => minuteOf(row.start) < minuteOf(slot.end) && minuteOf(row.end) > minuteOf(slot.start));
+    // A replacement's outside fragments keep stable identity/lineage whether
+    // its copied interior is reopened or remains blank. Never parse an ID.
+    const points = [...new Set([minuteOf(slot.start), minuteOf(slot.end), ...boundaries.flatMap(row => [Math.max(minuteOf(slot.start), minuteOf(row.start)), Math.min(minuteOf(slot.end), minuteOf(row.end))])])].sort((a, b) => a - b);
+    const segments = boundaries.length ? points.slice(0, -1).map((from, i) => ({ ...slot, start: timeOf(from), end: timeOf(points[i + 1]) })) : [slot];
+    return segments.flatMap(segment => subtractAvailability(segment, cuts)).map((part, index) => {
       if (part === slot || part.start === slot.start && part.end === slot.end) return slot;
-      const fragment = { ...part, id: slot.id == null ? slot.id : fragmentId(String(slot.id), minuteOf(part.start), minuteOf(part.end), index) };
+      const fragment = { ...part, id: slot.id == null ? slot.id : fragmentId(String(slot.id), minuteOf(part.start), minuteOf(part.end), boundaries.length ? 0 : index) };
       if (typeof slot.id === "string") metadataSources.push([fragment.id, slot.id]);
       return fragment;
     });

@@ -1,6 +1,6 @@
 import { planOpenAvailabilityChange, expandOpenAvailabilityRanges } from './open-availability-operations.mjs';
 import { buildOpenAvailabilityCandidate } from './availability-candidates.mjs';
-import { weeklyAvailabilityTimetable } from './availability-timetable.mjs';
+import { weeklyAvailabilityTimetable, underlyingAvailabilityTimetable } from './availability-timetable.mjs';
 import { createAvailabilitySlot } from './availability-slot.mjs';
 import { minuteOf, timeOf, dayOf } from './calendar-primitives.mjs';
 import { isCalendarDate, addCalendarDays } from './calendar-date.mjs';
@@ -27,20 +27,14 @@ export function copyAvailabilitySelection(slots, coachId, selections, constraint
       ranges.push(...subtractAvailability(range, [...ranges, ...constraints.filter(row => row.coachId === coachId)]));
     }
   }
-  if (!ranges.length) return fail('empty', '选区内没有可复制的开放时段。');
   const ordered = selections.slice().sort((a, b) => a.date.localeCompare(b.date) || minuteOf(a.start) - minuteOf(b.start));
-  return { ok: true, clipboard: copy({ version: 1, anchor: { date: ordered[0].date, start: ordered[0].start }, ranges }) };
+  return { ok: true, clipboard: copy({ version: 2, anchor: { date: ordered[0].date, start: ordered[0].start }, footprint: selectionUnion(selections), ranges }) };
 }
 
 export function buildCalendarAvailabilityEdit({ slots, planning, blocked, model, coachId, command, today, currentMinute = 0, locations, lesson, createId }) {
   if (!command || !['draw', 'paste', 'delete'].includes(command.kind)) return fail('invalid', '日历操作无效。');
-  let ranges = command.ranges;
-  if (command.kind === 'paste') {
-    const clip = command.clipboard, target = command.target;
-    if (clip?.version !== 1 || !validSelections(clip.ranges) || !isCalendarDate(clip.anchor?.date) || !Number.isFinite(minuteOf(clip.anchor?.start)) || !isCalendarDate(target?.date) || !Number.isFinite(minuteOf(target?.start))) return fail('clipboard', '剪贴内容或粘贴目标无效。');
-    const days = dayDifference(clip.anchor.date, target.date), offset = minuteOf(target.start) - minuteOf(clip.anchor.start);
-    ranges = clip.ranges.map(row => ({ ...copy(row), date: addCalendarDays(row.date, days), start: timeOf(minuteOf(row.start) + offset), end: timeOf(minuteOf(row.end) + offset) }));
-  }
+  if (command.kind === 'paste') return buildPasteCandidate({ slots, planning, blocked, model, coachId, command, today, currentMinute, locations, lesson, createId });
+  const ranges = command.ranges;
   if (!validSelections(ranges)) return fail('invalid', '请选择有效日期及分钟范围，结束不能跨越午夜。');
   if (ranges.some(row => row.date < today || row.date === today && minuteOf(row.start) < currentMinute)) return fail('past', '不能修改已经开始或过去的时间，请选择未来范围。');
   if (command.kind === 'delete' && !['once', 'weekly-from'].includes(command.mode)) return fail('scope', '请明确选择仅本次或从所选日期起对应每周段。');
@@ -49,19 +43,12 @@ export function buildCalendarAvailabilityEdit({ slots, planning, blocked, model,
   if (command.kind !== 'delete') {
     if (ranges.some(row => !locations.includes(row.location) || row.note !== undefined && typeof row.note !== 'string')) return fail('location', '请选择有效地点及文字备注。');
     if (!command.scope && ranges.some(row => protectedRanges.some(item => intersects(row, item)))) return fail('protected', '目标与锁定、休息或不可预约占用冲突，未修改任何时段。');
-    if (command.kind === 'paste' && ranges.some((row, index) => own.some(item => (!item.booked || isActiveBooking(item)) && intersects(row, item)) || ranges.slice(0, index).some(item => intersects(row, item)))) return fail('conflict', '粘贴目标与已有安排重叠，整次粘贴已拒绝。');
   }
   if (!command.scope && command.kind === 'draw' && ranges.every(range => !own.some(row => isActiveBooking(row) && intersects(row, range))
     && !subtractAvailability(range, own.filter(row => !row.booked && row.location === range.location && (range.note === undefined || (row.note || '') === range.note))).length)) return { ok: true, unchanged: true };
   if (command.kind !== 'delete' && command.scope) {
     const scope = command.scope;
     if (!['weekly', 'dates'].includes(scope.mode) || !isCalendarDate(scope.start) || !isCalendarDate(scope.end) || scope.start > scope.end) return fail('scope', '请检查当前编辑范围。');
-    const expanded = expandOpenAvailabilityRanges(ranges, scope, today);
-    if (command.kind === 'paste' && expanded.some((range, index) => range.date === today && minuteOf(range.start) < currentMinute
-      || own.some(row => (!row.booked || isActiveBooking(row)) && intersects(range, row))
-      || protectedRanges.some(row => intersects(range, row))
-      || planning.dateOverrides.some(row => row.coachId === coachId && row.source === 'manual' && intersects(range, row))
-      || expanded.slice(0, index).some(row => intersects(range, row)))) return fail('conflict', '粘贴展开后的目标与已有安排冲突，整次粘贴已拒绝。');
     const past = currentMinute > 0 ? [{ coachId, date: today, start: '00:00', end: timeOf(Math.min(currentMinute, 1440)) }] : [];
     const plan = planOpenAvailabilityChange({ additions: ranges, replacements: command.kind === 'draw' ? ranges : [],
       removals: [], scope, slots, planning, blocked: [...blocked, ...past], week: weeklyAvailabilityTimetable(slots, planning, coachId, scope.start),
@@ -103,4 +90,63 @@ export function buildCalendarAvailabilityEdit({ slots, planning, blocked, model,
   let nextModel = recordAvailabilityPlan(model, { id: createId(), removed, added, sourceRemovals: removed, provenance: { kind: 'calendar-edit', coachId, action: command.kind } });
   nextModel = constrainAvailabilityModel(nextModel, nextPlanning);
   return { ok: true, slots: nextSlots, planning: nextPlanning, availabilityModel: nextModel, addedIds: added.map(row => row.id), removedIds: removed.map(row => row.id) };
+}
+
+// A selection is a union, not its bounding box: unselected holes/dates remain.
+function selectionUnion(selections) {
+  const result = [];
+  for (const { date, start, end } of selections) result.push(...subtractAvailability({ date, start, end }, result));
+  return result.sort((a, b) => a.date.localeCompare(b.date) || minuteOf(a.start) - minuteOf(b.start));
+}
+function buildPasteCandidate({ slots, planning, blocked, model, coachId, command, today, currentMinute, locations, lesson, createId }) {
+  const clip = command.clipboard, target = command.target;
+  const footprint = clip?.version === 2 ? clip.footprint : clip?.version === 1 ? clip.ranges : null;
+  if (!validSelections(footprint) || !Array.isArray(clip?.ranges) || clip.ranges.length > 1000 || !clip.ranges.every(valid)
+    || !isCalendarDate(clip.anchor?.date) || !(minuteOf(clip.anchor?.start) >= 0 && minuteOf(clip.anchor.start) < 1440)
+    || !isCalendarDate(target?.date) || !(minuteOf(target.start) >= 0 && minuteOf(target.start) < 1440)) return fail('clipboard', '剪贴选区或粘贴目标无效。');
+  if (clip.ranges.some((row, index) => subtractAvailability(row, footprint).length || clip.ranges.slice(0, index).some(part => intersects(row, part)))) return fail('clipboard', '剪贴内容不在选区内或相互重叠。');
+  const days = dayDifference(clip.anchor.date, target.date), offset = minuteOf(target.start) - minuteOf(clip.anchor.start);
+  const shift = row => ({ ...copy(row), date: addCalendarDays(row.date, days), start: timeOf(minuteOf(row.start) + offset), end: timeOf(minuteOf(row.end) + offset) });
+  const replacements = selectionUnion(footprint).map(shift), additions = clip.ranges.map(shift);
+  if (!validSelections(replacements) || !additions.every(valid)) return fail('invalid', '粘贴目标超出当天，不能跨越午夜。');
+  if (replacements.some(row => row.date < today || row.date === today && minuteOf(row.start) < currentMinute)) return fail('past', '不能替换已经开始或过去的时间。');
+  if (additions.some(row => !locations.includes(row.location) || row.note !== undefined && typeof row.note !== 'string')) return fail('location', '请选择有效地点及文字备注。');
+  const scope = command.scope || { mode: 'dates', start: replacements[0].date, end: replacements.at(-1).date };
+  if (!['weekly', 'dates'].includes(scope.mode) || !isCalendarDate(scope.start) || !isCalendarDate(scope.end) || scope.start > scope.end) return fail('scope', '请检查当前编辑范围。');
+  const expanded = expandOpenAvailabilityRanges(replacements, scope, today);
+  const protectedRanges = [...blocked, ...planning.locks, ...planning.blocks.filter(row => row.kind !== 'open'), ...planning.dateOverrides.filter(row => row.kind === 'rest')].filter(row => row.coachId === coachId);
+  if (expanded.some(row => row.date === today && minuteOf(row.start) < currentMinute)) return fail('past', '粘贴展开范围包含已经开始的时间，未修改任何安排。');
+  if (expanded.some(row => protectedRanges.some(part => intersects(row, part)))) return fail('protected', '替换选区包含锁定、休息或不可预约占用，未修改任何安排。');
+  const plan = planOpenAvailabilityChange({ additions, replacements, scope, slots, planning, blocked, coachId, today, locations,
+    week: weeklyAvailabilityTimetable(slots, planning, coachId, scope.start), replaceManual: true });
+  if (plan.error) return fail('invalid', plan.error);
+  // Per-occurrence masks keep blanks persistent and the weekly scope bounded.
+  // They never become a required rest and cannot cancel/modify a lesson.
+  const masks = selectionUnion(plan.removed);
+  const existingMask = range => planning.dateOverrides.find(row => row.coachId === coachId && row.kind === 'availability-closure' && row.purpose === 'paste'
+    && row.recurrence === 'once' && row.date === range.date && row.start === range.start && row.end === range.end);
+  const semanticRanges = rows => {
+    const ordered = rows.map(({ date, start, end, location, note }) => ({ date, start, end, location, note: note || '' }))
+      .sort((a, b) => a.date.localeCompare(b.date) || a.location.localeCompare(b.location) || a.note.localeCompare(b.note) || minuteOf(a.start) - minuteOf(b.start));
+    const merged = [];
+    for (const row of ordered) {
+      const last = merged.at(-1);
+      if (last && last.date === row.date && last.location === row.location && last.note === row.note && last.end === row.start) last.end = row.end;
+      else merged.push(row);
+    }
+    return JSON.stringify(merged);
+  };
+  const currentSupply = underlyingAvailabilityTimetable(slots, planning, blocked, coachId, scope.start, scope.end)
+    .flatMap(row => masks.filter(mask => intersects(row, mask)).map(mask => ({ ...row, start: timeOf(Math.max(minuteOf(row.start), minuteOf(mask.start))), end: timeOf(Math.min(minuteOf(row.end), minuteOf(mask.end))) })));
+  const templateUnchanged = scope.mode !== 'weekly' || semanticRanges(plan.week.map(row => ({ ...row, date: String(row.weekday) })))
+    === semanticRanges(weeklyAvailabilityTimetable(slots, planning, coachId, scope.start).map(row => ({ ...row, date: String(row.weekday) })));
+  if (masks.every(existingMask) && templateUnchanged && semanticRanges(currentSupply) === semanticRanges(plan.added)) return { ok: true, unchanged: true };
+  const closedPlanning = { ...planning, dateOverrides: [...planning.dateOverrides, ...masks.filter(row => !existingMask(row)).map(row => ({ ...row,
+    id: createId(), coachId, kind: 'availability-closure', source: 'calendar', location: 'Unavailable', recurrence: 'once', purpose: 'paste' }))] };
+  const candidate = buildOpenAvailabilityCandidate({ slots: applyAvailabilityClosures(slots, closedPlanning), planning: closedPlanning,
+    model, coachId, plan, scope, lesson, createId, addDays: addCalendarDays, supplyReplacement: true });
+  const nextSlots = applyAvailabilityClosures(candidate.slots, candidate.planning);
+  return { ...candidate, ok: true, slots: nextSlots, availabilityModel: constrainAvailabilityModel(candidate.availabilityModel, candidate.planning),
+    addedIds: nextSlots.filter(row => row.coachId === coachId && !row.booked && !slots.includes(row)).map(row => row.id),
+    removedIds: slots.filter(row => row.coachId === coachId && !row.booked && !nextSlots.includes(row)).map(row => row.id) };
 }

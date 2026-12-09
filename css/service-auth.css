@@ -83,3 +83,39 @@
   box-shadow: none;
   transform: none;
 }
+
+/* Coach login home entry: a visible navigation control, not an enlarged empty hitbox. */
+.service-auth-page .coach-auth-shell .coach-login-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 48px;
+  margin-inline-start: auto;
+  padding: 10px 16px;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-white);
+  color: var(--brand-hover);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.service-auth-page .coach-auth-shell .coach-login-home > svg {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+.service-auth-page .coach-auth-shell .coach-login-home:hover {
+  color: var(--brand-hover);
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+.service-auth-page .coach-auth-shell .coach-login-home:focus-visible {
+  outline: 3px solid var(--brand-hover);
+  outline-offset: 3px;
+}

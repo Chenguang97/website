@@ -26,7 +26,8 @@ function buildOpenAvailabilityCandidate({
   addDays,
   restoreUnderlying = false,
   restoration = [],
-  sourceRemovals = plan.removed
+  sourceRemovals = plan.removed,
+  supplyReplacement = false
 }) {
   const beforeIds = new Set(slots.map(row => row.id));
   const bookings = slots.filter((slot) => slot.coachId === coachId && isActiveBooking(slot));
@@ -39,6 +40,8 @@ function buildOpenAvailabilityCandidate({
     open.push(createSlot(coachId, part.date, part.start, part.end, part.location, part.note || "", lesson, createId));
   }
   const planning = { ...sourcePlanning };
+  if (supplyReplacement) planning.dateOverrides = sourcePlanning.dateOverrides.flatMap(item => item.coachId === coachId && item.kind === 'open'
+    ? subtractAvailability(item, plan.removed).map((part, index) => part === item ? item : { ...part, id: createId() }) : [item]);
   const record = (range, location) => {
     if (scope.mode === 'weekly') {
       planning.dateOverrides = planning.dateOverrides.flatMap(item => item.coachId === coachId && item.source === 'weekly' && item.reopensClosureIds
@@ -55,7 +58,7 @@ function buildOpenAvailabilityCandidate({
       recordDateOverride(planning, createId, coachId, range.date, range.start > booking.start ? range.start : booking.start, range.end < booking.end ? range.end : booking.end, location, "weekly", range.note);
     }
   };
-  plan.removed.forEach((range) => record(range, "Unavailable"));
+  if (!supplyReplacement) plan.removed.forEach((range) => record(range, "Unavailable"));
   plan.added.forEach((range) => record(range, range.location));
   if (scope.mode === "weekly") setWeeklyTemplate(planning, { createId, addDaysIso: addDays }, coachId, plan.week, scope);
   const own = (ranges) => ranges.map((range) => ({ ...range, coachId }));

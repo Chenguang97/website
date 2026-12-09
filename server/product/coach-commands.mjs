@@ -102,6 +102,7 @@ function publishAvailability(ctx, payload) {
   const nowWall = ctx.time.wall(ctx.now), cutoff = ctx.time.currentMinute(ctx.now);
   const future = (row) => row.date > nowWall.date || row.date === nowWall.date && (!row.start || Number(row.start.slice(0, 2)) * 60 + Number(row.start.slice(3)) >= cutoff);
   const original = ctx.data.slots;
+  const originalOverrideIds = new Set(ctx.data.scheduling.dateOverrides.map(row => row.id));
   const closureCompilation = compileAvailabilityClosures(original, Array.isArray(payload.planning?.dateOverrides) ? { ...ctx.data.scheduling, dateOverrides: payload.planning.dateOverrides.map(row => ({ ...row, coachId: row.coachId || coachId })) } : ctx.data.scheduling);
   const closureParents = new Map(closureCompilation.metadataSources);
   const closureFragments = new Map(closureCompilation.slots.map(row => [row.id, row]));
@@ -203,7 +204,10 @@ function publishAvailability(ctx, payload) {
     if (blockedIds.has(row.id)) fail("id-conflict", "不可预约ID重复。", 409);
     blockedIds.add(row.id);
   }
-  const retainedFacts = applyAvailabilityClosures(original.filter(row => row.booked || row.coachId !== coachId || !future(row)), ctx.data.scheduling);
+  const newReplacementIds = new Set(ctx.data.scheduling.dateOverrides.filter(row => row.coachId === coachId && row.purpose === 'paste' && isAvailabilityClosure(row) && !originalOverrideIds.has(row.id)).map(row => row.id));
+  const retainedPlanning = { ...ctx.data.scheduling, dateOverrides: ctx.data.scheduling.dateOverrides.map(row => Array.isArray(row.reopensClosureIds)
+    ? { ...row, reopensClosureIds: row.reopensClosureIds.filter(id => !newReplacementIds.has(id)) } : row) };
+  const retainedFacts = applyAvailabilityClosures(original.filter(row => row.booked || row.coachId !== coachId || !future(row)), retainedPlanning);
   ctx.data.slots = [...retainedFacts.filter(row => row.booked || !ids.has(row.id)), ...clipOpenAroundBookings(open, original, ctx.idFactory)];
   ctx.data.slots = applyAvailabilityClosures(ctx.data.slots, ctx.data.scheduling);
   ctx.data.scheduling.configs[coachId] = config;

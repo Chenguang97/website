@@ -1430,7 +1430,7 @@ async function testCoachScheduleFilters() {
   const availabilityPanelHeading = doc.querySelector(".availability-panel > .coach-panel-heading");
   assert(bookingPanelHeading && availabilityPanelHeading && !availabilityPanelHeading.querySelector(".eyebrow"), "Coach schedule cards must share one header structure without the repeated availability eyebrow.");
   assert(!doc.querySelector("#availabilityScheduleLegend") && doc.querySelector("#scheduleLegend .schedule-legend-row"), "Availability must remove its duplicate legend while preserving the booking-management legend.");
-  assert(bookingPanelHeading.children[0].tagName === "H3" && bookingPanelHeading.children[1].classList.contains("heading-note") && bookingPanelHeading.nextElementSibling.classList.contains("coach-booking-content-nav") && availabilityPanelHeading.children[0].tagName === "H3" && availabilityPanelHeading.children[1].classList.contains("liquid-switch") && availabilityPanelHeading.children[2].classList.contains("heading-note"), "Coach schedule headers must keep their content navigation in the intended hierarchy.");
+  assert(bookingPanelHeading.children[0].tagName === "H3" && bookingPanelHeading.children[1].classList.contains("heading-note") && bookingPanelHeading.nextElementSibling.classList.contains("coach-booking-content-nav") && availabilityPanelHeading.children[0].tagName === "H3" && availabilityPanelHeading.children[1].classList.contains("liquid-switch") && !availabilityPanelHeading.querySelector(".heading-note") && doc.querySelector('.availability-shared-week').contains(doc.getElementById('openCoachScheduler')) && doc.querySelector('.availability-date-region').contains(doc.getElementById('availabilityWeekTrigger')) && doc.querySelector('.availability-date-region').contains(doc.getElementById('coachEditingRangeTrigger')), "Coach headers retain their title/view navigation while shared availability dates/range/scheduler use the approved header region.");
   assert(!doc.querySelector(".bookings-panel .calendar-help") && !doc.querySelector(".coach-booking-filters"), "Removed appointment help or filter panels remain visible.");
   assert(doc.querySelector(".bookings-panel").dataset.bookingView === "calendar" && win.getComputedStyle(doc.querySelector(".bookings-panel .coach-booking-date-filter")).display !== "none" && win.getComputedStyle(doc.querySelector("#toggleExceptionCalendarHours")).display !== "none", "Calendar view must retain its week navigation and display settings.");
   assert(rowIds() === "ada-near,bea-near,ada-far,other-ada", "Upcoming appointments must be chronological across weeks and limited to this coach.");
@@ -2259,7 +2259,7 @@ async function testCalendarSettingTools() {
   const finish = () => { pointer(calendar, 'pointerup', 160); calendar.dispatchEvent(new win.MouseEvent('click', { bubbles: true })); };
   const esc = (target = calendar) => target.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   const ui = (await import('./fixtures/calendar-ui.mjs')).calendarUI(win);
-  assert(tool().value === '' && button('').getAttribute('aria-pressed') === 'true' && doc.getElementById('calendarPaintHint').textContent === '当前工具：选择', 'The explicit selection tool must be the default.');
+  assert(tool().value === '' && button('').getAttribute('aria-pressed') === 'true' && doc.getElementById('calendarPaintHint').hidden && doc.getElementById('calendarPaintHint').textContent === '' && doc.getElementById('coachOpenSelectionStatus').hidden, 'The explicit selection tool must be the default.');
   const pristine = JSON.stringify(win.captureAvailabilityUndoState());
   cell(0, 600).click(); start(0, 600); extend(0, 630); finish();
   assert(JSON.stringify(win.captureAvailabilityUndoState()) === pristine && !calendar.querySelector('[data-open-move]'), 'Default clicks and range drags only select; there is no mutation grip beneath a reference booking.');
@@ -2334,11 +2334,11 @@ async function testCalendarClipboardShortcuts() {
     }
     assert(!key('v', doc.body).defaultPrevented && !key('c', calendar, { shiftKey: true }).defaultPrevented, 'Outside/calendar-external shortcuts must retain normal browser behavior.');
     assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeEditing, 'Text shortcuts must not change calendar drafts or undo history.');
-    // A clicked destination is explicit; occupied destinations reject the complete command.
+    // A clicked destination is explicit; approved replacement changes only the footprint.
     cell(1, 570).click(); const beforeConflict = JSON.stringify(win.captureAvailabilityUndoState());
     assert(key('v').defaultPrevented, 'Calendar paste handles its platform modifier.');
-    assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeConflict && block(1, '08:00')?.getAttribute('aria-label').includes('14:00'), 'Occupied paste does not overwrite, split, skip or truncate any target supply.');
-    assert(JSON.stringify(win.slots.find((item) => item.id === booking.id)) === JSON.stringify(booking), 'Rejected paste across a reference appointment preserves its complete record.');
+    assert(block(1, '08:00')?.getAttribute('aria-label').includes('09:30') && block(1, '10:55')?.getAttribute('aria-label').includes('14:00') && block(1, '09:30'), 'Occupied paste replaces only its footprint while retaining the target prefix and suffix.');
+    assert(JSON.stringify(win.slots.find((item) => item.id === booking.id)) === JSON.stringify(booking), 'Replacement across a reference appointment preserves its complete record.'); win.undoAvailabilityChange(); assert(block(1,'08:00')?.getAttribute('aria-label').includes('14:00') && JSON.stringify(win.slots.find(item=>item.id===booking.id))===JSON.stringify(booking), 'One undo restores the full target underlay and original booking.');
     // Mouse copy interoperates with keyboard paste, with platform-specific hints.
     context(cell(0, 600));
     const copyItem = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => calendarMenuLabel(node) === '复制');
@@ -2349,16 +2349,16 @@ async function testCalendarClipboardShortcuts() {
     cell(0, 600).click(); key('c'); context(cell(1, 570));
     const pasteItem = [...doc.querySelectorAll('#coachOpenContextMenu button')].find((node) => node.dataset.calendarAction === 'paste');
     assert(pasteItem.querySelector('kbd').textContent === (mac ? '⌘V' : 'Ctrl+V'), 'Paste menu must show the matching platform shortcut.');
-    assert(pasteItem.disabled && pasteItem.title, 'The menu exposes the same typed conflict reason as keyboard paste.');
+    assert(!pasteItem.disabled, 'Existing open supply does not disable the replacement menu command.');
     context(cell(3, 570)); ui.action('paste').click();
     assert(block(3, '09:30')?.getAttribute('aria-label').includes('10:55'), 'Mouse paste to empty space preserves the exact 85-minute source.'); win.undoAvailabilityChange();
     header(0).click();
     assert(calendar.querySelectorAll('.calendar-selection-contours path').length === 2, 'Whole-day selection must outline disconnected open ranges separately without enclosing the closed gap.');
     key('c'); header(2).click(); const beforeDayConflict = JSON.stringify(win.captureAvailabilityUndoState()); key('v');
-    assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeDayConflict && block(2, '06:00')?.getAttribute('aria-label').includes('18:00'), 'Whole-day paste also rejects occupied targets without overwrite.');
+    assert(!block(2, '06:00') && block(2, '09:47')?.getAttribute('aria-label').includes('11:12') && block(2, '11:30')?.getAttribute('aria-label').includes('12:05'), 'Whole-day replacement clears head, interior and tail blanks as well as copying content.'); win.undoAvailabilityChange(); assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeDayConflict, 'Whole-day replacement undoes as one action.');
     header(4).click(); key('v');
     assert(block(4, '09:47')?.getAttribute('aria-label').includes('11:12') && block(4, '11:30')?.getAttribute('aria-label').includes('12:05') && !block(4, '06:00'), 'Whole-day paste preserves all precise times, venues and gaps at an empty date.');
-    win.undoAvailabilityChange(); assert(!block(4, '09:47') && block(2, '06:00')?.getAttribute('aria-label').includes('18:00'), 'Whole-day paste undoes as one action without affecting a rejected target.');
+    win.undoAvailabilityChange(); assert(!block(4, '09:47') && block(2, '06:00')?.getAttribute('aria-label').includes('18:00'), 'Whole-day paste undoes as one action without affecting a separately restored target.');
     assert(JSON.stringify(win.getTestPublishedSchedule()) === published, 'Clipboard operations must remain unpublished drafts.');
     assertNoRuntimeErrors(mac ? 'Mac calendar clipboard' : 'Windows calendar clipboard', errors); dom.window.close();
   }
@@ -2405,9 +2405,9 @@ async function testOpenCalendarButtons() {
   win.undoAvailabilityChange(); field('calendarWeekStart', week);
   cell(0, 600).click(); action('copy').click(); cell(2, 600).click();
   const beforeConflict = JSON.stringify(win.captureAvailabilityUndoState());
-  assert(action('paste').disabled, 'An occupied target must disable menu paste with the core reason.');
+  assert(!action('paste').disabled, 'An occupied open target remains available for whole-selection replacement.');
   ui.key('v', ui.calendar, { ctrlKey: true });
-  assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeConflict && block(2, '08:00')?.getAttribute('aria-label').includes('14:00'), 'Keyboard paste must also reject the whole conflict without changing target prefix/suffix.');
+  assert(block(2, '08:00')?.getAttribute('aria-label').includes('10:00') && block(2, '11:25')?.getAttribute('aria-label').includes('14:00') && !win.slots.some(row=>!row.booked&&row.date===date(2)&&row.start<'10:43'&&row.end>'10:13'), 'Keyboard replacement retains outside supply and clears the copied booked-gap blank.'); win.undoAvailabilityChange(); assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeConflict, 'Undo restores all replaced fragments and planning.');
 
   doc.querySelector(`#dragCalendar .calendar-day[data-date="${date(0)}"]`).click(); action('copy').click();
   assert(action('edit').disabled, 'A full day is not a single-range edit.');
@@ -2485,9 +2485,9 @@ async function testOpenCalendarOperations() {
   assert(!win.slots.some((item) => item.date === date(1) && item.location === other), 'The reference lesson location must never become copied availability.');
   context(cell(2, 570));
   const conflictBefore = JSON.stringify(win.captureAvailabilityUndoState());
-  assert(ui.action('paste').disabled && ui.action('paste').title, 'Occupied targets expose the actual core rejection reason.');
+  assert(!ui.action('paste').disabled, 'Occupied open targets accept the same replacement command as empty targets.');
   ui.key('v', calendar, { ctrlKey: true });
-  assert(JSON.stringify(win.captureAvailabilityUndoState()) === conflictBefore && block(2, '08:00')?.getAttribute('aria-label').includes('14:00'), 'Rejected paste preserves the whole target without replacing its prefix, suffix or interior.');
+  assert(block(2, '08:00')?.getAttribute('aria-label').includes('09:30') && block(2, '11:30')?.getAttribute('aria-label').includes('14:00') && !win.slots.some(row=>!row.booked&&row.date===date(2)&&row.start<'10:30'&&row.end>'10:00'), 'Replacement preserves target prefix/suffix and copies the selected blank as blank.'); win.undoAvailabilityChange(); assert(JSON.stringify(win.captureAvailabilityUndoState()) === conflictBefore, 'One undo restores the replaced target exactly.');
   // Exact offsets use copy/paste; selection dragging itself never moves the source.
   choose(4, 570, 660); context(cell(4, 570)); command('复制');
   cell(3, 600).click();

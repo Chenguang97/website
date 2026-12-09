@@ -175,7 +175,10 @@ try {
   assert.equal((await request(server, "/.env")).status, 404);
   assert.equal((await request(server, "/coach/", { origin: false })).status, 200);
   assert.equal((await request(server, "/coach/", { method: "HEAD", origin: false })).text, "");
-  assert.equal((await request(server, "/missing-test-file.html")).status, 500);
+  assert.equal((await request(server, "/missing-test-file.html")).status, 404);
+  const missingHead = await request(server, "/missing-test-file.html", { method: "HEAD" });
+  assert.equal(missingHead.status, 404);
+  assert.equal(missingHead.text, "");
   assert.deepEqual((await request(server, "/api/scheduling/status")).json, { configured: false });
   await stop(server);
   // The injected handler proves identity/body plumbing without implementing B's business.

@@ -1,3 +1,4 @@
+import { readRememberedWeeklyScope } from "../../js/domain/availability-scope.mjs";
 import { userDto } from "./user-identity.mjs";
 import { matchingFreestyleSessions } from "../../js/domain/freestyle-sessions.mjs";
 import { sessionOfferDetails } from "./session-details.mjs";
@@ -65,6 +66,8 @@ function createProjections({ time, secret = randomBytes(32) }) {
       common.blockedExceptions = copy(data.blockedExceptions.filter(own));
       for (const key of ["locks", "blocks", "templates", "dateOverrides", "suggestions"]) common.scheduling[key] = copy(data.scheduling[key].filter(own));
       for (const key of ["configs", "generatedConfigFingerprints", "editingScopes"]) if (Object.hasOwn(data.scheduling[key] || {}, user.coachId)) (common.scheduling[key] ||= {})[user.coachId] = copy(data.scheduling[key][user.coachId]);
+      const rememberedWeeklyScope = readRememberedWeeklyScope(data.scheduling, user.coachId);
+      if (rememberedWeeklyScope) common.scheduling.weeklyEditingScopes = { [user.coachId]: rememberedWeeklyScope };
       common.bookingRequests = data.bookingRequests.filter(own).map((row) => requestDto(row));
       return common;
     }

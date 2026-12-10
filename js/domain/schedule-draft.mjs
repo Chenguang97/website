@@ -67,8 +67,8 @@ export function reconcilePlanningDraft(draft, previous, next) {
     const value = JSON.stringify(draft[key]) !== JSON.stringify(previous[key]) ? draft[key] : next[key];
     if (value !== undefined) result[key] = value;
   }
-  for (const key of ["configs", "generatedConfigFingerprints", "editingScopes"]) {
-    if (key === "editingScopes" && ![draft, previous, next].some(value => Object.hasOwn(value, key))) continue;
+  for (const key of ["configs", "generatedConfigFingerprints", "editingScopes", "weeklyEditingScopes"]) {
+    if (["editingScopes", "weeklyEditingScopes"].includes(key) && ![draft, previous, next].some(value => Object.hasOwn(value, key))) continue;
     const keys = new Set([...Object.keys(draft[key] || {}), ...Object.keys(next[key] || {})]);
     result[key] = {};
     for (const id of keys) {

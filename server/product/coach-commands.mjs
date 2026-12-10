@@ -1,5 +1,5 @@
 import { applyWeeklyTemplateLifetime, templateForDate } from '../../js/domain/weekly-supply.mjs';
-import { normalizeAvailabilityScope } from '../../js/domain/availability-scope.mjs';
+import { normalizeAvailabilityScope, withAvailabilityEditingScope } from '../../js/domain/availability-scope.mjs';
 import { isAvailabilityClosure, validAvailabilityClosure, applyAvailabilityClosures, compileAvailabilityClosures } from '../../js/domain/availability-closures.mjs';
 import { minuteOf, validRange } from "../../js/domain/calendar-primitives.mjs";
 import { isValidCancellationLeadMinutes } from "../../js/domain/booking-policy.mjs";
@@ -104,7 +104,7 @@ function publishAvailability(ctx, payload) {
     keys(payload.editingScope, ["mode", "start", "end"]);
     const scope = normalizeAvailabilityScope(payload.editingScope);
     if (!scope) fail("invalid-scope", "编辑范围无效，单次安排必须有结束日期。", 422);
-    ctx.data.scheduling.editingScopes = { ...ctx.data.scheduling.editingScopes, [coachId]: scope };
+    ctx.data.scheduling = withAvailabilityEditingScope(ctx.data.scheduling, coachId, scope);
   }
   const config = configFor(ctx.data, coachId, payload.config);
   const nowWall = ctx.time.wall(ctx.now), cutoff = ctx.time.currentMinute(ctx.now);

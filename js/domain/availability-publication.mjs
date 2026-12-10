@@ -1,3 +1,4 @@
+import { withAvailabilityEditingScope } from './availability-scope.mjs';
 import { applyWeeklyTemplateLifetime, templateForDate } from './weekly-supply.mjs';
 import { availabilityDisplayDefaults } from "./availability-slot.mjs";
 import { schedulingConfigFingerprint } from "./scheduling-config.mjs";
@@ -259,8 +260,9 @@ function submittedServiceAvailability(context, coachId, payload, compilation = n
   const slots = Array.isArray(payload.openSlots)
     ? submittedServiceRows(context, coachId, context.draft.slots, context.published.slots, compilation?.basisRows || payload.openSlots, "open", compilation?.sourceIds).sort(slotSort)
     : context.published.slots;
-  const scheduling = { ...context.published.scheduling };
-  if (payload.editingScope !== undefined) scheduling.editingScopes = { ...scheduling.editingScopes, [coachId]: payload.editingScope };
+  const scheduling = payload.editingScope !== undefined
+    ? withAvailabilityEditingScope(context.published.scheduling, coachId, payload.editingScope)
+    : { ...context.published.scheduling };
   if (record(payload.config)) {
     scheduling.configs = { ...scheduling.configs, [coachId]: submittedServiceConfig(context, coachId, payload.config) };
     const fingerprint = context.draft.scheduling.generatedConfigFingerprints[coachId];

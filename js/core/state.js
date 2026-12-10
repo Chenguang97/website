@@ -1,5 +1,5 @@
 import { dayOf } from '../domain/calendar-primitives.mjs';
-import { normalizeAvailabilityScope } from '../domain/availability-scope.mjs';
+import { normalizeAvailabilityScope, withAvailabilityEditingScope, readRememberedWeeklyScope } from '../domain/availability-scope.mjs';
 import { weeklyAvailabilityTimetable } from '../domain/availability-timetable.mjs';
 import { applyWeeklyTemplateLifetime, templateForDate } from '../domain/weekly-supply.mjs';
 import { setWeeklyTemplateLifetime } from '../domain/planning-draft.mjs';
@@ -375,6 +375,8 @@ export function readCoachAvailabilityScopeForMode(coachId, mode, source = "draft
   const current = normalizeAvailabilityScope(planning.editingScopes?.[coachId]);
   if (current?.mode === mode) return ownership.own({ scope: current, origin: "owner" });
   if (mode === "dates") return ownership.own({ scope: null, origin: "none" });
+  const remembered = readRememberedWeeklyScope(planning, coachId);
+  if (remembered) return ownership.own({ scope: remembered, origin: "remembered" });
 
   const candidates = planning.templates.filter(template => template.coachId === coachId
     && typeof template.id === "string" && template.id.trim().length > 0 && Array.isArray(template.workWeek))
@@ -397,7 +399,7 @@ export function setAvailabilityEditingScope(coachId, input, basis) {
   if (!scope) return { ok: false, reason: "scope", message: "单次安排必须有结束日期；每周长期请使用有效开始日期。" };
   if (JSON.stringify(readCoachAvailabilityScope(coachId)) === JSON.stringify(scope)) return { ok: true, changed: false, basis };
   const snapshot = captureAvailabilitySnapshot();
-  const planning = { ...state.scheduling, editingScopes: { ...state.scheduling.editingScopes, [coachId]: scope } };
+  const planning = withAvailabilityEditingScope(state.scheduling, coachId, scope);
   const previousScope = readCoachAvailabilityScope(coachId);
   const week = scope.mode === "weekly" ? weeklyAvailabilityTimetable(state.slots, state.scheduling, coachId, previousScope?.start || scope.start) : [];
   const template = week.length ? setWeeklyTemplateLifetime(planning, { createId, addDaysIso }, coachId, week, scope, previousScope) : null;

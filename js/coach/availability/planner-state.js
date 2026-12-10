@@ -1,4 +1,4 @@
-import { readScheduleState, readCoachAvailabilityScopeForMode, setPlanningPreviewDraft } from "../../core/state.js";
+import { readScheduleState, readCoachAvailabilityScope, readCoachAvailabilityScopeForMode, setPlanningPreviewDraft } from "../../core/state.js";
 import { todayIso, addDaysIso, startOfWeekIso } from "../../core/utils-data.js";
 import { currentCoachId } from "../../core/config.js";
 let defaultScope = null;
@@ -6,8 +6,14 @@ let defaultScope = null;
 export function initializeDefaultPlanningScope(start) {
   if (!defaultScope) defaultScope = Object.freeze({ mode: 'weekly', start, end: addDaysIso(start, 6) });
 }
-export function getPlanningScope() {
+export function getWeeklyPlanningScope() {
   return readCoachAvailabilityScopeForMode(currentCoachId, 'weekly').scope || defaultScope || Object.freeze({ mode: 'weekly', start: startOfWeekIso(todayIso()), end: addDaysIso(startOfWeekIso(todayIso()), 6) });
+}
+
+// The persisted owner chooses the mode. Free operations use their concrete
+// targets, not these legacy finite metadata dates or the viewed calendar week.
+export function getPlanningScope() {
+  return readCoachAvailabilityScope(currentCoachId) || getWeeklyPlanningScope();
 }
 
 let optimizationPreset = "today";

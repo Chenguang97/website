@@ -5,6 +5,7 @@ import { build } from './fixtures/owner-build.mjs';
 import { installStaticServiceTransport } from './fixtures/static-service.mjs';
 const source = (await build({ stdin: { resolveDir: process.cwd(), contents: `
  export { changeCoachAvailabilityScope } from './js/core/availability-operations.js';
+ export { saveAvailabilityChanges } from './js/coach/availability/actions.js';
  export { ready } from './js/coach-entry.js';
  export * as owner from './js/core/state.js';
  export { renderCoachPage } from './js/coach/render.js';
@@ -35,13 +36,13 @@ async function mount(storage = {}) {
 }
 function saveAfterReview(instance) {
  const published = JSON.stringify(instance.api.owner.readScheduleState().publishedScheduling);
- instance.d.getElementById('saveCoachLegacyDates').hidden ? instance.d.getElementById('saveProfileChanges').click() : instance.d.getElementById('saveCoachLegacyDates').click();
+ instance.api.saveAvailabilityChanges();
  const message = instance.d.getElementById('formMessage').textContent;
  if (message.includes('已合并最新预约并保留编辑草稿')) {
   assert.equal(instance.api.owner.readAvailabilityChanges().dirty,true);
   assert.equal(JSON.stringify(instance.api.owner.readScheduleState().publishedScheduling),published,'Stale preflight does not publish before review');
   // A second explicit user Save after reviewing the rebase, never a product retry.
-  instance.d.getElementById('saveCoachLegacyDates').hidden ? instance.d.getElementById('saveProfileChanges').click() : instance.d.getElementById('saveCoachLegacyDates').click();
+  instance.api.saveAvailabilityChanges();
  }
 }
 const p=await mount();let reloaded, empty, restoredDates;
@@ -134,29 +135,31 @@ try {
  // A legacy dates owner is seeded through its real core API, not a removed UI.
  assert.equal(reloaded.api.changeCoachAvailabilityScope('maya',{mode:'dates',start:'2035-01-01',end:'2035-01-31'}).ok,true);
  reloaded.api.renderCoachPage();
- assert.equal(reloaded.d.getElementById('enterCoachWeekly').disabled,true,'Dirty dates cannot be promoted to weekly');
+ reloaded.d.getElementById('coachArrangementWeekly').click();
+ assert.equal(reloaded.d.getElementById('coachArrangementGuard').hidden,false,'Dirty dates need an explicit save/discard before switching');
  const dirtyDates=JSON.stringify(reloadOwner.readScheduleState());
- reloaded.d.getElementById('enterCoachWeekly').click();
+ reloaded.d.getElementById('applyCoachArrangementMode').click();
  assert.equal(JSON.stringify(reloadOwner.readScheduleState()),dirtyDates);
  saveAfterReview(reloaded);
  assert.equal(reloadOwner.readCoachAvailabilityScope('maya','published').mode,'dates',JSON.stringify({draft:reloadOwner.readCoachAvailabilityScope('maya'),message:reloaded.d.getElementById('formMessage').textContent,dirty:reloadOwner.readAvailabilityChanges().dirty,button:reloaded.d.getElementById('saveProfileChanges').disabled,errors:reloaded.errors}));
  restoredDates=await mount({...reloaded.w.localStorage});
  const legacyOwner=restoredDates.api.owner;
- assert.equal(restoredDates.d.getElementById('coachLegacyDates').hidden,false);
+ assert.equal(restoredDates.d.getElementById('coachArrangementFree').checked,true);
  assert.equal(restoredDates.d.getElementById('coachPlannerFrom').disabled,true);
  const beforeLegacyBrowse=JSON.stringify(legacyOwner.readScheduleState());
  restoredDates.d.getElementById('nextCalendarWeek').click();
  restoredDates.d.querySelector('[data-method="dropdownPanel"]').click();
  restoredDates.d.querySelector('.availability-day-add').click();
- assert.equal(restoredDates.d.getElementById('coachWorkTimeDialog').open,false);
- assert.equal(JSON.stringify(legacyOwner.readScheduleState()),beforeLegacyBrowse,'Legacy view/add cannot silently convert owner');
- restoredDates.d.getElementById('enterCoachWeekly').click();
+ assert.equal(restoredDates.d.getElementById('coachWorkTimeDialog').open,true);
+ restoredDates.d.getElementById('cancelCoachWorkTime').click();
+ assert.equal(JSON.stringify(legacyOwner.readScheduleState()),beforeLegacyBrowse,'Free view/add/cancel cannot silently convert the owner');
+ restoredDates.d.getElementById('coachArrangementWeekly').click();
  assert.equal(legacyOwner.readCoachAvailabilityScope('maya').mode,'weekly');
  assert.equal(legacyOwner.readCoachAvailabilityScope('maya').end,null,'Explicit entry restores the actual weekly template deadline');
  assert.equal(restoredDates.d.getElementById('coachPlannerLongTerm').checked,true);
  restoredDates.api.undoAvailabilityChange();
  assert.equal(legacyOwner.readCoachAvailabilityScope('maya').mode,'dates');
- assert.equal(restoredDates.d.getElementById('coachLegacyDates').hidden,false);
+ assert.equal(restoredDates.d.getElementById('coachArrangementFree').checked,true);
  restoredDates.api.redoAvailabilityChange();
  assert.equal(legacyOwner.readCoachAvailabilityScope('maya').mode,'weekly');
  saveAfterReview(restoredDates);
@@ -185,10 +188,10 @@ try {
  assert.equal(emptyOwner.publishAvailabilityDraft().ok,true);
  empty.api.renderCoachPage();
  const beforeAmbiguousPublished=JSON.stringify(emptyOwner.readScheduleState());
- empty.d.getElementById('enterCoachWeekly').click();
+ empty.d.getElementById('coachArrangementWeekly').click();
  assert.equal(JSON.stringify(emptyOwner.readScheduleState()),beforeAmbiguousPublished);
  assert.equal(emptyOwner.readAvailabilityHistory().canUndo,false);
- assert.match(empty.d.getElementById('coachEditingRangeError').textContent,/多个时期/);
+ assert.match(empty.d.getElementById('coachArrangementMessage').textContent,/多个时期/);
  assert.equal(empty.d.getElementById('coachPlannerFrom').value,'');
  // Explicit Save still preserves the dates owner; it never submits a guessed week.
  empty.d.getElementById('saveProfileChanges').click();

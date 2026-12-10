@@ -236,7 +236,11 @@
               <p id="formMessage" class="form-message coach-availability-feedback" role="status" aria-live="polite"></p>
               <div class="availability-shared-week">
                 <div class="availability-date-region coach-editing-range">
-                  <span class="availability-range-label" id="availabilityRangeLabel">每周安排</span>
+                  <div id="coachArrangementMode" class="coach-arrangement-mode" role="group" aria-labelledby="availabilityRangeLabel">
+                    <span class="availability-range-label" id="availabilityRangeLabel">安排方式</span>
+                    <label><input id="coachArrangementWeekly" name="coachArrangementMode" type="radio" value="weekly" checked/><span>每周安排</span></label>
+                    <label><input id="coachArrangementFree" name="coachArrangementMode" type="radio" value="dates"/><span>自由安排</span></label>
+                  </div>
                   <div id="coachEditingRangeFields" class="planner-scope-controls" role="group" aria-labelledby="availabilityRangeLabel">
                     <div class="planner-date-field">
                       <label for="coachPlannerFrom">开始日期</label>
@@ -260,12 +264,13 @@
                       <span id="coachPlannerToError" class="dialog-field-message" hidden></span>
                     </div>
                   </div>
-                  <div id="coachLegacyDates" class="planner-legacy-dates" hidden>
-                    <p id="coachLegacyDatesMessage" role="status"></p>
-                    <div class="planner-legacy-actions">
-                      <button id="saveCoachLegacyDates" class="text-button" type="button">保存原日期草稿</button>
-                      <button id="discardCoachLegacyDates" class="text-button" type="button">放弃未保存的开放时间修改</button>
-                      <button id="enterCoachWeekly" class="ghost-button" type="button">进入每周安排</button>
+                  <div id="coachArrangementGuard" class="coach-arrangement-guard" hidden>
+                    <p id="coachArrangementMessage" role="status"></p>
+                    <div class="coach-arrangement-actions">
+                      <button id="saveCoachArrangementDraft" class="text-button" type="button">保存更改</button>
+                      <button id="discardCoachArrangementDraft" class="text-button" type="button">放弃更改并切换</button>
+                      <button id="applyCoachArrangementMode" class="ghost-button" type="button">应用每周范围</button>
+                      <button id="cancelCoachArrangementMode" class="text-button" type="button">取消切换</button>
                     </div>
                   </div>
                   <p id="coachPlannerRangeHint" class="coach-filter-note" role="status" aria-live="polite" hidden></p>

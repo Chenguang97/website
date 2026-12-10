@@ -15,7 +15,7 @@ export function openWorkTimeEditor(target, deleting = false) {
   editing = target;
   elements.coachWorkTimeTitle.textContent = range ? '编辑开放时段' : '添加开放时段';
   elements.coachWorkTimeDate.textContent = target.label;
-  elements.coachWorkTimeNote.textContent = '按生效日期每周重复；已有预约、单日特殊安排和锁定时段不变。保存后发布。';
+  elements.coachWorkTimeNote.textContent = scope.mode === 'dates' ? '仅修改当前日期；已有预约不变，保存后发布。' : '按生效日期每周重复；已有预约、单日特殊安排和锁定时段不变。保存后发布。';
   const step = 1;
   for (const input of [elements.coachWorkTimeStart, elements.coachWorkTimeEnd]) input.step = String(step * 60);
   elements.coachWorkTimeStart.value = range?.start || '09:00';

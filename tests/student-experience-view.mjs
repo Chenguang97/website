@@ -4,15 +4,20 @@ import { addCalendarDays } from '../js/domain/calendar-date.mjs';
 import { freshStudentExperience, setup } from './fixtures/student-experience.mjs';
 const rows = Array.from({ length: 2400 }, (_, i) => ({ slot: { id: `b${i}`, date: addCalendarDays('2020-01-06', i * 7) }, category: i % 3 ? 'upcoming' : 'cancelled' }));
 const selection = { view: 'list', status: 'all', range: 'all', date: '2035-01-01', page: 0 };
-const before = JSON.stringify(rows), ids = new Set();
+const before = JSON.stringify(rows), ids = new Set(), calendarIds = new Set();
 const start = performance.now();
 for (let page = 0; page < 600; page++) {
   const list = studentHistoryView(rows, { ...selection, page }, '2035-01-01');
-  const calendar = studentHistoryView(rows, { ...selection, page, view: 'calendar' }, '2035-01-01');
-  assert.equal(list.total, 2400); assert.equal(list.weeks.length, 4); assert.deepEqual(calendar.rows, list.rows);
+  assert.equal(list.total, 2400); assert.equal(list.weeks.length, 4);
+  for (const week of list.weeks) {
+    const calendar = studentHistoryView(rows, { ...selection, page, view: 'calendar', calendarDate: week }, '2035-01-01');
+    assert.equal(calendar.total, 2400); assert.deepEqual(calendar.weeks, [week]);
+    assert.deepEqual(calendar.rows, list.rows.filter(row => row.slot.date === week), 'Each explicit calendar week contains all matching list facts, independent of the list page.');
+    calendar.rows.forEach(row => calendarIds.add(row.slot.id));
+  }
   list.rows.forEach(row => ids.add(row.slot.id));
 }
-assert.equal(ids.size, 2400); assert.equal(JSON.stringify(rows), before);
+assert.equal(ids.size, 2400); assert.equal(calendarIds.size, 2400); assert.equal(JSON.stringify(rows), before);
 assert.equal(studentHistoryView(rows, { ...selection, status: 'cancelled' }, '2035-01-01').total, 800);
 const ownership = (id, start, end, extra = {}) => ({ id, coachId: 'coach1', date: '2035-01-01', start, end, location: 'Zoom', booked: true, studentUserId: 's1', student: { name: 'One', email: 'one@test.local' }, lessonId: 'l30', lessonDuration: 30, lessonPrice: 60, status: 'Booked', ...extra });
 const fixture = setup({ slots: [ownership('future', '08:30', '09:00', { status: '旧版自定义确认' }), ownership('past', '07:00', '07:30'), ownership('cancelled', '10:00', '10:30', { status: 'Cancelled' }), { id: 'foreign-busy', coachId: 'coach1', date: '2035-01-01', start: '11:00', end: '11:30', location: 'Zoom', booked: true, studentUserId: 's2', student: { name: 'Private other' } }] });

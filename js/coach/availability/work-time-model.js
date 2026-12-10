@@ -6,6 +6,7 @@ import { dateForWeekday, weekdayOf } from "../../domain/availability-timetable.m
 import { getPlanningScope } from "./planner-state.js";
 export function workTimeDays() {
   const scope = getPlanningScope();
+  if (scope.mode === 'dates') return availabilityWeekDays();
   if (!scope.start) return [];
   const week = getCoachWeeklyAvailability(currentCoachId, scope.start);
   return Array.from({ length: 7 }, (_, weekday) => ({ key: String(weekday), weekday, date: dateForWeekday(scope.start > todayIso() ? scope.start : todayIso(), weekday), label: `周${'一二三四五六日'[weekday]}`, ranges: week.filter((range) => range.weekday === weekday) }));
@@ -32,8 +33,9 @@ export function resolveWorkTimeTarget(dayKey, rangeIndex, calendarRange = null, 
   if (!day) return null;
   let range = calendarRange || (rangeIndex === undefined ? null : day.ranges[rangeIndex]);
   if (rangeIndex !== undefined && !range) return null;
-  const scope = getPlanningScope();
-  if (overviewDay && range) {
+  const currentScope = getPlanningScope();
+  const scope = currentScope.mode === 'dates' ? Object.freeze({ mode: 'dates', start: day.date, end: day.date }) : currentScope;
+  if (overviewDay && range && scope.mode === 'weekly') {
     const weeklyDay = workTimeDays().find((item) => item.weekday === weekdayOf(day.date));
     const matching = weeklyDay?.ranges.filter((rule) => (
       rule.location === range.location && rule.start < range.end && rule.end > range.start

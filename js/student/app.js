@@ -1,6 +1,6 @@
 import { mountStudentDateNavigation } from "./date-navigation.js";
 import { mountStudentHistoryDetails } from './history-details.js';
-import { handleStudentHistoryEvent } from "./history-controls.js";
+import { handleStudentHistoryEvent, mountStudentHistoryControls } from "./history-controls.js";
 import { loadStudentCalendarWindow, refreshStudentCalendar, refreshStudentPage } from "./calendar-controller.js";
 import { isStudentService } from "./service-data.js";
 import { mountStudentService } from "./service-app.js";
@@ -77,6 +77,7 @@ export function initializeStudentApp() {
   mounted = controller;
   bindStudentEvents(scope);
   mountStudentHistoryDetails(scope);
+  mountStudentHistoryControls(scope);
   initializeStudentNavigation(scope);
   mountStudentDateNavigation(scope);
   if (isStudentService()) service = mountStudentService(scope, { renderPage: renderStudentPage, renderSlots: renderStudentSlots });

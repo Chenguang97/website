@@ -1,5 +1,6 @@
 import { coachElements as elements } from '../../dom/coach-elements.js';
 import { changeCalendarAvailability } from './actions.js';
+import { getPlanningScope } from './planner-state.js';
 import { showCalendarFeedback } from './status.js';
 
 let pending = null;
@@ -18,6 +19,9 @@ export function openCalendarDeleteDialog(ranges, returnFocus) {
   const copied = ranges.map(({ date, start, end }) => ({ date, start, end }));
   const check = changeCalendarAvailability({ kind: 'delete', mode: 'once', ranges: copied }, { preflight: true });
   if (!check.ok) { showCalendarFeedback(check.message, true); return check; }
+  const weeklyChoice = elements.coachCalendarDeleteForm.querySelector('[value="weekly-from"]');
+  weeklyChoice.disabled = getPlanningScope().mode === 'dates';
+  weeklyChoice.closest('label').hidden = weeklyChoice.disabled;
   pending = { ranges: copied, basis: check.basis, returnFocus };
   elements.coachCalendarDeleteForm.querySelector('[value="once"]').checked = true;
   elements.coachCalendarDeleteSelection.textContent = copied.map(range => `${range.date} 周${'日一二三四五六'[new Date(`${range.date}T12:00:00Z`).getUTCDay()]} ${range.start}–${range.end}`).join('；');

@@ -83,7 +83,16 @@ body[data-page="student"] .student-history-week, body[data-page="student"] .stud
 body[data-page="student"] .student-history-pagination { justify-content: center; padding: 12px; }
 body[data-page="student"] .student-history-controls > p { flex: 1 0 100%; margin: 0; color: var(--muted); font-size: 13px; }
 body[data-page="student"] .student-history-week-calendar { min-width: 0; overflow-x: auto; margin: 0; }
-body[data-page="student"] .student-history-week-calendar h4 { margin: 8px 0 12px; color: var(--brand); font-size: 15px; }
+body[data-page="student"] .student-history-calendar-navigation { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; }
+body[data-page="student"] .student-history-week-title { margin: 0; min-width: 0; color: var(--text); font-size: 24px; font-weight: 650; line-height: 1.4; }
+.student-history-calendar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+body[data-page="student"] .student-history-calendar-actions > button { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 8px 12px; }
+.student-history-calendar-actions svg { width: 18px; height: 18px; flex: 0 0 18px; }
+body[data-page="student"] .student-history-calendar-actions > button:has(svg) { width: 40px; padding: 8px; }
+.student-history-date-popover { z-index: 55; }
+body[data-page="student"] .student-history-view-switch { position: relative; isolation: isolate; }
+.student-history-view-switch.has-liquid-switch > .student-history-liquid { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+body[data-page="student"] .student-history-view-switch.has-liquid-switch > button { position: relative; background: transparent; box-shadow: none; }
 body[data-page="student"] .student-history-calendar { touch-action: auto; user-select: auto; display: grid; grid-template-columns: 60px repeat(7, minmax(150px, 1fr)); min-width: 1110px; border: 1px solid var(--line); border-radius: 12px; overflow: auto; }
 body[data-page="student"] .student-history-calendar > :is(.calendar-time, .calendar-cell, .calendar-day, .calendar-corner) { min-height: 0; border-color: var(--line); }
 body[data-page="student"] .student-history-cell { padding: 0; background: var(--surface); }
@@ -218,6 +227,7 @@ body[data-page="student"] [data-batch-coach] label { display: grid; gap: 8px; }
   body[data-page="student"] .student-controls > label { max-width: 200px; }
 }
 @media (max-width: 760px) {
+  body[data-page="student"] .student-history-week-title { font-size: 20px; }
   body[data-page="student"] .student-view-date-range { font-size: 20px; }
 }
 @media (max-width: 700px) {

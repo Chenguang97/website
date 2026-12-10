@@ -20,11 +20,17 @@ export function renderStudentOwnBookings() {
     button.classList.toggle('active', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
-  elements.studentHistoryControls.querySelectorAll('[data-history-week-control]').forEach(control => { control.hidden = model.range !== 'week'; });
-  elements.studentHistorySummary.textContent = `${model.range === 'week' ? formatDate(model.week) + ' 至 ' + formatDate(addDaysIso(model.week, 6)) : '全部日期'} · ${model.total} 条预约`;
+  const calendar = model.view === 'calendar';
+  elements.studentHistoryCalendarNavigation.hidden = !calendar;
+  elements.studentHistoryControls.querySelectorAll('[data-history-list-control]').forEach(control => { control.hidden = calendar; });
+  elements.studentHistoryControls.querySelectorAll('[data-history-week-control]').forEach(control => { control.hidden = calendar || model.range !== 'week'; });
+  const end = addDaysIso(model.week, 6);
+  const label = (date, year = true) => `${year ? Number(date.slice(0, 4)) + '年' : ''}${Number(date.slice(5, 7))}月${Number(date.slice(8))}日`;
+  elements.studentHistoryWeekTitle.textContent = `${label(model.week)}–${label(end, model.week.slice(0, 4) !== end.slice(0, 4))}`;
+  elements.studentHistorySummary.textContent = calendar ? `本周 ${model.rows.length} 条 · 筛选共 ${model.total} 条预约` : `${model.range === 'week' ? formatDate(model.week) + ' 至 ' + formatDate(addDaysIso(model.week, 6)) : '全部日期'} · ${model.total} 条预约`;
 
   const body = model.view === 'calendar' ? renderHistoryCalendar(model) : renderHistoryList(model.rows);
-  elements.studentOwnBookings.innerHTML = body + (model.pages > 1 ? `<div class="student-history-pagination"><button type="button" class="ghost-button" data-history-page="${model.page - 1}" ${model.page === 0 ? 'disabled' : ''}>上一页</button><span>第 ${model.page + 1} / ${model.pages} 页</span><button type="button" class="ghost-button" data-history-page="${model.page + 1}" ${model.page + 1 >= model.pages ? 'disabled' : ''}>下一页</button></div>` : '');
+  elements.studentOwnBookings.innerHTML = body + (!calendar && model.pages > 1 ? `<div class="student-history-pagination"><button type="button" class="ghost-button" data-history-page="${model.page - 1}" ${model.page === 0 ? 'disabled' : ''}>上一页</button><span>第 ${model.page + 1} / ${model.pages} 页</span><button type="button" class="ghost-button" data-history-page="${model.page + 1}" ${model.page + 1 >= model.pages ? 'disabled' : ''}>下一页</button></div>` : '');
 }
 function actions(row) {
   if (!row.editable) return '';
@@ -41,19 +47,16 @@ function renderHistoryList(rows) {
   return dates.map(date => `<section class="student-booking-section"><div class="student-booking-section-heading"><h4>${h(formatDate(date))}</h4><span>${rows.filter(row => row.slot.date === date).length} 节</span></div><div class="student-mini-list-group">${rows.filter(row => row.slot.date === date).map(row => renderStudentHistoryCard(row)).join('')}</div></section>`).join('');
 }
 function renderHistoryCalendar(model) {
-  if (!model.weeks.length) return '<p class="empty-state">当前筛选下没有预约。</p>';
-  return model.weeks.map(week => {
-    const rows = model.rows.filter(row => row.slot.date >= week && row.slot.date < addDaysIso(week, 7));
-    const timeline = studentTimeline(rows.map(row => row.slot));
-    const cells = timeline.ticks.map(minute => {
-      const position = `grid-row:${minute - timeline.start + 2} / span 30;`;
-      return `<div class="calendar-time" style="${position}grid-column:1">${timeFromMinutes(minute)}</div>` + Array.from({ length: 7 }, (_, day) => `<div class="calendar-cell student-history-cell" style="${position}grid-column:${day + 2}"></div>`).join('');
-    }).join('');
-    const events = layoutStudentEvents(rows, timeline.start).map(({ row, offset, duration, lane, lanes }) => {
-      const day = Array.from({ length: 7 }, (_, i) => addDaysIso(week, i)).indexOf(row.slot.date);
-      const label = `${row.slot.start}–${row.slot.end} · ${row.coach} · ${row.statusLabel} · 查看详情`;
-      return `<button type="button" class="student-history-event ${row.editable ? '' : 'is-completed'} ${duration < 20 ? 'is-short' : ''}" data-history-details="${a(row.slot.id)}" data-booking-id="${a(row.slot.id)}" data-booking-status="${row.category}" aria-label="${a(label)}" title="${a(label)}" style="grid-column:${day + 2};grid-row:${offset + 2} / span ${duration};width:${100 / lanes}%;margin-left:${lane * 100 / lanes}%"><span class="student-history-event-copy"><strong>${h(row.slot.start)}–${h(row.slot.end)}</strong><span>${h(row.coach)} · ${h(formatLocationLabel(row.slot.location))}</span><small>${h(row.statusLabel)}</small></span><span class="student-history-event-more" aria-hidden="true">›</span></button>`;
-    }).join('');
-    return `<section class="student-history-week-calendar"><h4>${h(formatDate(week))} 至 ${h(formatDate(addDaysIso(week, 6)))}</h4><div class="student-history-calendar drag-calendar" style="grid-template-rows:56px repeat(${timeline.end - timeline.start},2px)"><div class="calendar-corner" style="grid-column:1;grid-row:1"></div>${['一','二','三','四','五','六','日'].map((day, index) => `<div class="calendar-day" style="grid-column:${index + 2};grid-row:1">周${day}<span>${h(formatDate(addDaysIso(week, index)))}</span></div>`).join('')}${cells}${events}</div></section>`;
+  const week = model.week, rows = model.rows;
+  const timeline = studentTimeline(rows.map(row => row.slot));
+  const cells = timeline.ticks.map(minute => {
+    const position = `grid-row:${minute - timeline.start + 2} / span 30;`;
+    return `<div class="calendar-time" style="${position}grid-column:1">${timeFromMinutes(minute)}</div>` + Array.from({ length: 7 }, (_, day) => `<div class="calendar-cell student-history-cell" style="${position}grid-column:${day + 2}"></div>`).join('');
   }).join('');
+  const events = layoutStudentEvents(rows, timeline.start).map(({ row, offset, duration, lane, lanes }) => {
+    const day = Array.from({ length: 7 }, (_, i) => addDaysIso(week, i)).indexOf(row.slot.date);
+    const label = `${row.slot.start}–${row.slot.end} · ${row.coach} · ${row.statusLabel} · 查看详情`;
+    return `<button type="button" class="student-history-event ${row.editable ? '' : 'is-completed'} ${duration < 20 ? 'is-short' : ''}" data-history-details="${a(row.slot.id)}" data-booking-id="${a(row.slot.id)}" data-booking-status="${row.category}" aria-label="${a(label)}" title="${a(label)}" style="grid-column:${day + 2};grid-row:${offset + 2} / span ${duration};width:${100 / lanes}%;margin-left:${lane * 100 / lanes}%"><span class="student-history-event-copy"><strong>${h(row.slot.start)}–${h(row.slot.end)}</strong><span>${h(row.coach)} · ${h(formatLocationLabel(row.slot.location))}</span><small>${h(row.statusLabel)}</small></span><span class="student-history-event-more" aria-hidden="true">›</span></button>`;
+  }).join('');
+  return `<section class="student-history-week-calendar" aria-labelledby="studentHistoryWeekTitle"><div class="student-history-calendar drag-calendar" style="grid-template-rows:56px repeat(${timeline.end - timeline.start},2px)"><div class="calendar-corner" style="grid-column:1;grid-row:1"></div>${['一','二','三','四','五','六','日'].map((day, index) => `<div class="calendar-day" style="grid-column:${index + 2};grid-row:1">周${day}<span>${h(formatDate(addDaysIso(week, index)))}</span></div>`).join('')}${cells}${events}</div></section>`;
 }

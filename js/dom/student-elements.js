@@ -5,6 +5,8 @@ export const studentElements = selectElements({
   studentHistoryDetailsDialog: "#studentHistoryDetailsDialog", studentHistoryDetailsBody: "#studentHistoryDetailsBody",
   studentSpecialRequests: "#studentSpecialRequests", studentSpecialMessage: "#studentSpecialMessage",
   studentCalendarToolbar: "#studentCalendarToolbar",
+  studentHistoryCalendarNavigation: "#studentHistoryCalendarNavigation", studentHistoryWeekTitle: "#studentHistoryWeekTitle",
+  studentHistoryDateTrigger: "#studentHistoryDateTrigger", studentHistoryDatePopover: "#studentHistoryDatePopover",
   studentHistoryControls: "#studentHistoryControls", studentHistoryStatus: "#studentHistoryStatus", studentHistoryRange: "#studentHistoryRange", studentHistoryDate: "#studentHistoryDate", studentHistorySummary: "#studentHistorySummary",
   studentBookingSessions: "#studentBookingSessions",
   studentQueryMessage: "#studentQueryMessage",

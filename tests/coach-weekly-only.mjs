@@ -24,16 +24,17 @@ try {
   assert.equal(commands.length, 0);
   assert.equal(api.owner.readAvailabilityChanges().dirty, false);
   assert.deepEqual(scope(), datesScope, 'Mount projects weekly without silently changing a legacy owner');
-  assert.equal(api.scope.getPlanningScope().mode, 'weekly');
-  assert.equal(api.scope.getPlanningScope().end, null, 'Safe weekly reader restores the actual canonical template');
-  assert.equal(node('coachLegacyDates').hidden, false);
+  assert.equal(api.scope.getPlanningScope().mode, 'dates');
+  assert.equal(node('coachArrangementFree').checked,true);
+  assert.equal(node('coachArrangementGuard').hidden, true, 'Saved dates is now a normal free mode without a migration warning');
   const initial = state();
   node('nextCalendarWeek').click();
   d.querySelector('[data-method="dropdownPanel"]').click();
   d.querySelector('.availability-day-add').click();
-  assert.equal(node('coachWorkTimeDialog').open, false);
-  const denied = api.availability.changeCalendarAvailability({kind:'draw',ranges:[{date,start:'17:07',end:'17:39',location:'Zoom'}],scope:api.scope.getPlanningScope()});
-  assert.equal(denied.ok, false);
+  assert.equal(node('coachWorkTimeDialog').open, true);
+  node('cancelCoachWorkTime').click();
+  const denied = api.availability.changeCalendarAvailability({kind:'draw',ranges:[{date,start:'17:07',end:'17:39',location:'Zoom'}],scope:api.scope.getPlanningScope()},{preflight:true});
+  assert.equal(denied.ok, true);
   assert.equal(state(), initial, 'Browsing, add and direct UI action do not execute dates or convert weekly');
 
   // An actual unrelated profile save is never a scope conversion.
@@ -49,9 +50,10 @@ try {
   // synthetic click on a disabled button. They retain their original DTO mode.
   api.owner.addAvailabilityBlocks([{ id:'legacy-dirty-block', coachId:'coach1', date, start:'19:07', end:'19:39', reason:'original draft', note:'retained note' }]);
   api.render.renderCoachPage();
-  assert.equal(node('enterCoachWeekly').disabled, true);
+  node('coachArrangementWeekly').click();
+  assert.equal(node('coachArrangementGuard').hidden,false);
   const dirty = state();
-  node('enterCoachWeekly').dispatchEvent(new w.MouseEvent('click', { bubbles:true }));
+  node('applyCoachArrangementMode').dispatchEvent(new w.MouseEvent('click', { bubbles:true }));
   assert.equal(state(), dirty);
   p.reject();
   await api.availability.saveAvailabilityChanges();
@@ -62,30 +64,30 @@ try {
   await api.availability.saveAvailabilityChanges();
   assert.equal(api.owner.readAvailabilityChanges().dirty, false);
   assert.deepEqual(plain(commands.at(-1).payload.editingScope), datesScope);
-  assert.equal(node('enterCoachWeekly').disabled, false);
+  assert.equal(node('applyCoachArrangementMode').hidden, false);
   assert.equal(backend.store.readWorkspace().data.blockedExceptions.find(row => row.id === 'legacy-dirty-block').note, 'retained note');
 
   // Explicit discard has its own confirmation and does not remove saved dates,
   // unknown template metadata, exceptions or established appointment facts.
   api.owner.addAvailabilityBlocks([{id:'discard-me',coachId:'coach1',date,start:'20:00',end:'20:30',reason:'discard'}]);
   api.render.renderCoachPage();
+  node('coachArrangementWeekly').click();
   w.confirm = () => false;
-  node('discardCoachLegacyDates').click();
+  node('discardCoachArrangementDraft').click();
   assert.equal(api.owner.readAvailabilityChanges().dirty, true);
   w.confirm = () => true;
-  node('discardCoachLegacyDates').click();
-  assert.equal(api.owner.readAvailabilityChanges().dirty, false);
-  assert.deepEqual(scope(), datesScope);
+  node('discardCoachArrangementDraft').click();
+  assert.equal(api.owner.readAvailabilityChanges().dirty, true, 'Discard then explicit mode change is a new weekly scope draft');
+  assert.equal(scope().mode,'weekly');
   assert.equal(api.owner.readScheduleState().blockedExceptions.some(row => row.id === 'discard-me'), false);
   assert.equal(api.owner.readScheduleState().blockedExceptions.some(row => row.id === 'legacy-dirty-block'), true);
-  node('enterCoachWeekly').click();
   assert.equal(scope().mode, 'weekly');
   assert.equal(scope().end, null);
-  assert.equal(node('coachLegacyDates').hidden, true);
+  assert.equal(node('coachArrangementGuard').hidden, true);
   assert.equal(node('coachPlannerFrom').disabled, false);
   api.owner.undoAvailabilityDraft(); api.render.renderCoachPage();
   assert.deepEqual(scope(), datesScope);
-  assert.equal(node('coachLegacyDates').hidden, false, 'External undo restores the migration guard');
+  assert.equal(node('coachArrangementFree').checked,true, 'External undo restores the actual free mode');
   api.owner.redoAvailabilityDraft(); api.render.renderCoachPage();
   assert.equal(scope().mode, 'weekly');
   await api.availability.saveAvailabilityChanges();
@@ -99,5 +101,5 @@ try {
   assert.deepEqual(plain(backend.store.readWorkspace().data.slots.find(row => row.id === booking.id)), booking);
   assert.deepEqual(plain(api.owner.readScheduleState().scheduling.templates.find(row => row.id === 'legacy-real-week').unknown), {retained:true});
   assert.deepEqual(p.errors, []);
-  console.log('Weekly-only compatibility PASS: real owner/mock service, readonly legacy entry, main command guards, profile save isolation, dirty dates original DTO/rejected+successful Save, explicit confirmed discard, safe weekly migration+undo/redo/refresh, booking/metadata protection.');
+  console.log('Weekly-only compatibility PASS: real owner/mock service, readonly dates entry, data-free preflight and mode guards, profile save isolation, dirty dates original DTO/rejected+successful Save, explicit confirmed discard, safe mode switching+undo/redo/refresh, booking/metadata protection.');
 } finally { p.dom.window.close(); }

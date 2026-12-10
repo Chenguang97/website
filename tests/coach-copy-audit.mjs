@@ -5,7 +5,7 @@ import { date } from './product-domain-support/fixture.mjs';
 const html = fs.readFileSync('coach/index.html', 'utf8');
 for (const text of ['仅优化尚未开始的安排，不改变每周基础规则。', '每周开放时间是基础安排。优化仅修改', 'selectedDateMeta', 'coachBookingContentNote']) assert(!html.includes(text), `Retired explanation: ${text}`);
 // Removal is scoped: real field units, decision constraints and feedback mounts survive.
-for (const id of ['coachSaveError', 'coachLegacyDatesMessage', 'coachEditingRangeError', 'coachWorkTimeMessage', 'blockDialogMessage', 'coachRequestConflict', 'coachCalendarDeleteImpact']) assert(html.includes(`id="${id}"`), `Required feedback: ${id}`);
+for (const id of ['coachSaveError', 'coachArrangementMessage', 'coachEditingRangeError', 'coachWorkTimeMessage', 'blockDialogMessage', 'coachRequestConflict', 'coachCalendarDeleteImpact']) assert(html.includes(`id="${id}"`), `Required feedback: ${id}`);
 for (const text of ['价格（美元）', '时长（分钟）', '开始日期', '已有预约的时间、地点和价格不变']) assert(html.includes(text), `Decision information: ${text}`);
 let requestId;
 const p = await page({ configure(backend) {
@@ -64,5 +64,5 @@ try {
   assert.equal(node('coachBio').value, '保留草稿');
   assert.equal(api.owner.readProfileState('coach1').dirty, true);
   assert.deepEqual(p.errors, []);
-  console.log('Coach copy audit PASS: removed only redundant notes; units/legacy/error mounts retained; all panels render; native lunch/route constraints; rendering read-only; request reply result, proposal cancel, declined end; failed profile save keeps draft. Mock transport/jsdom only.');
+  console.log('Coach copy audit PASS: removed only redundant notes; units/arrangement/error mounts retained; all panels render; native lunch/route constraints; rendering read-only; request reply result, proposal cancel, declined end; failed profile save keeps draft. Mock transport/jsdom only.');
 } finally { api.app.initializeCoachApp().destroy(); p.dom.window.close(); }

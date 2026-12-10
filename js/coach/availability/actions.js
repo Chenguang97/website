@@ -3,7 +3,7 @@ import { publishCoachAvailability as publishServiceAvailability } from "../../se
 import { readScheduleState, getSchedulingConfig } from "../../core/state.js";
 import { buildCoachAvailabilityPayload } from "./service-payload.js";
 import { renderWorkTimetable } from "./planner-render.js";
-import { ensureEditingRange, hasLegacyDatesScope } from './editing-range.js';
+import { ensureEditingRange } from './editing-range.js';
 import { setAvailabilityWeek } from "./week-navigation.js";
 import { availabilityShowsFullDay, toggleAvailabilityFullDay } from "./view-state.js";
 import { renderAvailabilityStatus, showFormMessage, clearCalendarFeedback } from "./status.js";
@@ -45,8 +45,15 @@ function goToCurrentCalendarWeek() {
 
 export function changeCalendarAvailability(command, options) {
   if (!coachCanManage()) return { ok: false, reason: 'unauthorized', message: '申请待审核，目前仅可完善资料。' };
-  if (hasLegacyDatesScope()) return { ok: false, reason: 'legacy', message: '请先保存或放弃原日期草稿，再进入每周安排。' };
-  if (command.kind !== 'delete' && command.scope?.mode !== 'weekly') return { ok: false, reason: 'scope', message: '当前入口仅支持每周安排，请重新选择范围。' };
+  const scope = getPlanningScope();
+  if (command.kind !== 'delete' && command.scope?.mode !== scope.mode) return { ok: false, reason: 'scope', message: '安排方式已变化，请重新选择范围。' };
+  if (scope.mode === 'dates') {
+    if (command.kind === 'delete' && command.mode !== 'once') return { ok: false, reason: 'scope', message: '自由安排仅修改选中的具体日期。' };
+    // The core's unscoped calendar path edits concrete dates, preserves booked
+    // facts and checks the whole paste footprint without a weekly expansion.
+    const { scope: capturedScope, ...datedCommand } = command;
+    command = datedCommand;
+  }
   const result = editCoachCalendarAvailability(currentCoachId, command, options);
   if (result.ok && result.changed) {
     renderAvailabilityChanges();
@@ -61,9 +68,9 @@ export function changeOpenAvailability(removals, additions, editingScope, option
   if (!coachCanManage()) return '申请待审核，目前仅可完善资料。';
   if (!ensureEditingRange()) return '请修正编辑范围中的日期，再重试。';
   const scope = getPlanningScope();
-  if (JSON.stringify(scope) !== JSON.stringify(editingScope)) return "编辑范围已变化，请重试。";
-  const result = changeCoachOpenAvailability(currentCoachId, removals, additions, scope, options);
-  if (!result.ok) return result.message?.includes('单日特殊安排') ? '当前入口只编辑每周安排；该日期特殊安排保持不变。' : result.message;
+  if (scope.mode !== editingScope.mode || scope.mode === 'weekly' && JSON.stringify(scope) !== JSON.stringify(editingScope)) return "编辑范围已变化，请重试。";
+  const result = changeCoachOpenAvailability(currentCoachId, removals, additions, editingScope, options);
+  if (!result.ok) return result.message?.includes('单日特殊安排') ? '当前入口只编辑每周安排；可切换自由安排编辑该日期特殊安排。' : result.message;
   renderAvailabilityStatus();
   renderAvailabilityChanges();
   showFormMessage("");
@@ -75,7 +82,7 @@ export function changeWorkTimeRange(day, original, next, editingScope) {
 }
 function saveAvailabilityChanges() {
   if (isCoachScheduleSaving() || !coachCanManage()) return;
-  if (!ensureEditingRange({ allowLegacySave: true })) { showFormMessage("请先修正编辑范围后再保存。", true); return; }
+  if (!ensureEditingRange()) { showFormMessage("请先修正编辑范围后再保存。", true); return; }
   const prepared = prepareAvailabilityPublication(currentCoachId);
   if (!prepared.ok) {
     if (prepared.reason === "stale") renderAvailabilityChanges();

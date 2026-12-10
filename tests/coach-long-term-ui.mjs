@@ -183,10 +183,14 @@ try {
     { id:'era-one',coachId:'maya',effectiveFrom:'2035-01-01',effectiveUntil:'2035-02-01',workWeek:[{weekday:0,start:'09:00',end:'10:00',location:'Zoom'}] },
     { id:'era-two',coachId:'maya',effectiveFrom:'2036-01-01',workWeek:[{weekday:0,start:'10:00',end:'11:00',location:'Zoom'}] },
    ] };
+ // This legacy fixture predates any explicit remembered weekly choice.
+ delete ambiguousPlanning.weeklyEditingScopes;
+ assert.equal(Object.hasOwn(ambiguousPlanning,'weeklyEditingScopes'),false);
  emptyOwner.fixture.installDraftPlanning(ambiguousPlanning);emptyOwner.fixture.clearHistory();empty.api.renderCoachPage();
  // A clean, persisted legacy owner with multiple real weekly eras must not guess.
  assert.equal(emptyOwner.publishAvailabilityDraft().ok,true);
  empty.api.renderCoachPage();
+ assert.deepEqual(JSON.parse(JSON.stringify(emptyOwner.readCoachAvailabilityScopeForMode('maya','weekly'))),{scope:null,origin:'ambiguous'},'Legacy fixture has no valid remembered weekly scope');
  const beforeAmbiguousPublished=JSON.stringify(emptyOwner.readScheduleState());
  empty.d.getElementById('coachArrangementWeekly').click();
  assert.equal(JSON.stringify(emptyOwner.readScheduleState()),beforeAmbiguousPublished);

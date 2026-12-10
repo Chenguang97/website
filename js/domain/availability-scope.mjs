@@ -27,12 +27,15 @@ export function readRememberedWeeklyScope(planning, coachId) {
   return scope?.mode === 'weekly' ? scope : null;
 }
 
-export function withAvailabilityEditingScope(planning, coachId, input) {
+export function withAvailabilityEditingScope(planning, coachId, input, { weeklyEditingScope } = {}) {
   const scope = normalizeAvailabilityScope(input);
   if (!scope || typeof coachId !== 'string' || !coachId) throw new TypeError('Invalid availability editing scope');
+  const supplied = weeklyEditingScope === undefined ? null : normalizeAvailabilityScope(weeklyEditingScope);
+  if (weeklyEditingScope !== undefined && (supplied?.mode !== 'weekly'
+      || scope.mode === 'weekly' && JSON.stringify(supplied) !== JSON.stringify(scope))) throw new TypeError('Invalid remembered weekly scope');
   const current = Object.hasOwn(planning.editingScopes || {}, coachId)
     ? normalizeAvailabilityScope(planning.editingScopes[coachId]) : null;
-  const remembered = scope.mode === 'weekly' ? scope : current?.mode === 'weekly' ? current : null;
+  const remembered = scope.mode === 'weekly' ? scope : supplied || (current?.mode === 'weekly' ? current : null);
   return {
     ...planning,
     editingScopes: { ...planning.editingScopes, [coachId]: scope },

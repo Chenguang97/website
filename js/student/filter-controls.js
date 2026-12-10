@@ -21,10 +21,14 @@ export function selectStudentCoach(coachId) {
 
 export function getStudentFilterInputs(name) {
   const checked = checkedValues[name];
-  return new Set(!checked.size || checked.has("all") ? choices[name] : choices[name].filter((value) => checked.has(value)));
+  return new Set(checked.has("all") ? choices[name] : choices[name].filter((value) => checked.has(value)));
 }
 function renderFilterCheckboxes(name) {
-  document.querySelectorAll(`input[name="${name}"]`).forEach((input) => { input.checked = checkedValues[name].has(input.value); });
+  const count = getStudentFilterInputs(name).size;
+  document.querySelectorAll(`input[name="${name}"]`).forEach((input) => {
+    input.checked = input.value === "all" ? count > 0 && count === choices[name].length : checkedValues[name].has(input.value);
+    input.indeterminate = input.value === "all" && count > 0 && count < choices[name].length;
+  });
 }
 function copyFilters(filters) {
   return { coaches: new Set(filters.coaches), rinks: new Set(filters.rinks), duration: filters.duration };
@@ -121,11 +125,7 @@ function renderStudentFilterChipGroup(name, container, totalCount, allLabel) {
 export function removeStudentFilterChip(name, value) {
   if (!checkedValues[name] || !choices[name].includes(value)) return;
   checkedValues[name].delete(value);
-  if (![...checkedValues[name]].some((item) => item !== "all")) {
-    checkedValues[name] = new Set(["all", ...choices[name]]);
-  } else {
-    checkedValues[name].delete("all");
-  }
+  checkedValues[name].delete("all");
   renderFilterCheckboxes(name);
   renderFilterInputSummaries();
 }
@@ -200,24 +200,15 @@ export function handleStudentFilterFocusOut(event) {
 }
 
 function changeFilterCheckbox(name, value, checked) {
-  const values = checkedValues[name];
-  if (checked) values.add(value); else values.delete(value);
   if (value === "all") {
-    const selectAll = checked || !choices[name].some((item) => values.has(item));
-    checkedValues[name] = new Set(selectAll ? ["all", ...choices[name]] : []);
+    checkedValues[name] = new Set(checked ? ["all", ...choices[name]] : []);
     return;
   }
-  if (values.has("all") && !checked) {
-    checkedValues[name] = new Set([value]);
-  }
-  const next = checkedValues[name];
-  if (!choices[name].some((item) => next.has(item))) {
-    checkedValues[name] = new Set(["all", ...choices[name]]);
-  } else if (choices[name].every((item) => next.has(item))) {
-    next.add("all");
-  } else {
-    next.delete("all");
-  }
+  if (!choices[name].includes(value)) return;
+  const values = checkedValues[name];
+  if (checked) values.add(value); else values.delete(value);
+  values.delete("all");
+  if (choices[name].length && choices[name].every(item => values.has(item))) values.add("all");
 }
 
 let renderedCatalog = '';

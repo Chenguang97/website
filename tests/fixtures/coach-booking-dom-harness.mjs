@@ -82,7 +82,7 @@ export function exerciseBookingDisplays(source) {
     api.setAppliedCoachBookingStudentKeys(['id:b']);
     render('filtered-bea');
     api.setBookingListPeriod('past');
-    api.setAppliedCoachBookingStudentKeys([]);
+    api.setAppliedCoachBookingStudentKeys(null);
     render('past-all');
     api.setCoachRequestFilter('history');
     api.selectCoachBookingFilterScope('requestHistory');
@@ -95,7 +95,7 @@ export function exerciseBookingDisplays(source) {
     api.fixture.installRequests([...requests, req('latest', { createdAt: '2030-01-04T08:00:00Z', proposal: { ...requests[0].proposal, start: '10:00', end: '10:30' } })]);
     api.setBookingListPeriod('upcoming');
     api.setCoachRequestFilter('all');
-    api.setAppliedCoachBookingStudentKeys([]);
+    api.setAppliedCoachBookingStudentKeys(null);
     render('updated-request');
     api.openCoachBookingStudentSearch();
     capture('picker-open');

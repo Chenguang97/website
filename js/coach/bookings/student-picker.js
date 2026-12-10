@@ -19,12 +19,13 @@ function matchingStudents(students) {
 
 function selectedStudents(students) {
   const appliedKeys = getAppliedCoachBookingStudentKeys();
-  return students.filter((student) => appliedKeys.includes(student.key));
+  return students.filter((student) => appliedKeys?.includes(student.key));
 }
 
 function closedLabel(students) {
   const selected = selectedStudents(students);
-  if (!getAppliedCoachBookingStudentKeys().length) return "全部学生";
+  if (getAppliedCoachBookingStudentKeys() === null) return "全部学生";
+  if (!selected.length) return "已选 0 位学生";
   if (selected.length === 1) return selected[0].name;
   return `已选 ${selected.length} 位学生`;
 }
@@ -99,10 +100,15 @@ function renderCoachBookingStudentPicker(students) {
   clearSearch.hidden = !searchQuery;
   elements.coachBookingStudentDraftCount.textContent = `已选 ${draftKeys.size} 位学生`;
   const apply = elements.coachBookingStudentResults.querySelector('[data-student-action="apply"]');
-  apply.disabled = draftKeys.size === 0;
-  elements.coachBookingStudentValidation.hidden = draftKeys.size !== 0;
+  apply.disabled = false;
+  elements.coachBookingStudentValidation.hidden = true;
   const selectMatches = elements.coachBookingStudentResults.querySelector('[data-student-action="select-matches"]');
-  selectMatches.textContent = searchQuery.trim() ? "全选搜索结果" : "全选";
+  const matches = matchingStudents(students);
+  const count = matches.filter(student => draftKeys.has(student.key)).length;
+  selectMatches.checked = matches.length > 0 && count === matches.length;
+  selectMatches.indeterminate = count > 0 && count < matches.length;
+  selectMatches.disabled = matches.length === 0;
+  selectMatches.nextElementSibling.textContent = searchQuery.trim() ? "全选搜索结果" : "全选";
   positionCoachBookingStudentPanel();
 }
 
@@ -111,7 +117,7 @@ function openCoachBookingStudentPicker(students) {
   isOpen = true;
   searchQuery = "";
   const appliedKeys = getAppliedCoachBookingStudentKeys();
-  draftKeys = new Set(appliedKeys.length ? appliedKeys : students.map((student) => student.key));
+  draftKeys = new Set(appliedKeys === null ? students.map((student) => student.key) : appliedKeys);
   activeIndex = -1;
   elements.coachBookingStudentSearch.value = "";
   renderCoachBookingStudentPicker(students);
@@ -148,7 +154,11 @@ function toggleDraftStudent(students, studentKey) {
 }
 
 function selectMatchingStudents(students) {
-  for (const student of matchingStudents(students)) draftKeys.add(student.key);
+  const matches = matchingStudents(students);
+  const allSelected = matches.length > 0 && matches.every(student => draftKeys.has(student.key));
+  for (const student of matches) {
+    if (allSelected) draftKeys.delete(student.key); else draftKeys.add(student.key);
+  }
   renderCoachBookingStudentPicker(students);
 }
 
@@ -159,10 +169,6 @@ function clearDraftStudents(students) {
 }
 
 function applyCoachBookingStudentPicker(students) {
-  if (!draftKeys.size) {
-    renderCoachBookingStudentPicker(students);
-    return false;
-  }
   setAppliedCoachBookingStudentKeys([...draftKeys], students);
   closeCoachBookingStudentPicker(students, { restoreFocus: true });
   return true;

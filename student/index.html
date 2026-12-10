@@ -131,6 +131,12 @@
             <div id="studentSlots" class="booking-grid" aria-live="polite"></div>
             </div>
             <p class="student-booking-note">课程需至少提前 2 小时预约 · 冰票另购</p>
+            <section id="studentRequestEntry" class="student-special-section" hidden aria-label="特殊约课">
+              <h4>没有合适的公开时段？</h4>
+              <p>向一位教练提出希望的时间、地点与学习需求。</p>
+              <button class="primary-button" type="button" data-action="new-student-request">申请特殊约课</button>
+              <button class="ghost-button" type="button" data-action="student-request-results">查看请求与结果</button>
+            </section>
             </div>
           </section>
 
@@ -156,10 +162,10 @@
               </div>
               <div id="studentOwnBookings" class="student-mini-list" aria-live="polite"></div>
               <details id="studentSpecialRequests" class="student-special-requests">
-                <summary>商议与候补</summary>
+                <summary>约课请求与候补</summary>
                 <p id="studentSpecialMessage" role="status"></p>
-                <section id="studentServiceRecords" hidden aria-label="商议与候补">
-                  <div class="student-discussion-heading"><h4>我的商议</h4><button class="primary-button" type="button" data-action="new-student-request">发起商议</button></div>
+                <section id="studentServiceRecords" hidden aria-label="约课请求与候补">
+                  <div class="student-discussion-heading"><h4>我的约课请求</h4><button class="primary-button" type="button" data-action="new-student-request">申请特殊约课</button></div>
                   <p>商议不占用时段，双方确认前保留原预约。</p>
                   <details class="student-special-section">
                     <summary>向多位教练发起商议</summary>
@@ -203,9 +209,9 @@
                       登录邮箱
                       <output id="studentAccountEmail">student@example.com</output>
                     </label>
-                    <label>
+                    <label hidden>
                       首选联系渠道
-                      <select id="studentAccountChannel" data-student-profile="contact.preferredChannel"><option value="">请选择</option><option value="sms">短信</option><option value="email">邮件</option></select>
+                      <select id="studentAccountChannel" data-student-profile="contact.preferredChannel" disabled><option value="">请选择</option><option value="sms">短信</option><option value="email">邮件</option></select>
                     </label>
                   </div>
                 </section>
@@ -214,21 +220,21 @@
                   <h4>滑冰资料</h4>
                   <div class="student-account-grid">
                     <label>
-                      成人 / 未成年人
-                      <select id="studentParticipantKind" data-student-profile="participantKind"><option value="">请选择（不推定年龄）</option><option value="adult">成人</option><option value="minor">未成年人</option></select>
+                      年龄类别
+                      <select id="studentParticipantKind" data-student-profile="participantKind"><option value="">请选择</option><option value="adult">成人</option><option value="minor">未成年人</option></select>
                     </label>
                     <label>
-                      当前滑冰水平
+                      滑冰水平
                       <select id="studentSkatingLevel" data-student-profile="skating.level"><option value="">请选择</option><option value="beginner">初学</option><option value="basic">Basic Skills</option><option value="freestyle">Freestyle</option><option value="competition">比赛训练</option></select>
                     </label>
                     <label>
-                      想学的内容
+                      学习目标
                       <select id="studentSkatingGoal" data-student-profile="skating.goal"><option value="">请选择</option><option value="basics">基础滑行</option><option value="jumps">跳跃</option><option value="spins">旋转</option><option value="dance">冰舞</option><option value="competition">比赛训练</option></select>
                     </label>
                   </div>
                   <label>
                     给教练的长期备注
-                    <textarea id="studentLongTermNote" data-student-profile="skating.longTermNote" maxlength="2000" rows="3" placeholder="例如：正在练习 backward crossover，希望加强基础滑行。"></textarea>
+                    <textarea id="studentLongTermNote" data-student-profile="skating.longTermNote" maxlength="2000" rows="3" placeholder="例如：希望加强后交叉步和基础滑行。"></textarea>
                   </label>
                 </section>
 
@@ -267,7 +273,7 @@
                     </label>
                     <label>
                       紧急联系人
-                      <input id="studentEmergencyName" data-student-profile="emergencyContact.name" type="text" placeholder="例如：Parent / Guardian" />
+                      <input id="studentEmergencyName" data-student-profile="emergencyContact.name" type="text" placeholder="例如：家长或监护人" />
                     </label>
                     <label>
                       与学生关系
@@ -276,19 +282,18 @@
                   </div>
                   <label>
                     健康和安全备注
-                    <textarea id="studentSafetyNote" aria-describedby="studentSafetyPrivacy" data-student-profile="safetyNote" maxlength="2000" rows="3" placeholder="仅保存本人需要记录的健康或安全注意事项，尚不分享给教练。"></textarea>
-                    <span id="studentSafetyPrivacy">此备注仅保存给本人查看，尚不分享给教练；分享范围待另行确定。</span>
+                    <textarea id="studentSafetyNote" aria-describedby="studentSafetyPrivacy" data-student-profile="safetyNote" maxlength="2000" rows="3" placeholder="例如：需要注意的健康或安全事项"></textarea>
+                    <span id="studentSafetyPrivacy">仅自己可见</span>
                   </label>
                 </section>
 
-                <details class="student-account-section">
+                <details id="studentNotificationPreferences" class="student-account-section" hidden>
                   <summary>通知偏好</summary>
-                  <p class="heading-note">仅保存偏好，邮件与短信通知尚未接通。</p>
                   <div class="student-account-checks">
-                    <label><input id="studentNotifyBookingReminder" type="checkbox" data-student-profile="notifications.bookingReminder" /> 接收预约成功和课前提醒</label>
-                    <label><input id="studentNotifyBookingChanges" type="checkbox" data-student-profile="notifications.bookingChanges" /> 接收教练取消 / 改期提醒</label>
-                    <label><input id="studentNotifyWaitlist" type="checkbox" data-student-profile="notifications.waitlist" /> 接收候补和临时空档通知</label>
-                    <label><input id="studentNotifyMarketing" type="checkbox" data-student-profile="notifications.marketing" /> 接收营销信息</label>
+                    <label><input id="studentNotifyBookingReminder" type="checkbox" disabled data-student-profile="notifications.bookingReminder" /> 预约确认与课前提醒</label>
+                    <label><input id="studentNotifyBookingChanges" type="checkbox" disabled data-student-profile="notifications.bookingChanges" /> 预约取消与改期通知</label>
+                    <label><input id="studentNotifyWaitlist" type="checkbox" disabled data-student-profile="notifications.waitlist" /> 候补与空余时段通知</label>
+                    <label><input id="studentNotifyMarketing" type="checkbox" disabled data-student-profile="notifications.marketing" /> 营销信息</label>
                   </div>
                 </details>
 
@@ -299,9 +304,9 @@
                 <section class="student-account-section student-account-security"><h4>账户安全</h4>
                 <div class="student-account-actions">
                   <button id="studentPasswordOpen" class="ghost-button" type="button">修改密码</button>
-                  <button class="danger-button" type="button" disabled aria-describedby="studentDeletionNote">删除账户（暂不可执行）</button>
+                  <button class="danger-button" type="button" disabled aria-describedby="studentDeletionNote">删除账户</button>
                 </div>
-              <p id="studentDeletionNote">账户删除涉及已有预约和数据保留规则，尚未开放；不会删除资料或取消预约。</p></section></form>
+              <p id="studentDeletionNote">账户删除暂未开放。</p></section></form>
             </div>
           </section>
         </section>
@@ -389,7 +394,7 @@
     </dialog>
     <dialog id="studentRequestDialog" class="booking-dialog" aria-labelledby="studentRequestTitle">
       <form method="post" id="studentRequestForm">
-        <div class="dialog-heading"><h3 id="studentRequestTitle">发起商议</h3><button type="button" class="icon-button" data-student-close="studentRequestDialog" aria-label="关闭商议">×</button></div>
+        <div class="dialog-heading"><h3 id="studentRequestTitle">申请特殊约课</h3><button type="button" class="icon-button" data-student-close="studentRequestDialog" aria-label="关闭商议">×</button></div>
         <input id="studentRequestId" type="hidden" /><input id="studentRequestBookingId" type="hidden" />
         <label>教练 <select id="studentRequestCoach" required></select></label>
         <label>日期 <input id="studentRequestDate" type="date" required /></label>
@@ -398,7 +403,7 @@
         <label>地点 <select id="studentRequestLocation" required></select></label>
         <label>课程 <select id="studentRequestLesson" required></select></label>
         <label>本版本商议价格 <input id="studentRequestPrice" type="number" min="0" step="0.01" required /></label>
-        <label>说明 / 给对方的消息 <textarea id="studentRequestMessage" maxlength="4000"></textarea></label>
+        <label>需求说明 <textarea id="studentRequestMessage" maxlength="4000"></textarea></label>
         <div id="studentBatchResults" role="status" aria-live="polite"></div><div id="studentBatchChoices" hidden></div><p>报价属于此版本；对方提出新版本后须重新确认。商议不占用时段，确认时会再次检查是否可预约。</p>
         <button type="submit" class="primary-button">提交商议</button>
       </form>

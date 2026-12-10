@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { freshStudentExperience, setup } from './fixtures/student-experience.mjs';
+const attendee = 'QA Student <img src=x onerror=bad()> '.repeat(15);
+const booking = { id:'actual-attendee',coachId:'coach1',studentUserId:'s1',date:'2035-01-02',start:'09:00',end:'09:30',booked:true,status:'Booked',location:'Zoom',lessonName:'Real existing lesson',lessonPrice:60,student:{name:attendee,note:'Existing note'},unknown:{keep:true} };
+const page = await freshStudentExperience({ fixture:setup({slots:[booking]}) });
+try {
+ const {doc,api}=page;
+ const account=page.store.findUserById('s1').name;
+ assert.notEqual(attendee,account,'attendee must differ from signed-in identity');
+ const before=JSON.stringify(page.store.readWorkspace());
+ const style=doc.createElement('style');style.textContent=fs.readFileSync('css/booking-list.css','utf8');doc.head.append(style);
+ doc.querySelector('[data-student-panel="studentBookingsPanel"]').click();
+ const card=doc.querySelector('#studentOwnBookings [data-booking-id="actual-attendee"]');
+ assert.equal(card.querySelector('.booking-list-attendee-name').textContent,attendee,'show saved attendee verbatim, not account name');
+ assert.equal(card.querySelector('.booking-list-attendee').querySelectorAll('img').length,0,'attendee is safely escaped text');
+ assert.equal(page.w.getComputedStyle(card.querySelector('.booking-list-attendee-name')).overflowWrap,'anywhere','long unbroken names can wrap');
+ assert.equal(card.querySelector('.booking-list-person h4').textContent,'Real Coach','coach name remains separate');
+ for(const selector of ['.booking-list-start','.booking-list-end','.booking-list-location','.booking-list-course','.booking-list-price','.booking-list-status','[data-action="modify-student-booking"]']) assert(card.querySelector(selector),selector);
+ api.renderStudentOwnBookings();
+ assert.equal(doc.querySelector('#studentOwnBookings .booking-list-attendee-name').textContent,attendee);
+ doc.querySelector('[data-history-view="calendar"]').click();
+ doc.querySelector('[data-history-details="actual-attendee"]').click();
+ const dialog=doc.querySelector('#studentHistoryDetailsDialog');assert(dialog.open);
+ assert.equal(dialog.querySelector('.booking-list-attendee-name').textContent,attendee,'same renderer restores actual attendee in details');
+ assert.equal(dialog.querySelectorAll('img').length,0);
+ assert.equal(JSON.stringify(page.store.readWorkspace()),before,'existing booking, account and unknown fields untouched by list/details rendering');
+ assert.equal(page.posts.length,0,'viewing writes no business command');
+ console.log('seven-lists-attendee PASS: attendee differs from account, exact safe long text in list and reused details, coach and original fields/actions retained, no existing-booking/account writes.');
+} finally { await page.close(); }

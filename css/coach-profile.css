@@ -1460,7 +1460,7 @@ body[data-page="coach"] .coach-app-shell #coachView > .coach-action-bar { positi
 body[data-page="coach"] .coach-welcome-group { position: relative; display: flex; align-items: center; min-width: 0; max-width: 100%; }
 body[data-page="coach"] .coach-welcome-row { margin-left: 10px; }
 body[data-page="coach"] .coach-action-bar > .header-actions { max-width: 100%; }
-body[data-page="coach"] .coach-welcome-group > .role-page-nav { position: absolute; right: calc(100% + 4px); top: 50%; transform: translateY(-50%); width: max-content; max-width: 80px; margin: 0; padding: 0; border: 0; background: transparent; }
+body[data-page="coach"] .coach-welcome-group > .role-page-nav { position: absolute; right: calc(100% + 36px); top: 50%; transform: translateY(-50%); width: max-content; max-width: 80px; margin: 0; padding: 0; border: 0; background: transparent; }
 body[data-page="coach"] .coach-welcome-group > .role-page-nav > span { position: absolute; top: 100%; left: 0; width: 100%; overflow-wrap: anywhere; }
 body[data-page="coach"] .coach-action-bar .role-home-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 body[data-page="coach"] .coach-action-bar .role-home-link .coach-operation-icon { width: 18px; height: 18px; }
@@ -1566,12 +1566,9 @@ body[data-page="coach"] .coach-welcome-row h2 {
 .coach-arrangement-mode label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; cursor: pointer; }
 .coach-arrangement-mode input { appearance: auto; width: 18px; height: 18px; min-height: 18px; margin: 0; padding: 0; accent-color: var(--brand); }
 .coach-arrangement-mode label:has(:checked) { color: var(--brand-hover); font-weight: 600; }
-.coach-arrangement-mode label:focus-within { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+.coach-arrangement-mode input:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 .coach-editing-range .planner-scope-controls { grid-column: 1 / -1; }
-.coach-editing-range #coachEditingRangeFields[hidden], .coach-editing-range .coach-arrangement-guard[hidden], .coach-arrangement-actions > [hidden] { display: none; }
-.coach-editing-range .coach-arrangement-guard { grid-column: 1 / -1; min-width: 0; }
-.coach-arrangement-guard p { margin: 0 0 8px; }
-.coach-arrangement-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.coach-editing-range #coachEditingRangeFields[hidden] { display: none; }
 
 #coachCalendarDeleteDialog label[hidden] { display: none; }
 

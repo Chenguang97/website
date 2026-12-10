@@ -1,3 +1,5 @@
+@import url("./booking-list.css");
+
 /* Coach schedule: one searchable student picker shared by calendar and list. */
 .bookings-panel { display: grid; gap: 16px; }
 .coach-layout > [data-coach-content] { display: none; }
@@ -38,6 +40,7 @@
 .coach-request-section-trigger:focus-visible { outline: 0 !important; outline-offset: 0 !important; }
 html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-shadow: inset 0 0 0 2px rgba(255, 253, 248, .72); }
 .coach-request-section-icon { width: 18px; height: 18px; flex: 0 0 18px; color: currentColor; }
+
 @media (max-width: 640px) {
   .coach-panel-heading {
     grid-template-columns: minmax(0, 1fr);
@@ -65,6 +68,8 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-student-search-clear[hidden] { display: none; }
 .coach-student-search-clear:hover, .coach-student-search-clear:focus-visible { background: var(--brand-soft); color: var(--text); }
 .coach-student-panel-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line); }
+.coach-student-select-all { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.coach-student-select-all input { width: auto; margin: 0; }
 .coach-student-panel-toolbar button { min-height: 32px; padding: 5px 9px; border: 0; border-radius: 7px; background: transparent; color: var(--brand-hover); font-size: 12px; font-weight: 600; cursor: pointer; }
 .coach-student-panel-toolbar button:hover, .coach-student-panel-toolbar button:focus-visible { background: var(--brand-soft); }
 .coach-student-options { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
@@ -106,31 +111,8 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .bookings-panel[data-booking-view="requests"] .coach-booking-feedback-bar { display: none; }
 .bookings-panel[data-booking-view="requests"] .booking-view-liquid { opacity: 0; }
 .coach-booking-date-group { display: grid; gap: 8px; }
-.coach-booking-date-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; }
-.coach-booking-date-heading time { font-size: 14px; font-weight: 600; }
-.coach-booking-date-heading span { color: var(--muted); font-size: 12px; }
 .coach-booking-date-list { display: grid; gap: 8px; }
-.coach-booking-card { display: grid; grid-template-columns: 108px minmax(280px, 1fr) 132px; align-items: stretch; gap: 20px; min-height: 118px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: #faf7f0; }
-.coach-booking-time-block { align-self: stretch; padding: 3px 20px 0 0; border-right: 1px solid #dfd8cc; font-variant-numeric: tabular-nums; }
-.coach-booking-start-time { display: block; color: var(--text); font-size: 19px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
-.coach-booking-end-time { display: block; margin-top: 5px; color: #8b8478; font-size: 12px; font-weight: 400; line-height: 1.3; }
-.coach-booking-info { display: grid; align-self: center; gap: 0; min-width: 0; overflow-wrap: anywhere; }
-.coach-booking-student-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; min-width: 0; margin: 0 0 7px; }
-.coach-booking-info h4 { min-width: 0; margin: 0; overflow: hidden; font-size: 16px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.coach-booking-info p { margin: 0; }
-.coach-booking-location, .coach-booking-course { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.coach-booking-location { color: var(--text); font-size: 13px; line-height: 1.4; }
-.coach-booking-location-icon { width: 14px; height: 14px; flex: 0 0 auto; color: var(--brand); }
-.coach-booking-course { margin-top: 5px !important; color: var(--muted); font-size: 13px; line-height: 1.4; }
-.coach-booking-course > span { color: #8b8478; font-size: 11px; font-weight: 500; letter-spacing: .03em; }
-.coach-booking-info .coach-booking-note { display: -webkit-box; overflow: hidden; margin-top: 7px; color: #8b8478; font-size: 12px; line-height: 1.4; white-space: pre-wrap; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
-.coach-booking-note span { color: var(--text); }
-.coach-booking-side { display: flex; flex-direction: column; align-items: center; align-self: center; justify-content: center; gap: 1px; min-width: 0; }
-.coach-booking-price { margin-bottom: 3px; color: #777168; font-size: 13px; font-weight: 400; line-height: 1.4; font-variant-numeric: tabular-nums; }
-.coach-booking-status, .coach-booking-request-status, .coach-booking-request-action { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
-.coach-booking-status { background: #edf1e8; color: #536443; }
-.coach-booking-status--cancelled { background: #f3ece8; color: #8f5649; }
-.coach-booking-status--ended { background: #efede8; color: #777168; }
+.coach-booking-request-status, .coach-booking-request-action { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .coach-booking-request-status { border: 1px solid #ddd2b9; background: #faf6eb; color: #806329; }
 .coach-booking-request-action { background: #e8efe0; color: #3f572d; }
 .coach-booking-text-action { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: 32px; padding: 6px 10px; border: 0; border-radius: 7px; background: transparent; font-size: 12px; font-weight: 600; line-height: 1.35; text-align: center; }
@@ -142,13 +124,7 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-cancellation-contact-note { color: #8a6428; font-size: 10px; line-height: 1.35; text-align: center; }
 .coach-booking-empty p { margin: 8px 0 12px; }
 .coach-booking-empty strong { display: block; }
-@media (max-width: 640px) {
-  .coach-booking-card { grid-template-columns: 82px minmax(0, 1fr); gap: 14px 12px; padding: 16px; }
-  .coach-booking-time-block { padding-right: 12px; }
-  .coach-booking-side { grid-column: 2; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 2px 8px; }
-  .coach-booking-side .coach-booking-price { margin: 0 6px 0 0; }
-  .coach-booking-text-action { min-width: 80px; }
-}
+
 
 .coach-pending-menu { position: relative; overflow: visible; }
 .coach-pending-trigger { position: relative; display: inline-flex; align-items: center; justify-content: center; }

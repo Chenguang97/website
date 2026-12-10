@@ -172,6 +172,9 @@ function restoreAvailabilityDraft(input) {
   const candidate = rebaseScheduleReceipt(snapshot,
     { slots: snapshot.publishedSlots, scheduling: snapshot.publishedScheduling, blockedExceptions: snapshot.publishedBlockedExceptions },
     { slots: state.publishedSlots, scheduling: state.publishedScheduling, blockedExceptions: state.publishedBlockedExceptions });
+  // A context-only history step cannot normalize otherwise unchanged supply.
+  // If bookings have advanced, the ordinary authoritative rebase still wins.
+  if (snapshot.scopeContextOnly && snapshot.slots === state.slots && snapshot.publishedSlots === state.publishedSlots) candidate.slots = state.slots;
   const nextModel = snapshot.availabilityModel ? rebaseAvailabilityModel(snapshot.availabilityModel,
     { slots: snapshot.publishedSlots, planning: snapshot.publishedScheduling, blocked: snapshot.publishedBlockedExceptions },
     { slots: state.publishedSlots, planning: state.publishedScheduling, blocked: state.publishedBlockedExceptions }) : null;
@@ -330,7 +333,7 @@ function recordAvailabilityUndo(snapshot = captureAvailabilitySnapshot()) {
 export function undoAvailabilityDraft() {
   const snapshot = takeHistory("availability", { peek: true });
   if (!snapshot) return { ok: false, reason: "empty" };
-  const redo = captureAvailabilitySnapshot();
+  const redo = { ...captureAvailabilitySnapshot(), ...(snapshot.scopeContextOnly ? { scopeContextOnly: true } : {}) };
   restoreAvailabilityDraft(snapshot);
   takeHistory("availability");
   availabilityRedo = [...availabilityRedo, redo].slice(-state.undoStackLimit);
@@ -340,7 +343,7 @@ export function undoAvailabilityDraft() {
 export function redoAvailabilityDraft() {
   const snapshot = availabilityRedo.at(-1);
   if (!snapshot) return { ok: false, reason: "empty" };
-  const undo = captureAvailabilitySnapshot(), remaining = availabilityRedo.slice(0, -1);
+  const undo = { ...captureAvailabilitySnapshot(), ...(snapshot.scopeContextOnly ? { scopeContextOnly: true } : {}) }, remaining = availabilityRedo.slice(0, -1);
   restoreAvailabilityDraft(snapshot);
   pushHistory(undo);
   availabilityRedo = remaining;
@@ -390,7 +393,7 @@ export function readCoachAvailabilityScopeForMode(coachId, mode, source = "draft
   return ownership.own({ scope: candidates[0], origin: "template" });
 }
 
-export function setAvailabilityEditingScope(coachId, input, basis) {
+export function setAvailabilityEditingScope(coachId, input, basis, { contextOnly = false } = {}) {
   if (readServiceContext().service && readServiceSession()?.user?.coachId !== coachId) return { ok: false, reason: "owner", message: "不能修改其它教练的编辑范围。" };
   if (basis !== readScheduleRevision()) return { ok: false, reason: "stale", message: "安排已变化，请重新检查编辑范围。" };
   const scope = normalizeAvailabilityScope(input);
@@ -399,13 +402,14 @@ export function setAvailabilityEditingScope(coachId, input, basis) {
   const snapshot = captureAvailabilitySnapshot();
   const planning = withAvailabilityEditingScope(state.scheduling, coachId, scope);
   const previousScope = readCoachAvailabilityScope(coachId);
-  const week = scope.mode === "weekly" ? weeklyAvailabilityTimetable(state.slots, state.scheduling, coachId, previousScope?.start || scope.start) : [];
+  const week = !contextOnly && scope.mode === "weekly" ? weeklyAvailabilityTimetable(state.slots, state.scheduling, coachId, previousScope?.start || scope.start) : [];
   const template = week.length ? setWeeklyTemplateLifetime(planning, { createId, addDaysIso }, coachId, week, scope, previousScope) : null;
   const slots = template ? applyWeeklyTemplateLifetime(state.slots, planning, state.blockedExceptions, coachId, scope).slice().sort(slotSort) : state.slots;
   commit({ scheduling: planning, slots });
   retainAvailabilityProvenance(snapshot.slots, { constructedWeekly: true });
-  acceptAvailabilityModel(null);
-  pushHistory(snapshot);
+  if (contextOnly) retainAvailabilityModelVersion();
+  else acceptAvailabilityModel(null);
+  pushHistory(contextOnly ? { ...snapshot, scopeContextOnly: true } : snapshot);
   refreshAvailabilityChangeSet();
   return { ok: true, changed: true, basis: readScheduleRevision(), patternApplied: week.length > 0,
     message: scope.mode === "weekly" && !week.length ? "编辑范围已成为草稿；尚无可靠每周开放模式，请绘制开放时间后保存。" : "编辑范围和每周规则期限已成为草稿，仍需保存发布。" };

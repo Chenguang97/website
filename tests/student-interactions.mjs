@@ -70,12 +70,15 @@ stageStudentDate(doc, "2035-01-09");
 $('[data-view-mode="week"]').click();
 assert.equal(api.getStudentDateDraft(), date, "View change preserves existing discard-date-draft behavior.");
 // Chips retain configured option order even when chosen in reverse order.
+// Explicitly clear all before constructing a two-coach draft.
+$('input[name="studentCoachFilter"][value="all"]').click();
 $('input[name="studentCoachFilter"][value="alex"]').click();
 $('input[name="studentCoachFilter"][value="maya"]').click();
 assert.deepEqual([...doc.querySelectorAll('#studentCoachChips [data-filter-value]')].map((chip) => chip.dataset.filterValue), ["maya", "alex"]);
 $('input[name="studentCoachFilter"][value="all"]').click();
 $('[data-student-filter-panel="coach"]').click();
 $("#studentCoachSearch").click();
+$('input[name="studentCoachFilter"][value="all"]').click();
 $('input[name="studentCoachFilter"][value="maya"]').click();
 assert.deepEqual(visibleIds(), weekIds, "Checkbox input must not refresh before Apply.");
 assert.equal(api.getStudentFilterInputs("studentCoachFilter").size, 1);

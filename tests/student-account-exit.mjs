@@ -10,7 +10,7 @@ import { page, tick } from './account-support/page.mjs';
   for(let i=0;i<4;i++)assert.equal(account.hasUnsavedChanges(),true);
   assert.equal(p.requests.length,n);assert.strictEqual(p.api.client.readBootstrap(),cache);assert.deepEqual(p.backend.store.readWorkspace(),before);assert.equal(p.d.getElementById('studentAccountForm').dataset.dirty,html);assert.equal(p.d.activeElement,field);assert.equal(field.selectionEnd,7);
   field.value=initial;assert.equal(account.hasUnsavedChanges(),false);
-  const check=p.d.querySelector('input[type="checkbox"][data-student-profile]');const checked=check.checked;check.checked=!checked;assert.equal(account.hasUnsavedChanges(),true);check.checked=checked;assert.equal(account.hasUnsavedChanges(),false);
+  const check=p.d.querySelector('input[type="checkbox"][data-student-profile]');const checked=check.checked;assert(check.disabled);check.checked=!checked;assert.equal(account.hasUnsavedChanges(),false,'Unavailable notification preferences cannot become unsaved edits.');check.checked=checked;assert.equal(account.hasUnsavedChanges(),false);
   assert.deepEqual(p.errors,[]);
  }finally{p.api.scope.destroy();p.api.client.destroy();p.w.close();}
 }
@@ -31,4 +31,4 @@ for(const action of ['logout','switch']) {
   assert.deepEqual(p.errors,[]);
  }finally{p.api.scope.destroy();p.api.client.destroy();p.w.close();}
 }
-console.log('Student account exit port PASS: native autofill/checkbox/base dirty reads are pure; projected/receive retained; unsent record message guard; both logout/switch cancel before network, failure retains owner/cache/raw/selection, success tears down view and fresh same-entry navigation. Actual service/account/startup ports+business-memory/mock transport; studentApp delegation intentionally left to UI worker/parent.');
+console.log('Student account exit port PASS: native autofill/base dirty reads are pure and unavailable notification checkboxes do not create edits; projected/receive retained; unsent record message guard; both logout/switch cancel before network, failure retains owner/cache/raw/selection, success tears down view and fresh same-entry navigation. Actual service/account/startup ports+business-memory/mock transport; studentApp delegation intentionally left to UI worker/parent.');

@@ -7,7 +7,7 @@ import { getBookingStatusLabel } from "../../ui/booking-status.js";
 import { getCoachBookingStudentKey } from "./student-identity.js";
 
 function matchesCoachBookingStudent(item, studentKeys) {
-  return !studentKeys.length || studentKeys.includes(getCoachBookingStudentKey(item));
+  return studentKeys === null || studentKeys.includes(getCoachBookingStudentKey(item));
 }
 
 function requestActivityTime(request) {
@@ -61,7 +61,7 @@ function indexRequestConflicts(records) {
 // no Map/Set or mutable state is exposed to renderers. All selections and clocks
 // are explicit, and no UI selection or request lifecycle is changed here.
 export function buildCoachBookingReadModel({
-  snapshot, coachId, weekStart = "", studentKeys = [], requestStudentKeys = studentKeys,
+  snapshot, coachId, weekStart = "", studentKeys = null, requestStudentKeys = studentKeys,
   period = "upcoming", requestFilter = "all", clock, cancellationLeadMinutes,
 }) {
   const students = new Map();
@@ -77,8 +77,8 @@ export function buildCoachBookingReadModel({
   const scopedRequests = [];
   const weekEnd = weekStart ? addCalendarDays(weekStart, 7) : "";
   const weekDates = new Set(weekStart ? Array.from({ length: 7 }, (_, index) => addCalendarDays(weekStart, index)) : []);
-  const keys = studentKeys.slice();
-  const requestKeys = requestStudentKeys.slice();
+  const keys = studentKeys?.slice() ?? null;
+  const requestKeys = requestStudentKeys?.slice() ?? null;
   let weekCount = 0;
   let pendingCount = 0;
   let visiblePendingCount = 0;
@@ -98,7 +98,7 @@ export function buildCoachBookingReadModel({
     const key = rememberStudent(slot);
     const cancelled = isCancelledBooking(slot);
     const past = isPastBooking(slot, clock.at, clock.instant);
-    const matches = !keys.length || keys.includes(key);
+    const matches = keys === null || keys.includes(key);
     const cancellation = getCancellationEligibility(slot, clock.at, cancellationLeadMinutes, clock.instant);
     bookingFacts.set(slot, Object.freeze({
       past, cancelled,
@@ -181,8 +181,8 @@ export function buildCoachBookingReadModel({
   return Object.freeze({
     coachId, weekStart, period, requestFilter,
     clock: Object.freeze({ service: clock.service, timeZone: clock.timeZone }),
-    students: studentList, hasStudentFilter: keys.length > 0,
-    selectedStudents: Object.freeze(studentList.filter(student => keys.includes(student.key))),
+    students: studentList, hasStudentFilter: keys !== null,
+    selectedStudents: Object.freeze(studentList.filter(student => keys?.includes(student.key))),
     bookings: Object.freeze(visibleBookings),
     groups: Object.freeze(groups.map(group => Object.freeze({ ...group, slots: Object.freeze(group.slots) }))),
     weekBookings: Object.freeze(weekBookings), weekCount,

@@ -159,14 +159,14 @@
                       </select>
                     </div>
                     <label id="travelConditionsLabel" class="profile-field profile-field-conditions is-hidden" for="travelConditions">
-                      授课条件说明（选填）
-                      <textarea id="travelConditions" rows="3" maxlength="200" placeholder="例如：可前往的范围、交通安排或额外费用需另议"></textarea>
+                      授课条件（选填）
+                      <textarea id="travelConditions" rows="3" maxlength="200" placeholder="例如：可授课范围、交通安排或需协商的费用"></textarea>
                     </label>
                   </div>
                 </div>
               </section>
 
-              <section class="lesson-rate-panel" aria-label="Private lesson rates">
+              <section class="lesson-rate-panel" aria-label="课程时长和价格">
                 <div class="panel-heading">
                   <h3>课程时长和价格</h3>
                 </div>
@@ -266,15 +266,6 @@
                       </div>
                       <div id="coachPlannerToPopover" class="coach-schedule-date-popover" role="dialog" aria-label="选择结束日期" hidden></div>
                       <span id="coachPlannerToError" class="dialog-field-message" hidden></span>
-                    </div>
-                  </div>
-                  <div id="coachArrangementGuard" class="coach-arrangement-guard" hidden>
-                    <p id="coachArrangementMessage" role="status"></p>
-                    <div class="coach-arrangement-actions">
-                      <button id="saveCoachArrangementDraft" class="text-button" type="button">保存更改</button>
-                      <button id="discardCoachArrangementDraft" class="text-button" type="button">放弃更改并切换</button>
-                      <button id="applyCoachArrangementMode" class="ghost-button" type="button">应用每周范围</button>
-                      <button id="cancelCoachArrangementMode" class="text-button" type="button">取消切换</button>
                     </div>
                   </div>
                   <p id="coachPlannerRangeHint" class="coach-filter-note" role="status" aria-live="polite" hidden></p>
@@ -379,14 +370,14 @@
                       <button class="coach-student-search-clear" type="button" data-student-action="clear-search" aria-label="清除搜索" hidden><span aria-hidden="true">×</span></button>
                     </div>
                     <div class="coach-student-panel-toolbar">
-                      <button type="button" data-student-action="select-matches">全选</button>
+                      <label class="coach-student-select-all"><input type="checkbox" data-student-action="select-matches" /><span>全选</span></label>
                       <button type="button" data-student-action="clear-draft">清空选择</button>
                     </div>
                     <div id="coachBookingStudentOptions" class="coach-student-options" role="listbox" aria-multiselectable="true"></div>
                     <div class="coach-student-panel-footer" aria-label="学生筛选操作">
                       <div class="coach-student-selection-meta">
                         <span id="coachBookingStudentDraftCount" aria-live="polite">已选 0 位学生</span>
-                        <span id="coachBookingStudentValidation" class="coach-student-selection-hint" hidden>请选择至少一位学生</span>
+                        <span id="coachBookingStudentValidation" class="coach-student-selection-hint" hidden>未选择学生</span>
                       </div>
                       <div class="coach-student-panel-actions">
                         <button type="button" class="ghost-button" data-student-action="cancel">取消</button>
@@ -497,7 +488,7 @@
                         <label>开始时间<input id="coachRequestStart" type="time" required /></label>
                         <label>结束时间<input id="coachRequestEnd" type="time" required /></label>
                         <label>地点<input id="coachRequestLocation" type="text" required /></label>
-                        <label>价格<input id="coachRequestPrice" type="number" min="0" step="1" required /></label>
+                        <label>价格<input id="coachRequestPrice" type="number" min="0" step="0.01" required /></label>
                         <div class="coach-request-proposal-actions">
                           <button id="cancelCoachRequestProposal" class="ghost-button" type="button">取消</button>
                           <button id="counterCoachRequest" class="primary-button" type="button">提交新方案</button>
@@ -506,7 +497,7 @@
 
                       <p id="coachRequestMessage" class="form-message" role="status"></p>
                       <div class="coach-request-actions">
-                        <button id="endCoachRequest" class="coach-request-text-action is-danger" type="button">结束商议</button>
+                        <button id="endCoachRequest" class="coach-request-text-action is-danger" type="button">拒绝请求</button>
                         <div class="coach-request-expiry-actions">
                           <span id="coachRequestExpiry"></span>
                           <button id="extendCoachRequest" class="coach-request-text-action" type="button">延长商议</button>

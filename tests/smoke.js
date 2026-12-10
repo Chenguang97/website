@@ -503,11 +503,11 @@ async function testFullStudentPage() {
   assert(targets && targets.closest("#studentSpecialRequests") && !targets.closest("#studentControls"), "Special requests must retain explicit targets outside ordinary booking filters.");
   assert(targets.disabled && targets.options.length === 0, "Local demo must not pretend to offer a real service request catalogue; service target/price integrity is tested with real B/C fixtures.");
   document.querySelector('input[name="studentCoachFilter"][value="maya"]').click();
-  assert(!document.querySelector('input[name="studentCoachFilter"][value="alex"]').checked, "Choosing one coach should narrow the checked coach list.");
+  assert(document.querySelector('input[name="studentCoachFilter"][value="alex"]').checked && document.querySelector('input[name="studentCoachFilter"][value="sam"]').checked && !document.querySelector('input[name="studentCoachFilter"][value="maya"]').checked && document.querySelector('input[name="studentCoachFilter"][value="all"]').indeterminate, "Removing Maya from all must preserve Alex and Sam and mark all as mixed.");
   document.querySelector('[data-student-filter-panel="coach"]').click();
-  assert(document.querySelector("#studentCoachChips")?.textContent.includes("Maya Chen"), "Coach filter confirmation should show the selected coach chip.");
+  assert(document.querySelector("#studentCoachChips")?.textContent.includes("Alex Rivera") && !document.querySelector("#studentCoachChips")?.textContent.includes("Maya Chen"), "Coach filter confirmation should retain the other coach chips after exclusion.");
   assert(
-    document.querySelector("#studentSlots .student-time-option")?.getAttribute("title").includes("1 位教练"),
+    document.querySelector("#studentSlots .student-time-option")?.getAttribute("title").includes("2 位教练"),
     "Coach filter did not update the calendar coach count in hover details.",
   );
   document.querySelector('input[name="studentCoachFilter"][value="all"]').click();
@@ -1508,7 +1508,7 @@ async function testCoachScheduleFilters() {
   search.value = "bea@example.com";
   search.dispatchEvent(new win.Event("input", { bubbles: true }));
   results.querySelector('[data-student-action="clear-draft"]').click();
-  assert(results.querySelector('[data-student-action="apply"]').disabled && doc.querySelector("#coachBookingStudentDraftCount").textContent === "已选 0 位学生" && !doc.querySelector("#coachBookingStudentValidation").hidden && doc.querySelector("#coachBookingStudentValidation").textContent === "请选择至少一位学生", "An empty draft must disable apply and explain how to select students without clearing the applied filter.");
+  assert(!results.querySelector('[data-student-action="apply"]').disabled && doc.querySelector("#coachBookingStudentDraftCount").textContent === "已选 0 位学生" && doc.querySelector("#coachBookingStudentValidation").hidden && pickerSummary.textContent === "全部学生", "An empty draft is valid for Apply without an invalid-selection error and must not clear the applied filter early.");
   assert([...results.querySelectorAll(".coach-student-option")].every((option) => option.getAttribute("aria-selected") === "false" && !option.querySelector('input[type="checkbox"]').checked), "Clearing the draft must remove both selected-row state and every checkbox check.");
   assert(!results.querySelector(".coach-student-option.is-active") && !search.getAttribute("aria-activedescendant"), "Clearing the draft must not leave the first student visually active.");
   assert(!results.querySelector('[data-student-action="reset-filter"]') && !results.textContent.includes("重置筛选"), "The student picker must not expose a separate reset-filter action.");
@@ -1553,8 +1553,17 @@ async function testCoachScheduleFilters() {
   assert(results.hidden && rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "已选 2 位学生", "Clicking outside must close the picker and discard its draft without changing the applied filter.");
   pickerTrigger.click();
   results.querySelector('[data-student-action="clear-draft"]').click();
+  assert(!results.querySelector('[data-student-action="apply"]').disabled && rowIds() === "ada-near,bea-near,ada-far", "Empty selection is a valid un-applied draft and must not filter early.");
   results.querySelector('[data-student-action="apply"]').click();
-  assert(!results.hidden && rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "已选 2 位学生", "Clear selection must remain a draft, and its disabled apply action must preserve the previously applied students.");
+  assert(results.hidden && rowIds() === "" && pickerSummary.textContent === "已选 0 位学生", "Applying zero students must close the picker and show zero appointments, never all.");
+  pickerTrigger.click();
+  assert(doc.querySelector("#coachBookingStudentDraftCount").textContent === "已选 0 位学生" && [...results.querySelectorAll('input[data-student-key]')].every(input => !input.checked), "Reopening must preserve the explicit empty applied owner.");
+  optionFor(win.getCoachBookingStudentKey(adaNear)).querySelector('input[type="checkbox"]').click();
+  optionFor(win.getCoachBookingStudentKey(beaNear)).querySelector('input[type="checkbox"]').click();
+  results.querySelector('[data-student-action="apply"]').click();
+  assert(rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "已选 2 位学生", "Explicitly selecting two students restores the exact previous rowset.");
+  pickerTrigger.click();
+  results.querySelector('[data-student-action="clear-draft"]').click();
   search.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   assert(results.hidden && doc.activeElement === pickerTrigger && pickerSummary.textContent === "已选 2 位学生" && rowIds() === "ada-near,bea-near,ada-far", "Escape must discard pending checkbox edits, restore trigger focus and preserve the applied filter.");
   pickerTrigger.click();
@@ -1704,7 +1713,7 @@ async function testCoachStudentPickerViewportPlacement() {
     assert(panel.dataset.placement === "below" && panel.style.getPropertyValue("--coach-student-panel-max-height") === "480px", `The ${scope} request picker must reserve viewport space for its footer at the scrolled desktop position.`);
     const originalCount = doc.querySelector("#coachBookingStudentDraftCount").textContent;
     panel.querySelector('[data-student-action="clear-draft"]').click();
-    assert(panel.querySelector('[data-student-action="apply"]').disabled && !doc.querySelector("#coachBookingStudentValidation").hidden && doc.querySelector("#coachBookingStudentSummary").textContent === "全部学生", `Clearing students in ${scope} requests must stay a draft and keep the applied request scope unchanged.`);
+    assert(!panel.querySelector('[data-student-action="apply"]').disabled && doc.querySelector("#coachBookingStudentValidation").hidden && doc.querySelector("#coachBookingStudentSummary").textContent === "全部学生", `Clearing students in ${scope} requests must stay a draft and keep the applied request scope unchanged.`);
     options.dispatchEvent(new win.Event("scroll"));
     assert(!panel.hidden && !panel.querySelector(".coach-student-panel-footer").hidden, `Scrolling ${scope} request students must keep confirmation controls available.`);
     panel.querySelector('[data-student-action="cancel"]').click();
@@ -1797,6 +1806,7 @@ async function testCoachScheduleWeekNavigation() {
 }
 
 async function testCoachPendingRequestFlow() {
+  const { proposeBookingRequestVersion } = await import("../js/domain/booking-requests.mjs");
   const { dom, errors } = await loadPage("coach/index.html");
   const win = dom.window;
   const doc = win.document;
@@ -1850,7 +1860,13 @@ async function testCoachPendingRequestFlow() {
   doc.querySelector('[data-request-filter="history"]').click();
   assert(doc.querySelector("#coachRequestScopeTitle").textContent === "请求历史" && !doc.querySelector("#coachRequestReturnCurrent").hidden && doc.querySelector("#coachRequestCurrentFilters").hidden && doc.querySelector("#coachRequestHistoryTrigger").hidden && win.getComputedStyle(doc.querySelector("#coachRequestCurrentFilters")).display === "none", "History must explicitly name its mode, expose a return action and hide active-request filters and the duplicate history entry.");
   doc.querySelector('#coachRequestRecords [data-request-id="request-expired"]').click();
-  assert(doc.querySelector("#coachRequestStatus").textContent === "商议已到期" && !doc.querySelector(".coach-request-rule-note"), "Request history must open terminal details in the same workspace without active hold rules.");
+  assert(doc.querySelector("#coachRequestStatus").textContent === "商议已到期" &&
+    doc.querySelectorAll("#coachRequestSummary .coach-request-rule-note").length === 1 &&
+    doc.querySelector("#coachRequestSummary .coach-request-rule-note").textContent === "请求已到期，未形成预约。" &&
+    !/原预约继续保留|新方案尚未生效|拟调整的时段不保留|拟预约时段不保留/.test(doc.querySelector("#coachRequestSummary").textContent) &&
+    !doc.querySelector(".coach-request-hold-note") &&
+    JSON.stringify(win.slots.find((slot) => slot.id === booked.id)) === JSON.stringify(booked),
+    "Request history must show the exact expired special-request result without active hold rules or changing the existing booking.");
   doc.querySelector("#coachRequestReturnCurrent").click();
   assert(doc.querySelector('[data-request-filter="coach"]').classList.contains("active") && doc.querySelector("#coachRequestId").value === "request-conflict" && doc.querySelector("#coachRequestScopeTitle").textContent === "当前请求" && doc.querySelector("#coachRequestReturnCurrent").hidden && !doc.querySelector("#coachRequestCurrentFilters").hidden && !doc.querySelector("#coachRequestHistoryTrigger").hidden, "Returning must restore the previous active filter and selected current request with matching navigation.");
   assert(doc.querySelector("#coachRequestHistoryTrigger").parentElement === doc.querySelector("#coachRequestScopeHeading") && doc.querySelector("#coachRequestScopeHeading").nextElementSibling.id === "coachRequestStudentFilterMount" && !doc.querySelector("#coachRequestHistoryTrigger").classList.contains("coach-request-filter") && doc.querySelectorAll("#coachRequestHistoryTrigger").length === 1, "The single compact history link must belong to the scope heading above student filtering, never the list footer or ongoing-filter row.");
@@ -1943,7 +1959,7 @@ async function testCoachPendingRequestFlow() {
   assert(extended.waitingFor === "student" && extended.acceptedBy.join(",") === "coach", "Extending must not respond or alter proposal acceptance.");
   assert(doc.querySelector('#coachRequestRecords [data-request-id]')?.dataset.requestId === firstRequestBeforeExtension, "Extending a request must not move it ahead of newer messages or proposals.");
   doc.querySelector("#endCoachRequest").click();
-  assert(win.bookingRequests.find((request) => request.id === "request-waiting").status === "ended", "Either party must be able to actively end a negotiation while retaining its record.");
+  assert(win.bookingRequests.find((request) => request.id === "request-waiting").status === "ended" && win.bookingRequests.find((request) => request.id === "request-waiting").endedBy.role === "coach", "Either party must be able to actively end a negotiation while retaining its record.");
 
   const originalSchedule = `${booked.date}|${booked.start}|${booked.end}|${booked.location}|${booked.lessonPrice}`;
   doc.querySelector('#coachRequestRecords [data-request-id="request-change"]').click();
@@ -1954,7 +1970,13 @@ async function testCoachPendingRequestFlow() {
   doc.querySelector("#extendCoachRequest").click();
   assert(`${booked.date}|${booked.start}|${booked.end}|${booked.location}|${booked.lessonPrice}` === originalSchedule, "Reading or extending an unagreed change request must not mutate the original booking.");
   const changeRequest = win.bookingRequests.find((request) => request.id === "request-change");
-  win.publishBookingRequests(win.bookingRequests.map(request => request === changeRequest ? { ...request, waitingFor: "coach", acceptedBy: ["student"] } : request));
+  const beforeSelfAcceptance = JSON.stringify({ slots: win.slots, requests: win.bookingRequests });
+  assert(changeRequest.proposerRole === "coach" && changeRequest.waitingFor === "student" && changeRequest.acceptedBy.join(",") === "coach" && doc.querySelector("#acceptCoachRequest").hidden, "A coach's own proposal must await the student and offer no coach acceptance action.");
+  doc.querySelector("#acceptCoachRequest").click();
+  assert(JSON.stringify({ slots: win.slots, requests: win.bookingRequests }) === beforeSelfAcceptance, "Even a programmatic click must not let the coach accept their own proposal or change the original booking.");
+  const studentProposal = proposeBookingRequestVersion(changeRequest, changeRequest.proposal, "student");
+  assert(studentProposal.proposerRole === "student" && studentProposal.waitingFor === "coach" && studentProposal.acceptedBy.join(",") === "student" && studentProposal.proposal.version === changeRequest.proposal.version + 1, "The student counterproposal must consistently replace the proposer, acceptance, response party and version before coach acceptance.");
+  win.publishBookingRequests(win.bookingRequests.map(request => request === changeRequest ? studentProposal : request));
   win.render();
   doc.querySelector('[data-booking-section="bookingListSection"]').click();
   doc.querySelector('[data-coach-booking-period="upcoming"]').click();
@@ -1970,7 +1992,7 @@ async function testCoachPendingRequestFlow() {
   doc.querySelector('[data-coach-booking-period="past"]').click();
   doc.querySelector("#coachRequestSectionTrigger").click();
   doc.querySelector('[data-request-filter="history"]').click();
-  assert(doc.querySelectorAll("#coachRequestRecords [data-request-id]").length === 3 && doc.querySelector("#coachRequestRecords").textContent.includes("已达成") && doc.querySelector("#coachRequestRecords").textContent.includes("商议已结束"), "Special requests must retain agreed, expired, and ended request histories.");
+  assert(doc.querySelectorAll("#coachRequestRecords [data-request-id]").length === 3 && doc.querySelector("#coachRequestRecords").textContent.includes("已达成") && doc.querySelector('#coachRequestRecords [data-request-id="request-waiting"]').textContent.includes("已拒绝") && win.bookingRequests.find((request) => request.id === "request-waiting").endedBy.role === "coach", "Special requests must retain agreed, expired, and ended request histories.");
   doc.querySelector("#coachBookingRecordsTrigger").click();
   win.openBookingDetails(booked.id);
   doc.querySelector('#bookingDetailsBody [data-request-id="request-change"]').click();
@@ -1989,7 +2011,7 @@ async function testCoachPendingRequestFlow() {
   const conflictEvent = (offset) => ({ type: "proposal-time-conflict", at: new Date(Date.now() + offset * 60_000).toISOString() });
   const groupedRequest = {
     ...pendingFixture(1)[0], id: "request-grouped-events", type: "booking-change", bookingId: booked.id,
-    student: { name: "Log Student" }, waitingFor: "student", acceptedBy: ["coach"],
+    student: { name: "Log Student" }, proposerRole: "coach", waitingFor: "student", acceptedBy: ["coach"],
     events: [conflictEvent(0), conflictEvent(1), { type: "message", actorRole: "student", actorName: "Log Student", message: "<img src=x>请调整时间", at: createdAt }, conflictEvent(2), conflictEvent(3), { type: "proposal-created", proposalVersion: 2, at: createdAt }, conflictEvent(4), conflictEvent(5)],
   };
   win.bookingRequests = [groupedRequest];
@@ -2000,7 +2022,7 @@ async function testCoachPendingRequestFlow() {
   eventGroups[0].open = true;
   assert(eventGroups[0].querySelector("time").dateTime === groupedRequest.events[0].at && JSON.stringify(groupedRequest.events) === originalEventLog, "Expanding a conflict group must retain every original timestamp without editing or deleting the stored event log.");
   assert(!doc.querySelector("#coachRequestConversation img") && doc.querySelector("#coachRequestConversation").textContent.includes("<img src=x>"), "Conversation grouping must continue rendering external message text safely.");
-  assert(doc.querySelector("#coachRequestDialogTitle").textContent === "Log Student" && doc.querySelector("#coachRequestType").textContent === "修改预约", "The detail must separate the student's name from the secondary request type.");
+  assert(doc.querySelector("#coachRequestDialogTitle").textContent === "Log Student" && doc.querySelector("#coachRequestType").textContent === "预约调整", "The detail must separate the student's name from the secondary request type.");
   assert(doc.querySelector("#coachRequestScopeCount").textContent === "1" && doc.querySelector("#coachRequestAllCount").textContent === "1" && doc.querySelector("#coachRequestFilterBadge").textContent === "0" && doc.querySelector("#coachRequestStudentCount").textContent === "1" && !doc.querySelector("#coachRequestFilterBadge").classList.contains("has-action"), "A waiting-on-student request must produce clear 1/0/1 status counts without an urgent zero badge.");
   assertNoRuntimeErrors("Coach pending request flow", errors);
   dom.window.close();

@@ -1,7 +1,7 @@
 import { coachElements as elements } from '../../dom/coach-elements.js';
 import { validateEditingRange } from './range-validation.js';
 import { setFieldFeedback } from '../../ui/field-feedback.js';
-import { readCoachAvailabilityScopeForMode, readAvailabilityChanges } from '../../core/state.js';
+import { readCoachAvailabilityScopeForMode } from '../../core/state.js';
 import { currentCoachId } from '../../core/config.js';
 import { todayIso } from '../../core/utils-data.js';
 import { getPlanningScope, getWeeklyPlanningScope } from './planner-state.js';
@@ -10,7 +10,6 @@ import { closePlannerDatePickers } from './planner-date-picker.js';
 let projectedScope = null;
 let finiteEndInput = null;
 let weeklyInput = null;
-let pendingMode = null;
 
 export function readPlanningScopeInput() {
   return { mode: 'weekly', start: elements.coachPlannerFrom.value,
@@ -23,10 +22,9 @@ function rememberWeeklyInput(scope) {
 export function rememberPlanningEndInput() {
   finiteEndInput = elements.coachPlannerTo.value;
 }
-export function pendingArrangementMode() { return pendingMode?.mode || null; }
 
 export function renderPlanningEndControls() {
-  const weekly = getPlanningScope().mode === 'weekly' || pendingMode?.kind === 'range';
+  const weekly = getPlanningScope().mode === 'weekly';
   const open = elements.coachPlannerLongTerm.checked;
   elements.coachEditingRangeFields.hidden = !weekly;
   elements.coachPlannerFrom.disabled = !weekly;
@@ -53,18 +51,9 @@ function projectWeeklyScope(scope, restoreInput = false) {
   }
 }
 export function renderArrangementMode() {
-  const mode = pendingMode?.kind === 'range' ? 'weekly' : getPlanningScope().mode;
+  const mode = getPlanningScope().mode;
   elements.coachArrangementWeekly.checked = mode === 'weekly';
   elements.coachArrangementFree.checked = mode === 'dates';
-  const dirty = readAvailabilityChanges().dirty;
-  elements.coachArrangementGuard.hidden = !pendingMode;
-  elements.saveCoachArrangementDraft.hidden = !pendingMode || !dirty;
-  elements.discardCoachArrangementDraft.hidden = !pendingMode || !dirty;
-  elements.applyCoachArrangementMode.hidden = !pendingMode || dirty;
-  elements.applyCoachArrangementMode.textContent = pendingMode?.kind === 'range' ? '应用每周范围' : '切换安排方式';
-  elements.coachArrangementMessage.textContent = !pendingMode ? '' : dirty
-    ? '请先保存或放弃未保存的开放时间更改，再切换安排方式。'
-    : pendingMode.kind === 'range' ? '存在多个时期的每周规则，请明确生效日期后再应用。' : '更改已保存，可以继续切换安排方式。';
   renderPlanningEndControls();
 }
 export function syncPlanningScopeFields() {
@@ -72,7 +61,6 @@ export function syncPlanningScopeFields() {
   const signature = JSON.stringify(scope);
   if (signature !== projectedScope) {
     const previousMode = projectedScope && JSON.parse(projectedScope).mode;
-    if (pendingMode?.kind === 'dirty' && pendingMode.mode === scope.mode) pendingMode = null;
     if (projectedScope && JSON.parse(projectedScope).mode === 'weekly' && scope.mode !== 'weekly') {
       rememberWeeklyInput(JSON.parse(projectedScope));
     }
@@ -86,52 +74,22 @@ export function syncPlanningScopeFields() {
 // Returns an explicit core command candidate, never mutates business state.
 export function requestArrangementMode(mode) {
   const current = getPlanningScope();
-  if (mode === current.mode && !pendingMode) { renderArrangementMode(); return null; }
+  if (mode === current.mode) { renderArrangementMode(); return null; }
   if (current.mode === 'weekly') rememberWeeklyInput(current);
-  if (readAvailabilityChanges().dirty) {
-    pendingMode = { kind: 'dirty', mode };
-    renderArrangementMode();
-    return null;
-  }
-  if (mode === 'dates') {
-    // Dates metadata selects the mode, not a persistent restriction on future
-    // free operations. Concrete targets go through the existing core dates path.
-    return { mode: 'dates', start: todayIso(), end: todayIso() };
-  }
+  if (mode === 'dates') return { mode: 'dates', start: todayIso(), end: todayIso() };
   if (mode !== 'weekly') return null;
-  if (pendingMode?.kind === 'range') return validatePlanningRange() ? readPlanningScopeInput() : null;
   const restored = readCoachAvailabilityScopeForMode(currentCoachId, 'weekly');
-  if (restored.origin === 'ambiguous') {
-    pendingMode = { kind: 'range', mode: 'weekly' };
-    elements.coachPlannerFrom.value = '';
-    elements.coachPlannerTo.value = '';
-    elements.coachPlannerLongTerm.checked = false;
-    renderArrangementMode();
-    validatePlanningRange();
-    elements.coachPlannerFrom.focus();
-    return null;
-  }
   const knownWeeklyInput = weeklyInput && JSON.parse(weeklyInput.signature);
+  // The fallback only selects a valid editor range. It never converts a day or
+  // picks a template: the owner receives a metadata-only context operation.
   return restored.scope || knownWeeklyInput || getWeeklyPlanningScope();
 }
-export function cancelArrangementModeRequest() {
-  pendingMode = null;
-  renderArrangementMode();
-  validatePlanningRange();
-}
-export function discardArrangementInput() {
-  pendingMode = null;
-  weeklyInput = null;
-  projectedScope = null;
-  syncPlanningScopeFields();
-}
 export function completeArrangementModeChange() {
-  pendingMode = null;
   syncPlanningScopeFields();
   validatePlanningRange();
 }
 export function validatePlanningRange() {
-  const weekly = getPlanningScope().mode === 'weekly' || pendingMode?.kind === 'range';
+  const weekly = getPlanningScope().mode === 'weekly';
   const from = elements.coachPlannerFrom, to = elements.coachPlannerTo;
   const scope = readPlanningScopeInput();
   const result = weekly ? validateEditingRange({ start: scope.start, end: scope.end, openEnded: scope.end === null,
@@ -148,11 +106,6 @@ export function showPlanningScopeError(message) {
   elements.coachEditingRangeError.hidden = false;
 }
 export function ensureEditingRange() {
-  if (pendingMode?.kind === 'range') {
-    showPlanningScopeError('请明确每周范围并应用，或取消切换后再操作。');
-    elements.coachPlannerFrom.focus();
-    return false;
-  }
   if (getPlanningScope().mode === 'dates') return true;
   const valid = validatePlanningRange();
   if (valid && JSON.stringify(readPlanningScopeInput()) === JSON.stringify(getPlanningScope())) return true;

@@ -1,3 +1,5 @@
+@import url("./booking-list.css");
+
 /* Student-specific layout uses the same tokens and controls as the coach workspace. */
 html:has(body[data-page="student"]) { overflow-y: scroll; scrollbar-gutter: stable; }
 body[data-page="student"] .student-tab-panel[hidden],
@@ -13,7 +15,7 @@ body[data-page="student"] .student-welcome-header { position: relative; align-it
 body[data-page="student"] .student-welcome-row h2 { margin: 0; color: #575757; font-size: 30px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .student-welcome-mascot { display: block; flex: 0 0 auto; width: auto; height: 48px; object-fit: contain; filter: grayscale(1); }
 .student-welcome-copy > .heading-note { margin: 8px 0 0; }
-body[data-page="student"] .student-welcome-row > .role-page-nav { position: absolute; right: calc(100% + 4px); top: 50%; transform: translateY(-50%); width: max-content; max-width: 80px; margin: 0; padding: 0; border: 0; background: transparent; }
+body[data-page="student"] .student-welcome-row > .role-page-nav { position: absolute; right: calc(100% + 36px); top: 50%; transform: translateY(-50%); width: max-content; max-width: 80px; margin: 0; padding: 0; border: 0; background: transparent; }
 body[data-page="student"] .student-welcome-row > .role-page-nav > span { position: absolute; top: 100%; left: 0; width: 100%; overflow-wrap: anywhere; }
 body[data-page="student"] .page-back-nav > .role-home-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; font-size: 14px; font-weight: 600; line-height: 1.4; text-decoration: none; white-space: nowrap; }
 .role-home-link-icon { width: 18px; height: 18px; flex: 0 0 18px; }
@@ -114,11 +116,6 @@ body[data-page="student"] .student-history-event:focus-visible { outline: 2px so
 body[data-page="student"] .student-history-calendar > :is(.calendar-corner, .calendar-day) { z-index: 5; }
 body[data-page="student"] .student-history-calendar > .calendar-time { z-index: 4; }
 body[data-page="student"] .student-history-event-more { flex: none; font-size: 16px; }
-body[data-page="student"] .student-mini-booking { padding: 18px; border-radius: var(--radius-panel); background: var(--surface-white); }
-body[data-page="student"] .student-mini-booking > div:first-child { display: grid; gap: 5px; }
-body[data-page="student"] .student-mini-booking span { font-size: 13px; font-weight: 400; }
-body[data-page="student"] .student-booking-section-heading h4 { color: var(--text); font-size: 15px; }
-body[data-page="student"] .student-mini-booking-actions { flex-wrap: wrap; }
 /* Account fields stay in one form; the persistent save rail belongs only to this panel. */
 body[data-page="student"] .student-account-form { gap: 20px; }
 body[data-page="student"] .student-account-section { display: grid; padding: 0 0 20px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; gap: 12px; }
@@ -251,7 +248,5 @@ body[data-page="student"] [data-batch-coach] label { display: grid; gap: 8px; }
   body[data-page="student"] .student-account-grid, body[data-page="student"] .student-account-checks { grid-template-columns: minmax(0,1fr); }
   body[data-page="student"] .student-history-controls > label { flex: 1 1 120px; }
   body[data-page="student"] .student-history-controls > .student-view-mode-buttons { margin-left: 0; }
-  body[data-page="student"] .student-mini-booking { align-items: start; flex-direction: column; }
-  body[data-page="student"] .student-mini-booking-actions { gap: 6px; }
   body[data-page="student"] dialog form { padding: 20px; }
 }

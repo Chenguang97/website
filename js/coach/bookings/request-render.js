@@ -3,11 +3,11 @@ import { captureCoachBookingReadModel } from "./read-model.js";
 import { formatLocationLabel } from "../../ui/display.js";
 import { escapeAttribute, escapeHtml } from "../../ui/safe-html.mjs";
 import { coachElements as elements } from "../../dom/coach-elements.js";
-import { getSelectedCoachRequestId } from "./request-state.js";
+import { isCoachRequestBusy, getSelectedCoachRequestId } from "./request-state.js";
+
+import { coachRequestTypeLabel, coachRequestStatusLabel, coachRequestResultLabel } from "./request-view.mjs";
 
 let conversationRequestId = "";
-const statusLabels = { negotiating: "商议中", agreed: "已达成", expired: "商议已到期", ended: "商议已结束" };
-const typeLabels = { "new-booking": "特殊请求", "booking-change": "修改预约" };
 const systemEventLabels = {
   "proposal-created": "提出了新的具体方案",
   "proposal-accepted": "接受了当前方案",
@@ -24,7 +24,7 @@ function formatDateTime(value, clock) {
 
 function getActionLabel(request, model) {
   const status = model.request(request).status;
-  if (status !== "negotiating") return statusLabels[status] || status;
+  if (status !== "negotiating") return coachRequestStatusLabel(request, status);
   return request.waitingFor === "coach" ? "等我回应" : "等待学生回应";
 }
 
@@ -45,7 +45,7 @@ function renderRequestRecord(request, model) {
       <span class="coach-request-record-heading">
         <strong>${escapeHtml(request.student?.name || "学生")}</strong><b>${escapeHtml(getActionLabel(request, model))}</b>
       </span>
-      <small class="coach-request-record-course">${escapeHtml(typeLabels[request.type] || "特殊请求")} · ${escapeHtml(proposal.lessonName || "课程待定")}</small>
+      <small class="coach-request-record-course">${escapeHtml(coachRequestTypeLabel(request))} · ${escapeHtml(proposal.lessonName || "课程待定")}</small>
       <span class="coach-request-record-preview">${escapeHtml(request.note || `${proposal.date} ${proposal.start}–${proposal.end}`)}</span>
       ${conflict || updatedAt ? `<span class="coach-request-record-meta">${conflict ? `<em><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 10 18H2L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v5m0 3v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>时段冲突</em>` : ""}${updatedAt ? `<time datetime="${escapeAttribute(updatedAt)}">${escapeHtml(formatDateTime(updatedAt, model.clock))}</time>` : ""}</span>` : ""}
     </button>`;
@@ -99,11 +99,12 @@ function renderRequestDetail(request, model) {
   const status = model.request(request).status;
   const conflict = model.request(request).conflict;
   const negotiating = status === "negotiating" && coachCanManage();
+  const busy = isCoachRequestBusy(request.id);
   elements.coachRequestEmpty.hidden = true;
   elements.coachRequestDetailContent.hidden = false;
   elements.coachRequestDialogTitle.textContent = request.student?.name || "学生";
-  elements.coachRequestType.textContent = typeLabels[request.type] || "特殊请求";
-  elements.coachRequestStatus.textContent = statusLabels[status] || status;
+  elements.coachRequestType.textContent = coachRequestTypeLabel(request);
+  elements.coachRequestStatus.textContent = coachRequestStatusLabel(request, status);
   elements.coachRequestActionLabel.textContent = getActionLabel(request, model);
   elements.coachRequestActionLabel.classList.toggle("needs-response", negotiating && request.waitingFor === "coach");
   elements.coachRequestExpiry.textContent = request.expiresAt ? `有效至 ${formatDateTime(request.expiresAt, model.clock)}` : "";
@@ -116,6 +117,7 @@ function renderRequestDetail(request, model) {
     ${negotiating ? `<p class="coach-request-rule-note">${request.type === "booking-change"
       ? "原预约继续保留；新方案尚未生效，拟调整的时段不保留。"
       : "尚未形成预约，拟预约时段不保留。"}</p>` : ""}
+    ${coachRequestResultLabel(request, status) ? `<p class="coach-request-rule-note">${escapeHtml(coachRequestResultLabel(request, status))}</p>` : ""}
     ${request.endedBy ? `<div><span>结束记录</span><strong>${escapeHtml(request.endedBy.name || request.endedBy.role)} 主动结束</strong></div>` : ""}
   `;
   elements.coachRequestConflict.hidden = !conflict;
@@ -141,11 +143,14 @@ function renderRequestDetail(request, model) {
     for (const node of previous) node.remove();
   }
   if (!negotiating) elements.coachRequestProposalFields.hidden = true;
-  elements.coachRequestReply.disabled = !negotiating;
-  elements.sendCoachRequestReply.disabled = !negotiating;
+  elements.coachRequestProposalFields.disabled = !negotiating || busy;
+  elements.coachRequestReply.disabled = !negotiating || busy;
+  for (const button of [elements.sendCoachRequestReply, elements.extendCoachRequest, elements.endCoachRequest,
+    elements.counterCoachRequest, elements.openCoachRequestProposal]) button.disabled = !negotiating || busy;
+  elements.endCoachRequest.textContent = "拒绝请求";
   elements.coachRequestReply.parentElement.hidden = !negotiating;
   elements.acceptCoachRequest.hidden = !negotiating || request.waitingFor !== "coach";
-  elements.acceptCoachRequest.disabled = Boolean(conflict);
+  elements.acceptCoachRequest.disabled = !negotiating || busy || Boolean(conflict);
   if (!negotiating) elements.openCoachRequestProposal.hidden = true;
   elements.extendCoachRequest.hidden = !negotiating;
   elements.endCoachRequest.hidden = !negotiating;

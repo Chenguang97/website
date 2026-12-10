@@ -23,7 +23,7 @@ import {
   chooseCoachBookingRequest,
   resetCoachRequestEditor,
 } from "./request-editor.js";
-import { getCoachCurrentRequestFilter, getCoachRequestFilter, getCoachRequestStudentScope, setCoachRequestFilter, setSelectedCoachRequestId } from "./request-state.js";
+import { isCoachRequestBusy, setCoachRequestBusy, getCoachCurrentRequestFilter, getCoachRequestFilter, getCoachRequestStudentScope, setCoachRequestFilter, setSelectedCoachRequestId } from "./request-state.js";
 import { selectCoachBookingFilterScope } from "./filter-state.js";
 import { previewCoachScheduledBooking } from "../../core/scheduling-rules.js";
 import { clearCoachBookingStudentFilter, closeCoachBookingFilter, renderAppliedCoachBookingStudentFilter } from "./controls.js";
@@ -95,6 +95,7 @@ export function cancelCoachRequestProposal() {
 }
 
 export function sendCoachRequestReply() {
+  if (!actionableCoachRequest()) return;
   const message = elements.coachRequestReply.value.trim();
   if (!message) {
     elements.coachRequestMessage.textContent = "请输入回复内容。";
@@ -115,6 +116,7 @@ export function sendCoachRequestReply() {
 }
 
 export function extendCurrentCoachRequest() {
+  if (!actionableCoachRequest()) return;
   if (coachUsesService()) return requestCommand('extend-request', {}, '商议已延长；不代表接受，回应方不变。');
   if (!extendCoachBookingRequestResult(elements.coachRequestId.value).ok) {
     elements.coachRequestMessage.textContent = "延长商议未能保存，请重试。";
@@ -124,8 +126,9 @@ export function extendCurrentCoachRequest() {
 }
 
 export function endCurrentCoachRequest() {
-  if (!window.confirm("确定主动结束这次商议吗？记录会保留，如需再次协商应新建请求。")) return;
-  if (coachUsesService()) return requestCommand('end-request', {}, '商议已结束，记录已保留。');
+  if (!actionableCoachRequest()) return;
+  if (!window.confirm("确定拒绝这次请求并结束商议吗？原预约不会因拒绝改变，记录会保留。")) return;
+  if (coachUsesService()) return requestCommand('end-request', {}, '请求已拒绝，记录已保留。');
   const profileState = readProfileState(currentCoachId);
   const coachName = (profileState.draft || profileState.saved)?.name || "Maya Chen";
   if (!endCoachBookingRequestResult(elements.coachRequestId.value, coachName).ok) {
@@ -136,6 +139,7 @@ export function endCurrentCoachRequest() {
 }
 
 export function counterCurrentCoachRequest() {
+  if (!actionableCoachRequest()) return;
   const proposal = {
     date: elements.coachRequestDate.value,
     start: elements.coachRequestStart.value,
@@ -163,6 +167,7 @@ export function counterCurrentCoachRequest() {
 
 export function acceptCurrentCoachRequest() {
   const request = getBookingRequest(elements.coachRequestId.value);
+  if (!actionableCoachRequest() || request.waitingFor !== "coach" || request.proposerRole === "coach") return;
   if (request) {
     const preview = previewCoachScheduledBooking({ ...request.proposal, id: request.bookingId || `request-${request.id}`, replacesBookingId: request.bookingId, coachId: request.coachId });
     if (!preview.allowed) { refreshRequests(preview.message); return; }
@@ -180,15 +185,22 @@ export function acceptCurrentCoachRequest() {
   refreshRequests("双方已同意，方案已生效；未发送通知。");
 }
 
+function actionableCoachRequest() {
+  const request = getBookingRequest(elements.coachRequestId.value);
+  return coachCanManage() && request?.coachId === currentCoachId &&
+    getBookingRequestStatus(request, captureProductClock().at) === "negotiating" &&
+    !isCoachRequestBusy(request.id) ? request : null;
+}
+
 function requestCommand(type, fields, message, success) {
+  if (!actionableCoachRequest()) return;
   const requestId = elements.coachRequestId.value;
-  const buttons = [elements.sendCoachRequestReply, elements.extendCoachRequest, elements.endCoachRequest, elements.counterCoachRequest, elements.acceptCoachRequest];
   return runCoachBookingCommand(type, { requestId, ...fields }, {
     key: `request:${requestId}`,
     busy(value) {
+      setCoachRequestBusy(requestId, value);
       if (elements.coachRequestId.value !== requestId) return;
-      if (value) buttons.forEach(button => { button.disabled = true; });
-      else receiveCoachBookingRequests();
+      receiveCoachBookingRequests();
     },
     success() { if (elements.coachRequestId.value === requestId) { success?.(); elements.coachRequestMessage.textContent = message; } },
     failure(receipt) { if (elements.coachRequestId.value === requestId) elements.coachRequestMessage.textContent = receipt.message || '结果未确认，输入已保留。'; },

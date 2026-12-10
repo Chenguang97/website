@@ -68,6 +68,6 @@ export function copyCoachAvailabilitySelection(coachId, selections) {
   return copyAvailabilitySelection(context.slots, coachId, selections, [...context.blocked, ...context.planning.blocks.filter(row => row.kind !== "open")]);
 }
 
-export function changeCoachAvailabilityScope(coachId, scope, { basis = readScheduleRevision() } = {}) {
-  return setAvailabilityEditingScope(coachId, scope, basis);
+export function changeCoachAvailabilityScope(coachId, scope, { basis = readScheduleRevision(), contextOnly = false } = {}) {
+  return setAvailabilityEditingScope(coachId, scope, basis, { contextOnly });
 }

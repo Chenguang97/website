@@ -33,19 +33,16 @@ try {
   const beforeBrowse=state();node('nextCalendarWeek').click();node('previousCalendarWeek').click();
   assert.equal(state(),beforeBrowse);
 
-  // A real radio label activation persists only the mode draft. Until Save,
-  // switching back cannot silently mix or discard that draft.
+  // Requirement4: real label/radio changes are immediate metadata-only edits.
+  const initialSlots=JSON.stringify(api.owner.readScheduleState().slots);
   node('coachArrangementFree').closest('label').click();
-  assert.equal(scope().mode,'dates');
-  assert.equal(node('coachEditingRangeFields').hidden,true);
-  assert.equal(templates(),originalTemplates);
-  assert.equal(api.owner.readAvailabilityChanges().dirty,true);
+  assert.equal(scope().mode,'dates');assert.equal(node('coachEditingRangeFields').hidden,true);
+  assert.equal(templates(),originalTemplates);assert.equal(api.owner.readAvailabilityChanges().dirty,true);
   node('coachArrangementWeekly').closest('label').click();
-  assert.equal(scope().mode,'dates');
-  assert.equal(node('coachArrangementFree').checked,true);
-  assert.equal(node('coachArrangementGuard').hidden,false);
-  node('cancelCoachArrangementMode').click();
-  assert.equal(node('coachArrangementGuard').hidden,true);
+  assert.equal(scope().mode,'weekly');assert.equal(node('coachArrangementWeekly').checked,true);
+  assert.equal(JSON.stringify(api.owner.readScheduleState().slots),initialSlots);
+  assert.equal(templates(),originalTemplates);assert.equal(node('coachArrangementGuard'),null);
+  node('coachArrangementFree').click();
   p.reject();await api.availability.saveAvailabilityChanges();
   assert.equal(api.owner.readAvailabilityChanges().dirty,true);
   assert.equal(backend.store.readWorkspace().data.scheduling.editingScopes.coach1.mode,'weekly');
@@ -126,13 +123,12 @@ try {
   assert.equal(templates(),originalTemplates);
   assert.deepEqual(plain(api.owner.readScheduleState().slots.find(row=>row.id===booking.id)),booking);
 
-  // Discard is explicit, cannot execute after cancel, and only then switches.
+  // Switching does not invoke discard confirmation or lose unsaved edits.
   api.owner.addAvailabilityBlocks([{id:'discard-mode',coachId:'coach1',date:'2035-01-16',start:'20:00',end:'20:30',reason:'draft'}]);api.render.renderCoachPage();
-  node('coachArrangementWeekly').click();assert.equal(scope().mode,'dates');
-  w.confirm=()=>false;node('discardCoachArrangementDraft').click();assert.equal(scope().mode,'dates');
-  w.confirm=()=>true;node('discardCoachArrangementDraft').click();
-  assert.equal(scope().mode,'weekly');assert.equal(scope().end,null);
-  assert.equal(api.owner.readScheduleState().blockedExceptions.some(row=>row.id==='discard-mode'),false);
+  const beforeModeSwitch=JSON.stringify([api.owner.readScheduleState().slots,api.owner.readScheduleState().scheduling.templates,api.owner.readScheduleState().scheduling.dateOverrides]);
+  node('coachArrangementWeekly').click();assert.equal(scope().mode,'weekly');assert.equal(scope().end,null);
+  assert.equal(api.owner.readScheduleState().blockedExceptions.some(row=>row.id==='discard-mode'),true);
+  assert.equal(JSON.stringify([api.owner.readScheduleState().slots,api.owner.readScheduleState().scheduling.templates,api.owner.readScheduleState().scheduling.dateOverrides]),beforeModeSwitch);
   assert.equal(node('coachPlannerLongTerm').checked,true);
   api.owner.undoAvailabilityDraft();api.render.renderCoachPage();assert.equal(scope().mode,'dates');assert.equal(node('coachArrangementFree').checked,true);
   api.owner.redoAvailabilityDraft();api.render.renderCoachPage();assert.equal(scope().mode,'weekly');
@@ -147,7 +143,7 @@ try {
   assert.deepEqual(plain(backend.store.readWorkspace().data.slots.find(row=>row.id===booking.id)),booking);
   assert.deepEqual(reentered.errors,[]);
   assert.deepEqual(p.errors,[]);
-  console.log('Free schedule PASS: native radios/owner mode, finite+long preservation, readonly browse, dirty guard/save failure/retry/discard, two-week exact draw/card Save/refresh, no template/booking pollution, shared views, copy/paste/delete/undo/redo. Mock transport/backend, no HTTP/native-browser claim.');
+  console.log('Free schedule PASS: native radios/owner mode, finite+long preservation, readonly browse, direct dirty switch/save failure/retry/retention, two-week exact draw/card Save/refresh, no template/booking pollution, shared views, copy/paste/delete/undo/redo. Mock transport/backend, no HTTP/native-browser claim.');
 } finally {p.dom.window.close();reentered?.dom.window.close();}
 
 const finite = await page({ configure(backend) {
@@ -201,19 +197,17 @@ try {
   assert.equal(scope().end,null);
   assert.equal(node('coachPlannerTo').value,'2035-01-31');
   node('coachPlannerToTrigger').click();assert.equal(node('coachPlannerToPopover').hidden,true);
-  node('coachArrangementFree').click();assert.equal(scope().mode,'weekly');
-  node('cancelCoachArrangementMode').click();assert.equal(scope().end,null);
-  node('coachArrangementFree').click();
-  w.confirm=()=>true;node('discardCoachArrangementDraft').click();
-  assert.equal(scope().mode,'dates');
-  assert.equal(api.owner.readScheduleState().scheduling.templates[0].effectiveUntil,'2035-01-31','Explicit discard cannot accidentally publish the abandoned long-term lifetime');
+  const longTemplates=JSON.stringify(api.owner.readScheduleState().scheduling.templates);
+  node('coachArrangementFree').click();assert.equal(scope().mode,'dates');
+  assert.equal(JSON.stringify(api.owner.readScheduleState().scheduling.templates),longTemplates,'Switching cannot discard an explicitly edited long-term lifetime');
+  assert.equal(api.owner.readScheduleState().scheduling.templates.find(row=>row.id==='finite-week').effectiveUntil,null);
   await api.availability.saveAvailabilityChanges();
   const app=api.app.initializeCoachApp();app.destroy();api.app.initializeCoachApp();
   assert.equal(node('coachArrangementFree').checked,true);
   const key=new w.KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true,cancelable:true});node('coachArrangementWeekly').dispatchEvent(key);
   assert.equal(key.defaultPrevented,false,'Native radio keyboard behavior is not intercepted by calendar shortcuts');
   node('coachArrangementWeekly').click();
-  assert.equal(scope().mode,'weekly');assert.equal(node('coachPlannerTo').value,'2035-01-31');
+  assert.equal(scope().mode,'weekly');assert.equal(scope().end,null);assert.equal(node('coachPlannerLongTerm').checked,true);assert.equal(node('coachPlannerTo').value,'2035-01-31');
   api.owner.undoAvailabilityDraft();api.render.renderCoachPage();assert.equal(scope().mode,'dates');assert.equal(node('coachArrangementFree').checked,true);
   assert.deepEqual(finite.errors,[]);
   console.log('Free mode roundtrip PASS: finite/null lifetime, raw invalid input retention, save guard, explicit discard, no fake deadline, native radio key isolation and destroy/reinit.');

@@ -68,8 +68,10 @@ if (!process.argv.includes('--child')) {
         assert.equal(clockReads, 1, 'Grouping, card class/label and cancellation share one captured event instant');
         const card = d.querySelector('.student-mini-booking');
         assert(card);
-        assert.equal(card.classList.contains('is-completed'), past);
-        assert.equal(card.closest('.student-booking-section').querySelector('h4').textContent, '1月8日周一');
+        assert.equal(card.classList.contains('is-past'), past);
+        const heading = card.closest('.student-booking-section').querySelector('h4');
+        assert.equal(heading.textContent, '2035年1月8日 · 周一');
+        assert.equal(heading.querySelector('time').getAttribute('datetime'), booking.date, 'Unified date heading retains the actual booking civil date in every host time zone.');
         assert.equal(card.dataset.bookingStatus, past ? 'completed' : 'upcoming', 'Date-grouped list retains the same captured product-clock classification.');
         assert(card.textContent.includes(past ? '已结束' : '预约成功'));
         clockReads = 0;

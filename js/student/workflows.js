@@ -5,6 +5,7 @@ import { productClient } from '../service/runtime.js';
 import { studentProjection, studentCoach } from './service-data.js';
 import { studentCommands } from './remote-actions.js';
 import { openStudentDialog, closeStudentDialog } from './dialogs.js';
+import { activateStudentPanel } from "./navigation.js";
 import { getStudentSelectedDate } from './view-state.js';
 import { escapeHtml as h, escapeAttribute as a } from '../ui/safe-html.mjs';
 
@@ -41,6 +42,19 @@ export function mountStudentWorkflows(scope, root = document) {
   const elements = selectStudentServiceElements(root);
   const $ = (id) => elements[id];
   const data = () => studentProjection()?.data || {};
+  const requestEntry = root.querySelector('#studentRequestEntry');
+  if (requestEntry) { requestEntry.hidden = false; scope.add(() => { requestEntry.hidden = true; }); }
+  function showRequestResults() {
+    activateStudentPanel('studentBookingsPanel');
+    const section = root.querySelector('#studentSpecialRequests');
+    if (section) section.open = true;
+    root.querySelector('[data-student-request-select].is-selected')?.focus();
+  }
+  function finishRequestSubmission(snapshot) {
+    if (!active || signature($('studentRequestForm')) !== snapshot) return;
+    closeStudentDialog($('studentRequestDialog'));
+    showRequestResults();
+  }
   function endTime(input, value) {
     const midnight = value === '24:00'; input.type = midnight ? 'text' : 'time'; input.readOnly = midnight; input.value = value;
   }
@@ -93,7 +107,9 @@ export function mountStudentWorkflows(scope, root = document) {
     $('studentRequestDate').value = proposal?.date || getStudentSelectedDate();
     $('studentRequestStart').value = proposal?.start || '';
     endTime($('studentRequestEnd'), proposal?.end || '');
-    $('studentRequestTitle').textContent = request ? '提出商议新版本' : targets ? `分别向 ${targets.length} 位教练提出商议` : '发起商议';
+    $('studentRequestMessage').disabled = !!request;
+    $('studentRequestMessage').closest('label').hidden = !!request;
+    $('studentRequestTitle').textContent = request ? '提出商议新版本' : targets ? `分别向 ${targets.length} 位教练提出商议` : booking ? '申请调整预约' : '申请特殊约课';
     formBaselines.set('studentRequestForm', signature(form));
     openStudentDialog($('studentRequestDialog'));
   }
@@ -135,7 +151,11 @@ export function mountStudentWorkflows(scope, root = document) {
       formBaselines.set('studentChangeForm', signature($('studentChangeForm')));
       openStudentDialog($('studentChangeDialog')); void queryChanges();
     } else if (action === 'new-student-request') openRequest();
-    else if (action === 'student-negotiate') openRequest({ booking: data().slots?.find((slot) => slot.id === id) });
+    else if (action === 'student-request-results') showRequestResults();
+    else if (action === 'student-negotiate') {
+      const booking = data().slots?.find(slot => slot.id === id && slot.booked && slot.student && !['Cancelled', 'Canceled'].includes(slot.status));
+      if (booking) openRequest({ booking });
+    }
     else if (action === 'student-request-propose') openRequest({ request: data().bookingRequests?.find((request) => request.id === id) });
     else if (action === 'student-request-accept') void studentCommands.run('accept-request', { requestId: id, proposalVersion: Number(button.dataset.version) });
     else if (action === 'student-request-end' || action === 'student-request-extend') void studentCommands.run(action === 'student-request-end' ? 'end-request' : 'extend-request', { requestId: id });
@@ -166,7 +186,7 @@ export function mountStudentWorkflows(scope, root = document) {
     const proposal = { date: $('studentRequestDate').value, start: $('studentRequestStart').value, end: $('studentRequestEnd').value, location: $('studentRequestLocation').value, lessonId: $('studentRequestLesson').value, price: Number($('studentRequestPrice').value) };
     const submitted = signature($('studentRequestForm'));
     const requestId = $('studentRequestId').value, bookingId = $('studentRequestBookingId').value, message = $('studentRequestMessage').value;
-    if (requestId) { void studentCommands.run('propose-request', { requestId, proposal }, () => closeSubmitted($('studentRequestDialog'), submitted)); return; }
+    if (requestId) { void studentCommands.run('propose-request', { requestId, proposal }, () => finishRequestSubmission(submitted)); return; }
     const batch = multiTargets ? [...$('studentBatchChoices').querySelectorAll('[data-batch-coach]')].map((group) => ({ coachId: group.dataset.batchCoach, proposal: { ...proposal, lessonId: group.querySelector('[data-batch-field="lesson"]').value, location: group.querySelector('[data-batch-field="location"]').value, price: Number(group.querySelector('[data-batch-field="price"]').value) } })) : [{ coachId: $('studentRequestCoach').value, proposal }];
     // Capture every chosen coach/course/price before the first await. Each party
     // receives a separate explicit proposal; no catalog substitution or bulk claim.
@@ -181,6 +201,7 @@ export function mountStudentWorkflows(scope, root = document) {
         if (!data().bookingRequests?.some(request => request.id === createdId)) return;
         captureDrafts(); selectedRequestId = createdId;
         renderStudentRecords(root);
+        if (!multiTargets) finishRequestSubmission(submitted);
       });
       if (receipt?.operation) batchOperations.set(coachId, receipt.operation.command.id);
       if (receipt?.ok && receipt.applied) batchSuccess.add(coachId);

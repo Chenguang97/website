@@ -4,7 +4,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "a12910e179895a6336c31e559138b6a036565c9f4cdf20d095c59a4eed5f1538",
+        "htmlHash": "ab2e0063e71c6f47fc752eb2b080d160738868c35a1fae5ddfa1cbda470bc66f",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 价格商议中 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -13,7 +13,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -21,31 +21,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -53,27 +53,27 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "P",
-            "coach-booking-note"
+            "coach-booking-note booking-list-note"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -89,7 +89,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -97,31 +97,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -133,23 +133,23 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--pin"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--pin booking-list-location-icon--pin"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -165,7 +165,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -173,51 +173,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -253,8 +253,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "cc3d43d65bdb18b4e22f7499ab83679a823ff0752e7ae96d08afadc78f1f3dd7",
-        "text": "Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等待学生回应 修改预约 · Private Discuss 1/2 01:00 Bea等我回应 修改预约 · 课程待定 Discuss 时段冲突1/2 01:00",
+        "htmlHash": "44c4cda2fdae063f140ba87d456d497d0754b0722908e9ea3404aac6c823bd5a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -341,8 +341,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "791d58e5f60d717dd8b956743c8d1f2ff412b6070b034500c9ee92251c2b608d",
-        "text": "Ada 修改预约 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 A Ada1/1 01:00Discuss A Ada1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "e0acf05e77b5fdc401db85ee5fb4ecdf4be699099d8aa5c9a368dab409457918",
+        "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 A Ada1/1 01:00Discuss A Ada1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -545,8 +545,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "5fbd2227f35d8a7781238eb8dbf0be49a880e91fc9a048f2bb549b81d47e5623",
-        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 请选择至少一位学生 取消 应用筛选",
+        "htmlHash": "4e3c9231f036ba993b6f7cea90d297943b27e5f9b02a83281d04ec9fea7bff7a",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -579,6 +579,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -617,6 +621,12 @@
           {
             "id": "coachBookingStudentSearch",
             "value": "",
+            "disabled": false,
+            "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
             "disabled": false,
             "checked": false
           }
@@ -1465,7 +1475,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "35b78f2472a4db6ddada1abb06b980ed2441aa135ad7de07d1d88e59ee35919f",
+        "htmlHash": "902b6a548b8f835e578e11b9bd5cd4f72b9ce60bd5ccb3b29f58a5f326549287",
         "text": "2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -1474,7 +1484,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -1482,31 +1492,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -1518,23 +1528,23 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--pin"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--pin booking-list-location-icon--pin"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -1550,7 +1560,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -1558,51 +1568,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -1638,8 +1648,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "cc3d43d65bdb18b4e22f7499ab83679a823ff0752e7ae96d08afadc78f1f3dd7",
-        "text": "Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等待学生回应 修改预约 · Private Discuss 1/2 01:00 Bea等我回应 修改预约 · 课程待定 Discuss 时段冲突1/2 01:00",
+        "htmlHash": "44c4cda2fdae063f140ba87d456d497d0754b0722908e9ea3404aac6c823bd5a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -1726,8 +1736,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "791d58e5f60d717dd8b956743c8d1f2ff412b6070b034500c9ee92251c2b608d",
-        "text": "Ada 修改预约 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 A Ada1/1 01:00Discuss A Ada1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "e0acf05e77b5fdc401db85ee5fb4ecdf4be699099d8aa5c9a368dab409457918",
+        "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 A Ada1/1 01:00Discuss A Ada1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -1930,8 +1940,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "8bd10a3e6c2460f32f913854a1e20e9a9a73e2742ff4aecdd4945ec6b26feebe",
-        "text": "查看学生 Bea 搜索学生 × 全选 清空选择 已选 0 位学生 请选择至少一位学生 取消 应用筛选",
+        "htmlHash": "718bbbc6bb253422bfb305285af3e986574eb53a8d15b7b284d94de1110f6eee",
+        "text": "查看学生 Bea 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -1964,6 +1974,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -2002,6 +2016,12 @@
           {
             "id": "coachBookingStudentSearch",
             "value": "",
+            "disabled": false,
+            "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
             "disabled": false,
             "checked": false
           }
@@ -2846,7 +2866,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "13efc76693e43d846bb682a9e70e2002360d0955446dcb7f92e1c394fa5ed355",
+        "htmlHash": "4dd789499efd9f4bfe1e45f209e2adba0ea25cfc324820a5a097bb25af3f2aad",
         "text": "2030年1月9日 · 周三1 节 09:00 至 09:30 Cancelled 已取消 Zoom 课程Private · 30 分钟 $125.25 查看详情 2030年1月6日 · 周日1 节 09:00 至 09:30 Ada 已结束 Zoom 课程Private · 30 分钟 $125.25 查看详情",
         "classes": [
           [
@@ -2855,7 +2875,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -2863,51 +2883,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--cancelled"
+            "coach-booking-status coach-booking-status--cancelled booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -2919,7 +2939,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -2927,51 +2947,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card is-past"
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--ended"
+            "coach-booking-status coach-booking-status--ended booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -3003,8 +3023,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "cc3d43d65bdb18b4e22f7499ab83679a823ff0752e7ae96d08afadc78f1f3dd7",
-        "text": "Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等待学生回应 修改预约 · Private Discuss 1/2 01:00 Bea等我回应 修改预约 · 课程待定 Discuss 时段冲突1/2 01:00",
+        "htmlHash": "44c4cda2fdae063f140ba87d456d497d0754b0722908e9ea3404aac6c823bd5a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -3091,8 +3111,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "791d58e5f60d717dd8b956743c8d1f2ff412b6070b034500c9ee92251c2b608d",
-        "text": "Ada 修改预约 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 A Ada1/1 01:00Discuss A Ada1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "e0acf05e77b5fdc401db85ee5fb4ecdf4be699099d8aa5c9a368dab409457918",
+        "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 A Ada1/1 01:00Discuss A Ada1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -3295,8 +3315,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "5fbd2227f35d8a7781238eb8dbf0be49a880e91fc9a048f2bb549b81d47e5623",
-        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 请选择至少一位学生 取消 应用筛选",
+        "htmlHash": "4e3c9231f036ba993b6f7cea90d297943b27e5f9b02a83281d04ec9fea7bff7a",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -3329,6 +3349,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -3367,6 +3391,12 @@
           {
             "id": "coachBookingStudentSearch",
             "value": "",
+            "disabled": false,
+            "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
             "disabled": false,
             "checked": false
           }
@@ -4215,7 +4245,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "13efc76693e43d846bb682a9e70e2002360d0955446dcb7f92e1c394fa5ed355",
+        "htmlHash": "4dd789499efd9f4bfe1e45f209e2adba0ea25cfc324820a5a097bb25af3f2aad",
         "text": "2030年1月9日 · 周三1 节 09:00 至 09:30 Cancelled 已取消 Zoom 课程Private · 30 分钟 $125.25 查看详情 2030年1月6日 · 周日1 节 09:00 至 09:30 Ada 已结束 Zoom 课程Private · 30 分钟 $125.25 查看详情",
         "classes": [
           [
@@ -4224,7 +4254,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -4232,51 +4262,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--cancelled"
+            "coach-booking-status coach-booking-status--cancelled booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -4288,7 +4318,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -4296,51 +4326,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card is-past"
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--ended"
+            "coach-booking-status coach-booking-status--ended booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -4372,8 +4402,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "a2ec33a50a78f986d1f130f980dae3dada8fee52b10bcf6b22013502eb2fd0aa",
-        "text": "Cancelled商议已到期 修改预约 · Private Discuss 1/2 01:00",
+        "htmlHash": "bce9ecf3a422d9472600aa9ebf3ebe9bc55983e56a292cfacd4ba999459f9c22",
+        "text": "Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -4400,8 +4430,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "3241044bee82e96be86fac4940c6e8381199a59e9275192ab04285810b7c7393",
-        "text": "Cancelled 修改预约 商议已到期 商议已到期 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 交流记录 C Cancelled1/1 01:00Discuss C Cancelled1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 12/31 17:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "613ad12cac96d157ffde19aa4ffad7da5b964e838c5ebb36fb133437d7d14152",
+        "text": "Cancelled 预约调整 商议已到期 商议已到期 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 请求已到期，原预约未因本请求改变。 交流记录 C Cancelled1/1 01:00Discuss C Cancelled1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 12/31 17:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -4434,6 +4464,10 @@
           [
             "BUTTON",
             "coach-request-text-action"
+          ],
+          [
+            "P",
+            "coach-request-rule-note"
           ],
           [
             "P",
@@ -4600,8 +4634,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "5fbd2227f35d8a7781238eb8dbf0be49a880e91fc9a048f2bb549b81d47e5623",
-        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 请选择至少一位学生 取消 应用筛选",
+        "htmlHash": "4e3c9231f036ba993b6f7cea90d297943b27e5f9b02a83281d04ec9fea7bff7a",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -4634,6 +4668,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -4672,6 +4710,12 @@
           {
             "id": "coachBookingStudentSearch",
             "value": "",
+            "disabled": false,
+            "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
             "disabled": false,
             "checked": false
           }
@@ -5553,8 +5597,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "8931b6c9a0228fd78c4eea9467ff50c4eb8c2641773a00827d40c826d316899e",
-        "text": "Bea等我回应 修改预约 · 课程待定 Discuss 时段冲突1/2 01:00",
+        "htmlHash": "fd2f7c958626b13004b7e350311cfe7badbae5d25daed36483f1409ef81b9a61",
+        "text": "Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -5581,8 +5625,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "f1c0f29441db900b1a3364f7b7e4c6f02141e9265bcfdaabbe3f13f0a1cf59d9",
-        "text": "Bea 修改预约 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "c6e8cd10c2033ebb7320d5b24b47550d7a60763982ff1e31ae49fa9875f2c795",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -5785,8 +5829,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "8bd10a3e6c2460f32f913854a1e20e9a9a73e2742ff4aecdd4945ec6b26feebe",
-        "text": "查看学生 Bea 搜索学生 × 全选 清空选择 已选 0 位学生 请选择至少一位学生 取消 应用筛选",
+        "htmlHash": "718bbbc6bb253422bfb305285af3e986574eb53a8d15b7b284d94de1110f6eee",
+        "text": "查看学生 Bea 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -5819,6 +5863,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -5857,6 +5905,12 @@
           {
             "id": "coachBookingStudentSearch",
             "value": "",
+            "disabled": false,
+            "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
             "disabled": false,
             "checked": false
           }
@@ -6701,7 +6755,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "da3395405cf5ee808966c809b3737071ccf31fdc636b47607ca5d3ec0f15f375",
+        "htmlHash": "93f1e45170782866c0676eb3a8808828624564ebe3e98210893d1dbecb3bbca7",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等你回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -6710,7 +6764,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -6718,31 +6772,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -6754,27 +6808,27 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "P",
-            "coach-booking-note"
+            "coach-booking-note booking-list-note"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -6790,7 +6844,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -6798,31 +6852,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -6834,23 +6888,23 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--pin"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--pin booking-list-location-icon--pin"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -6866,7 +6920,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -6874,51 +6928,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -6954,8 +7008,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "3ff515016acdcfb5dd10b8ee5ea6cae46059fdbadf1be0580f489c86f76a3f64",
-        "text": "Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等待学生回应 修改预约 · Private Discuss 1/2 01:00 Bea等我回应 修改预约 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00",
+        "htmlHash": "426bf49b8b4159cf75a79ca7b9207cf424782c9e321281f37fb542c29716b73a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -7062,8 +7116,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "f1c0f29441db900b1a3364f7b7e4c6f02141e9265bcfdaabbe3f13f0a1cf59d9",
-        "text": "Bea 修改预约 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "c6e8cd10c2033ebb7320d5b24b47550d7a60763982ff1e31ae49fa9875f2c795",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -7266,8 +7320,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "5fbd2227f35d8a7781238eb8dbf0be49a880e91fc9a048f2bb549b81d47e5623",
-        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 请选择至少一位学生 取消 应用筛选",
+        "htmlHash": "4e3c9231f036ba993b6f7cea90d297943b27e5f9b02a83281d04ec9fea7bff7a",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -7300,6 +7354,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -7338,6 +7396,12 @@
           {
             "id": "coachBookingStudentSearch",
             "value": "",
+            "disabled": false,
+            "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
             "disabled": false,
             "checked": false
           }
@@ -8186,7 +8250,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "da3395405cf5ee808966c809b3737071ccf31fdc636b47607ca5d3ec0f15f375",
+        "htmlHash": "93f1e45170782866c0676eb3a8808828624564ebe3e98210893d1dbecb3bbca7",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等你回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -8195,7 +8259,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -8203,31 +8267,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -8239,27 +8303,27 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "P",
-            "coach-booking-note"
+            "coach-booking-note booking-list-note"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -8275,7 +8339,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -8283,31 +8347,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -8319,23 +8383,23 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--pin"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--pin booking-list-location-icon--pin"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -8351,7 +8415,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -8359,51 +8423,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -8439,8 +8503,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "3ff515016acdcfb5dd10b8ee5ea6cae46059fdbadf1be0580f489c86f76a3f64",
-        "text": "Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等待学生回应 修改预约 · Private Discuss 1/2 01:00 Bea等我回应 修改预约 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00",
+        "htmlHash": "426bf49b8b4159cf75a79ca7b9207cf424782c9e321281f37fb542c29716b73a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -8547,8 +8611,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "f1c0f29441db900b1a3364f7b7e4c6f02141e9265bcfdaabbe3f13f0a1cf59d9",
-        "text": "Bea 修改预约 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "c6e8cd10c2033ebb7320d5b24b47550d7a60763982ff1e31ae49fa9875f2c795",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -8751,8 +8815,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "08e04d3b11619d39b60f832785233791d9dca50d45fa65313f501cf0a49fd128",
-        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 AdaBeaCancelled 已选 3 位学生 请选择至少一位学生 取消 应用筛选 找到 3 位学生",
+        "htmlHash": "375703692255b4a7982c661422f4a343b07d1d947d428a48ce51beabefb5e089",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 AdaBeaCancelled 已选 3 位学生 未选择学生 取消 应用筛选 找到 3 位学生",
         "classes": [
           [
             "SPAN",
@@ -8785,6 +8849,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -8849,6 +8917,12 @@
             "value": "",
             "disabled": false,
             "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
+            "disabled": false,
+            "checked": true
           },
           {
             "id": "",
@@ -9713,7 +9787,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "da3395405cf5ee808966c809b3737071ccf31fdc636b47607ca5d3ec0f15f375",
+        "htmlHash": "93f1e45170782866c0676eb3a8808828624564ebe3e98210893d1dbecb3bbca7",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等你回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -9722,7 +9796,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -9730,31 +9804,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -9766,27 +9840,27 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "P",
-            "coach-booking-note"
+            "coach-booking-note booking-list-note"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -9802,7 +9876,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -9810,31 +9884,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -9846,23 +9920,23 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--pin"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--pin booking-list-location-icon--pin"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -9878,7 +9952,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -9886,51 +9960,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -9966,8 +10040,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "3ff515016acdcfb5dd10b8ee5ea6cae46059fdbadf1be0580f489c86f76a3f64",
-        "text": "Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等待学生回应 修改预约 · Private Discuss 1/2 01:00 Bea等我回应 修改预约 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00",
+        "htmlHash": "426bf49b8b4159cf75a79ca7b9207cf424782c9e321281f37fb542c29716b73a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -10074,8 +10148,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "f1c0f29441db900b1a3364f7b7e4c6f02141e9265bcfdaabbe3f13f0a1cf59d9",
-        "text": "Bea 修改预约 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "c6e8cd10c2033ebb7320d5b24b47550d7a60763982ff1e31ae49fa9875f2c795",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -10278,8 +10352,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "896ab6971fc4739c651c554b08ed640dd6f0ab8c5339df950775d12e4cda4ea6",
-        "text": "查看学生 全部学生 搜索学生 × 全选搜索结果 清空选择 Bea 已选 3 位学生 请选择至少一位学生 取消 应用筛选 找到 1 位学生",
+        "htmlHash": "cee021b3837e1c31f2437a1509bf50e14b587f85e79d7bf66ca725ff3cc92a25",
+        "text": "查看学生 全部学生 搜索学生 × 全选搜索结果 清空选择 Bea 已选 3 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
         "classes": [
           [
             "SPAN",
@@ -10312,6 +10386,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -10360,6 +10438,12 @@
             "value": "Bea",
             "disabled": false,
             "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
+            "disabled": false,
+            "checked": true
           },
           {
             "id": "",
@@ -11212,7 +11296,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "da3395405cf5ee808966c809b3737071ccf31fdc636b47607ca5d3ec0f15f375",
+        "htmlHash": "93f1e45170782866c0676eb3a8808828624564ebe3e98210893d1dbecb3bbca7",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等你回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -11221,7 +11305,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -11229,31 +11313,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -11265,27 +11349,27 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "P",
-            "coach-booking-note"
+            "coach-booking-note booking-list-note"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -11301,7 +11385,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -11309,31 +11393,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -11345,23 +11429,23 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--pin"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--pin booking-list-location-icon--pin"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -11377,7 +11461,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -11385,51 +11469,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -11465,8 +11549,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "3ff515016acdcfb5dd10b8ee5ea6cae46059fdbadf1be0580f489c86f76a3f64",
-        "text": "Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00 Ada等待学生回应 修改预约 · Private Discuss 1/2 01:00 Bea等我回应 修改预约 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 修改预约 · Private Discuss 1/2 01:00",
+        "htmlHash": "426bf49b8b4159cf75a79ca7b9207cf424782c9e321281f37fb542c29716b73a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -11573,8 +11657,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "f1c0f29441db900b1a3364f7b7e4c6f02141e9265bcfdaabbe3f13f0a1cf59d9",
-        "text": "Bea 修改预约 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "c6e8cd10c2033ebb7320d5b24b47550d7a60763982ff1e31ae49fa9875f2c795",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -11777,8 +11861,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "5704d7af7374084647bdd4ee73bbcb378d9cafc6a4f21ebce272e0264d583fbe",
-        "text": "查看学生 全部学生 搜索学生 × 全选搜索结果 清空选择 Bea 已选 1 位学生 请选择至少一位学生 取消 应用筛选 找到 1 位学生",
+        "htmlHash": "aa741cd4b581bdca946779e2d862c0ff7358473a5d497ae83b8ea95811c3fa52",
+        "text": "查看学生 全部学生 搜索学生 × 全选搜索结果 清空选择 Bea 已选 1 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
         "classes": [
           [
             "SPAN",
@@ -11811,6 +11895,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -11859,6 +11947,12 @@
             "value": "Bea",
             "disabled": false,
             "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
+            "disabled": false,
+            "checked": true
           },
           {
             "id": "",
@@ -12711,7 +12805,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "35b78f2472a4db6ddada1abb06b980ed2441aa135ad7de07d1d88e59ee35919f",
+        "htmlHash": "902b6a548b8f835e578e11b9bd5cd4f72b9ce60bd5ccb3b29f58a5f326549287",
         "text": "2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -12720,7 +12814,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -12728,31 +12822,31 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "SPAN",
@@ -12764,23 +12858,23 @@
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--pin"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--pin booking-list-location-icon--pin"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -12796,7 +12890,7 @@
           ],
           [
             "DIV",
-            "coach-booking-date-heading"
+            "coach-booking-date-heading booking-list-date-heading"
           ],
           [
             "DIV",
@@ -12804,51 +12898,51 @@
           ],
           [
             "ARTICLE",
-            "coach-booking-card"
+            "coach-booking-card booking-list-card "
           ],
           [
             "DIV",
-            "coach-booking-time-block"
+            "booking-list-time coach-booking-time-block"
           ],
           [
             "TIME",
-            "coach-booking-start-time"
+            "booking-list-start coach-booking-start-time"
           ],
           [
             "SPAN",
-            "coach-booking-end-time"
+            "booking-list-end coach-booking-end-time"
           ],
           [
             "DIV",
-            "coach-booking-info"
+            "coach-booking-info booking-list-info"
           ],
           [
             "DIV",
-            "coach-booking-student-line"
+            "coach-booking-student-line booking-list-person"
           ],
           [
             "SPAN",
-            "coach-booking-status coach-booking-status--success"
+            "coach-booking-status coach-booking-status--success booking-list-status"
           ],
           [
             "P",
-            "coach-booking-location"
+            "coach-booking-location booking-list-location"
           ],
           [
             "svg",
-            "coach-booking-location-icon coach-booking-location-icon--video"
+            "booking-list-location-icon coach-booking-location-icon coach-booking-location-icon--video booking-list-location-icon--video"
           ],
           [
             "P",
-            "coach-booking-course coach-booking-meta"
+            "coach-booking-course coach-booking-meta booking-list-course"
           ],
           [
             "DIV",
-            "coach-booking-side"
+            "coach-booking-side booking-list-actions"
           ],
           [
             "SPAN",
-            "coach-booking-price"
+            "coach-booking-price booking-list-price"
           ],
           [
             "BUTTON",
@@ -12884,8 +12978,8 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "8931b6c9a0228fd78c4eea9467ff50c4eb8c2641773a00827d40c826d316899e",
-        "text": "Bea等我回应 修改预约 · 课程待定 Discuss 时段冲突1/2 01:00",
+        "htmlHash": "fd2f7c958626b13004b7e350311cfe7badbae5d25daed36483f1409ef81b9a61",
+        "text": "Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -12912,8 +13006,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "f1c0f29441db900b1a3364f7b7e4c6f02141e9265bcfdaabbe3f13f0a1cf59d9",
-        "text": "Bea 修改预约 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 结束商议 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "c6e8cd10c2033ebb7320d5b24b47550d7a60763982ff1e31ae49fa9875f2c795",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -13116,8 +13210,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "e6e1af23c02d8daf17df815ae9155b0ad137a8eac2117d90d452906737c7c4b0",
-        "text": "查看学生 Bea 搜索学生 × 全选搜索结果 清空选择 Bea 已选 1 位学生 请选择至少一位学生 取消 应用筛选 找到 1 位学生",
+        "htmlHash": "e4e58fdc239a622ebfe0a7a149d92a310db3d037ed6f2a391c5ff9fd13bda420",
+        "text": "查看学生 Bea 搜索学生 × 全选搜索结果 清空选择 Bea 已选 1 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
         "classes": [
           [
             "SPAN",
@@ -13150,6 +13244,10 @@
           [
             "DIV",
             "coach-student-panel-toolbar"
+          ],
+          [
+            "LABEL",
+            "coach-student-select-all"
           ],
           [
             "DIV",
@@ -13198,6 +13296,12 @@
             "value": "",
             "disabled": false,
             "checked": false
+          },
+          {
+            "id": "",
+            "value": "on",
+            "disabled": false,
+            "checked": true
           },
           {
             "id": "",

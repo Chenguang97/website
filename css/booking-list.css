@@ -1,0 +1,41 @@
+/* Confirmed bookings only: both roles share geometry, actual-location palette
+   and readable status labels. Business actions remain owned by each role. */
+.booking-list-date-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.booking-list-date-heading h4 { min-width: 0; margin: 0; font-size: 14px; font-weight: 600; }
+.booking-list-date-heading time { color: var(--text); font-size: 14px; font-weight: 600; }
+.booking-list-date-heading > span { color: var(--muted); font-size: 12px; font-weight: 400; }
+.booking-list-card { display: grid; grid-template-columns: 108px minmax(0, 1fr) 132px; align-items: stretch; gap: 20px; min-width: 0; min-height: 118px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--booking-location-accent); border-radius: var(--radius-panel); background: color-mix(in srgb, var(--booking-location-soft) 28%, #fffdf8); color: var(--text); }
+.booking-list-card.is-past { background: color-mix(in srgb, var(--booking-location-soft) 14%, #fffdf8); border-left-color: color-mix(in srgb, var(--booking-location-accent) 55%, #8b8478); }
+.booking-list-time { align-self: stretch; padding: 3px 20px 0 0; border-right: 1px solid #dfd8cc; font-variant-numeric: tabular-nums; }
+.booking-list-card .booking-list-start { display: block; color: var(--text); font-size: 19px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+.booking-list-card .booking-list-end { display: block; margin-top: 5px; color: #6b655a; font-size: 12px; font-weight: 400; line-height: 1.3; }
+.booking-list-info { display: grid; align-self: center; gap: 0; min-width: 0; overflow-wrap: anywhere; }
+.booking-list-person { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; min-width: 0; margin: 0 0 7px; }
+.booking-list-person h4 { min-width: 0; max-width: 100%; margin: 0; color: var(--text); font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.booking-list-info p { margin: 0; }
+.booking-list-card .booking-list-location, .booking-list-card .booking-list-course, .booking-list-card .booking-list-attendee { display: flex; align-items: flex-start; gap: 7px; min-width: 0; }
+.booking-list-card .booking-list-location { color: var(--text); font-size: 13px; line-height: 1.4; }
+.booking-list-card .booking-list-location > span { min-width: 0; color: inherit; font-size: inherit; font-weight: 400; }
+.booking-list-location-icon { width: 14px; height: 14px; margin-top: 2px; flex: 0 0 14px; color: var(--brand); }
+.booking-list-card .booking-list-course, .booking-list-card .booking-list-attendee { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.booking-list-card .booking-list-course > span, .booking-list-card .booking-list-attendee > span:first-child { flex: 0 0 auto; color: #6b655a; font-size: 11px; font-weight: 500; letter-spacing: .03em; }
+.booking-list-card .booking-list-attendee-name { min-width: 0; color: var(--text); font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
+.booking-list-info .booking-list-note { margin-top: 7px; color: #6b655a; font-size: 12px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.booking-list-card .booking-list-note > span { display: inline; color: var(--text); font-size: inherit; font-weight: 400; }
+.booking-list-card .booking-list-actions { display: flex; flex-direction: column; align-items: center; align-self: center; justify-content: center; gap: 1px; min-width: 0; }
+.booking-list-card .booking-list-price { margin-bottom: 3px; color: #6b655a; font-size: 13px; font-weight: 400; line-height: 1.4; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.booking-list-card .booking-list-status { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border-radius: 999px; background: #edf1e8; color: #536443; font-size: 10px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.booking-list-card .booking-list-status[data-status-tone="cancelled"] { background: #f3ece8; color: #8f5649; }
+.booking-list-card .booking-list-status[data-status-tone="ended"] { background: #efede8; color: #6b655a; }
+.booking-list-actions :is(.ghost-button, .danger-button) { width: 100%; min-height: 32px; padding: 6px 10px; border: 0; border-radius: 7px; background: transparent; color: #405334; font-size: 12px; font-weight: 600; line-height: 1.35; }
+.booking-list-actions .danger-button { color: #a65749; }
+.booking-list-actions :is(.ghost-button, .danger-button):hover { background: #f1eee6; }
+.booking-list-actions :is(.ghost-button, .danger-button):focus-visible { outline: 2px solid #71845d; outline-offset: 1px; }
+@media (max-width: 640px) {
+  .booking-list-card { grid-template-columns: 82px minmax(0, 1fr); gap: 14px 12px; padding: 16px; }
+  .booking-list-time { padding-right: 12px; }
+  .booking-list-card .booking-list-actions { grid-column: 2; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 2px 8px; }
+  .booking-list-actions > button { min-width: 80px; max-width: 100%; overflow-wrap: anywhere; }
+  .booking-list-actions :is(.ghost-button, .danger-button) { width: auto; }
+  .booking-list-card .booking-list-price { margin: 0 6px 0 0; }
+}

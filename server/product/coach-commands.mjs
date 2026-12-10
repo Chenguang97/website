@@ -1,4 +1,3 @@
-import { applyWeeklyTemplateLifetime, templateForDate } from '../../js/domain/weekly-supply.mjs';
 import { normalizeAvailabilityScope, withAvailabilityEditingScope } from '../../js/domain/availability-scope.mjs';
 import { isAvailabilityClosure, validAvailabilityClosure, applyAvailabilityClosures, compileAvailabilityClosures } from '../../js/domain/availability-closures.mjs';
 import { minuteOf, validRange } from "../../js/domain/calendar-primitives.mjs";
@@ -103,14 +102,22 @@ function inheritedSupplyMetadata(input, source, coachId, future) {
 }
 
 function publishAvailability(ctx, payload) {
-  keys(payload, ["coachId", "openSlots", "config", "planning", "blockedExceptions", "editingScope"]);
+  keys(payload, ["coachId", "openSlots", "config", "planning", "blockedExceptions", "editingScope", "weeklyEditingScope"]);
   const coachId = ownCoach(ctx, payload.coachId);
   if (!Array.isArray(payload.openSlots) || payload.openSlots.length > 3e4) fail("invalid", "请提供有效开放时间数组。");
+  let weeklyEditingScope;
+  if (payload.weeklyEditingScope !== undefined) {
+    keys(payload.weeklyEditingScope, ["mode", "start", "end"]);
+    weeklyEditingScope = normalizeAvailabilityScope(payload.weeklyEditingScope);
+    if (weeklyEditingScope?.mode !== "weekly") fail("invalid-scope", "每周安排记忆范围无效。", 422);
+    if (payload.editingScope === undefined) fail("invalid-scope", "每周范围记忆须随当前编辑范围保存。", 422);
+  }
   if (payload.editingScope !== undefined) {
     keys(payload.editingScope, ["mode", "start", "end"]);
     const scope = normalizeAvailabilityScope(payload.editingScope);
     if (!scope) fail("invalid-scope", "编辑范围无效，单次安排必须有结束日期。", 422);
-    ctx.data.scheduling = withAvailabilityEditingScope(ctx.data.scheduling, coachId, scope);
+    if (scope.mode === "weekly" && weeklyEditingScope && signature(scope) !== signature(weeklyEditingScope)) fail("invalid-scope", "每周范围记忆须与当前每周范围一致。", 422);
+    ctx.data.scheduling = withAvailabilityEditingScope(ctx.data.scheduling, coachId, scope, { weeklyEditingScope });
   }
   const config = configFor(ctx.data, coachId, payload.config);
   const nowWall = ctx.time.wall(ctx.now), cutoff = ctx.time.currentMinute(ctx.now);
@@ -237,11 +244,9 @@ function publishAvailability(ctx, payload) {
   const retainedFacts = applyAvailabilityClosures(original.filter(row => row.booked || row.coachId !== coachId || !future(row)), retainedPlanning);
   ctx.data.slots = [...retainedFacts.filter(row => row.booked || !ids.has(row.id)), ...clipOpenAroundBookings(open, original, ctx.idFactory)];
   ctx.data.slots = applyAvailabilityClosures(ctx.data.slots, ctx.data.scheduling);
-  if (payload.editingScope?.mode === "weekly") {
-    const template = templateForDate(ctx.data.scheduling, coachId, payload.editingScope.start);
-    if (template && (template.effectiveUntil || null) !== payload.editingScope.end) fail("scope-template", "编辑期限与真实每周规则不一致。", 422);
-    if (template) ctx.data.slots = applyWeeklyTemplateLifetime(ctx.data.slots, ctx.data.scheduling, ctx.data.blockedExceptions, coachId, payload.editingScope);
-  }
+  // Editing context is metadata, not an instruction to bind or expire supply.
+  // Templates and dated exceptions above carry the actual rule changes; dated
+  // query/booking resolution derives weekly supply from those saved rules.
   ctx.data.scheduling.configs[coachId] = config;
   validatePublishedCandidate(ctx.data, coachId, [...dates], config, ctx.now, ctx.time);
   ctx.data.scheduling.generatedConfigFingerprints[coachId] = schedulingConfigFingerprint(config);

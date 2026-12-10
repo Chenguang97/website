@@ -1,3 +1,4 @@
+import { bookingLocationStyle, renderBookingListTime, renderBookingListLocation, renderBookingListDate } from '../ui/booking-list.js';
 import { studentTimeline, layoutStudentEvents } from './calendar-layout.mjs';
 import { studentHasFullAccess } from '../core/config.js';
 import { studentElements as elements } from '../dom/student-elements.js';
@@ -35,16 +36,29 @@ export function renderStudentOwnBookings() {
 function actions(row) {
   if (!row.editable) return '';
   const id = a(row.slot.id);
-  return `<button class="ghost-button" type="button" data-action="modify-student-booking" data-id="${id}">修改</button>${row.service ? `<button class="ghost-button" type="button" data-action="student-reschedule" data-id="${id}">普通改期</button><button class="ghost-button" type="button" data-action="student-negotiate" data-id="${id}">商议其他安排</button>` : ''}${row.cancellable ? `<button class="danger-button" type="button" data-action="cancel-student-booking" data-id="${id}">取消</button>` : ''}`;
+  return `<button class="ghost-button" type="button" data-action="modify-student-booking" data-id="${id}">修改</button>${row.service ? `<button class="ghost-button" type="button" data-action="student-reschedule" data-id="${id}">普通改期</button><button class="ghost-button" type="button" data-action="student-negotiate" data-id="${id}">申请调整</button>` : ''}${row.cancellable ? `<button class="danger-button" type="button" data-action="cancel-student-booking" data-id="${id}">取消</button>` : ''}`;
 }
 export function renderStudentHistoryCard(row) {
   const slot = row.slot;
-  return `<article class="student-mini-booking ${row.editable ? '' : 'is-completed'} " data-booking-id="${a(slot.id)}" data-booking-status="${row.category}"><div><strong>${h(slot.start)}–${h(slot.end)} · ${h(row.coach)}</strong><span>${h(slot.student?.name || '本人')} · ${h(formatLocationLabel(slot.location))} · ${h(row.statusLabel)}</span><span>${h(slot.lessonName || '课程')} · $${h(slot.lessonPrice)}</span></div><div class="student-mini-booking-actions">${actions(row)}</div></article>`;
+  const tone = row.category === 'cancelled' ? 'cancelled' : row.category === 'completed' ? 'ended' : 'success';
+  const hasPrice = slot.lessonPrice !== null && slot.lessonPrice !== undefined && slot.lessonPrice !== '' && Number.isFinite(Number(slot.lessonPrice));
+  const price = hasPrice ? `$${Number(slot.lessonPrice).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '价格暂未提供';
+  return `<article class="student-mini-booking booking-list-card ${row.category === 'completed' ? 'is-past' : ''}" data-booking-id="${a(slot.id)}" data-booking-status="${a(row.category)}" style="${a(bookingLocationStyle(slot.location))}">
+    ${renderBookingListTime(slot)}
+    <div class="booking-list-info">
+      <div class="booking-list-person"><h4>${h(row.coach)}</h4><span class="booking-list-status" data-status-tone="${tone}">${h(row.statusLabel)}</span></div>
+      <p class="booking-list-attendee"><span>上课人</span><span class="booking-list-attendee-name">${h(slot.student?.name || '未填写')}</span></p>
+      <p class="booking-list-location">${renderBookingListLocation(slot.location)}</p>
+      <p class="booking-list-course"><span>课程</span>${h(slot.lessonName || '课程')}</p>
+      ${slot.student?.note ? `<p class="booking-list-note"><span>预约备注：</span>${h(slot.student.note)}</p>` : ''}
+    </div>
+    <div class="student-mini-booking-actions booking-list-actions"><span class="booking-list-price">${h(price)}</span>${actions(row)}</div>
+  </article>`;
 }
 function renderHistoryList(rows) {
   if (!rows.length) return '<p class="empty-state">当前筛选下没有预约。</p>';
   const dates = [...new Set(rows.map(row => row.slot.date))].sort();
-  return dates.map(date => `<section class="student-booking-section"><div class="student-booking-section-heading"><h4>${h(formatDate(date))}</h4><span>${rows.filter(row => row.slot.date === date).length} 节</span></div><div class="student-mini-list-group">${rows.filter(row => row.slot.date === date).map(row => renderStudentHistoryCard(row)).join('')}</div></section>`).join('');
+  return dates.map(date => `<section class="student-booking-section"><div class="student-booking-section-heading booking-list-date-heading"><h4>${renderBookingListDate(date)}</h4><span>${rows.filter(row => row.slot.date === date).length} 节</span></div><div class="student-mini-list-group">${rows.filter(row => row.slot.date === date).map(row => renderStudentHistoryCard(row)).join('')}</div></section>`).join('');
 }
 function renderHistoryCalendar(model) {
   const week = model.week, rows = model.rows;

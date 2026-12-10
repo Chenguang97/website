@@ -4,8 +4,6 @@ import { summarizeScheduleFailures } from "../../domain/schedule-connections.mjs
 import { readSchedulingSettings } from "./planner-input.js";
 import {
   readPlanningPreview,
-  readAvailabilityChanges,
-  cancelAvailabilityDraft,
   setPlanningPreviewDraft,
   choosePlanningPreviewDay,
   editPlanningPreviewRange,
@@ -17,8 +15,7 @@ import {
 import { createControlScope } from "../../ui/control-lifecycle.js";
 import { resolveWorkTimeTarget } from "./work-time-model.js";
 import { changeCoachAvailabilityScope, applyCoachPlanningPreview } from "../../core/availability-operations.js";
-import { validatePlanningRange, requestArrangementMode, pendingArrangementMode, cancelArrangementModeRequest, discardArrangementInput, completeArrangementModeChange, readPlanningScopeInput, rememberPlanningEndInput, renderPlanningEndControls, syncPlanningScopeFields, showPlanningScopeError } from "./editing-range.js";
-import { saveAvailabilityChanges } from "./actions.js";
+import { validatePlanningRange, requestArrangementMode, completeArrangementModeChange, readPlanningScopeInput, rememberPlanningEndInput, renderPlanningEndControls, syncPlanningScopeFields, showPlanningScopeError } from "./editing-range.js";
 import { availabilityWeekDays } from "./work-time-model.js";
 import { plannerTravelRows } from "./planner-travel.js";
 import { setDirectionTravelMinutes } from '../../domain/travel-settings.mjs';
@@ -286,32 +283,15 @@ function initializeSchedulingPlanner() {
     if (!coachCanManage()) { syncPlanningScopeFields(); showPlanningScopeError('申请待审核，目前仅可完善资料。'); return; }
     const candidate = requestArrangementMode(mode);
     if (!candidate) return;
-    const result = changeCoachAvailabilityScope(currentCoachId, candidate);
+    const result = changeCoachAvailabilityScope(currentCoachId, candidate, { contextOnly: true });
     if (!result.ok) { showPlanningScopeError(result.message); return; }
     completeArrangementModeChange();
     renderAvailabilityStatus();
     renderAvailabilityData();
-    if (result.changed) showFormMessage('安排方式已成为草稿，仍需保存发布。');
   };
   for (const radio of [coachElements.coachArrangementWeekly, coachElements.coachArrangementFree]) {
     scope.listen(radio, 'change', () => { if (radio.checked) switchArrangementMode(radio.value); });
   }
-  scope.listen(coachElements.saveCoachArrangementDraft, 'click', saveAvailabilityChanges);
-  scope.listen(coachElements.cancelCoachArrangementMode, 'click', cancelArrangementModeRequest);
-  scope.listen(coachElements.applyCoachArrangementMode, 'click', () => {
-    const mode = pendingArrangementMode();
-    if (mode) switchArrangementMode(mode);
-  });
-  scope.listen(coachElements.discardCoachArrangementDraft, 'click', () => {
-    const mode = pendingArrangementMode();
-    if (!mode || !readAvailabilityChanges().dirty) return;
-    if (!window.confirm('放弃所有未保存的开放时间修改并切换安排方式？已保存安排和已有预约保持不变。')) return;
-    cancelAvailabilityDraft();
-    discardArrangementInput();
-    renderAvailabilityStatus();
-    renderAvailabilityData();
-    switchArrangementMode(mode);
-  });
   scope.listen(coachElements.generateCoachSchedule, "click", generateScheduleDraft);
   scope.listen(coachElements.dragCalendar, "click", handlePlanningCalendarClick);
   controller = {

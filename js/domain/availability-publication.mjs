@@ -1,5 +1,5 @@
 import { withAvailabilityEditingScope } from './availability-scope.mjs';
-import { applyWeeklyTemplateLifetime, templateForDate } from './weekly-supply.mjs';
+import { templateForDate } from './weekly-supply.mjs';
 import { availabilityDisplayDefaults } from "./availability-slot.mjs";
 import { schedulingConfigFingerprint } from "./scheduling-config.mjs";
 import { slotSort, isCancelledBooking } from "./scheduling.mjs";
@@ -135,6 +135,7 @@ export function confirmedServiceAvailabilityBasis(submission, next) {
     availability = { ...availability, slots: availability.slots.map(row => {
       const proof = derivations.get(row.id), fact = facts.get(row.id);
       if (!proof || !fact || fact.booked || fact.coachId !== submission.coachId
+          || !sameValue(templateForDate(next.scheduling, submission.coachId, fact.date), proof.template)
           || !['date', 'start', 'end', 'location'].every(key => fact[key] === proof.expected[key])) return row;
       // Only private kernel provenance can map a captured cache field back to
       // its raw shape, and only after this receipt confirms its canonical value.
@@ -274,7 +275,7 @@ function submittedServiceAvailability(context, coachId, payload, compilation = n
     ? submittedServiceRows(context, coachId, context.draft.slots, context.published.slots, compilation?.basisRows || payload.openSlots, "open", compilation?.sourceIds).sort(slotSort)
     : context.published.slots;
   const scheduling = payload.editingScope !== undefined
-    ? withAvailabilityEditingScope(context.published.scheduling, coachId, payload.editingScope)
+    ? withAvailabilityEditingScope(context.published.scheduling, coachId, payload.editingScope, { weeklyEditingScope: payload.weeklyEditingScope })
     : { ...context.published.scheduling };
   if (record(payload.config)) {
     scheduling.configs = { ...scheduling.configs, [coachId]: submittedServiceConfig(context, coachId, payload.config) };
@@ -305,13 +306,18 @@ export function compileAvailabilitySubmission(context, coachId, payload, accepte
   }
   const availability = submittedServiceAvailability(context, coachId, payload, safety);
   const weeklyDerivations = [];
-  if (payload.editingScope?.mode === "weekly" && templateForDate(availability.scheduling, coachId, payload.editingScope.start)) {
-    const projected = applyWeeklyTemplateLifetime(availability.slots, availability.scheduling, availability.blockedExceptions, coachId, payload.editingScope);
-    const expected = new Map(projected.map(row => [row.id, row]));
-    for (const raw of context.draft.slots) {
-      const fields = context.weeklyMetadata?.[raw.id], fact = expected.get(raw.id);
-      if (!raw.booked && raw.coachId === coachId && fields && fact) weeklyDerivations.push({ id: raw.id, fields, expected: Object.fromEntries(['date', 'start', 'end', 'location', 'weeklyTemplateId', 'weekday'].filter(key => Object.hasOwn(fact, key)).map(key => [key, fact[key]])) });
-    }
+  // Editing mode is only metadata. Confirm derived cache provenance against
+  // the actual submitted rules/DTO, without simulating a mode-driven lifetime
+  // rewrite that the server must never perform.
+  const expected = new Map(availability.slots.map(row => [row.id, row]));
+  for (const raw of context.draft.slots) {
+    const fields = context.weeklyMetadata?.[raw.id], fact = expected.get(raw.id);
+    const template = templateForDate(availability.scheduling, coachId, raw.date);
+    if (!raw.booked && raw.coachId === coachId && fields && fact && template) weeklyDerivations.push({
+      id: raw.id, fields, template,
+      expected: Object.fromEntries(['date', 'start', 'end', 'location', 'weeklyTemplateId', 'weekday']
+        .filter(key => Object.hasOwn(fact, key)).map(key => [key, fact[key]])),
+    });
   }
   // Keep the raw selective submission basis. Derived rows absent from the
   // draft are receipt additions, not already-existing draft rows; treating them

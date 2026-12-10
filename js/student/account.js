@@ -15,6 +15,9 @@ export function mountStudentAccount(scope, root = document) {
   const elements = selectStudentServiceElements(root);
   const form = elements.studentAccountForm;
   const fields = [...form.querySelectorAll('[data-student-profile]')].filter(field => field.dataset.studentProfile !== 'contact.name' && !['studentAccountName', 'studentAccountEmail'].includes(field.id));
+  // Unavailable delivery preferences still project saved values, but never
+  // participate in edits, dirty checks or patches. Their history stays intact.
+  const editableFields = fields.filter(field => !field.disabled);
   const message = elements.studentAccountMessage;
   const email = elements.studentAccountEmail;
   const session = productClient.readSession();
@@ -29,9 +32,9 @@ export function mountStudentAccount(scope, root = document) {
   // Read native controls against the existing saved base. No event/checkpoint is
   // required: autofill/IME values are visible here without mutating draft/history.
   function hasUnsavedChanges() {
-    return fields.some(field => (field.type === 'checkbox' ? field.checked : field.value) !== base[key(field)]);
+    return editableFields.some(field => (field.type === 'checkbox' ? field.checked : field.value) !== base[key(field)]);
   }
-  function dirty() { return fields.some((field) => draft[key(field)] !== base[key(field)]); }
+  function dirty() { return editableFields.some((field) => draft[key(field)] !== base[key(field)]); }
   function controls() {
     for (const field of fields) { if (field.type === 'checkbox') field.checked = draft[key(field)] === true; else field.value = draft[key(field)] ?? ''; }
     for (const id of ['studentGuardianName', 'studentGuardianPhone']) root.querySelector(`#${id}`).required = draft.participantKind === 'minor';
@@ -67,7 +70,7 @@ export function mountStudentAccount(scope, root = document) {
     return { receive, hasUnsavedChanges };
   }
   function updateDraft(event) {
-    const field = event.target.closest('[data-student-profile]'); if (!fields.includes(field)) return;
+    const field = event.target.closest('[data-student-profile]'); if (!editableFields.includes(field)) return;
     draft[key(field)] = field.type === 'checkbox' ? field.checked : field.value;
     // Updating required state must not rewrite another field's editing value.
     for (const id of ['studentGuardianName', 'studentGuardianPhone']) root.querySelector(`#${id}`).required = draft.participantKind === 'minor';
@@ -78,7 +81,7 @@ export function mountStudentAccount(scope, root = document) {
   scope.listen(form, 'submit', (event) => {
     event.preventDefault(); if (!form.reportValidity()) return;
     const patch = {};
-    for (const field of fields) {
+    for (const field of editableFields) {
       const path = key(field); if (draft[path] === base[path]) continue;
       let value = draft[path];
       if (path === 'preferences.durationMinutes') value = value === '' ? null : Number(value);
@@ -88,7 +91,7 @@ export function mountStudentAccount(scope, root = document) {
     if (!Object.keys(patch).length) { message.textContent = '没有需要保存的修改。'; return; }
     // Generic command freezes this exact payload synchronously. Later edits stay
     // in the independent draft; the receiver rebases field-by-field.
-    void studentCommands.run('save-student-profile', { profileVersion: version, patch }, () => { if (active) { receive(); message.textContent = dirty() ? '已保存提交内容；之后的编辑尚未保存。' : '已保存本人资料。未发送外部通知。'; } });
+    void studentCommands.run('save-student-profile', { profileVersion: version, patch }, () => { if (active) { receive(); message.textContent = dirty() ? '已保存提交内容；之后的编辑尚未保存。' : '已保存账户资料。'; } });
   });
   const passwordDialog = elements.studentPasswordDialog, passwordForm = elements.studentPasswordForm, passwordMessage = elements.studentPasswordMessage;
   scope.listen(elements.studentPasswordOpen, 'click', () => { if (!studentCommands.read().blocked) openStudentDialog(passwordDialog); });

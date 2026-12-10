@@ -27,7 +27,7 @@ try {
  const bookingId=run('s1','book',{slotId:'old-1',start:'10:00',lessonId:'l30'}).result.bookingId;
  const initialBookedData=store.readWorkspace().data;
  const booked=JSON.stringify(initialBookedData.slots.find(row=>row.id===bookingId));
- for(const variation of ['clean','sparse-cache','unsent','later','incomplete-receipt','changed-receipt-range','invalid-weekday','forged-source','later-source']) {
+ for(const variation of ['clean','sparse-cache','unsent','later','incomplete-receipt','changed-receipt-range','invalid-weekday','forged-source','later-source','changed-receipt-rule']) {
   store.transaction(()=>store.writeWorkspace({expectedRevision:store.readWorkspace().revision,data:initialBookedData}));
   const dom=new JSDOM('',{url:'https://weekly-ack.test',runScripts:'outside-only',beforeParse(w){const D=w.Date;w.Date=class extends D{constructor(...args){super(...(args.length?args:['2035-01-01T15:00:00Z']));}};}});
   try {
@@ -58,6 +58,7 @@ try {
    if(variation==='invalid-weekday') tamperedId=tamper('weekday',99);
    if(variation==='forged-source') tamperedId=tamper('weeklyTemplateId','forged-unsubmitted-source');
    const payload={...buildCoachAvailabilityPayload(a.readScheduleState(),'coach1',a.readScheduleState().scheduling.configs.coach1,{today:'2035-01-01',now}),editingScope:scope};
+   const proofId=a.readScheduleState().slots.find(row=>!row.booked&&row.weeklyTemplateId)?.id;
    const id=`publish-${variation}`,cap=a.captureServiceAvailabilityPublication({coachId:'coach1',commandId:id,candidate:payload});assert(cap.ok);
    if(variation==='later')assert(a.editCoachCalendarAvailability('coach1',{kind:'draw',ranges:[{date:'2035-01-11',start:'16:00',end:'17:00',location:'Zoom'}],scope:{mode:'dates',start:'2035-01-11',end:'2035-01-11'}}).ok);
    if(variation==='later-source')tamperedId=tamper('weeklyTemplateId','later-unsubmitted-source');
@@ -67,9 +68,10 @@ try {
    const confirmed=plain(receipt.data);
    if(variation==='incomplete-receipt') {
     // A receipt cannot acknowledge a weekly derivation it does not confirm.
-    const row=confirmed.slots.find(row=>row.weeklyTemplateId&&!row.booked);row.weeklyTemplateId='not-the-submitted-template';
+    const row=confirmed.slots.find(row=>row.id===proofId);row.weeklyTemplateId='not-the-submitted-template';
    }
-   if(variation==='changed-receipt-range')confirmed.slots.find(row=>row.weeklyTemplateId&&!row.booked).start='09:01';
+   if(variation==='changed-receipt-range')confirmed.slots.find(row=>row.id===proofId).start='09:01';
+   if(variation==='changed-receipt-rule')confirmed.scheduling.templates[0].workWeek[0].end='11:59';
    const ack=a.confirmServiceAvailabilityPublication(cap.submission,{ok:true,actorId:user.id,commandId:id,ackRevision:receipt.revision,revision:receipt.revision,data:confirmed});assert(ack.ok);
    if(variation==='clean'||variation==='sparse-cache') {
     if(ack.availabilityDirty) {
@@ -77,7 +79,12 @@ try {
      console.error(JSON.stringify({variation,differences:s.slots.filter(row=>JSON.stringify(row)!==JSON.stringify(saved.get(row.id))).map(row=>({draft:row,saved:saved.get(row.id)})),missing:s.publishedSlots.filter(row=>!s.slots.some(local=>row.id===local.id))},null,2));
     }
     assert.equal(ack.availabilityDirty,false,'Successful real publication with no later edits must acknowledge all canonical weekly cache/default derivations');
-    if(variation==='sparse-cache')assert(a.readScheduleState().slots.filter(row=>!row.booked&&row.date==='2035-01-15').length===2,'Receipt-only derived cache rows must be adopted');
+    if(variation==='sparse-cache') {
+     assert.equal(a.readScheduleState().slots.filter(row=>!row.booked&&row.date==='2035-01-15').length,0,'Publishing editor metadata cannot materialize missing cache rows');
+     const beforeQuery=store.readWorkspace();
+     assert(service.availability(store.findUserById('s1'),{coachId:'coach1',date:'2035-01-15'},now).slots.length>0,'Real weekly rules still provide query supply without publish-time conversion');
+     assert.deepEqual(store.readWorkspace(),beforeQuery,'Query remains read-only');
+    }
     assert.deepEqual(plain(a.readScheduleState().slots),plain(a.readScheduleState().publishedSlots).sort(slotSort));
     assert.equal(a.undoAvailabilityDraft().reason,'empty','Confirmed fields cannot be undone by pre-submit history');
     assert(a.receiveServiceProjection({...service.bootstrap(user,now),actorId:user.id}).ok);assert.equal(a.readAvailabilityChanges().dirty,false);

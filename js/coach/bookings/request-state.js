@@ -38,3 +38,11 @@ export function receiveCoachRequestSelection(model) {
   if (!model.visibleRequest(id)) id = setSelectedCoachRequestId(model.requests[0]?.id || "");
   return model.visibleRequest(id);
 }
+
+// Transient command state only; business status remains owned by the projection.
+const busyRequestIds = new Set();
+export function setCoachRequestBusy(requestId, busy) {
+  if (busy) busyRequestIds.add(requestId);
+  else busyRequestIds.delete(requestId);
+}
+export const isCoachRequestBusy = requestId => busyRequestIds.has(requestId);

@@ -5,7 +5,13 @@ import { date } from './product-domain-support/fixture.mjs';
 const html = fs.readFileSync('coach/index.html', 'utf8');
 for (const text of ['仅优化尚未开始的安排，不改变每周基础规则。', '每周开放时间是基础安排。优化仅修改', 'selectedDateMeta', 'coachBookingContentNote']) assert(!html.includes(text), `Retired explanation: ${text}`);
 // Removal is scoped: real field units, decision constraints and feedback mounts survive.
-for (const id of ['coachSaveError', 'coachArrangementMessage', 'coachEditingRangeError', 'coachWorkTimeMessage', 'blockDialogMessage', 'coachRequestConflict', 'coachCalendarDeleteImpact']) assert(html.includes(`id="${id}"`), `Required feedback: ${id}`);
+for (const id of ['coachSaveError', 'formMessage', 'availabilitySaveMessage', 'coachEditingRangeError', 'coachWorkTimeMessage', 'blockDialogMessage', 'coachRequestConflict', 'coachCalendarDeleteImpact']) assert(html.includes(`id="${id}"`), `Required feedback: ${id}`);
+// Requirement4 retired the blocking switch UI and duplicate mode explanation,
+// not the shared error/dirty/save feedback that real edits still need.
+for (const id of ['coachArrangementGuard', 'coachArrangementMessage', 'saveCoachArrangementDraft', 'discardCoachArrangementDraft', 'applyCoachArrangementMode', 'cancelCoachArrangementMode']) {
+  assert(!html.includes(`id="${id}"`), `Retired arrangement feedback/control: ${id}`);
+}
+assert(!html.includes('安排方式已成为草稿，仍需保存发布。'));
 for (const text of ['价格（美元）', '时长（分钟）', '开始日期', '已有预约的时间、地点和价格不变']) assert(html.includes(text), `Decision information: ${text}`);
 let requestId;
 const p = await page({ configure(backend) {
@@ -63,6 +69,24 @@ try {
   assert.equal(node('coachSaveError').hidden, false);
   assert.equal(node('coachBio').value, '保留草稿');
   assert.equal(api.owner.readProfileState('coach1').dirty, true);
+  // Shared availability feedback remains live after the mode guard exits.
+  d.querySelector('[data-coach-panel="availabilityPanel"]').click();
+  const beforeFeedback = JSON.stringify(api.owner.readScheduleState());
+  const from = node('coachPlannerFrom'), originalFrom = from.value;
+  from.value = ''; from.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(node('coachEditingRangeError').hidden, false);
+  assert.match(node('coachEditingRangeError').textContent, /日期/);
+  assert.equal(JSON.stringify(api.owner.readScheduleState()), beforeFeedback, 'Invalid range feedback cannot write a draft');
+  from.value = originalFrom;
+  api.owner.addAvailabilityBlocks([{ id: 'feedback-only', coachId: 'coach1', date, start: '20:00', end: '20:30', reason: 'feedback test' }]);
+  api.render.renderCoachPage();
+  assert.equal(node('availabilitySaveMessage').textContent, '有未保存修改');
+  assert.equal(node('formMessage').getAttribute('role'), 'status');
+  api.owner.cancelAvailabilityDraft(); api.render.renderCoachPage();
+  await api.availability.saveAvailabilityChanges();
+  assert.equal(api.owner.readAvailabilityChanges().dirty, false);
+  assert.equal(node('availabilitySaveMessage').textContent, '没有未保存修改');
+  assert.equal(JSON.stringify(api.owner.readScheduleState().slots.filter(slot => slot.booked)), originalBookings);
   assert.deepEqual(p.errors, []);
-  console.log('Coach copy audit PASS: removed only redundant notes; units/arrangement/error mounts retained; all panels render; native lunch/route constraints; rendering read-only; request reply result, proposal cancel, declined end; failed profile save keeps draft. Mock transport/jsdom only.');
+  console.log('Coach copy audit PASS: removed only redundant notes; units/range/save mounts retained, retired mode guard absent, real dirty/error/saved feedback; all panels render; native lunch/route constraints; rendering read-only; request reply result, proposal cancel, declined end; failed profile save keeps draft. Mock transport/jsdom only.');
 } finally { api.app.initializeCoachApp().destroy(); p.dom.window.close(); }

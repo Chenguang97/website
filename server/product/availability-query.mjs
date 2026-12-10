@@ -13,7 +13,6 @@ function queryAvailability({ data, actor, input, now, time }) {
   keys(input, ["coachId", "date", "start", "end", "lessonId", "duration", "location"]);
   const start = input.date || input.start, end = input.date || input.end;
   const dates = boundedDates(start, end, 31);
-  if (!dates.length || dates.length > 31) fail("invalid-range", "查询须为1到31个有效日期。");
   if (input.duration !== void 0 && (!Number.isInteger(Number(input.duration)) || Number(input.duration) <= 0)) fail("invalid", "课程分钟数无效。");
   let resolved = data.slots;
   for (const coachId of new Set(data.scheduling.templates.filter(row => !input.coachId || row.coachId === input.coachId).map(row => row.coachId))) {
@@ -65,10 +64,10 @@ function queryAvailability({ data, actor, input, now, time }) {
       const key = `${source.coachId}|${source.date}|${candidate.start}|${location}|${lesson.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      slots.push({ key, id: source.id, sourceSlotId: source.id, coachId: source.coachId, date: source.date, start: candidate.start, end: candidate.end, location, lessonId: lesson.id, lessonName: lesson.name, duration: Number(lesson.duration), price: Number(lesson.price), ...sessionOfferDetails(accepted.matchingSessions, location) });
+      slots.push({ id: source.id, sourceSlotId: source.id, coachId: source.coachId, date: source.date, start: candidate.start, end: candidate.end, location, lessonId: lesson.id, lessonName: lesson.name, duration: Number(lesson.duration), price: Number(lesson.price), ...sessionOfferDetails(accepted.matchingSessions, location) });
     }
   }
-  return slots.map(({ key, ...row }) => row);
+  return slots;
 }
 export {
   queryAvailability

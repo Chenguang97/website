@@ -1,6 +1,6 @@
 import { createDatePickerMenu } from './date-picker-menu.js';
 // DOM presentation only; no business values or document-level event ownership.
-export function createDatePickerView({ popover, template, idPrefix, onMonthChange, onYearChange }) {
+export function createDatePickerView({ popover, template, idPrefix, onMonthChange, onYearChange, confirmSelection = false }) {
   const document = popover.ownerDocument, previous = [...popover.childNodes];
   popover.replaceChildren(template.content.cloneNode(true));
   function menuTrigger(selector, label) {
@@ -13,6 +13,17 @@ export function createDatePickerView({ popover, template, idPrefix, onMonthChang
   month.id = `${idPrefix}Month`; year.id = `${idPrefix}Year`; grid.id = `${idPrefix}DateGrid`;
   const monthMenu = createDatePickerMenu({ trigger: month, onSelect: onMonthChange });
   const yearMenu = createDatePickerMenu({ trigger: year, onSelect: onYearChange });
+  if (confirmSelection) {
+    const actions = document.createElement('div');
+    actions.className = 'coach-date-confirm-actions';
+    for (const [action, label] of [['cancel', '取消'], ['confirm', '确认']]) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'ghost-button';
+      button.dataset.dateAction = action; button.textContent = label;
+      actions.append(button);
+    }
+    popover.append(actions);
+  }
   return {
     month, year, grid,
     focus(date) { grid.querySelector(`[data-date="${date}"]`)?.focus(); },
@@ -31,6 +42,8 @@ export function createDatePickerView({ popover, template, idPrefix, onMonthChang
       }));
       popover.querySelector('[data-date-action="previous-month"]').disabled = !state.previousAllowed;
       popover.querySelector('[data-date-action="next-month"]').disabled = !state.nextAllowed;
+      const confirm = popover.querySelector('[data-date-action="confirm"]');
+      if (confirm) confirm.disabled = !state.canConfirm;
     },
     closeMenus() { monthMenu.close(); yearMenu.close(); },
     destroy() { monthMenu.destroy(); yearMenu.destroy(); popover.replaceChildren(...previous); },

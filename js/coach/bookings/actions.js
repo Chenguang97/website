@@ -5,7 +5,7 @@ import { scheduleShowsFullDay, toggleScheduleFullDay } from "./view-state.js";
 import { openBookingDetails } from "../../ui/booking-details.js";
 import { prepareCoachBookingCancellation } from "./details-actions.js";
 import { renderAvailabilityStatus, showFormMessage } from "../availability/status.js";
-import { calendarStep, currentCoachId, defaultStart } from "../../core/config.js";
+import { currentCoachId, defaultStart } from "../../core/config.js";
 import { isActiveBooking, rangesOverlap } from "../../domain/scheduling.mjs";
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import {
@@ -18,11 +18,9 @@ import {
 import { renderExceptionDragCalendar } from "./calendar-render.js";
 import {
   addDaysIso,
-  cellKey,
   createId,
   minutesFromTime,
   startOfWeekIso,
-  timeFromMinutes,
   todayIso,
 } from "../../core/utils-data.js";
 

@@ -2,19 +2,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { build } from './owner-build.mjs';
+import { replaceFixtureSource } from './source-transform.mjs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { setup, now, date } from '../product-domain-support/fixture.mjs';
 
 // Fresh real student entry + C operations + B command handlers. Fetch is an
 // injected in-process transport; this is not HTTP/cookie/headless evidence.
 const bundled = (await build({ stdin: { contents: `import { ready } from './js/student-entry.js'; export const boot = ready.then(async started => ({ started, ...await import('./js/student/app.js'), ...await import('./js/student/remote-actions.js'), ...await import('./js/core/state.js'), ...await import('./js/student/history-state.js'), ...await import('./js/student/view-state.js'), ...await import('./js/student/history-query.js'), ...await import('./js/student/history-render.js'), ...await import('./js/student/render.js'), ...await import('./js/student/filter-controls.js') }));`, resolveDir: path.resolve('.') }, bundle: true, write: false, format: 'iife', globalName: 'studentTest', plugins: [{ name: 'student-experience-test-ports', setup(api) {
-  api.onLoad({ filter: /[/\\]service[/\\]operations\.js$/ }, args => ({ contents: fs.readFileSync(args.path, 'utf8').replace('loadOwner = () => import("../core/state.js")', 'loadOwner = () => import("../core/state.js").then(owner => ({ ...owner, receiveServiceProjection(packet) { return window.rejectOwnerApplication ? { ok: false, reason: "test-owner-refusal" } : owner.receiveServiceProjection(packet); } }))'), loader: 'js' }));
+  api.onLoad({ filter: /[/\\]service[/\\]operations\.js$/ }, args => ({ contents: replaceFixtureSource(fs.readFileSync(args.path, 'utf8'), 'loadOwner = () => import("../core/state.js")', 'loadOwner = () => import("../core/state.js").then(owner => ({ ...owner, receiveServiceProjection(packet) { return window.rejectOwnerApplication ? { ok: false, reason: "test-owner-refusal" } : owner.receiveServiceProjection(packet); } }))', 'service owner refusal port'), loader: 'js' }));
   api.onLoad({ filter: /[/\\]student[/\\]service-app\.js$/ }, args => {
     const source = fs.readFileSync(args.path, 'utf8');
     const declaration = 'export function mountStudentService(';
-    if (!source.includes(declaration)) throw Error('Expected actual student service mount export.');
-    const wired = source.includes('workflows?.captureDrafts?.()') ? source : source.replace('function projected() {', 'function projected() { workflows?.captureDrafts?.();');
-    return { contents: wired.replace(declaration, 'function mountStudentServiceActual(') + `
+    return { contents: replaceFixtureSource(source, declaration, 'function mountStudentServiceActual(', 'student service mount') + `
 export function mountStudentService(...args) {
   const controller = mountStudentServiceActual(...args);
   const actualBeforeLogout = controller.beforeLogout?.bind(controller);
@@ -22,12 +21,11 @@ export function mountStudentService(...args) {
   return controller;
 }`, loader: 'js' };
   });
-  api.onLoad({ filter: /[/\\]student[/\\]service-data\.js$/ }, args => ({ contents: fs.readFileSync(args.path, 'utf8').replace('export const studentProjection = () => readConfirmedServiceProjection();', `export const studentProjection = () => { const packet = readConfirmedServiceProjection(); return Object.prototype.hasOwnProperty.call(window, 'experienceProjectionActor') ? { ...packet, actorId: window.experienceProjectionActor } : packet; };`), loader: 'js' }));
+  api.onLoad({ filter: /[/\\]student[/\\]service-data\.js$/ }, args => ({ contents: replaceFixtureSource(fs.readFileSync(args.path, 'utf8'), 'export const studentProjection = () => readConfirmedServiceProjection();', `export const studentProjection = () => { const packet = readConfirmedServiceProjection(); return Object.prototype.hasOwnProperty.call(window, 'experienceProjectionActor') ? { ...packet, actorId: window.experienceProjectionActor } : packet; };`, 'student projection actor port'), loader: 'js' }));
   api.onLoad({ filter: /[/\\]student[/\\]workflows\.js$/ }, args => {
     const source = fs.readFileSync(args.path, 'utf8');
     const declaration = 'export function mountStudentWorkflows(';
-    if (!source.includes(declaration)) throw Error('Expected actual workflows mount export.');
-    return { contents: source.replace(declaration, 'function mountStudentWorkflowsActual(') + `
+    return { contents: replaceFixtureSource(source, declaration, 'function mountStudentWorkflowsActual(', 'student workflow inspection port') + `
 export function mountStudentWorkflows(...args) {
   const controller = mountStudentWorkflowsActual(...args);
   window.experienceWorkflowPort = controller;
@@ -104,8 +102,10 @@ export async function freshStudentExperience({ fixture = setup(), outcomes = [] 
   }
   function submit() { $('#studentRequestForm').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
   function close() {
-    api.initializeStudentApp().destroy();
-    assert.equal(errors.length, 0, errors.map(String).join('\n')); w.close();
+    try {
+      api.initializeStudentApp().destroy();
+      assert.equal(errors.length, 0, errors.map(String).join('\n'));
+    } finally { w.close(); }
   }
   return { fixture, store, posts, api, $, w, doc, frames, media,
     flush(count = 1) { for (let i = 0; i < count; i++) { frameTime += 16; const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(callback => callback(frameTime)); } },

@@ -78,7 +78,6 @@ export {
   BusinessError,
   active,
   boundedDates,
-  canonical,
   copy,
   fail,
   keys,

@@ -14,20 +14,17 @@ import {
   coreDayEnd,
   coreDayStart,
   currentCoachId,
-  dayLabels,
   defaultStart,
   fullDayEnd,
   fullDayStart,
   rinks,
 } from "../../core/config.js";
-import { findSlotAt, slotOverlapsBlockedException } from "../../core/scheduling-rules.js";
+import { slotOverlapsBlockedException } from "../../core/scheduling-rules.js";
 import {
   addDaysIso,
   cellKey,
-  formatWeekday,
   isPastCalendarCell,
   minutesFromTime,
-  nextWeekdayIso,
   startOfWeekIso,
   timeFromMinutes,
   todayIso,

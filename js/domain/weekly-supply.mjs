@@ -1,4 +1,4 @@
-import { dayOf, datesInRange, minuteOf } from './calendar-primitives.mjs';
+import { dayOf, datesInRange } from './calendar-primitives.mjs';
 import { isCalendarDate } from './calendar-date.mjs';
 import { subtractAvailability } from './availability-ranges.mjs';
 import { applyAvailabilityClosures } from './availability-closures.mjs';
@@ -21,6 +21,17 @@ export function weeklySourceDate(id) {
   const date = typeof id === 'string' && /^weekly-\d{4}-\d{2}-\d{2}-[0-9a-f]{16}$/.test(id) ? id.slice(7, 17) : null;
   return isCalendarDate(date) ? date : null;
 }
+// Operation-local candidates: GET inputs may be mutable/untrusted, so never
+// cache by array identity here. Insertion order is the original record order.
+function recordsByDate(records, coachId, start, end) {
+  const days = new Map();
+  for (const row of records) {
+    if (row.coachId !== coachId || row.date < start || row.date > end) continue;
+    if (!days.has(row.date)) days.set(row.date, []);
+    days.get(row.date).push(row);
+  }
+  return days;
+}
 // Canonical rules supply only the requested days. Existing bookings remain
 // immutable facts; dated exceptions are stronger than the selected template.
 export function resolveWeeklySupply(slots, planning, blocked, coachId, start, end) {
@@ -30,28 +41,31 @@ export function resolveWeeklySupply(slots, planning, blocked, coachId, start, en
   if (!dates.length) return slots;
   const result = slots.filter(row => row.coachId !== coachId || row.booked || row.date < start || row.date > end);
   const bookingIds = new Set(slots.filter(row => row.booked).map(row => row.id));
+  const slotDays = recordsByDate(slots, coachId, start, end);
+  const blockedDays = recordsByDate(blocked, coachId, start, end);
+  const overrideDays = recordsByDate(planning.dateOverrides || [], coachId, start, end);
   for (const date of dates) {
+    const day = slotDays.get(date) || [], overrides = overrideDays.get(date) || [];
     const template = templateForDate(planning, coachId, date);
-    const originals = slots.filter(row => row.coachId === coachId && row.date === date && !row.booked);
+    const originals = day.filter(row => !row.booked);
     if (!template) {
       // Editing context alone is not a deletion rule. Only supply with known
       // template provenance expires with that rule; legacy/single-date rows stay.
       result.push(...originals.filter(row => !row.weeklyTemplateId || explicitManualSource(planning, row)));
       continue;
     }
-    const optimized = (planning.dateOverrides || []).some(row => row.coachId === coachId && row.date === date && row.kind === 'optimization-basis');
+    const optimized = overrides.some(row => row.kind === 'optimization-basis');
     let ranges = optimized ? [] : template.workWeek.filter(row => row.weekday === dayOf(date)).map(row => ({ ...row, coachId, date, booked: false }));
     for (const explicit of originals.filter(row => optimized || !row.weeklyTemplateId)) {
       ranges = ranges.flatMap(row => subtractAvailability(row, [explicit]));
       ranges.push(explicit);
     }
-    for (const override of planning.dateOverrides || []) {
-      if (override.coachId !== coachId || override.date !== date || !['open', 'rest'].includes(override.kind)) continue;
+    for (const override of overrides) {
+      if (!['open', 'rest'].includes(override.kind)) continue;
       ranges = ranges.flatMap(row => subtractAvailability(row, [override]));
       if (override.kind === 'open' && override.location !== 'Unavailable') ranges.push({ ...override, booked: false });
     }
-    const occupied = [...slots.filter(row => row.coachId === coachId && row.date === date && isScheduledBooking(row)),
-      ...blocked.filter(row => row.coachId === coachId && row.date === date)];
+    const occupied = [...day.filter(isScheduledBooking), ...(blockedDays.get(date) || [])];
     ranges = applyAvailabilityClosures(ranges.flatMap(row => subtractAvailability(row, occupied)), planning);
     for (const row of ranges) {
       const prior = originals.find(item => item.start === row.start && item.end === row.end && item.location === row.location && ((item.note || '') === (row.note || '') || item.weeklyTemplateId === template.id));

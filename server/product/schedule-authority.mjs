@@ -140,7 +140,6 @@ export {
   clipOpenAroundBookings,
   configFor,
   previewSchedule,
-  ruleContext,
   settleBookingDay,
   validatePublishedCandidate
 };

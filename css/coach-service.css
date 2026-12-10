@@ -5,8 +5,7 @@
 .coach-rink-permission { font-size:12px; color:var(--muted); margin-left:6px; }
 @media (max-width:760px) {
   .bookings-panel .coach-booking-filter-row { grid-template-columns:minmax(0,1fr); gap:16px; }
-  .bookings-panel .coach-booking-date-filter { justify-self:stretch; }
-  .coach-booking-date-controls { flex-wrap:wrap; justify-content:flex-start; }
+
   .coach-schedule-week-range { font-size:14px; }
   .coach-schedule-date-picker { height:auto; min-height:44px; }
   .coach-booking-feedback-bar { flex-wrap:wrap; }

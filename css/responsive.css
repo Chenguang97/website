@@ -121,25 +121,6 @@
     border-left: 0;
   }
 
-  .calendar-week-frame {
-    grid-template-columns: 28px minmax(0, 1fr) 28px;
-    gap: 6px;
-  }
-
-  .week-jump-control {
-    grid-template-columns: minmax(150px, 1fr) auto;
-    max-width: 100%;
-  }
-
-  .calendar-side-arrow {
-    font-size: 20px;
-  }
-
-  .calendar-today-button {
-    padding: 0 9px;
-    font-size: 11px;
-  }
-
   .drag-calendar {
     grid-template-columns: 58px repeat(7, 88px);
   }

@@ -20,5 +20,6 @@ export function plannerTravelConfig(config) {
   return withTravelPresets(config, plannerTravelLocations());
 }
 export function plannerTravelRows(config) {
-  return travelDirectionRows(plannerTravelConfig(config), plannerTravelLocations());
+  const locations = plannerTravelLocations();
+  return travelDirectionRows(withTravelPresets(config, locations), locations);
 }

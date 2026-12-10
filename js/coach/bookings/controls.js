@@ -73,8 +73,10 @@ export function repositionCoachBookingStudentPicker() {
 }
 
 export function handleCoachBookingFilterAction(event) {
-  const students = captureCoachBookingReadModel().students;
   const action = event.target.closest("[data-student-action]")?.dataset.studentAction;
+  const checkbox = event.target.closest('input[data-student-key]');
+  if (!action && !checkbox) return;
+  const students = captureCoachBookingReadModel().students;
   if (action === "clear-search") {
     elements.coachBookingStudentSearch.value = "";
     updateCoachBookingStudentSearch(students, "");
@@ -87,7 +89,6 @@ export function handleCoachBookingFilterAction(event) {
   }
   if (action) return;
 
-  const checkbox = event.target.closest('input[data-student-key]');
   if (checkbox) toggleDraftStudent(students, checkbox.dataset.studentKey);
 }
 

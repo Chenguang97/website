@@ -27,5 +27,8 @@ const entries = [...new Set(htmlFiles(root).flatMap(file => {
     return [pathname.startsWith("/") ? path.join(root, pathname) : path.resolve(path.dirname(file), pathname)];
   });
 }))];
-await Promise.all(entries.map((entry) => build({ entryPoints: [entry], bundle: true, write: false, platform: "browser", format: "esm", logLevel: "silent" })));
+// One build shares parsing/resolution across entries; each still gets a complete
+// independent bundle (no code splitting). write:false keeps checks artifact-free.
+if (entries.length) await build({ entryPoints: entries, outdir: path.join(root, ".module-check"), outbase: root,
+  bundle: true, write: false, platform: "browser", format: "esm", logLevel: "silent" });
 console.log(`Syntax checks passed (${files.length} files); entry bundling passed (${entries.length} entries).`);

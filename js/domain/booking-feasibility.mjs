@@ -4,7 +4,6 @@ import { minuteOf, timeOf, dayOf, overlap, validRange } from "./calendar-primiti
 import { isScheduledBooking as activeBooking } from "./booking-status.mjs";
 function isLocationAvailable(config, location, date, start, end) {
   if (location === "Zoom") return true;
-  let preparationConfig = config;
   if (config.workHoursSource === "availability") {
     return location === "Zoom" || Boolean(config.locations?.some((item) => item.name === location));
   }

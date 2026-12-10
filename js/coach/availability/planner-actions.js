@@ -28,11 +28,11 @@ import { initializeWorkTimeEditor, openWorkTimeEditor } from "./work-time-editor
 import { coachElements } from "../../dom/coach-elements.js";
 import { currentCoachId } from "../../core/config.js";
 import { todayIso } from "../../core/utils-data.js";
-import { datesInRange, minuteOf } from "../../domain/calendar-primitives.mjs";
+import { datesInRange } from "../../domain/calendar-primitives.mjs";
 import { validateSchedulingConfig } from "../../domain/scheduling-config.mjs";
 import { getCoachOptimizationInputs } from "../../core/scheduling-rules.js";
 import { renderAvailabilityStatus, showFormMessage } from "./status.js";
-import { renderAvailabilityData, renderDragCalendar, renderCalendarRinkOptions } from "./render.js";
+import { renderAvailabilityData, renderCalendarRinkOptions } from "./render.js";
 import { resetSchedulingSettingsEditor, renderWorkTimetable, renderPlanningCalendarBlocks, renderLunchFields } from "./planner-render.js";
 import { initializeDefaultPlanningScope, getPlanningScope, getOptimizationScope, setOptimizationPreset, optimizationPreviewBasis } from "./planner-state.js";
 

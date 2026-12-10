@@ -1,7 +1,7 @@
 import { addBookingRequestMessage, proposeBookingRequestVersion, acceptBookingRequest, endBookingRequest, extendBookingRequest, getBookingRequestStatus, calculateRequestExpiry } from "../../js/domain/booking-requests.mjs";
 import { isValidLessonPrice } from "../../js/domain/pricing.mjs";
 import { minuteOf } from "../../js/domain/calendar-primitives.mjs";
-import { copy, fail, keys, object, range, signature, text } from "./business-values.mjs";
+import { fail, keys, object, range, signature, text } from "./business-values.mjs";
 import { negotiatedBooking, ownedBooking } from "./booking-commands.mjs";
 function proposalFor(ctx, input, coachId, original) {
   keys(input, ["date", "start", "end", "location", "lessonId", "price"]);

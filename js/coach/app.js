@@ -56,9 +56,8 @@ import {
   switchBookingSection, switchCoachPanel, switchMethod,
 } from "./navigation.js";
 import {
-  populateTimeSelects, renderDragCalendar, syncEndTimeOptions,
+  populateTimeSelects, syncEndTimeOptions,
 } from "./availability/render.js";
-import { renderExceptionDragCalendar } from "./bookings/calendar-render.js";
 import { renderCoachPage } from "./render.js";
 import { receiveCoachBookingRequests } from "./bookings/request-editor.js";
 import { storageGetItem } from "../core/storage-adapter.js";

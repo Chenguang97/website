@@ -55,25 +55,6 @@
   font-weight: 900;
 }
 
-.student-pending-date-message {
-  display: block;
-  margin-top: 6px;
-  color: #92400e;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.student-date-actions {
-  display: block;
-  margin-top: 8px;
-}
-
-.student-date-actions .primary-button {
-  min-height: 32px;
-  padding: 6px 10px;
-  font-size: 12px;
-}
-
 .student-controls:has(.student-filter-panel:not(.is-hidden))::before {
   content: "";
   position: fixed;

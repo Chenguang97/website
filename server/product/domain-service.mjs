@@ -4,7 +4,8 @@ import { setRinkPermission } from "./rink-permissions.mjs";
 import { randomUUID } from "node:crypto";
 import { datesInRange } from "../../js/domain/calendar-date.mjs";
 import { BusinessError, boundedDates, copy, fail, keys, object, productTime, signature, text, workspace } from "./business-values.mjs";
-import { capabilities, createProjections, userDto } from "./projections.mjs";
+import { capabilities, createProjections } from "./projections.mjs";
+import { userDto } from "./user-identity.mjs";
 import { configFor, previewSchedule } from "./schedule-authority.mjs";
 import { bookingCommand } from "./booking-commands.mjs";
 import { coachCommand, ownCoach } from "./coach-commands.mjs";
@@ -90,12 +91,11 @@ function createDomainService({ store, timeZone = "America/Phoenix", idFactory = 
       else result = legacyImport(ctx, command.payload);
       const dryRun = command.type === "legacy-import" && result.dryRun;
       const written = dryRun ? snapshot : store.writeWorkspace({ expectedRevision: snapshot.revision, data: ctx.data });
-      ctx.data = workspace(written.data);
       const revision = written.revision;
       // A permission change may invalidate the initiating actor's session. A self
       // downgrade is prohibited; projections always use the fresh server actor.
       const fresh = store.findUserById(actor.id);
-      const response = { ok: true, revision, result, data: projections.project(ctx.data, fresh, store.listUsers(), now) };
+      const response = { ok: true, revision, result, data: projections.project(written.data, fresh, store.listUsers(), now) };
       store.putReceipt({ actorId: actor.id, key, fingerprint, response });
       store.appendAudit({ actorId: actor.id, action: command.type, details: { commandId: key, revision, dryRun }, at: now.toISOString() });
       return copy(response);

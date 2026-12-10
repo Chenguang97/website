@@ -99,8 +99,5 @@ function createProjections({ time, secret = randomBytes(32) }) {
 }
 export {
   capabilities,
-  createProjections,
-  profileIsPublished,
-  publicProfile,
-  userDto
+  createProjections
 };

@@ -1,5 +1,5 @@
 import { subtractMinuteInterval } from "./intervals.mjs";
-import { isActiveBooking, rangesOverlap, slotSort } from "./scheduling.mjs";
+import { isActiveBooking, slotSort } from "./scheduling.mjs";
 
 import { recordMinuteOf as minuteOf, timeOf } from "./calendar-primitives.mjs";
 

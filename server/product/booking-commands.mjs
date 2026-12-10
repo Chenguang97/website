@@ -185,10 +185,7 @@ function bookingCommand(ctx, type, payload) {
   return { bookingId: result.booking.id, undoToken: recordBookingUndo(ctx, before), externalNotification: false };
 }
 export {
-  advanceAllowed,
   bookingCommand,
-  cancellationAllowed,
   negotiatedBooking,
-  ownedBooking,
-  recordBookingUndo
+  ownedBooking
 };

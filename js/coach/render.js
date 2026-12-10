@@ -1,3 +1,4 @@
+import { captureCoachBookingReadModel } from "./bookings/read-model.js";
 import { renderWorkTimetable } from "./availability/planner-render.js";
 import {
   renderAvailabilityStats,
@@ -12,12 +13,13 @@ import { renderCoachProfile } from "./profile/render.js";
 export function renderCoachPage({ buildCalendars = false } = {}) {
   renderCoachProfile();
   syncLocationOptions();
-  renderCoachSlots();
-  renderCoachBookingRequests();
+  const bookings = captureCoachBookingReadModel();
+  renderCoachSlots(bookings);
+  renderCoachBookingRequests(bookings);
   renderAvailabilityStats();
   renderWorkTimetable();
   if (buildCalendars) renderDragCalendar();
   else renderCalendarAvailability();
-  if (buildCalendars) renderExceptionDragCalendar();
-  else renderExceptionCalendarAvailability();
+  if (buildCalendars) renderExceptionDragCalendar(bookings);
+  else renderExceptionCalendarAvailability(bookings);
 }

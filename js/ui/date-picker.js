@@ -13,31 +13,15 @@ export function createDatePicker({ trigger, popover, template = createDatePicker
   owners.get(trigger)?.destroy();
   panels.get(popover)?.destroy();
   const scope = createControlScope(), model = createDatePickerModel({ getValue, getMin, getMax, isValueCurrent, resetOnOpen: confirmSelection });
-  const view = createDatePickerView({ popover, template, idPrefix,
+  const view = createDatePickerView({ popover, template, idPrefix, confirmSelection,
     onMonthChange(value) { model.changeMonth(value); render(); },
     onYearChange(value) { model.changeYear(value); render(); },
   });
-  if (confirmSelection) {
-    const actions = popover.ownerDocument.createElement('div');
-    actions.className = 'coach-date-confirm-actions';
-    for (const [action, label] of [['cancel', '取消'], ['confirm', '确认']]) {
-      const button = popover.ownerDocument.createElement('button');
-      button.type = 'button'; button.className = 'ghost-button';
-      button.dataset.dateAction = action; button.textContent = label;
-      actions.append(button);
-    }
-    popover.append(actions);
-  }
   const previousExpanded = trigger.getAttribute('aria-expanded'), previousLeft = popover.style.left, previousTop = popover.style.top;
   const sizingProperties = ['boxSizing', 'maxWidth', 'maxHeight', 'overflowY'];
   const previousSizing = Object.fromEntries(sizingProperties.map(name => [name, popover.style[name]]));
   let destroyed = false;
-  const render = () => {
-    const state = model.snapshot();
-    view.render(state);
-    const confirm = popover.querySelector('[data-date-action="confirm"]');
-    if (confirm) confirm.disabled = !state.canConfirm;
-  };
+  const render = () => view.render(model.snapshot());
   const layer = createNonModalLayer({
     element: popover, anchors: [anchor], group: 'date-picker', restoreFocusTo: trigger, restoreOnOutside: true,
     onOpen() { popover.hidden = false; trigger.setAttribute('aria-expanded', 'true'); render(); },

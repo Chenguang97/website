@@ -1,6 +1,6 @@
 import { resolveWeeklySupply } from './weekly-supply.mjs';
 import { applyAvailabilityClosures, availabilityClosuresOn } from './availability-closures.mjs';
-import { dayOf, dayOf as weekdayOf } from "./calendar-primitives.mjs";
+import { dayOf, dayOf as weekdayOf, recordMinuteOf as minute, timeOf as time } from "./calendar-primitives.mjs";
 import { isScheduledBooking } from "./booking-status.mjs";
 import { subtractAvailability, availabilityRangesOverlap } from './availability-ranges.mjs';
 
@@ -124,8 +124,6 @@ export function weeklyAvailabilityTimetable(slots, planning, coachId, start) {
   for (let weekday = 0; weekday < 7; weekday++) {
     const days = regular.filter((slot) => weekdayOf(slot.date) === weekday);
     const dates = new Set(days.map((slot) => slot.date));
-    const minute = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-    const time = (value) => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
     const points = [...new Set(days.flatMap((slot) => [minute(slot.start), minute(slot.end)]))].sort((a, b) => a - b);
     const locations = [...new Set(days.map((slot) => slot.availabilityLocation || slot.location))];
     const recurring = [];

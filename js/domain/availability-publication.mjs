@@ -53,14 +53,27 @@ function serviceSubmissionValue(raw, sent) {
   if (Array.isArray(raw) && Array.isArray(sent)) return sent.map((value, index) => serviceSubmissionValue(raw[index], value));
   return sent;
 }
+// Array.find selected the first matching raw row (including duplicate IDs).
+// Preserve that compatibility while indexing identified DTO/planning rows once.
+function firstRecordsById(rows) {
+  const result = new Map();
+  for (const row of rows) {
+    const id = row.id;
+    // Unlike Map equality, the original strict comparison never matched NaN.
+    if (id === id && !result.has(id)) result.set(id, row);
+  }
+  return result;
+}
 function submittedServiceRows(context, coachId, raw, published, rows, kind, compiledSourceIds = []) {
   const saved = new Map(published.map(row => [row.id, row]));
+  const rawById = firstRecordsById(raw);
+  const compiledIds = new Set(compiledSourceIds);
   const sameRange = (a, b) => a.date === b.date && a.start === b.start && a.end === b.end && (kind === "blocked" || a.location === b.location && (a.note || "") === (b.note || ""));
-  const localFor = row => raw.find(local => row.id ? local.id === row.id : local.coachId === coachId && sameRange(local, row));
+  const localFor = row => row.id ? rawById.get(row.id) : raw.find(local => local.coachId === coachId && sameRange(local, row));
   const sentIds = new Set(rows.map(row => localFor(row)?.id || row.id));
   const basis = raw.flatMap(row => !sentIds.has(row.id) && saved.has(row.id) ? [saved.get(row.id)] : []);
   for (const row of rows) {
-    const local = localFor(row), previous = compiledSourceIds.includes(row.id || local?.id) ? undefined : saved.get(row.id || local?.id);
+    const local = localFor(row), previous = compiledIds.has(row.id || local?.id) ? undefined : saved.get(row.id || local?.id);
     const wireFields = Object.fromEntries(Object.entries(row).filter(([key]) => key !== "metadataSourceId"));
     const value = { ...previous, ...wireFields, id: row.id || local?.id, coachId };
     if (kind === "open") {
@@ -273,9 +286,10 @@ function submittedServiceAvailability(context, coachId, payload, compilation = n
     // Planning DTO arrays replace only this coach's editable rows. Unchanged
     // immutable/foreign facts omitted by the future-only DTO remain the basis.
     const sentIds = new Set(value.map(row => row.id));
+    const rawById = firstRecordsById(context.draft.scheduling[key] || []);
     const facts = (context.published.scheduling[key] || []).filter(row => !sentIds.has(row.id) &&
       (row.coachId !== coachId || (context.draft.scheduling[key] || []).some(local => local.id === row.id && sameValue(local, row))));
-    scheduling[key] = orderSubmittedRows(context.draft.scheduling[key] || [], [...facts, ...value.map(row => serviceSubmissionValue((context.draft.scheduling[key] || []).find(local => local.id === row.id), { ...row, coachId }))]);
+    scheduling[key] = orderSubmittedRows(context.draft.scheduling[key] || [], [...facts, ...value.map(row => serviceSubmissionValue(rawById.get(row.id), { ...row, coachId }))]);
   }
   const blockedExceptions = Array.isArray(payload.blockedExceptions)
     ? submittedServiceRows(context, coachId, context.draft.blockedExceptions, context.published.blockedExceptions, payload.blockedExceptions, "blocked")

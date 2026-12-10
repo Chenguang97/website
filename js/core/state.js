@@ -5,7 +5,7 @@ import { applyWeeklyTemplateLifetime, templateForDate } from '../domain/weekly-s
 import { setWeeklyTemplateLifetime } from '../domain/planning-draft.mjs';
 import { buildCalendarAvailabilityEdit } from '../domain/calendar-availability-edit.mjs';
 import { applyAvailabilityClosures, compileAvailabilityClosures } from '../domain/availability-closures.mjs';
-import { deriveServiceReceipt } from "../domain/service-receipt.mjs";
+import { deriveServiceReceipt, rebaseScheduleReceipt } from "../domain/service-receipt.mjs";
 import { rebaseServiceProfile, stripServiceProfileIdentity } from "../domain/profile-rebase.mjs";
 import { compileAvailabilitySubmission, compileAvailabilityPublication } from "../domain/availability-publication.mjs";
 import { readServiceBootstrap, readServiceSession, readServiceContext } from "./config.js";
@@ -30,7 +30,6 @@ import { slotSort } from "../domain/scheduling.mjs";
 import { captureProductClock } from "./product-clock.js";
 import { normalizeSchedulingConfig } from "../domain/scheduling-config.mjs";
 import { withTravelPresets } from "./rink-catalog.js";
-import { reconcileAvailabilityDraft, reconcileBlockedDraft, reconcilePlanningDraft } from "../domain/schedule-draft.mjs";
 
 const initializedFromService = Boolean(readServiceContext().service);
 const initialData = initializeApplicationData();
@@ -155,9 +154,10 @@ export function receivePublishedSchedule(input) {
   const model = availabilityModel ? readAvailabilityModel() : null;
   const previous = { slots: state.publishedSlots, planning: state.publishedScheduling, blocked: state.publishedBlockedExceptions };
   const candidate = {
-    slots: reconcileAvailabilityDraft(state.slots, state.publishedSlots, slots).slice().sort(slotSort),
-    scheduling: reconcilePlanningDraft(state.scheduling, state.publishedScheduling, scheduling),
-    blockedExceptions: reconcileBlockedDraft(state.blockedExceptions, state.publishedBlockedExceptions, blockedExceptions),
+    ...rebaseScheduleReceipt(
+      { slots: state.slots, scheduling: state.scheduling, blockedExceptions: state.blockedExceptions },
+      { slots: state.publishedSlots, scheduling: state.publishedScheduling, blockedExceptions: state.publishedBlockedExceptions },
+      { slots, scheduling, blockedExceptions }),
     publishedSlots: slots, publishedScheduling: scheduling, publishedBlockedExceptions: blockedExceptions,
     ...(requests ? { bookingRequests: requests } : {}),
   };
@@ -169,11 +169,9 @@ export function receivePublishedSchedule(input) {
 }
 function restoreAvailabilityDraft(input) {
   const snapshot = ownership.own(input);
-  const candidate = {
-    slots: reconcileAvailabilityDraft(snapshot.slots, snapshot.publishedSlots, state.publishedSlots).slice().sort(slotSort),
-    scheduling: reconcilePlanningDraft(snapshot.scheduling, snapshot.publishedScheduling, state.publishedScheduling),
-    blockedExceptions: reconcileBlockedDraft(snapshot.blockedExceptions, snapshot.publishedBlockedExceptions, state.publishedBlockedExceptions),
-  };
+  const candidate = rebaseScheduleReceipt(snapshot,
+    { slots: snapshot.publishedSlots, scheduling: snapshot.publishedScheduling, blockedExceptions: snapshot.publishedBlockedExceptions },
+    { slots: state.publishedSlots, scheduling: state.publishedScheduling, blockedExceptions: state.publishedBlockedExceptions });
   const nextModel = snapshot.availabilityModel ? rebaseAvailabilityModel(snapshot.availabilityModel,
     { slots: snapshot.publishedSlots, planning: snapshot.publishedScheduling, blocked: snapshot.publishedBlockedExceptions },
     { slots: state.publishedSlots, planning: state.publishedScheduling, blocked: state.publishedBlockedExceptions }) : null;

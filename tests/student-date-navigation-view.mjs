@@ -13,7 +13,7 @@ try {
  assert.equal(document.querySelector('#studentDateFilter, #studentDateActions, #studentPendingDateMessage'), null, 'Superseded native box/pending controls must actually exit.');
  const region = document.querySelector('.student-date-navigation');
  assert.equal(region.firstElementChild.id, 'studentViewDateRange');
- assert.deepEqual([...region.querySelectorAll('.student-date-navigation-actions > button')].map(button => button.id || button.dataset.action), ['student-week','student-today','student-week','studentDateTrigger']);
+ assert.deepEqual([...region.querySelectorAll('.date-navigation-actions > button')].map(button => button.id || button.dataset.action), ['student-week','student-today','student-week','studentDateTrigger']);
  assert.equal(document.querySelector('#studentDateTrigger').getAttribute('aria-controls'), 'studentDatePopover');
  assert.equal(document.querySelector('#studentDatePopover').getAttribute('role'), 'dialog'); assert(document.querySelector('#studentDatePopover').hidden);
  api.setStudentViewMode('week'); api.renderStudentViewDateRange('2026-12-31', '2026-12-28');

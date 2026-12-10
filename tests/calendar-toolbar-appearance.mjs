@@ -5,7 +5,7 @@ import * as cssTree from 'css-tree';
 import { JSDOM } from 'jsdom';
 
 const root = path.resolve(import.meta.dirname, '..');
-const source = fs.readFileSync(path.join(root, 'css/coach-profile.css'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'css/design-system.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'coach/index.html'), 'utf8');
 // Source ownership is reviewed in the task patch. Keep this suite focused on
 // actual control behavior so approved header/layout changes remain possible.
@@ -55,9 +55,16 @@ try {
       home.parentElement.classList.toggle('account-page-nav', signedIn);
       assert.equal(home.getAttribute('href'), '../index.html');
       assert.equal(home.textContent.trim(), '角色入口');
-      assert.equal(css(home).minHeight, '44px'); assert.equal(css(home).padding, '8px 12px');
+      assert.equal(css(home).minHeight, '44px'); assert.equal(css(home).padding, '0px');
       assert.equal(css(home).fontSize, '14px'); assert.equal(css(home).alignItems, 'center');
-      assert.equal(css(home.querySelector('svg')).width, '20px');
+      assert.equal(css(home.querySelector('svg')).width, '18px');
+      home.focus();
+      assert.equal(d.activeElement, home, 'The compact role entry remains keyboard focusable.');
+      // JSDOM does not recompute :focus-visible after focus(); resolve the
+      // same keyboard-focus rule as :focus for its cascade check.
+      style.textContent = cssFor(width).replaceAll(':focus-visible', ':focus');
+      assert.match(css(home).outline, /^2px solid /);
+      style.textContent = cssFor(width);
       assert.notEqual(css(home).position, 'fixed');
     }
     // Scope fields are directly visible and remain separate from week browsing.
@@ -85,8 +92,8 @@ try {
   // center their union bounds; this does not claim anti-aliased browser pixels.
   const rules = [];
   cssTree.walk(cssTree.parse(source), { visit: 'Rule', enter(rule) { rules.push({ selector: cssTree.generate(rule.prelude), values: Object.fromEntries([...rule.block.children].filter(n => n.type === 'Declaration').map(n => [n.property, cssTree.generate(n.value)])) }); } });
-  const chevron = rules.find(rule => rule.selector.includes('availability-week-actions') && rule.selector.endsWith('.calendar-side-arrow:not(.availability-calendar-trigger)::before'));
-  const left = rules.find(rule => rule.selector.includes('#previousCalendarWeek,#previousScheduleWeek)::before'));
+  const chevron = rules.find(rule => rule.selector === '.date-nav-arrow::before');
+  const left = rules.find(rule => rule.selector === '.date-nav-previous::before');
   const size = parseFloat(chevron.values.width), border = parseFloat(chevron.values['border-top']);
   assert.equal(size, 8); assert.equal(border, 2);
   for (const transform of [chevron.values.transform, left.values.transform]) {

@@ -75,10 +75,10 @@ try {
   const early = offerButtons.find(button => button.dataset.start === '09:05'); early.focus(); early.click(); assert($('#studentSlotOptionsDialog').open);
   const choice = $('#studentSlotOptionsList [data-action="book"]'); assert(choice.textContent.includes('09:05')); assert(choice.dataset.lessonId); assert(early.dataset.ids.split(',').includes(choice.dataset.id));
   $('#closeStudentSlotOptions').click(); assert.equal(doc.activeElement, early);
-  const weekOffers = offerButtons.map(button => [button.dataset.start, button.dataset.ids]).sort();
+  const weekOffers = offerButtons.flatMap(button => button.dataset.ids.split(',').map(id => `${button.dataset.start}|${id}`)).sort();
   $('[data-view-mode="day"]').click();
-  const dayOffers = [...doc.querySelectorAll('#studentDayAvailability [data-action="choose-time"]')].map(button => [button.dataset.start, button.dataset.ids]).sort();
-  assert.deepEqual(dayOffers, weekOffers, 'Day/week preserve every real start and original source ID grouping.');
+  const dayOffers = [...new Set([...doc.querySelectorAll('#studentDayAvailability [data-action="book"]')].map(button => `${button.dataset.start}|${button.dataset.id}`))].sort();
+  assert.deepEqual(dayOffers, weekOffers, 'Day direct lesson choices and week overview preserve every real start and original source ID.');
   const dayTimes = [...doc.querySelectorAll('#studentDayAvailability .calendar-time')].map(node => Number(node.textContent.slice(0, 2)) * 60 + Number(node.textContent.slice(3)));
   assert(dayTimes.every((value, i) => !i || value - dayTimes[i - 1] === 15));
   $('[data-view-mode="week"]').click();

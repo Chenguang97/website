@@ -5,11 +5,11 @@ import * as cssTree from 'css-tree';
 import { studentWelcomeView, renderStudentWelcome } from '../js/student/welcome.js';
 import { freshStudentExperience } from './fixtures/student-experience.mjs';
 
-assert.deepEqual(studentWelcomeView({ service: true, fullAccess: true, user: { role: 'student', name: '  Student One  ', email: 'one@example.test' } }), { title: 'Welcome, Student One!', mode: '' });
-assert.equal(studentWelcomeView({ service: true, user: { role: 'student', email: 'one@example.test' } }).title, 'Welcome, one@example.test!');
+assert.deepEqual(studentWelcomeView({ service: true, fullAccess: true, user: { role: 'student', name: '  Student One  ', email: 'one@example.test' }, hour: 6 }), { title: 'Good morning, Student One!', mode: '' });
+assert.equal(studentWelcomeView({ service: true, user: { role: 'student', email: 'one@example.test' }, hour: 12 }).title, 'Good afternoon, one@example.test!');
 assert.equal(studentWelcomeView({ service: true, user: null }).mode, '公开课表');
 assert.equal(studentWelcomeView({ service: false, fullAccess: true, user: null }).mode, '本地演示');
-assert.equal(studentWelcomeView({ service: true, user: { role: 'coach', name: 'Foreign role' } }).title, 'Welcome!');
+assert.equal(studentWelcomeView({ service: true, user: { role: 'coach', name: 'Foreign role' }, hour: 18 }).title, 'Good evening!');
 const isolated = new JSDOM('<h2></h2><p></p>');
 try {
   const elements = { studentHeading: isolated.window.document.querySelector('h2'), studentWelcomeMode: isolated.window.document.querySelector('p') };
@@ -21,7 +21,10 @@ const page = await freshStudentExperience();
 try {
   const { $, doc, w, api } = page;
   const user = page.store.findUserById('s1');
-  assert.equal($('#studentHeading').textContent, `Welcome, ${user.name}!`);
+  const hour = new w.Date().getHours();
+  const greeting = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 18 ? 'Good afternoon' : 'Good evening';
+  const title = `${greeting}, ${user.name}!`;
+  assert.equal($('#studentHeading').textContent, title);
   assert.equal($('#studentHeading').getAttribute('lang'), 'en');
   assert(!doc.querySelector('#studentView > .section-header .eyebrow'));
   assert(!doc.querySelector('#studentView > .section-header').textContent.includes('学生工作台'));
@@ -33,11 +36,16 @@ try {
   const frame = $('.student-workspace-container');
   assert(frame.contains($('.role-page-nav')) && frame.contains($('#studentView')));
   const tabs = [...doc.querySelectorAll('.student-page-tab')];
-  const account = $('#studentAccountForm'), note = $('#studentIdentityNote');
-  assert.equal($('#studentAccountEmail').getAttribute('aria-describedby'), note.id); assert(note.closest('label').contains($('#studentAccountEmail')));
+  const account = $('#studentAccountForm');
+  assert.equal(doc.querySelector('#studentIdentityNote'), null, 'Readonly registration identity needs no unused explanation.');
+  for (const [id, value] of [['studentAccountName', user.name], ['studentAccountEmail', user.email]]) {
+    const identity = $(`#${id}`);
+    assert.equal(identity.tagName, 'OUTPUT'); assert.equal(identity.value, value);
+    assert.equal(identity.hasAttribute('data-student-profile'), false); assert.equal(identity.hasAttribute('aria-describedby'), false);
+  }
   const controls = [...account.querySelectorAll('[data-student-profile]')], count = controls.length;
-  const typed = 'Native edit remains in the sole account draft'; $('#studentAccountName').value = typed;
-  $('#studentAccountName').dispatchEvent(new w.Event('input', { bubbles: true }));
+  const typed = 'Native edit remains in the sole account draft'; $('#studentAccountPhone').value = typed;
+  $('#studentAccountPhone').dispatchEvent(new w.Event('input', { bubbles: true }));
   const before = JSON.stringify(page.store.readWorkspace());
   for (const tab of tabs) {
     tab.click(); assert.equal(tab.getAttribute('aria-selected'), 'true');
@@ -46,7 +54,8 @@ try {
     assert(panel.querySelector('.student-panel-heading h3'));
   }
   api.renderStudentPage(); api.renderStudentPage();
-  assert.equal($('#studentAccountName').value, typed); assert.equal(controls.length, count); assert.equal(account.querySelectorAll('[data-student-profile]').length, count);
+  assert.equal($('#studentHeading').textContent, title, 'Unsubmitted contact edits must not replace session identity');
+  assert.equal($('#studentAccountPhone').value, typed); assert.equal(controls.length, count); assert.equal(account.querySelectorAll('[data-student-profile]').length, count);
   assert.equal(JSON.stringify(page.store.readWorkspace()), before); assert.equal(page.posts.length, 0, 'Pure presentation and navigation must never issue mutation commands.');
   assert.equal(doc.querySelectorAll('#studentAccountSave').length, 1); assert.equal($('#studentAccountSave').type, 'submit');
   assert.equal($('#studentAccountSave').form, account); assert($('#studentAccountMessage').textContent.includes('未保存'));
@@ -55,7 +64,7 @@ try {
   assert.equal(doc.activeElement, tabs[1]); assert.equal(tabs[1].getAttribute('aria-selected'), 'true');
   assert.equal(doc.querySelectorAll('.student-tab-liquid').length, 1);
   api.initializeStudentApp().destroy(); api.initializeStudentApp(); assert.equal(doc.querySelectorAll('.student-tab-liquid').length, 1);
-  assert.equal($('#studentAccountName').value, typed);
+  assert.equal($('#studentAccountPhone').value, typed);
 } finally { page.close(); }
 const student = cssTree.parse(fs.readFileSync('css/student-product.css', 'utf8'));
 const declarations = (tree, selector) => { const result = {}; cssTree.walk(tree, { visit: 'Rule', enter(node) { if (cssTree.generate(node.prelude) === selector) node.block.children.forEach(item => { if (item.type === 'Declaration') result[item.property] = cssTree.generate(item.value); }); } }); return result; };

@@ -31,16 +31,19 @@
     <main class="app-shell coach-app-shell">
       <section class="workspace">
         <div class="coach-workspace-container">
-          <nav class="role-page-nav page-back-nav" data-account-host aria-label="页面导航">
-          <a class="role-home-link" href="../index.html"><svg class="coach-operation-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/></svg><span>角色入口</span></a>
-          </nav>
           <section id="coachView" class="view active" aria-labelledby="coachHeading">
             <div class="section-header coach-action-bar">
-              <div class="coach-header-identity coach-welcome-row">
-                <h2 id="coachHeading" lang="en">Welcome!</h2>
-                <img class="coach-welcome-mascot" src="../assets/snowball-welcome.png" alt="" width="48" height="48" />
+              <div class="coach-welcome-group">
+                <nav class="role-page-nav page-back-nav" aria-label="页面导航">
+                  <a class="role-home-link" href="../index.html"><svg class="coach-operation-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/></svg><span>角色入口</span></a>
+                </nav>
+                <div class="coach-header-identity coach-welcome-row">
+                  <h2 id="coachHeading" lang="en">Welcome!</h2>
+                  <img class="coach-welcome-mascot" src="../assets/snowball-welcome.png" alt="" width="48" height="48" />
+                </div>
               </div>
               <div class="header-actions">
+                <div class="welcome-account-host" data-account-host></div>
                 <div class="coach-pending-menu">
                   <button id="coachPendingTrigger" class="ghost-button coach-header-action coach-pending-trigger" type="button" aria-controls="coachRequestWorkspace">
                     <svg class="coach-operation-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 4-3 9v7h18v-7l-3-9H6ZM3 13h5l2 3h4l2-3h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>待处理</span><span id="coachPendingBadge" class="coach-pending-badge" hidden></span>
@@ -58,7 +61,7 @@
             </section>
 
           <section id="coachServiceControls" class="coach-service-controls" hidden aria-label="服务同步"><button id="coachServiceRefresh" type="button" class="ghost-button">刷新</button><button id="coachServiceRetry" type="button" class="ghost-button" hidden>重试上次操作</button><button id="coachRemoteUndo" type="button" class="ghost-button" hidden>撤销上次预约更改</button><a id="coachServiceReload" hidden>重新载入</a><p id="coachServiceMessage" role="status" aria-live="polite"></p></section>
-          <div class="coach-tabs" role="tablist" aria-label="Coach settings">
+          <div class="coach-tabs primary-page-tabs" role="tablist" aria-label="Coach settings">
             <button class="coach-tab active" type="button" data-coach-panel="profilePanel" aria-selected="true">基本资料</button>
             <button class="coach-tab" type="button" data-coach-panel="bookingsPanel" aria-selected="false">预约管理</button>
             <button class="coach-tab" type="button" data-coach-panel="availabilityPanel" aria-selected="false">开放时间</button>
@@ -87,7 +90,8 @@
                         </button>
                       </div>
                       <div class="profile-identity-copy">
-                        <strong id="coachProfileName"></strong>
+                        <strong id="coachProfileName" aria-label="注册姓名"></strong>
+                        <span data-coach-login-email aria-label="登录邮箱" hidden></span>
                         <div class="profile-identity-meta" aria-label="教练身份信息">
                           <span class="coach-role-badge">
                             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a5 5 0 0 1 3.9 8.13A8 8 0 0 1 20 17v3H4v-3a8 8 0 0 1 4.1-6.87A5 5 0 0 1 12 2Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm0 8c-3.31 0-6 2.24-6 5v1h12v-1c0-2.76-2.69-5-6-5Z" /></svg>
@@ -226,9 +230,9 @@
             <section class="availability-panel coach-panel" data-coach-content="availabilityPanel">
               <div class="panel-heading coach-panel-heading">
                 <h3>开放时间</h3>
-                <div class="method-switch liquid-switch availability-method-switch booking-view-switch" role="tablist" aria-label="选择可预约时间设置方式">
-                  <button class="method-button active" type="button" data-method="calendarPanel" aria-selected="true"><svg class="booking-view-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v4M16 3.5v4M3.5 9.5h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>日历</span></button>
-                  <button class="method-button" type="button" data-method="dropdownPanel" aria-selected="false"><svg class="booking-view-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="17.5" r="1.2" fill="currentColor"/><path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>时段总览</span></button>
+                <div class="method-switch liquid-switch availability-method-switch booking-view-switch view-icon-switch" role="tablist" aria-label="选择可预约时间设置方式">
+                  <button class="method-button active" type="button" data-method="calendarPanel" aria-selected="true"><svg class="booking-view-icon control-view-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#view-calendar"/></svg><span>日历</span></button>
+                  <button class="method-button" type="button" data-method="dropdownPanel" aria-selected="false"><svg class="booking-view-icon control-view-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#view-list"/></svg><span>时段总览</span></button>
                 </div>
               </div>
 
@@ -280,13 +284,11 @@
               </div>
               <div class="availability-week-row">
                 <h4 id="availabilityWeekRange" class="coach-schedule-week-range" aria-live="polite" aria-atomic="true"></h4>
-                <div class="availability-week-actions" role="group" aria-label="切换开放时间周">
-                  <button id="previousCalendarWeek" class="calendar-side-arrow" type="button" aria-label="上一周">‹</button>
-                  <button id="todayCalendarWeek" class="calendar-today-button" type="button">今天</button>
-                  <button id="nextCalendarWeek" class="calendar-side-arrow" type="button" aria-label="下一周">›</button>
-                  <button id="availabilityWeekTrigger" class="calendar-side-arrow availability-calendar-trigger" type="button" aria-label="选择开放时间周" aria-haspopup="dialog" aria-expanded="false" aria-controls="availabilityWeekPopover">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18M7 15h2M11 15h2M15 15h2"/></svg>
-                  </button>
+                <div class="date-navigation-actions" role="group" aria-label="切换开放时间周">
+                  <button id="previousCalendarWeek" type="button" aria-label="上一周" class="date-nav-button date-nav-arrow date-nav-previous">‹</button>
+                  <button id="todayCalendarWeek" type="button" class="date-nav-button date-nav-today">今天</button>
+                  <button id="nextCalendarWeek" type="button" aria-label="下一周" class="date-nav-button date-nav-arrow date-nav-next">›</button>
+                  <button id="availabilityWeekTrigger" type="button" aria-label="选择开放时间周" aria-haspopup="dialog" aria-expanded="false" aria-controls="availabilityWeekPopover" class="date-nav-button date-nav-calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#calendar-grid"/></svg></button>
                   <input id="calendarWeekStart" type="hidden" />
                   <div id="availabilityWeekPopover" class="coach-schedule-date-popover" role="dialog" aria-label="选择开放时间周" hidden></div>
                 </div>
@@ -351,9 +353,9 @@
                 <h3 id="coachBookingContentTitle">预约记录</h3>
               </div>
               <div class="coach-booking-content-nav" aria-label="预约管理内容">
-                <div class="method-switch liquid-switch booking-view-switch" role="tablist" aria-label="预约管理视图">
-                  <button class="method-button booking-subtab active" type="button" data-booking-section="bookingCalendarSection" aria-selected="true"><svg class="booking-view-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5v4M16 3.5v4M3.5 9.5h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>日历</span></button>
-                  <button class="method-button booking-subtab" type="button" data-booking-section="bookingListSection" aria-selected="false"><svg class="booking-view-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="17.5" r="1.2" fill="currentColor"/><path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>预约列表</span></button>
+                <div class="method-switch liquid-switch booking-view-switch view-icon-switch" role="tablist" aria-label="预约管理视图">
+                  <button class="method-button booking-subtab active" type="button" data-booking-section="bookingCalendarSection" aria-selected="true"><svg class="booking-view-icon control-view-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#view-calendar"/></svg><span>日历</span></button>
+                  <button class="method-button booking-subtab" type="button" data-booking-section="bookingListSection" aria-selected="false"><svg class="booking-view-icon control-view-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#view-list"/></svg><span>预约列表</span></button>
                 </div>
               </div>
 
@@ -398,11 +400,11 @@
 
                 <div class="booking-week-navigation">
                   <h4 id="coachScheduleWeekRange" class="booking-week-title" aria-live="polite" aria-atomic="true"></h4>
-                  <div class="booking-week-actions coach-schedule-week-navigation" role="group" aria-label="切换预约周">
-                    <button id="previousScheduleWeek" class="booking-week-arrow calendar-side-arrow" type="button" aria-label="上一周">‹</button>
-                    <button id="todayScheduleWeek" class="booking-week-today" type="button">今天</button>
-                    <button id="nextScheduleWeek" class="booking-week-arrow calendar-side-arrow" type="button" aria-label="下一周">›</button>
-                    <button id="coachScheduleDateTrigger" class="booking-week-calendar" type="button" aria-label="选择预约查看日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachScheduleDatePopover"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M3.5 10h17M8 13h1M12 13h1M16 13h1M8 17h1M12 17h1M16 17h1" /></svg></button>
+                  <div class="date-navigation-actions" role="group" aria-label="切换预约周">
+                    <button id="previousScheduleWeek" type="button" aria-label="上一周" class="date-nav-button date-nav-arrow date-nav-previous">‹</button>
+                    <button id="todayScheduleWeek" type="button" class="date-nav-button date-nav-today">今天</button>
+                    <button id="nextScheduleWeek" type="button" aria-label="下一周" class="date-nav-button date-nav-arrow date-nav-next">›</button>
+                    <button id="coachScheduleDateTrigger" type="button" aria-label="选择预约查看日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachScheduleDatePopover" class="date-nav-button date-nav-calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#calendar-grid"/></svg></button>
                   </div>
                   <input id="exceptionCalendarWeekStart" type="hidden" />
                   <div id="coachScheduleDatePopover" class="coach-schedule-date-popover" role="dialog" aria-label="选择预约查看日期" hidden></div>

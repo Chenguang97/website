@@ -1,3 +1,4 @@
+import { initializeStudentWelcome } from "./welcome-controller.js";
 import { mountStudentDateNavigation } from "./date-navigation.js";
 import { mountStudentHistoryDetails } from './history-details.js';
 import { handleStudentHistoryEvent, mountStudentHistoryControls } from "./history-controls.js";
@@ -75,6 +76,8 @@ export function initializeStudentApp() {
     },
   };
   mounted = controller;
+  const welcome = initializeStudentWelcome();
+  scope.add(() => welcome.destroy());
   bindStudentEvents(scope);
   mountStudentHistoryDetails(scope);
   mountStudentHistoryControls(scope);

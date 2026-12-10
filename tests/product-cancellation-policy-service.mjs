@@ -66,9 +66,9 @@ try {
  for(const value of [null,false,true,'',' ',[],[0],{}, {a:1,b:[2]},-1]) {
   const {store,command,booking}=fixture(value);
   try {
-   command('c1','save-profile',{profile:{name:'Unrelated edit'}});
+   command('c1','save-profile',{profile:{bio:'Unrelated edit'}});
    const raw=store.readWorkspace().data.coachProfiles.coach1.cancellationLeadMinutes;
-   command('c1','save-profile',{profile:{name:'Round trip',cancellationLeadMinutes:structuredClone(raw)}});
+   command('c1','save-profile',{profile:{bio:'Round trip',cancellationLeadMinutes:structuredClone(raw)}});
    assert.deepEqual(store.readWorkspace().data.coachProfiles.coach1.cancellationLeadMinutes,raw);
    assert.deepEqual(store.readWorkspace().data.slots[0],booking);
    const changed=raw===null?false:null,before=store.readWorkspace();

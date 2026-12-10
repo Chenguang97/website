@@ -247,48 +247,7 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-booking-related-request strong { font-size: 12px; font-weight: 500; }
 .schedule-request-note { flex: 1 1 100%; margin: 4px 0 0; color: var(--muted); font-size: 11px; }
 
-/* Coach top tabs: the confirmed liquid surface replaces only their legacy active background. */
-.coach-tab-liquid { display: none; }
-@media (min-width: 1101px) {
-  .coach-tabs.has-liquid-tabs {
-    position: relative;
-    isolation: isolate;
-    display: inline-grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    padding: 8px;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: #eae5da;
-    box-shadow: none;
-  }
-  .coach-tabs.has-liquid-tabs > .coach-tab-liquid {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-    z-index: -1;
-  }
-  .coach-tabs.has-liquid-tabs > .coach-tab {
-    position: relative;
-    border: 0;
-    border-radius: var(--radius-pill);
-    outline: none;
-    background: transparent;
-    box-shadow: none;
-    transition: color .18s;
-  }
-  .coach-tabs.has-liquid-tabs > .coach-tab.active,
-  .coach-tabs.has-liquid-tabs > .coach-tab.active:hover { color: #fffdf5; background: transparent; border-color: transparent; }
-  .coach-tabs.has-liquid-tabs > .coach-tab:hover { color: var(--text); background: transparent; box-shadow: none; }
-  .coach-tabs.has-liquid-tabs > .coach-tab:focus-visible { outline: 2px solid #526147; outline-offset: 2px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .coach-tabs.has-liquid-tabs > .coach-tab { transition: none; }
-}
+
 
 /* Availability views share one scope and a compact, review-first timetable. */
 .availability-shared-scope { margin-bottom: 24px; }

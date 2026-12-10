@@ -47,7 +47,7 @@ async function create({ demo = false, status = 'active', profileName = 'Local Co
 {
   const page = await create();
   try {
-    assert.equal(page.name().textContent, 'Local Coach', 'Actual profile overrides the HTML demo placeholder and account fallback');
+    assert.equal(page.name().textContent, 'Account Name', 'Registered identity comes from auth, not the private display profile');
     const d = page.dom.window.document, w = page.dom.window;
     const bio = d.getElementById('coachBio');
     bio.value = 'Later unsaved bio'; bio.dispatchEvent(new w.Event('input', { bubbles: true })); bio.focus();
@@ -55,7 +55,7 @@ async function create({ demo = false, status = 'active', profileName = 'Local Co
     page.rename(renamed);
     const receipt = await page.api.service.refreshCoachService();
     assert.equal(receipt.ok, true);
-    assert.equal(page.name().textContent, renamed, 'Admin rename is projected on explicit refresh even with a dirty form');
+    assert.equal(page.name().textContent, 'Account Name', 'Display profile refresh does not rename registered identity');
     assert.equal(page.name().querySelector('img'), null, 'External name is text, never HTML');
     assert.equal(bio.value, 'Later unsaved bio'); assert.equal(d.activeElement, bio);
     assert.equal(page.api.owner.readProfileState('local-coach').dirty, true);
@@ -66,7 +66,7 @@ async function create({ demo = false, status = 'active', profileName = 'Local Co
 for (const status of ['pending', 'active']) {
   const page = await create({ status, empty: true, profileName: status === 'pending' ? 'Pending Applicant' : '', accountName: 'New Coach Account' });
   try {
-    assert.equal(page.name().textContent, status === 'pending' ? 'Pending Applicant' : 'New Coach Account');
+    assert.equal(page.name().textContent, 'New Coach Account');
     assert.equal(page.name().textContent.includes('Maya'), false);
     assert.equal(page.dom.window.document.querySelectorAll('.lesson-option-row').length, 0);
     if (status === 'pending') assert.equal(page.dom.window.document.querySelector('[data-coach-panel="bookingsPanel"]').disabled, true);

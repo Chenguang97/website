@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="view-calendar" viewBox="0 0 24 24">
+    <rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/>
+    <path d="M8 3.5v4M16 3.5v4M3.5 9.5h17"/>
+  </symbol>
+  <symbol id="view-list" viewBox="0 0 24 24">
+    <circle cx="5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.2" fill="currentColor" stroke="none"/>
+    <path d="M9 6.5h11M9 12h11M9 17.5h11"/>
+  </symbol>
+  <symbol id="calendar-grid" viewBox="0 0 24 24">
+    <rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/>
+    <path d="M8 3.5v4M16 3.5v4M3.5 10h17"/>
+    <g fill="currentColor" stroke="none"><circle cx="8" cy="13.5" r=".8"/><circle cx="12" cy="13.5" r=".8"/><circle cx="16" cy="13.5" r=".8"/><circle cx="8" cy="17" r=".8"/><circle cx="12" cy="17" r=".8"/><circle cx="16" cy="17" r=".8"/></g>
+  </symbol>
+</svg>

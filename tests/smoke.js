@@ -246,7 +246,15 @@ async function testCoachPage() {
   assert(document.getElementById('generateCoachSchedule') && document.getElementById('coachSchedulePreview'), "Removing locks must preserve generation and explicit preview application.");
   assert(!document.body.textContent.includes("更新学生在预约页面看到的信息"), "The profile-only subtitle remained on the coach workspace.");
   const workspaceContainer = document.querySelector(".coach-workspace-container");
-  assert(document.querySelector(".role-page-nav")?.parentElement === workspaceContainer && !!document.querySelector(".role-page-nav > .role-home-link") && workspaceContainer.contains(document.querySelector("#coachView")), "The home entry must anchor to the common frame outside the content view.");
+  const roleNav = document.querySelector(".role-page-nav");
+  const actionBar = document.querySelector(".coach-action-bar");
+  const accountHost = document.querySelector("[data-account-host]");
+  const roleHome = roleNav?.querySelector('.role-home-link[href="../index.html"]');
+  const welcomeGroup = document.querySelector(".coach-welcome-group");
+  assert(welcomeGroup?.parentElement === actionBar && roleNav?.parentElement === welcomeGroup && document.querySelector(".coach-welcome-row")?.parentElement === welcomeGroup && !welcomeGroup.contains(accountHost) && !welcomeGroup.contains(document.querySelector("#coachPendingTrigger")) && workspaceContainer.contains(actionBar), "Role entry and welcome must share the coach welcome group; account and pending controls remain independent within the workspace header.");
+  assert(accountHost && actionBar.contains(accountHost) && !roleNav.contains(accountHost) && !accountHost.contains(roleNav), "Account controls must retain an independent explicit host beside the welcome header.");
+  roleHome.focus();
+  assert(document.activeElement === roleHome && !roleHome.closest('[hidden], [inert]') && roleHome.tabIndex === 0 && window.getComputedStyle(roleHome).display !== "none", "The inline role entry must remain visible and keyboard reachable.");
 
   document.querySelector('[data-coach-panel="bookingsPanel"]').click();
   assert(
@@ -283,7 +291,7 @@ async function testCoachPage() {
   assert(document.querySelectorAll("#dragCalendar .calendar-cell").length > 0, "Availability calendar did not render cells.");
   for (const panel of ["profilePanel", "bookingsPanel", "availabilityPanel", "bookingsPanel"]) {
     document.querySelector(`[data-coach-panel="${panel}"]`).click();
-    assert(document.querySelector("#saveProfileChanges").disabled && document.querySelector("#coachSaveToolbar").hidden === (panel === "bookingsPanel") && document.querySelector(".header-actions").children.length === 1, "The clean editing tabs must show the floating save area; booking management must show only its pending reminder in the header.");
+    assert(document.querySelector("#saveProfileChanges").disabled && document.querySelector("#coachSaveToolbar").hidden === (panel === "bookingsPanel") && document.querySelector(".header-actions").children.length === 2 && accountHost.parentElement === document.querySelector(".header-actions") && document.querySelector("#coachPendingTrigger").closest(".coach-pending-menu").parentElement === document.querySelector(".header-actions"), "The clean editing tabs must show the floating save area; booking management must retain its pending reminder and independent account host in the header.");
   }
   let viewportWidth = 1700;
   Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, get: () => viewportWidth });
@@ -1190,8 +1198,10 @@ async function testTicketAcceptanceCoverage() {
   }
   studentDocument.querySelector("#bookingForSelf").checked = true;
   studentPage.dom.window.syncBookingForSelf();
-  if (studentDocument.querySelector("#studentName").value !== "本人") {
-    addFinding("支持为本人或他人预约", "Selecting Self does not fill the student name from an account profile; it only hides and clears the field.");
+  const { demoStudentIdentity } = await import("../js/core/demo-data.js");
+  const accountName = studentDocument.querySelector("#studentAccountName");
+  if (accountName?.tagName !== "OUTPUT" || accountName.value !== demoStudentIdentity.name || studentDocument.querySelector("#studentName").value !== demoStudentIdentity.name) {
+    addFinding("支持为本人或他人预约", "Selecting Self must use the shared demo identity and match the read-only account name exactly.");
   }
 
   studentDocument.querySelector("#bookingForSelf").checked = false;
@@ -1331,11 +1341,14 @@ async function testTicketAcceptanceCoverage() {
     addFinding("使用 Google Maps 推荐场馆切换时间", "No Google Maps based transition recommendation exists.");
   }
 
-  if (!/notification|通知/i.test(appText)) {
-    addFinding("预约成功后通知教练", "No coach notification workflow is implemented for booking, cancellation, or reschedule.");
+  // Local demo records a coach-targeted booking event, not an external delivery.
+  const expectedBookingEvents = [{ type: "coach-booking-created", channel: "demo-event", message: "Demo 提示：预约成功，未发送真实通知。" }];
+  const reloadedBooking = studentNavReload.dom.window.slots.find((slot) => slot.id === bookedSlot.id);
+  if (!bookedSlot.booked || bookedSlot.status !== "Booked" || bookedSlot.coachId !== firstOpenSlot.coachId || bookedSlot.coachId !== "maya" || JSON.stringify(bookedSlot.notifications) !== JSON.stringify(expectedBookingEvents)) {
+    addFinding("预约成功后的站内演示记录", "The actual booked slot must retain the correct coach and coach-booking-created demo-event explicitly stating no real notification was sent.");
   }
-  if (!studentDocument.querySelector("[data-notification], [data-coach-notification], [data-action*='notify' i]") && !coachDocument.querySelector("[data-notification], [data-coach-notification]")) {
-    addFinding("预约成功后通知教练", "Booking success has no persisted or visible coach notification record.");
+  if (!reloadedBooking?.booked || reloadedBooking.status !== "Booked" || reloadedBooking.coachId !== bookedSlot.coachId || JSON.stringify(reloadedBooking.notifications) !== JSON.stringify(expectedBookingEvents)) {
+    addFinding("预约成功后的站内演示记录", "The coach-targeted demo event must survive storage and a fresh student-page reload; it does not represent external delivery.");
   }
   if (!/waitlist|候补|临时空位/i.test(appText)) {
     addFinding("增加取消候补与临时空位提醒", "No waitlist or last-minute opening subscription feature is implemented.");
@@ -1424,10 +1437,13 @@ async function testCoachScheduleFilters() {
   assert(listTab.textContent === "预约列表", "Coach list tab must use the appointment-list label.");
   const calendarViewIcon = calendarTab.querySelector(".booking-view-icon");
   const listViewIcon = listTab.querySelector(".booking-view-icon");
-  assert(calendarViewIcon?.querySelector("rect") && listViewIcon?.querySelectorAll("circle").length === 3 && listViewIcon.querySelector("path"), "Booking view options must use matching line calendar and bulleted-list icons.");
+  const sharedViewIcons = new JSDOM(fs.readFileSync(path.resolve("assets/control-icons.svg"), "utf8"), { contentType: "image/svg+xml" });
+  const iconSymbols = sharedViewIcons.window.document;
+  assert(calendarViewIcon?.querySelector("use")?.getAttribute("href") === "../assets/control-icons.svg#view-calendar" && listViewIcon?.querySelector("use")?.getAttribute("href") === "../assets/control-icons.svg#view-list" && iconSymbols.querySelector("#view-calendar rect") && iconSymbols.querySelectorAll("#view-list circle").length === 3 && iconSymbols.querySelector("#view-list path"), "Booking view options must resolve the shared line calendar and bulleted-list icons.");
+  sharedViewIcons.window.close();
   const bookingViewSwitchStyle = win.getComputedStyle(doc.querySelector('[data-coach-content="bookingsPanel"] .booking-view-switch'));
   assert(calendarViewIcon.getAttribute("viewBox") === listViewIcon.getAttribute("viewBox") && win.getComputedStyle(calendarViewIcon).width === "17px" && win.getComputedStyle(listViewIcon).width === "17px", "Booking view icons must share the original compact 17px geometry.");
-  assert(bookingViewSwitchStyle.width === "204px" && win.getComputedStyle(listTab).justifyContent === "center" && win.getComputedStyle(listTab).gap === "8px", "The calendar/list capsule must retain the original compact proportions and centered icon-label units.");
+  assert(bookingViewSwitchStyle.width === "max-content" && win.getComputedStyle(listTab).justifyContent === "center" && win.getComputedStyle(listTab).gap === "10px", "The calendar/list capsule must use content-sized shared proportions and centered icon-label units.");
   listViewIcon.dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
   assert(doc.querySelector("#bookingListSection").classList.contains("active"), "Clicking the list icon must activate the same option as clicking its text.");
   listTab.dispatchEvent(new win.Event("pointerdown", { bubbles: true }));

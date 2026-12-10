@@ -1,4 +1,4 @@
-import { copy, fail, keys } from './business-values.mjs';
+import { copy, fail, keys, signature } from './business-values.mjs';
 
 // Private account data, separate from auth identity and booking contact snapshots.
 const fields = {
@@ -41,11 +41,18 @@ export function saveStudentProfile(ctx, payload) {
   keys(payload.patch, [...Object.keys(fields), 'participantKind', 'safetyNote']);
   const current = privateStudentProfile(ctx.data, ctx.actor);
   if (!Number.isSafeInteger(payload.profileVersion) || payload.profileVersion !== current.version) fail('student-profile-conflict', '资料已有更新，请同步并检查保留的草稿。', 409);
+  const contact = payload.patch.contact;
+  if (contact && Object.hasOwn(contact, 'name')) {
+    const previous = current.contact || {};
+    const unchanged = Object.hasOwn(previous, 'name') && signature(previous.name) === signature(contact.name);
+    const initialIdentity = !Object.hasOwn(previous, 'name') && contact.name === ctx.actor.name;
+    if (!unchanged && !initialIdentity) fail('account-identity-readonly', '注册姓名不能通过账户资料修改。', 403);
+  }
   const next = { ...current };
   for (const [section, patch] of Object.entries(payload.patch)) {
     if (fields[section]) {
       keys(patch, fields[section]);
-      next[section] = { ...current[section], ...Object.fromEntries(Object.entries(patch).map(([field, value]) => [field, valueFor(field, value)])) };
+      next[section] = { ...current[section], ...Object.fromEntries(Object.entries(patch).map(([field, value]) => [field, section === 'contact' && field === 'name' ? copy(Object.hasOwn(current.contact || {}, 'name') ? current.contact.name : ctx.actor.name) : valueFor(field, value)])) };
     } else next[section] = valueFor(section, patch);
   }
   const preferences = next.preferences || {};

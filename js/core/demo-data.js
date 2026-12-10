@@ -1,3 +1,5 @@
+export const demoStudentIdentity = Object.freeze({ name: "Demo Student", email: "student@example.com", role: "student" });
+
 import {
   calendarStep,
   coaches,

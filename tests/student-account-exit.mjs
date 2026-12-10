@@ -3,7 +3,7 @@ import { page, tick } from './account-support/page.mjs';
 {
  const p=await page('account');
  try {
-  const account=p.api.account,field=p.d.getElementById('studentAccountName'),before=p.backend.store.readWorkspace(),cache=p.api.client.readBootstrap();
+  const account=p.api.account,field=p.d.getElementById('studentAccountPhone'),before=p.backend.store.readWorkspace(),cache=p.api.client.readBootstrap();
   assert.equal(typeof account.receive,'function');assert.equal(account.hasUnsavedChanges(),false);
   const initial=field.value;field.value='Autofill without event';field.focus();field.setSelectionRange(2,7);
   const n=p.requests.length,html=p.d.getElementById('studentAccountForm').dataset.dirty;
@@ -17,7 +17,7 @@ import { page, tick } from './account-support/page.mjs';
 for(const action of ['logout','switch']) {
  const p=await page();
  try {
-  const field=p.d.getElementById('studentAccountName'),original=field.value;
+  const field=p.d.getElementById('studentAccountPhone'),original=field.value;
   assert.equal(typeof p.api.port.projected,'function');assert.equal(p.api.port.beforeLogout(),true);
   // Real service port detects actual unsent record messages, including no-event
   // raw text, without inventing a workflow owner. No real app delegation claim.

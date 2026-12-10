@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { JSDOM } from 'jsdom';
+import { build } from './fixtures/owner-build.mjs';
+import { installStaticServiceTransport } from './fixtures/static-service.mjs';
+import { setup } from './product-domain-support/fixture.mjs';
+
+const bundle = await build({ stdin: { contents: `export {ready} from './js/student-entry.js'; export * from './js/student/booking-actions.js'; export * from './js/core/state.js'; export {studentAccountIdentity} from './js/student/identity.mjs'; export {demoStudentIdentity} from './js/core/demo-data.js'; export {initializeStudentApp} from './js/student/app.js';`, resolveDir: path.resolve('.') }, bundle: true, write: false, format: 'iife', globalName: 'testBooking' });
+const dom = new JSDOM(fs.readFileSync('student/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,''), { url:'https://demo.test/student/index.html?access=full',runScripts:'outside-only' });
+const w = dom.window, $ = id => w.document.getElementById(id);
+w.HTMLElement.prototype.scrollIntoView = () => {};
+w.HTMLDialogElement.prototype.showModal = function(){this.open=true;};
+w.HTMLDialogElement.prototype.close = function(){this.open=false;};
+installStaticServiceTransport(w); w.eval(bundle.outputFiles[0].text);
+const api = w.testBooking; assert((await api.ready).ok);
+const identity = api.studentAccountIdentity;
+assert.equal(identity({service:false,fullAccess:true}),api.demoStudentIdentity);
+assert.equal(identity({service:false,fullAccess:false}),null);
+assert.equal(identity({service:true,fullAccess:true}),null);
+assert.equal(identity({user:{role:'coach'},service:true,fullAccess:true}),null);
+const user={role:'student',name:'Actual',email:'actual@test.local'};
+assert.equal(identity({user,service:true,fullAccess:true}),user);
+assert.equal($('studentAccountEmail').value,api.demoStudentIdentity.email);
+const slot={id:'identity-open',coachId:'maya',date:'2099-01-08',start:'09:00',end:'10:00',location:'Zoom',booked:false};
+api.fixture.installDraftSlots([slot]); assert(api.publishAvailabilityDraft().ok);
+const original=JSON.stringify(api.readScheduleState().publishedSlots);
+api.openBookingDialog(slot.id);
+assert($('bookingDialog').open); assert($('studentEmailLabel').classList.contains('is-hidden')); assert($('studentEmail').disabled); assert.equal($('studentEmail').value,'student@example.com');
+assert(!$('bookingForm').textContent.includes('预约、取消与改期的结果会在站内记录。'));
+$('closeDialog').click(); assert.equal(JSON.stringify(api.readScheduleState().publishedSlots),original);
+api.openBookingDialog(slot.id); $('bookingForSelf').checked=false; api.syncBookingForSelf();
+assert($('studentName').required); assert($('studentEmail').required); assert(!$('studentEmail').disabled);
+$('studentName').value='Other'; $('studentEmail').value='invalid';
+api.confirmBooking({preventDefault(){}}); assert.equal(JSON.stringify(api.readScheduleState().publishedSlots),original);
+$('studentEmail').value='other@example.test'; assert($('bookingForm').checkValidity());
+api.confirmBooking({preventDefault(){}});
+assert.equal(api.readScheduleState().publishedSlots.find(s=>s.id===slot.id).student.email,'other@example.test');
+api.fixture.installDraftSlots([{...slot,id:'self-open'}]); assert(api.publishAvailabilityDraft().ok);
+api.openBookingDialog('self-open'); $('studentEmail').value='tamper@example.test'; $('studentNote').value='Keep note';
+api.confirmBooking({preventDefault(){}});
+const booked=api.readScheduleState().publishedSlots.find(s=>s.id==='self-open');
+assert.equal(booked.student.name,'Demo Student'); assert.equal(booked.student.email,'student@example.com'); assert.equal(booked.student.note,'Keep note');
+api.initializeStudentApp().destroy(); w.close();
+// Server rejects caller-supplied email, and both attendee paths retain actor ownership.
+for (const attendeeName of ['Student One','Existing other attendee']) {
+ const {store,command}=setup();
+ assert.throws(()=>command('s1','book',{slotId:'open1',lessonId:'l30',email:'intruder@test.local'}),e=>e.code==='invalid-field');
+ const result=command('s1','book',{slotId:'open1',lessonId:'l30',attendeeName});
+ const saved=store.readWorkspace().data.slots.find(s=>s.id===result.result.bookingId);
+ assert.equal(saved.student.email,store.findUserById('s1').email); assert.equal(saved.student.name,attendeeName);
+}
+console.log('Booking identity PASS: shared demo/actual/public identity, self and other fields, validation, close without submit, demo persistence, actor.email trust boundary.');

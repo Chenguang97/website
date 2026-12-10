@@ -121,32 +121,8 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
     margin-bottom: 18px;
   }
 
-  .coach-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 18px;
-    padding: 6px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #ffffff;
-    box-shadow: 0 8px 28px rgba(23, 32, 51, 0.08);
-  }
 
-  .coach-tab {
-    min-height: 42px;
-    border: 0;
-    border-radius: 6px;
-    padding: 9px 16px;
-    background: transparent;
-    color: var(--muted);
-    font-weight: 900;
-  }
 
-  .coach-tab.active {
-    background: var(--blue);
-    color: #ffffff;
-  }
 
   .coach-layout {
     display: block;
@@ -617,33 +593,8 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
     display: none;
   }
 
-  .coach-tabs {
-    gap: 28px;
-    margin-bottom: 20px;
-    padding: 0;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
 
-  .coach-tab {
-    min-height: 40px;
-    border-radius: 0;
-    padding: 0 0 10px;
-    border-bottom: 2px solid transparent;
-    color: #64748b;
-    font-weight: 800;
-  }
 
-  .coach-tab.active,
-  html[data-active-coach-panel="bookingsPanel"] .coach-tab[data-coach-panel="bookingsPanel"],
-  html[data-active-coach-panel="availabilityPanel"] .coach-tab[data-coach-panel="availabilityPanel"] {
-    background: transparent;
-    color: var(--blue);
-    border-bottom-color: var(--blue);
-  }
 
   .profile-panel {
     gap: 14px;
@@ -917,8 +868,10 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
 
   .profile-identity-copy {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .profile-identity-meta {
@@ -1272,6 +1225,49 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
   }
 
   @media (max-width: 640px) {
+    /* A fixed label column leaves less than one avatar at narrow/zoomed widths. */
+    .profile-form-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .profile-identity-control {
+      flex-wrap: wrap;
+    }
+
+    .profile-identity-control > .profile-identity-copy {
+      flex: 1 1 160px;
+    }
+
+    /* Flex labels contain native checkboxes and anonymous text items. Allow
+       long specialty names to wrap rather than impose their min-content width. */
+    .coach-specialty-checkbox,
+    .coach-custom-specialty-item {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-field-rinks .checkbox-stack {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-field-rinks .checkbox-stack label {
+      min-width: 0;
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-field-rinks .checkbox-stack input {
+      flex-shrink: 0;
+    }
+
+    .profile-field-rinks .coach-rink-permission {
+      flex-basis: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
     .coach-app-shell .profile-field-rate {
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
@@ -1381,16 +1377,6 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
 .coach-availability-settings .text-button:hover { background: var(--brand-soft); }
 .planner-scope-controls [hidden] { display: none; }
 .availability-panel .coach-booking-date-filter { justify-self: start; }
-.availability-panel .coach-schedule-week-navigation { grid-template-columns: 44px minmax(230px, 340px) 44px; }
-/* Each view owns its intrinsic text width; the shared liquid owner measures it. */
-.availability-panel .liquid-switch.availability-method-switch { width: max-content; max-width: 100%; padding: 4px; }
-.availability-panel .availability-method-switch > .method-button { flex: 0 0 auto; min-height: 42px; padding: 8px 18px; gap: 10px; white-space: nowrap; }
-/* The source characters are U+2039/U+203A, whose ink is font-metric dependent.
-   Replace only their paint with an 8px/2px border chevron. Its rotated ink bounds
-   offset is (8 - 2) / (2 * sqrt(2)) = 2.12132px, not a screenshot-derived nudge. */
-body[data-page="coach"] :is(.coach-schedule-week-navigation, .availability-week-actions) > .calendar-side-arrow:not(.availability-calendar-trigger) { display: flex; align-items: center; justify-content: center; gap: 0; padding: 0; font-size: 0; line-height: 0; }
-body[data-page="coach"] :is(.coach-schedule-week-navigation, .availability-week-actions) > .calendar-side-arrow:not(.availability-calendar-trigger)::before { content: ""; box-sizing: border-box; flex: 0 0 8px; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: translateX(-2.12132px) rotate(45deg); pointer-events: none; }
-body[data-page="coach"] :is(#previousCalendarWeek, #previousScheduleWeek)::before { transform: translateX(2.12132px) rotate(225deg); }
 .availability-panel #toggleCalendarHours { height: 44px; min-height: 44px; }
 .availability-panel .coach-availability-paint-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .availability-panel .coach-availability-paint-option { display: inline-flex; align-items: center; justify-content: center; flex: 0 1 auto; width: fit-content; max-width: 100%; min-width: 0; gap: 6px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-white); color: var(--text); font-size: 13px; font-weight: 500; line-height: 22px; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
@@ -1413,9 +1399,6 @@ body[data-page="coach"] :is(#previousCalendarWeek, #previousScheduleWeek)::befor
 .availability-panel .availability-actions[hidden] { display: none; }
 .availability-panel .coach-availability-feedback[data-tone="error"] { padding: 10px 12px; border: 1px solid #dbb6a8; border-radius: var(--radius-control); background: var(--danger-soft); }
 #conflictDialog .dialog-note { margin: 0; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.7; }
-@media (max-width: 760px) {
-  .availability-panel .coach-schedule-week-navigation { grid-template-columns: 44px minmax(140px, 1fr) 44px; }
-}
 
 #coachSchedulePreview[hidden] { display: none; }
 #coachWorkTimeForm { display: grid; gap: 16px; }
@@ -1474,6 +1457,31 @@ body[data-page="coach"] :is(#previousCalendarWeek, #previousScheduleWeek)::befor
 .planner-preview-range { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-block: 10px; }
 .planner-preview-range > label { flex: 0 1 160px; min-width: 0; }
 
+/* Header links use the existing left gutter; account remains independently mounted. */
+body[data-page="coach"] .coach-app-shell #coachView > .coach-action-bar { position: relative; }
+body[data-page="coach"] .coach-welcome-group { position: relative; display: flex; align-items: center; min-width: 0; max-width: 100%; }
+body[data-page="coach"] .coach-welcome-row { margin-left: 10px; }
+body[data-page="coach"] .coach-action-bar > .header-actions { max-width: 100%; }
+body[data-page="coach"] .coach-welcome-group > .role-page-nav { position: absolute; right: calc(100% + 4px); top: 50%; transform: translateY(-50%); width: max-content; max-width: 80px; margin: 0; padding: 0; border: 0; background: transparent; }
+body[data-page="coach"] .coach-welcome-group > .role-page-nav > span { position: absolute; top: 100%; left: 0; width: 100%; overflow-wrap: anywhere; }
+body[data-page="coach"] .coach-action-bar .role-home-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+body[data-page="coach"] .coach-action-bar .role-home-link .coach-operation-icon { width: 18px; height: 18px; }
+body[data-page="coach"] .coach-action-bar .role-home-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+body[data-page="coach"] .coach-action-bar .welcome-account-host { margin: 0; display: flex; align-items: center; min-width: 0; max-width: 100%; }
+@media (max-width: 1100px) {
+  body[data-page="coach"] .coach-app-shell #coachView > .coach-action-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  body[data-page="coach"] .coach-welcome-group { display: contents; }
+  body[data-page="coach"] .coach-welcome-group > .role-page-nav { position: static; transform: none; max-width: 100%; grid-column: 1; grid-row: 1; }
+  body[data-page="coach"] .coach-welcome-group > .role-page-nav > span { position: static; display: block; width: auto; }
+  body[data-page="coach"] .coach-welcome-group > .coach-welcome-row { grid-column: 1 / -1; grid-row: 2; }
+  body[data-page="coach"] .coach-action-bar > .header-actions { grid-column: 2; grid-row: 1; flex-wrap: wrap; min-width: 0; }
+}
+
+@media (max-width: 640px) {
+  body[data-page="coach"] .coach-app-shell #coachView > .coach-action-bar { grid-template-columns: minmax(0, 1fr); }
+  body[data-page="coach"] .coach-action-bar > .header-actions { grid-column: 1; grid-row: 3; margin-left: auto; }
+}
+
 /* Keep the welcome illustration beside the greeting, including when it wraps. */
 body[data-page="coach"] .coach-header-identity .coach-welcome-mascot {
   display: block;
@@ -1531,10 +1539,6 @@ body[data-page="coach"] .coach-welcome-row h2 {
 .coach-editing-range > :is(.coach-filter-note, .dialog-field-message) { grid-column: 1 / -1; margin: 0; }
 .availability-week-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 18px; }
 .availability-week-row > h4 { margin: 0; min-width: 0; white-space: normal; font-size: 22px; }
-.availability-week-actions { position: relative; display: flex; align-items: center; flex-wrap: wrap; max-width: 100%; min-width: 0; gap: 6px; margin-left: auto; }
-.availability-week-actions > .calendar-side-arrow { width: 44px; height: 44px; min-height: 44px; }
-.availability-week-actions .availability-calendar-trigger { margin-left: 12px; display: inline-flex; align-items: center; justify-content: center; }
-.availability-week-actions .coach-schedule-date-popover { text-align: left; }
 #availabilityWeekPopover .coach-date-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .availability-day-add { justify-self: start; }
 
@@ -1558,8 +1562,6 @@ body[data-page="coach"] .coach-welcome-row h2 {
 
 .coach-editing-range .planner-scope-controls > .planner-date-field:last-child { flex-basis: 300px; }
 
-/* Only coach navigation moves to the card content's inset; sizes stay owned by liquid tabs. */
-body[data-page="coach"] .coach-tabs { margin-left: 21px; max-width: calc(100% - 21px); }
 .coach-editing-range { align-self: center; }
 .coach-editing-range .coach-arrangement-mode { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; min-width: 0; }
 .coach-arrangement-mode .availability-range-label { padding-bottom: 0; }
@@ -1580,18 +1582,8 @@ body[data-page="coach"] .coach-tabs { margin-left: 21px; max-width: calc(100% - 
 .bookings-panel .coach-booking-filter-row:has(> .booking-week-navigation) { grid-template-columns: minmax(0, 1fr); }
 .bookings-panel .booking-week-title { margin: 0; color: var(--text); font-size: 24px; font-weight: 650; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .bookings-panel .booking-week-title span { display: inline-block; white-space: nowrap; }
-.bookings-panel .booking-week-actions { display: flex; align-items: center; flex-shrink: 0; width: auto; gap: 0; }
-.bookings-panel .booking-week-actions button { display: inline-flex; align-items: center; justify-content: center; height: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-white); color: var(--text); cursor: pointer; }
-.bookings-panel .booking-week-actions button:hover { border-color: #c8c0b3; background: #faf8f3; }
-.bookings-panel .booking-week-actions button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; z-index: 1; }
-.bookings-panel .booking-week-arrow { width: 44px; }
-.bookings-panel .booking-week-today { min-width: 76px; padding-inline: 16px; margin-inline: -1px; font: inherit; }
-.bookings-panel .booking-week-calendar { width: 44px; margin-left: 16px; }
-.bookings-panel .booking-week-actions svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.bookings-panel .booking-week-calendar svg { width: 24px; height: 24px; }
 .bookings-panel[data-booking-view="list"] .booking-week-navigation { display: none; }
 @media (max-width: 760px) {
   .bookings-panel .booking-week-navigation { flex-wrap: wrap; gap: 12px; }
   .bookings-panel .booking-week-title { font-size: 20px; }
-  .bookings-panel .booking-week-actions { margin-left: auto; }
 }

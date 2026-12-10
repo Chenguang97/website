@@ -11,7 +11,7 @@ try {
   const oldApplied = [...api.readAppliedStudentFilters().coaches];
   $('input[name="studentCoachFilter"][value="coach2"]').click();
   const pendingFilters = [...api.readDraftStudentFilters().coaches];
-  $('#studentAccountName').value = 'Unsent native account value';
+  $('#studentAccountPhone').value = 'Unsent native account value';
   stageStudentDate(doc, '2035-02-02');
   assert.equal(api.getStudentSelectedDate(), '2035-01-31'); assert.equal(api.getStudentDateDraft(), '2035-02-02');
   assert.deepEqual([...api.readAppliedStudentFilters().coaches], oldApplied);
@@ -22,7 +22,7 @@ try {
   assert(!popover.hidden); assert.equal(api.getStudentDateDraft(), '2035-02-02');
   assert.equal(popover.querySelector('[aria-selected="true"][data-date]').dataset.date, '2035-02-02');
   assert.deepEqual([...api.readDraftStudentFilters().coaches], pendingFilters); assert.deepEqual([...api.readAppliedStudentFilters().coaches], oldApplied);
-  assert.equal($('#studentAccountName').value, 'Unsent native account value');
+  assert.equal($('#studentAccountPhone').value, 'Unsent native account value');
   popover.querySelector('[data-date-action="cancel"]').click();
   assert(popover.hidden); assert.equal(api.getStudentDateDraft(), '2035-01-31'); assert.equal(doc.activeElement, trigger);
   assert.deepEqual([...api.readAppliedStudentFilters().coaches], oldApplied); assert.deepEqual([...api.readDraftStudentFilters().coaches], pendingFilters);

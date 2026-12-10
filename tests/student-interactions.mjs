@@ -42,7 +42,7 @@ api.fixture.installDraftSlots(supply); assert(api.publishAvailabilityDraft().ok)
 const $ = (selector) => { const el = doc.querySelector(selector); assert(el, `Missing ${selector}`); return el; };
 const change = (el, value) => { el.value = value; el.dispatchEvent(new w.Event("change", { bubbles: true })); };
 const submit = () => $("#bookingForm").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
-const visibleIds = () => [...doc.querySelectorAll(".student-time-option")].flatMap((button) => button.dataset.ids.split(",")).sort();
+const visibleIds = () => [...new Set([...doc.querySelectorAll(".student-time-option, .student-day-course")].flatMap((button) => button.dataset.ids ? button.dataset.ids.split(",") : [button.dataset.id]))].sort();
 const chooseDate = value => confirmStudentDate(doc, value);
 chooseDate(date);
 assert.deepEqual(visibleIds(), ["alex-open", "any", "maya-open", "minute-fit", "zoom"]);
@@ -89,6 +89,8 @@ $('[data-student-filter-panel="coach"]').click();
 assert(visibleIds().includes("alex-open"), "Apply must refresh selected coaches.");
 assert.equal(JSON.stringify(api.fixture.inspect().publishedSlots), publishedBefore);
 assert.equal(w.localStorage.getItem("ice-skating-coach-booking-slots-v12"), storageBefore, "Filter/date/render must not save business data.");
+// Return to the unchanged weekly overview for its dialog-specific assertions below.
+$('[data-view-mode="week"]').click();
 // Draft slots, blocked exceptions and profile prices must never affect students.
 assert.deepEqual(Array.from(api.getFittingLessonOptionsForStart(api.fixture.inspect().publishedSlots.find((s) => s.id === "minute-fit")), (lesson) => Number(lesson.duration)), [30, 45], "Runtime published adapter must preserve minute-precision duration fit.");
 const originalOptions = JSON.stringify(api.getFittingLessonOptionsForStart(api.fixture.inspect().publishedSlots[0]));

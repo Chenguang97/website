@@ -7,7 +7,6 @@
   .bookings-panel .coach-booking-filter-row { grid-template-columns:minmax(0,1fr); gap:16px; }
   .bookings-panel .coach-booking-date-filter { justify-self:stretch; }
   .coach-booking-date-controls { flex-wrap:wrap; justify-content:flex-start; }
-  .coach-schedule-week-navigation { width:100%; grid-template-columns:44px minmax(0,1fr) 44px; }
   .coach-schedule-week-range { font-size:14px; }
   .coach-schedule-date-picker { height:auto; min-height:44px; }
   .coach-booking-feedback-bar { flex-wrap:wrap; }

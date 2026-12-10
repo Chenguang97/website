@@ -14,7 +14,7 @@ let editing = null;
 export function mountStudentAccount(scope, root = document) {
   const elements = selectStudentServiceElements(root);
   const form = elements.studentAccountForm;
-  const fields = [...form.querySelectorAll('[data-student-profile]')];
+  const fields = [...form.querySelectorAll('[data-student-profile]')].filter(field => field.dataset.studentProfile !== 'contact.name' && !['studentAccountName', 'studentAccountEmail'].includes(field.id));
   const message = elements.studentAccountMessage;
   const email = elements.studentAccountEmail;
   const session = productClient.readSession();
@@ -38,13 +38,15 @@ export function mountStudentAccount(scope, root = document) {
     form.dataset.dirty = String(dirty());
   }
   function receive() {
+    const identity = productClient.readSession()?.user;
+    root.querySelector('#studentAccountName').value = identity?.name || '';
+    email.value = identity?.email || '';
     const profile = studentProjection()?.data.studentProfile || { version: 0 };
     if (version === profile.version) return;
     const next = flat(profile);
     for (const field of fields) { const path = key(field); if (version < 0 || draft[path] === base[path]) draft[path] = next[path]; }
     base = next; version = profile.version; controls();
   }
-  email.value = session?.user?.email || ''; email.readOnly = true;
   // Saved references survive removal from the live catalog as explicit options;
   // selecting a new reference still requires a real server identity.
   const data = studentProjection()?.data || {};
@@ -65,7 +67,7 @@ export function mountStudentAccount(scope, root = document) {
     return { receive, hasUnsavedChanges };
   }
   function updateDraft(event) {
-    const field = event.target.closest('[data-student-profile]'); if (!field) return;
+    const field = event.target.closest('[data-student-profile]'); if (!fields.includes(field)) return;
     draft[key(field)] = field.type === 'checkbox' ? field.checked : field.value;
     // Updating required state must not rewrite another field's editing value.
     for (const id of ['studentGuardianName', 'studentGuardianPhone']) root.querySelector(`#${id}`).required = draft.participantKind === 'minor';

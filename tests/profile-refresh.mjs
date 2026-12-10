@@ -76,7 +76,7 @@ for(const kind of ['native-bio','autofill-rate','lesson-row','new-course','ime']
   assert.equal(api.view.hasUnprojectedCoachProfileInputs(),true);remote(p,kind);const store=JSON.stringify(p.backend.store.inspect());
   await api.service.refreshCoachService();
   assert.equal(api.owner.readProfileState('coach1').saved.bio,'server '+kind);
-  assert.equal(d.getElementById('coachProfileName').textContent,'Identity '+kind,'identity may follow saved facts without rebuilding editing fields');
+  assert.equal(d.getElementById('coachProfileName').textContent,'Real Coach','registered identity stays auth-derived without rebuilding editing fields');assert.equal(api.owner.readProfileState('coach1').saved.name,'Identity '+kind,'legacy display profile still receives saved facts');
   assert.equal(api.view.captureCoachProfileInputs(),inputs);assert.equal(d.activeElement,node);assert.equal(node.selectionStart,start);assert.equal(node.selectionEnd,end);
   assert.equal(api.owner.readProfileState('coach1').dirty,dirty,'refresh does not manufacture a business draft for native raw input');assert.equal(commands.length,0);assert.equal(JSON.stringify(p.backend.store.inspect()),store);
   if(kind==='new-course')assert.equal(d.getElementById('lessonOptionEditor').hidden,false);

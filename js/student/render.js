@@ -1,6 +1,4 @@
-import { studentWelcomeView, renderStudentWelcome } from "./welcome.js";
-import { productClient } from "../service/runtime.js";
-import { isStudentService } from "./service-data.js";
+import { refreshStudentWelcome } from "./welcome-controller.js";
 import { rememberStudentCalendarViewport, restoreStudentCalendarViewport } from "./calendar-viewport.js";
 import { studentHasFullAccess } from "../core/config.js";
 import { studentElements as elements } from "../dom/student-elements.js";
@@ -12,7 +10,7 @@ import { renderStudentOwnBookings } from "./history-render.js";
 import { renderStudentAccessState, renderStudentViewModeButtons, renderStudentDayAvailability, renderPublicStudentCalendar, renderStudentViewDateRange, renderFullStudentCalendar } from "./calendar-render.js";
 
 export function renderStudentPage() {
-  renderStudentWelcome(elements, studentWelcomeView({ user: productClient.readSession()?.user, service: isStudentService(), fullAccess: studentHasFullAccess }));
+  refreshStudentWelcome();
   renderStudentSlots();
   renderStudentOwnBookings();
 }

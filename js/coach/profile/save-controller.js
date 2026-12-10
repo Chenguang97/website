@@ -10,7 +10,7 @@ import { prepareProfileSave, replaceProfileFields } from "../../domain/profile-e
 import { readProfileEdit, discardProfileEdit } from "./draft.js";
 import { collectLessonCatalogFromForm } from "./lesson-controller.js";
 import { getSelectedServedRinks, getSelectedTeachingDisciplines } from "./fields-controller.js";
-import { renderCoachProfile, captureCoachProfileInputs, acceptCoachProfileInputCheckpoint } from "./render.js";
+import { renderCoachProfile, renderCoachProfileIdentity, captureCoachProfileInputs, acceptCoachProfileInputCheckpoint } from "./render.js";
 import { syncLocationOptions } from "../availability/render.js";
 import { refreshProfileFeedback, setProfileSaveStatus, setProfileSaving, showProfileMessage, showProfileSaveFailure } from "./status.js";
 function discardProfileChanges() {
@@ -31,6 +31,7 @@ function confirmDiscardProfileChanges() {
 function saveCoachProfile(event) {
   event.preventDefault();
   if (isCoachProfileSaving()) return;
+  renderCoachProfileIdentity();
   // Explicit submit checkpoint, including autofill without a row change event.
   const lessons = collectLessonCatalogFromForm();
   const checkpoint = checkpointCoachProfileDraft(currentCoachId, replaceProfileFields(readProfileEdit(), { lessonOptions: lessons }));
@@ -51,7 +52,11 @@ function saveCoachProfile(event) {
   if (!prepared.ok) { showProfileMessage(prepared.message, true); return; }
   if (coachUsesService()) {
     const submittedInputs = captureCoachProfileInputs();
-    return runCoachServiceOperation('profile-save', () => saveServiceProfile(candidate.profile), {
+    // Registration identity is projected from auth, never collected from DOM or
+    // republished through this account form. Keep historical profile values in
+    // their owner; omitted values stay on the server unchanged.
+    const editable = Object.fromEntries(Object.entries(candidate.profile).filter(([key]) => !['name', 'email', 'registeredName', 'loginEmail'].includes(key)));
+    return runCoachServiceOperation('profile-save', () => saveServiceProfile(editable), {
       busy: setProfileSaving,
       success() {
         if (captureCoachProfileInputs() !== submittedInputs && !readProfileState(currentCoachId).dirty) recordProfileInputEdit();

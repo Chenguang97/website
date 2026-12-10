@@ -7,24 +7,32 @@ body[data-page="student"] [aria-busy="true"] { cursor: progress; }
 body[data-page="student"] .student-app-shell { max-width: none; padding: 0; }
 body[data-page="student"] .student-app-shell .workspace { width: min(100%, 1512px); padding: 20px 28px 96px; }
 .student-workspace-container { width: min(100%, 1160px); margin-inline: auto; min-width: 0; }
-body[data-page="student"] .student-welcome-header { align-items: center; gap: 16px; margin: 8px 0 20px; }
+body[data-page="student"] .student-welcome-header { position: relative; align-items: center; gap: 16px; margin: 8px 0 20px; }
 .student-welcome-copy { min-width: 0; }
-.student-welcome-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.student-welcome-row { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; }
 body[data-page="student"] .student-welcome-row h2 { margin: 0; color: #575757; font-size: 30px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .student-welcome-mascot { display: block; flex: 0 0 auto; width: auto; height: 48px; object-fit: contain; filter: grayscale(1); }
 .student-welcome-copy > .heading-note { margin: 8px 0 0; }
-body[data-page="student"] .page-back-nav > .role-home-link { display: inline-flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 600; line-height: 1.4; text-decoration: none; }
-.role-home-link-icon { width: 20px; height: 20px; flex: 0 0 20px; }
-body[data-page="student"] .page-back-nav > .role-home-link:hover { background: var(--brand-soft); color: var(--brand-hover); }
-body[data-page="student"] .page-back-nav > .role-home-link:focus-visible { outline: 2px solid var(--brand-hover); outline-offset: 3px; }
+body[data-page="student"] .student-welcome-row > .role-page-nav { position: absolute; right: calc(100% + 4px); top: 50%; transform: translateY(-50%); width: max-content; max-width: 80px; margin: 0; padding: 0; border: 0; background: transparent; }
+body[data-page="student"] .student-welcome-row > .role-page-nav > span { position: absolute; top: 100%; left: 0; width: 100%; overflow-wrap: anywhere; }
+body[data-page="student"] .page-back-nav > .role-home-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; font-size: 14px; font-weight: 600; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.role-home-link-icon { width: 18px; height: 18px; flex: 0 0 18px; }
+body[data-page="student"] .page-back-nav > .role-home-link:hover { color: var(--brand-hover); }
+body[data-page="student"] .page-back-nav > .role-home-link:focus-visible { outline: 2px solid var(--brand-hover); outline-offset: 3px; border-radius: 4px; }
+.student-welcome-actions { max-width: 100%; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; min-width: 0; }
+.student-welcome-actions .welcome-account-host { margin: 0; display: flex; align-items: center; min-width: 0; max-width: 100%; }
+@media (max-width: 1100px) {
+  body[data-page="student"] .student-welcome-header { flex-wrap: wrap; }
+  .student-welcome-copy { flex: 1 1 100%; }
+  .student-welcome-row { flex-wrap: wrap; }
+  body[data-page="student"] .student-welcome-row > .role-page-nav { position: static; transform: none; max-width: 100%; flex: 1 0 100%; }
+  body[data-page="student"] .student-welcome-row > .role-page-nav > span { position: static; display: block; width: auto; }
+  .student-welcome-row h2 { flex: 1 1 0; }
+  .student-welcome-header > .student-welcome-actions { margin-left: auto; }
+}
+.student-welcome-actions:not(:has(.account-control)):has(#studentLoginPrompt[hidden]) { display: none; }
 body[data-page="student"] #studentAccessMessage:empty { display: none; }
-.student-workspace-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
-body[data-page="student"] .student-page-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: fit-content; max-width: 100%; gap: 4px; padding: 6px; margin: 0; border: 0; border-radius: var(--radius-pill); }
-body[data-page="student"] .student-page-tabs.has-liquid-switch > .student-tab-liquid { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-body[data-page="student"] .student-page-tabs.has-liquid-switch > .student-page-tab { background: transparent; box-shadow: none; }
-body[data-page="student"] .student-page-tabs.has-liquid-switch > .student-page-tab.active { color: #fffdf5; }
-body[data-page="student"] .student-page-tab { position: relative; white-space: nowrap; min-height: 40px; padding: 9px 16px; font-size: 13px; }
-body[data-page="student"] .student-page-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.student-workspace-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 0; }
 .student-service-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 8px; margin-left: auto; max-width: 100%; }
 .student-service-toolbar p { margin: 0; font-size: 13px; color: var(--brand); max-width: 44rem; overflow-wrap: anywhere; }
 .student-service-toolbar p:empty { display: none; }
@@ -50,15 +58,12 @@ body[data-page="student"] .student-filter-summary { display: none; }
 body[data-page="student"] .student-calendar-workspace { margin: 0; min-width: 0; }
 body[data-page="student"] .student-calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; padding: 20px 0 16px; border: 0; background: transparent; }
 .student-date-navigation { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; flex: 1 0 100%; gap: 12px 20px; min-width: 0; }
-.student-date-navigation-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-body[data-page="student"] .student-date-navigation-actions > button { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 8px 12px; }
-.student-date-navigation-actions svg { width: 18px; height: 18px; flex: 0 0 18px; }
-body[data-page="student"] .student-date-navigation-actions > button:has(svg) { width: 40px; padding: 8px; }
 .student-date-popover { z-index: 55; }
 body[data-page="student"] .student-view-mode-control { margin-left: 0; }
 body[data-page="student"] .student-all-day { margin-left: auto; }
 body[data-page="student"] .student-view-mode-buttons { border: 0; border-radius: var(--radius-pill); }
 body[data-page="student"] .student-view-date-range { min-width: 0; margin: 0; font-size: 24px; font-weight: 650; line-height: 1.4; color: var(--text); }
+body[data-page="student"] #studentSlots { grid-template-columns: minmax(0, 1fr); }
 body[data-page="student"] .student-calendar-card, body[data-page="student"] .student-day-availability-card { border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; background: transparent; }
 body[data-page="student"] .student-calendar-scroll { overflow: auto; max-height: 68vh; border: 1px solid var(--line); border-radius: var(--radius-control); }
 body[data-page="student"] .student-booking-calendar { min-width: 980px; }
@@ -73,6 +78,14 @@ body[data-page="student"] .student-time-option:focus-visible { outline: 2px soli
 body[data-page="student"] .student-time-option.availability-low { background: #e7ecdf; }
 body[data-page="student"] .student-time-option.availability-medium { background: #c3d0b5; }
 body[data-page="student"] .student-time-option.availability-high { background: #9bb18a; }
+/* Day choices retain a uniform time axis; cards never stretch across spare space. */
+body[data-page="student"] .student-day-calendar { grid-auto-rows: 132px; }
+body[data-page="student"] .student-day-calendar > :is(.calendar-cell, .calendar-time) { height: 132px; }
+body[data-page="student"] .student-day-calendar > .student-day-options { display: flex; align-items: stretch; gap: 8px; padding: 6px; overflow-x: auto; background: var(--surface-white); }
+body[data-page="student"] .student-day-course { flex: 0 0 230px; width: 230px; min-width: 0; display: grid; align-content: center; gap: 3px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: #e7ecdf; color: var(--text); text-align: left; }
+body[data-page="student"] .student-day-course > :is(strong, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 17px; }
+body[data-page="student"] .student-day-course:hover { background: #c3d0b5; }
+body[data-page="student"] .student-day-course:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; }
 body[data-page="student"] .student-booking-note { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
 body[data-page="student"] .empty-state { margin: 12px 0; }
 /* History shares the calendar language while keeping exact event geometry. */
@@ -85,14 +98,7 @@ body[data-page="student"] .student-history-controls > p { flex: 1 0 100%; margin
 body[data-page="student"] .student-history-week-calendar { min-width: 0; overflow-x: auto; margin: 0; }
 body[data-page="student"] .student-history-calendar-navigation { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; }
 body[data-page="student"] .student-history-week-title { margin: 0; min-width: 0; color: var(--text); font-size: 24px; font-weight: 650; line-height: 1.4; }
-.student-history-calendar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-body[data-page="student"] .student-history-calendar-actions > button { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 8px 12px; }
-.student-history-calendar-actions svg { width: 18px; height: 18px; flex: 0 0 18px; }
-body[data-page="student"] .student-history-calendar-actions > button:has(svg) { width: 40px; padding: 8px; }
 .student-history-date-popover { z-index: 55; }
-body[data-page="student"] .student-history-view-switch { position: relative; isolation: isolate; }
-.student-history-view-switch.has-liquid-switch > .student-history-liquid { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-body[data-page="student"] .student-history-view-switch.has-liquid-switch > button { position: relative; background: transparent; box-shadow: none; }
 body[data-page="student"] .student-history-calendar { touch-action: auto; user-select: auto; display: grid; grid-template-columns: 60px repeat(7, minmax(150px, 1fr)); min-width: 1110px; border: 1px solid var(--line); border-radius: 12px; overflow: auto; }
 body[data-page="student"] .student-history-calendar > :is(.calendar-time, .calendar-cell, .calendar-day, .calendar-corner) { min-height: 0; border-color: var(--line); }
 body[data-page="student"] .student-history-cell { padding: 0; background: var(--surface); }
@@ -120,6 +126,7 @@ body[data-page="student"] .student-account-section h4 { margin: 0; font-size: 15
 body[data-page="student"] .student-account-section > summary { font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; }
 body[data-page="student"] .student-account-section[open] > summary { margin-bottom: 12px; }
 body[data-page="student"] .student-account-grid { gap: 18px 24px; }
+body[data-page="student"] .student-account-grid output { min-width: 0; overflow-wrap: anywhere; }
 body[data-page="student"] .student-account-section p { font-size: 13px; color: var(--muted); margin: 0; }
 body[data-page="student"] .student-account-checks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 body[data-page="student"] .student-account-checks label { font-weight: 400; }
@@ -232,8 +239,6 @@ body[data-page="student"] [data-batch-coach] label { display: grid; gap: 8px; }
 }
 @media (max-width: 700px) {
   body[data-page="student"] .student-app-shell .workspace { padding: 16px; }
-  body[data-page="student"] .student-page-tabs { width: 100%; }
-  body[data-page="student"] .student-page-tab { padding: 9px 10px; font-size: 13px; }
   .student-service-toolbar { justify-content: start; margin-left: 0; }
   .student-schedule-panel, body[data-page="student"] .student-simple-panel { padding: 16px; }
   body[data-page="student"] .student-controls { grid-template-columns: minmax(0,1fr); gap: 14px; }
@@ -241,7 +246,6 @@ body[data-page="student"] [data-batch-coach] label { display: grid; gap: 8px; }
   body[data-page="student"] .student-controls .student-filter-panel { position: static; inset: auto; margin-top: 8px; box-shadow: none; }
   body[data-page="student"] .student-calendar-toolbar { gap: 12px 8px; }
   .student-date-navigation { gap: 12px; }
-  .student-date-navigation-actions { gap: 6px; }
   body[data-page="student"] .student-view-mode-control { margin-left: 0; }
   body[data-page="student"] .student-all-day { margin-left: auto; padding: 9px 12px; }
   body[data-page="student"] .student-account-grid, body[data-page="student"] .student-account-checks { grid-template-columns: minmax(0,1fr); }
@@ -251,4 +255,3 @@ body[data-page="student"] [data-batch-coach] label { display: grid; gap: 8px; }
   body[data-page="student"] .student-mini-booking-actions { gap: 6px; }
   body[data-page="student"] dialog form { padding: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { body[data-page="student"] .student-page-tab { transition: none; } }

@@ -7,7 +7,7 @@ import { openProductStore } from '../server/product/store.mjs';
 import { hashPassword } from '../server/product/auth.mjs';
 import { createDomainService } from '../server/product/domain-service.mjs';
 
-const { store, service, command } = setup({ studentProfiles: { s1: { version: 2, unknown: { preserve: [1] }, contact: { unknownPhoneFormat: 'keep' } } } });
+const { store, service, command } = setup({ studentProfiles: { s1: { version: 2, unknown: { preserve: [1] }, contact: { name: '<img onerror=1>', unknownPhoneFormat: 'keep' } } } });
 const booking = command('s1', 'book', { slotId: 'open1', lessonId: 'l30' });
 const bookings = JSON.stringify(store.readWorkspace().data.slots);
 const first = command('s1', 'save-student-profile', { profileVersion: 2, patch: { contact: { name: '<img onerror=1>', phone: '555-1234', preferredChannel: 'sms' }, participantKind: 'minor', guardian: { name: 'Parent', phone: '555' }, safetyNote: 'PRIVATE-HEALTH', skating: { longTermNote: 'PRIVATE-LEARNING' }, notifications: { marketing: false } } }, { id: 'profile-save' });

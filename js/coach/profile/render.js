@@ -45,9 +45,11 @@ function renderProfileFields() {
 
 export function renderCoachProfileIdentity(profile = readProfileEdit()) {
   const profileName = typeof profile.name === "string" ? profile.name.trim() : "";
-  const accountName = readServiceSession()?.user?.name;
-  elements.coachProfileName.textContent = profileName
-    || (typeof accountName === "string" ? accountName.trim() : "")
+  const user = readServiceSession()?.user;
+  const accountName = typeof user?.name === "string" ? user.name : "";
+  const email = elements.coachProfileForm.querySelector('[data-coach-login-email]');
+  if (email) { email.textContent = user?.email || ""; email.hidden = !user?.email; }
+  elements.coachProfileName.textContent = (readServiceContext().service ? accountName : profileName)
     || (!readServiceContext().service ? getCoach(currentCoachId)?.name : "")
     || "教练";
 }

@@ -1,3 +1,6 @@
+import { getFittingLessonOptionsForStart } from './queries.js';
+import { readAppliedStudentFilters, readDraftStudentFilters } from './filter-controls.js';
+import { formatLocationLabel } from '../ui/display.js';
 import { studentTimeline } from './calendar-layout.mjs';
 import { isStudentService, studentCoach } from "./service-data.js";
 import { escapeAttribute, escapeHtml } from "../ui/safe-html.mjs";
@@ -72,7 +75,18 @@ function renderStudentDayAvailabilityCell(date, minutes, cellSlots) {
     return `<div class="calendar-cell student-calendar-cell has-blocked" aria-label="${formatDate(date)} ${timeFromMinutes(minutes)} 未开放"></div>`;
   }
 
-  return renderStudentCalendarCell(date, minutes, cellSlots);
+  const { duration } = readAppliedStudentFilters() || readDraftStudentFilters();
+  const cards = cellSlots.flatMap(slot => getFittingLessonOptionsForStart(slot, duration).map(lesson => {
+    const coach = isStudentService() ? studentCoach(slot.coachId) : getCoach(slot.coachId);
+    const end = timeFromMinutes(minutesFromTime(slot.start) + Number(lesson.duration));
+    return `<button type="button" class="student-day-course" data-action="book" data-id="${escapeAttribute(slot.id)}" data-lesson-id="${escapeAttribute(lesson.id)}" data-start="${escapeAttribute(slot.start)}">
+      <strong>${escapeHtml(coach.name)}</strong>
+      <span>${escapeHtml(slot.start)}–${escapeHtml(end)} · ${escapeHtml(formatLocationLabel(slot.location))}</span>
+      <span>${escapeHtml(lesson.name)} · ${escapeHtml(lesson.duration)} 分钟</span>
+      <strong>$${escapeHtml(lesson.price)}</strong>
+    </button>`;
+  }));
+  return `<div class="calendar-cell student-day-options has-slot">${cards.join('')}</div>`;
 }
 
 function getStudentDayAvailabilityCoachNames(cellSlots) {

@@ -228,11 +228,10 @@ input::file-selector-button { padding: 6px 12px; margin-right: 10px; border: 0; 
 .section-header h2 { font-size: 28px; line-height: 1.25; }
 .header-actions { align-items: center; flex-wrap: wrap; gap: 12px; overflow: visible; }
 .header-actions .ghost-button, .header-actions .primary-button { min-height: 46px; border-radius: var(--radius-pill); padding: 0 18px; }
-:where(.coach-tabs, .student-page-tabs, .availability-subnav, .method-switch, .exception-method-switch, .student-view-mode-buttons) { width: fit-content; max-width: 100%; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 18px; background: #ebe7dc; box-shadow: none; }
-.coach-tabs { margin-bottom: 20px; }
-:where(.coach-tab, .student-page-tab, .availability-subtab, .method-button, .exception-method-button, .student-view-mode-button, .mode-button) { min-height: 40px; padding: 9px 16px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-weight: 500; font-size: 13px; line-height: 1.4; box-shadow: none; }
-:where(.coach-tab, .student-page-tab, .availability-subtab, .method-button, .exception-method-button, .student-view-mode-button, .mode-button):hover { background: #ffffff70; color: var(--text); }
-:where(.coach-tab, .student-page-tab, .availability-subtab, .method-button, .exception-method-button, .student-view-mode-button, .mode-button).active { background: var(--brand); color: #fffdf8; border-color: transparent; box-shadow: none; }
+:where(.availability-subnav, .method-switch, .exception-method-switch, .student-view-mode-buttons) { width: fit-content; max-width: 100%; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 18px; background: #ebe7dc; box-shadow: none; }
+:where(.availability-subtab, .method-button, .exception-method-button, .student-view-mode-button, .mode-button) { min-height: 40px; padding: 9px 16px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-weight: 500; font-size: 13px; line-height: 1.4; box-shadow: none; }
+:where(.availability-subtab, .method-button, .exception-method-button, .student-view-mode-button, .mode-button):hover { background: #ffffff70; color: var(--text); }
+:where(.availability-subtab, .method-button, .exception-method-button, .student-view-mode-button, .mode-button).active { background: var(--brand); color: #fffdf8; border-color: transparent; box-shadow: none; }
 
 /* Calendar colors encode availability, not marketing accents. Rink colors stay intact. */
 :where(.calendar-help, .student-inline-note) { background: #edf0e5; border-color: var(--brand-border); color: #46533d; font-weight: 400; }
@@ -420,8 +419,7 @@ svg [stroke="#fbbf24"], svg [fill="#f6c453"] { stroke: #a17d4f; }
   .section-header h2 { font-size: 25px; }
   .section-header > *, .panel-heading > * { min-width: 0; max-width: 100%; }
   :where(.form-panel, .photo-panel, .bookings-panel, .availability-panel, .calendar-panel, .student-controls, .student-calendar-card, .student-day-availability-card, .public-calendar-card, .student-bookings-section, .student-account-panel, .admin-card, .admin-rule-card, .teaching-location-panel, .lesson-rate-panel) { padding: 16px; border-radius: 20px; }
-  :where(.coach-tabs, .student-page-tabs, .availability-subnav) { width: 100%; border-radius: 18px; gap: 4px; }
-  :where(.coach-tab, .student-page-tab) { flex: 1 1 auto; padding: 9px 10px; font-size: 12px; }
+  :where(.availability-subnav) { width: 100%; border-radius: 18px; gap: 4px; }
   .student-controls { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .student-controls > *, .student-controls > .student-filter-group:nth-of-type(n + 3) { grid-column: 1; }
   .student-account-grid, .student-controls .student-account-grid, .two-column { grid-template-columns: minmax(0, 1fr); }
@@ -498,8 +496,6 @@ svg [stroke="#fbbf24"], svg [fill="#f6c453"] { stroke: #a17d4f; }
   background: transparent;
   transition: color .18s;
 }
-.booking-view-switch > .method-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.booking-view-icon { width: 17px; height: 17px; flex: 0 0 17px; color: currentColor; }
 .liquid-switch > .method-button.active,
 .liquid-switch > .method-button:hover { background: transparent; box-shadow: none; }
 .liquid-switch > .method-button.active { color: #fffdf5; }
@@ -556,3 +552,39 @@ html[data-input-modality="keyboard"] .liquid-switch > .method-button:focus { box
 .account-control-feedback { margin: 8px 6px 4px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .account-control-feedback[data-tone="error"] { color: var(--red); }
 @media (prefers-reduced-motion: reduce) { .account-control .account-control-trigger { transition: none; } }
+
+/* Role-independent main navigation: the approved coach frame and inset. */
+.primary-page-tabs { position: relative; isolation: isolate; display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: max-content; max-width: calc(100% - 21px); gap: 4px; margin: 0 0 20px 21px; padding: 8px; border: 0; border-radius: var(--radius-pill); background: #eae5da; box-shadow: none; }
+.primary-page-tabs > button { position: relative; min-width: 0; min-height: 40px; padding: 9px 16px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: inherit; font-size: 14px; line-height: 1.6; white-space: nowrap; box-shadow: none; transition: color 180ms ease; }
+.primary-page-tabs > button.active { color: #fffdf5; background: var(--brand); }
+.primary-page-tabs > button:hover:not(:disabled) { color: var(--text); background: #ffffff70; }
+.primary-page-tabs > button.active:hover { color: #fffdf5; background: var(--brand); }
+.primary-page-tabs > :is(.coach-tab-liquid, .student-tab-liquid) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
+.primary-page-tabs:is(.has-liquid-tabs, .has-liquid-switch) > button,
+.primary-page-tabs:is(.has-liquid-tabs, .has-liquid-switch) > button:hover { background: transparent; box-shadow: none; }
+.primary-page-tabs > button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* One intrinsic-size calendar/list recipe; existing liquid owners keep their state. */
+.view-icon-switch, .view-icon-switch.liquid-switch { position: relative; isolation: isolate; display: flex; flex-wrap: nowrap; width: max-content; max-width: 100%; height: auto; gap: 0; padding: 4px; border: 0; border-radius: var(--radius-pill); background: #eae5da; }
+.view-icon-switch > :is(.method-button, .student-view-mode-button) { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; gap: 10px; min-height: 42px; padding: 8px 18px; border: 0; border-radius: var(--radius-pill); color: var(--text); font: inherit; font-size: 14px; line-height: 1.4; white-space: nowrap; }
+.view-icon-switch > button.active { color: #fffdf5; background: var(--brand); }
+.view-icon-switch.has-liquid-switch > button,
+.view-icon-switch.has-liquid-switch > button:hover { background: transparent; box-shadow: none; }
+.view-icon-switch > :is(.student-history-liquid, .booking-view-liquid, .availability-method-liquid) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
+.control-view-icon { width: 17px; height: 17px; flex: 0 0 17px; color: currentColor; pointer-events: none; }
+/* Four date-navigation callers, one geometry and one dotted calendar artwork. */
+.date-navigation-actions { position: relative; display: flex; align-items: center; flex: 0 0 auto; flex-wrap: wrap; gap: 6px; max-width: 100%; min-width: 0; margin-left: auto; }
+.date-navigation-actions > .date-nav-button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-white); color: var(--text); font: inherit; line-height: 1.4; cursor: pointer; }
+.date-navigation-actions > .date-nav-today { width: 76px; padding-inline: 16px; border-radius: var(--radius-pill); }
+.date-navigation-actions > .date-nav-calendar { margin-left: 10px; }
+.date-navigation-actions > .date-nav-button:hover:not(:disabled) { border-color: #c8c0b3; background: #faf8f3; }
+.date-navigation-actions > .date-nav-button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.date-nav-calendar > svg { display: block; width: 24px; height: 24px; pointer-events: none; }
+.date-navigation-actions > .date-nav-arrow { font-size: 0; line-height: 0; }
+/* Optical centering uses the rotated 8px border ink, not a crop-derived offset. */
+.date-nav-arrow::before { content: ''; box-sizing: border-box; flex: 0 0 8px; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: translateX(-2.12132px) rotate(45deg); pointer-events: none; }
+.date-nav-previous::before { transform: translateX(2.12132px) rotate(225deg); }
+@media (max-width: 640px) {
+  .primary-page-tabs { width: calc(100% - 21px); }
+  .primary-page-tabs > button { padding-inline: 10px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .primary-page-tabs > button { transition: none; } }

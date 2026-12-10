@@ -4,7 +4,8 @@ import { studentCommands } from "./remote-actions.js";
 import { productClient } from "../service/runtime.js";
 import { openStudentDialog, closeStudentDialog } from "./dialogs.js";
 import { bookLesson, cancelBooking, getBookingLessonOptions, updateBookingStudent } from "../core/bookings.js";
-import { rinks } from "../core/config.js";
+import { rinks, studentHasFullAccess } from "../core/config.js";
+import { studentAccountIdentity } from "./identity.mjs";
 import { studentBookingElements } from "../dom/student-booking-elements.js";
 import { studentElements } from "../dom/student-elements.js";
 import { refreshStudentPage } from "./calendar-controller.js";
@@ -22,6 +23,7 @@ import { escapeAttribute, escapeHtml } from "../ui/safe-html.mjs";
 import { formatDate, getCoach, minutesFromTime, timeFromMinutes } from "../core/utils-data.js";
 const elements = studentElements;
 let selectedOffer = null;
+// Stable direct-course entry for day/week views. Opens confirmation only; never books.
 function openBookingDialog(slotId, lessonId = "") {
   const slot = isStudentService() ? studentAvailability.find(slotId) : readScheduleState().publishedSlots.find((item) => item.id === slotId);
   if (!slot) return;
@@ -45,12 +47,8 @@ function openBookingDialog(slotId, lessonId = "") {
   studentBookingElements.bookingLocation.value = slot.location === "Any served rink" ? defaultConcreteLocation : slot.location;
   studentBookingElements.bookingForSelf.checked = true;
   studentBookingElements.studentName.value = "";
+  studentBookingElements.studentEmail.value = bookingAccountIdentity()?.email || "";
   syncBookingForSelf();
-  studentBookingElements.studentEmailLabel.classList.remove("is-hidden");
-  studentBookingElements.studentEmail.disabled = false;
-  studentBookingElements.studentEmail.required = true;
-  studentBookingElements.studentEmail.value = isStudentService() ? productClient.readSession()?.user?.email || "" : "";
-  if (isStudentService()) { studentBookingElements.studentEmail.readOnly = true; studentBookingElements.studentEmail.required = false; }
   studentBookingElements.studentNote.value = "";
   if (elements.studentSlotOptionsDialog?.open) {
     elements.studentSlotOptionsDialog.close();
@@ -72,7 +70,7 @@ function openModifyBookingDialog(slotId) {
   studentBookingElements.studentEmailLabel.classList.add("is-hidden");
   studentBookingElements.studentEmail.disabled = true;
   studentBookingElements.studentEmail.required = false;
-  studentBookingElements.bookingForSelf.checked = !slot.student.name || slot.student.name === "本人";
+  studentBookingElements.bookingForSelf.checked = !slot.student.name || slot.student.name === "本人" || slot.student.name === bookingSelfName();
   studentBookingElements.studentName.value = studentBookingElements.bookingForSelf.checked ? "" : slot.student.name;
   syncBookingForSelf();
   studentBookingElements.studentEmail.value = slot.student.email || "";
@@ -123,16 +121,17 @@ export function removeStudentBookingFromDetails() {
 
 function confirmBooking(event) {
   event.preventDefault();
+  if (!studentBookingElements.bookingForm.reportValidity()) return;
   const slotId = studentBookingElements.bookingSlotId.value;
   const isModify = studentBookingElements.bookingDialogMode.value === "modify";
   const student = {
-    name: studentBookingElements.bookingForSelf.checked ? "本人" : studentBookingElements.studentName.value.trim(),
-    email: studentBookingElements.studentEmail.value.trim(),
+    name: studentBookingElements.bookingForSelf.checked ? bookingSelfName() : studentBookingElements.studentName.value.trim(),
+    email: studentBookingElements.bookingForSelf.checked ? bookingAccountIdentity()?.email || "" : studentBookingElements.studentEmail.value.trim(),
     note: studentBookingElements.studentNote.value.trim(),
   };
   if (isStudentService()) {
     const snapshot = bookingFormSignature();
-    const payload = { ...(isModify ? { bookingId: slotId } : selectedOffer ? { slotId: selectedOffer.sourceSlotId || selectedOffer.id, start: selectedOffer.start, location: selectedOffer.location, lessonId: selectedOffer.lessonId } : {}), attendeeName: studentBookingElements.bookingForSelf.checked ? studentProjection()?.data.studentProfile?.contact?.name || productClient.readSession()?.user?.name || "本人" : student.name, note: student.note };
+    const payload = { ...(isModify ? { bookingId: slotId } : selectedOffer ? { slotId: selectedOffer.sourceSlotId || selectedOffer.id, start: selectedOffer.start, location: selectedOffer.location, lessonId: selectedOffer.lessonId } : {}), attendeeName: student.name, note: student.note };
     if (!isModify && !selectedOffer) return;
     return studentCommands.run(isModify ? "modify-booking" : "book", payload, () => { if (bookingFormSignature() === snapshot) closeStudentDialog(studentBookingElements.bookingDialog); });
   }
@@ -144,14 +143,25 @@ function confirmBooking(event) {
   refreshStudentPage();
 }
 
+// Shared presentation identity; service booking ownership still belongs to actor.email.
+function bookingAccountIdentity() {
+  return studentAccountIdentity({ user: productClient.readSession()?.user, service: isStudentService(), fullAccess: studentHasFullAccess });
+}
+function bookingSelfName() {
+  return (isStudentService() ? studentProjection()?.data.studentProfile?.contact?.name : "") || bookingAccountIdentity()?.name || "本人";
+}
+
 function syncBookingForSelf() {
   const bookingForSelf = studentBookingElements.bookingForSelf.checked;
   studentBookingElements.studentNameLabel.classList.toggle("is-hidden", bookingForSelf);
   studentBookingElements.studentName.disabled = bookingForSelf;
   studentBookingElements.studentName.required = !bookingForSelf;
-  if (bookingForSelf) {
-    studentBookingElements.studentName.value = "本人";
-  }
+  if (bookingForSelf) studentBookingElements.studentName.value = bookingSelfName();
+  const editableEmail = !bookingForSelf && !isStudentService() && studentBookingElements.bookingDialogMode.value !== "modify";
+  studentBookingElements.studentEmailLabel.classList.toggle("is-hidden", !editableEmail);
+  studentBookingElements.studentEmail.disabled = !editableEmail;
+  studentBookingElements.studentEmail.required = editableEmail;
+  studentBookingElements.studentEmail.readOnly = !editableEmail;
 }
 export {
   cancelStudentBooking,

@@ -33,8 +33,14 @@ function saveProfile(ctx, payload, adminMode = false) {
   object(payload.profile, "教练资料");
   for (const key of ["id", "coachId"]) if (payload.profile[key] !== void 0 && payload.profile[key] !== coachId) fail("profile-identity", "资料身份必须与当前owner一致。", 403);
   const previous = ctx.data.coachProfiles[coachId] || {};
+  if (!adminMode && Object.hasOwn(payload.profile, 'name')) {
+    const unchanged = Object.hasOwn(previous, 'name') && signature(previous.name) === signature(payload.profile.name);
+    const initialIdentity = !Object.hasOwn(previous, 'name') && payload.profile.name === ctx.actor.name;
+    if (!unchanged && !initialIdentity) fail('account-identity-readonly', '注册姓名不能通过账户资料修改。', 403);
+  }
   for (const key of Object.keys(payload.profile || {})) if (![...profileFields, "id", "coachId"].includes(key) && (!Object.hasOwn(previous, key) || signature(previous[key]) !== signature(payload.profile[key]))) fail("invalid-field", `不支持修改字段 ${key}。`);
   const profile = { ...previous, ...copy(payload.profile) };
+  if (!adminMode && !Object.hasOwn(profile, "name")) profile.name = ctx.actor.name;
   text(profile.name, "教练姓名", 100);
   if (!Array.isArray(profile.servedRinks) || !profile.servedRinks.length || profile.servedRinks.length > 50) fail("profile", "请至少选择一个可授课冰场。");
   for (const rink of profile.servedRinks) text(rink, "冰场", 200);

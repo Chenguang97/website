@@ -110,10 +110,10 @@ api.openModifyBookingDialog('booked-one'); assert($('#studentBookingSessions').h
 $('[data-view-mode="day"]').click();
 for (const start of ['13:00', '14:00']) {
   const time = [...doc.querySelectorAll('#studentDayAvailability .calendar-time')].find(element => element.textContent === start);
-  const button = time?.nextElementSibling.querySelector('.student-time-option');
+  const button = time?.nextElementSibling.querySelector('.student-day-course');
   assert(button); button.click();
-  assert(!$('#studentSlotOptionsList').textContent.includes('对应 Freestyle 场次'));
-  $('#studentSlotOptionsList [data-action="book"]').click();
+  assert($('#bookingDialog').open, 'A concrete day choice enters confirmation directly.');
+  assert(!$('#studentSlotOptionsDialog').open);
   assert($('#studentBookingSessions').hidden); assert.equal($('#studentBookingSessions').textContent, ''); $('#closeDialog').click();
 }
 $('[data-view-mode="week"]').click();

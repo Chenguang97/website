@@ -220,38 +220,101 @@ try {
 } finally {finite.dom.window.close();}
 
 
+const noTemplateUnknown = { keep: ['original', { value: 73 }] };
 const emptyWeek = await page({ configure(backend) {
   backend.store.transaction(() => {
     const snapshot=backend.store.readWorkspace();
     snapshot.data.slots=[];
     snapshot.data.scheduling.templates=[];
+    snapshot.data.scheduling.futurePlanning=noTemplateUnknown;
     snapshot.data.scheduling.editingScopes={coach1:{mode:'weekly',start:'2035-02-05',end:null}};
     backend.store.writeWorkspace({expectedRevision:snapshot.revision,data:snapshot.data});
   });
 } });
-let emptyReentry;
+function assertEmptyWeeklySupply(instance) {
+  const draft=instance.api.owner.readScheduleState();
+  const saved=instance.backend.store.readWorkspace().data;
+  assert.deepEqual(plain(draft.slots),[]);
+  assert.deepEqual(plain(draft.scheduling.templates),[]);
+  assert.deepEqual(plain(draft.publishedSlots),[]);
+  assert.deepEqual(plain(draft.publishedScheduling.templates),[]);
+  assert.deepEqual(plain(saved.slots),[]);
+  assert.deepEqual(plain(saved.scheduling.templates),[]);
+  assert.deepEqual(plain(saved.scheduling.futurePlanning),noTemplateUnknown,'Existing unknown planning fields survive mode publication');
+}
+function assertRememberedWeekly(instance, expected) {
+  assert.deepEqual(plain(instance.api.owner.readCoachAvailabilityScopeForMode('coach1','weekly')),
+    {scope:expected,origin:'remembered'},'Free mode must expose the precise persisted weekly memory, not none or a guessed template');
+  assert.deepEqual(plain(instance.api.owner.readScheduleState().scheduling.weeklyEditingScopes.coach1),expected);
+  assert.deepEqual(plain(instance.backend.store.readWorkspace().data.scheduling.weeklyEditingScopes.coach1),expected);
+  assertEmptyWeeklySupply(instance);
+}
+async function verifyFreshWeeklyRestore(persisted, expected) {
+  const fresh=await page({configure(backend) {
+    backend.store.transaction(() => {
+      const snapshot=backend.store.readWorkspace();
+      backend.store.writeWorkspace({expectedRevision:snapshot.revision,data:plain(persisted)});
+    });
+  }});
+  try {
+    const {api,d,commands}=fresh;
+    const node=id=>d.getElementById(id);
+    d.querySelector('[data-coach-panel="availabilityPanel"]').click();
+    assert.equal(commands.length,0,'A fresh client bootstraps memory without issuing a business command');
+    assert.equal(api.owner.readAvailabilityChanges().dirty,false);
+    assert.equal(api.owner.readCoachAvailabilityScope('coach1').mode,'dates');
+    assert.equal(node('coachArrangementFree').checked,true);
+    assert.equal(node('coachEditingRangeFields').hidden,true);
+    assertRememberedWeekly(fresh,expected);
+    node('coachArrangementWeekly').click();
+    assert.deepEqual(plain(api.owner.readCoachAvailabilityScope('coach1')),expected,'Fresh client restores the original weekly scope from the owner');
+    assert.equal(node('coachArrangementWeekly').checked,true);
+    assert.equal(node('coachEditingRangeFields').hidden,false);
+    assert.equal(node('coachPlannerFrom').value,expected.start);
+    assert.equal(node('coachPlannerLongTerm').checked,expected.end===null);
+    assert.equal(node('coachPlannerTo').value,expected.end??'');
+    assert.equal(node('coachPlannerTo').disabled,expected.end===null);
+    assert.equal(node('coachPlannerToTrigger').disabled,expected.end===null);
+    assertEmptyWeeklySupply(fresh);
+    await api.availability.saveAvailabilityChanges();
+    assert.equal(api.owner.readAvailabilityChanges().dirty,false);
+    assert.deepEqual(plain(api.owner.readCoachAvailabilityScope('coach1','published')),expected);
+    assert.deepEqual(plain(fresh.backend.store.readWorkspace().data.scheduling.editingScopes.coach1),expected);
+    await api.service.refreshCoachService();
+    assert.deepEqual(plain(api.owner.readCoachAvailabilityScope('coach1')),expected);
+    assert.equal(node('coachPlannerFrom').value,expected.start);
+    assert.equal(node('coachPlannerTo').value,expected.end??'');
+    assert.equal(node('coachPlannerLongTerm').checked,expected.end===null);
+    assertEmptyWeeklySupply(fresh);
+    assert.deepEqual(fresh.errors,[]);
+  } finally {fresh.dom.window.close();}
+}
 try {
   const {api,d,w,backend}=emptyWeek;
   const node=id=>d.getElementById(id);
+  const longTerm={mode:'weekly',start:'2035-02-05',end:null};
+  const finiteTerm={mode:'weekly',start:'2035-02-05',end:'2035-02-28'};
   d.querySelector('[data-coach-panel="availabilityPanel"]').click();
-  assert.equal(node('coachPlannerFrom').value,'2035-02-05');
+  assert.equal(node('coachPlannerFrom').value,longTerm.start);
   assert.equal(node('coachPlannerLongTerm').checked,true);
   node('coachArrangementFree').click();await api.availability.saveAvailabilityChanges();
-  assert.equal(api.owner.readCoachAvailabilityScopeForMode('coach1','weekly').origin,'none');
+  assert.equal(api.owner.readAvailabilityChanges().dirty,false);
+  assertRememberedWeekly(emptyWeek,longTerm);
+  await verifyFreshWeeklyRestore(plain(backend.store.readWorkspace().data),longTerm);
   node('coachArrangementWeekly').click();
-  assert.deepEqual(plain(api.owner.readCoachAvailabilityScope('coach1')),{mode:'weekly',start:'2035-02-05',end:null},'Known owner lifetime survives a same-mount roundtrip even before any template exists');
-  assert.equal(api.owner.readScheduleState().scheduling.templates.length,0,'Remembering known field context does not fabricate a weekly template');
+  assert.deepEqual(plain(api.owner.readCoachAvailabilityScope('coach1')),longTerm,'Known owner lifetime also survives the same-mount roundtrip');
+  assertEmptyWeeklySupply(emptyWeek);
   node('coachPlannerLongTerm').click();
-  node('coachPlannerTo').value='2035-02-28';node('coachPlannerTo').dispatchEvent(new w.Event('change',{bubbles:true}));
+  node('coachPlannerTo').value=finiteTerm.end;node('coachPlannerTo').dispatchEvent(new w.Event('change',{bubbles:true}));
   await api.availability.saveAvailabilityChanges();
+  assert.deepEqual(plain(api.owner.readCoachAvailabilityScope('coach1','published')),finiteTerm);
   node('coachArrangementFree').click();await api.availability.saveAvailabilityChanges();
-  const persisted=plain(backend.store.readWorkspace().data);
+  assert.equal(api.owner.readAvailabilityChanges().dirty,false);
+  assertRememberedWeekly(emptyWeek,finiteTerm);
+  await verifyFreshWeeklyRestore(plain(backend.store.readWorkspace().data),finiteTerm);
   node('coachArrangementWeekly').click();
-  assert.deepEqual(plain(api.owner.readCoachAvailabilityScope('coach1')),{mode:'weekly',start:'2035-02-05',end:'2035-02-28'});
-  emptyReentry=await page({configure(b){b.store.transaction(()=>{const snapshot=b.store.readWorkspace();b.store.writeWorkspace({expectedRevision:snapshot.revision,data:persisted});});}});
-  const missing=emptyReentry.api.owner.readCoachAvailabilityScopeForMode('coach1','weekly');
-  assert.equal(missing.origin,'none');assert.equal(missing.scope,null,'The saved DTO contains no earlier weekly lifetime without a template; UI must not claim it can recover that value after a new mount');
-  console.log('NO_TEMPLATE_EVIDENCE',JSON.stringify({savedFreeEditingScopes:persisted.scheduling.editingScopes,savedTemplates:persisted.scheduling.templates,weeklyReader:plain(missing)}));
-  assert.deepEqual(emptyWeek.errors,[]);assert.deepEqual(emptyReentry.errors,[]);
-  console.log('No-template boundary PASS: same-mount finite/null actual scope restored; fresh dates mount proves weekly origin none (persistent recovery requires owner/API support, documented dependency).');
-} finally {emptyWeek.dom.window.close();emptyReentry?.dom.window.close();}
+  assert.deepEqual(plain(api.owner.readCoachAvailabilityScope('coach1')),finiteTerm);
+  assertEmptyWeeklySupply(emptyWeek);
+  assert.deepEqual(emptyWeek.errors,[]);
+  console.log('No-template memory PASS: exact finite/null weekly scope persists through free Save and fresh-client bootstrap, restores native fields/checkbox, saves/refreshes without supply creation or unknown-field loss.');
+} finally {emptyWeek.dom.window.close();}

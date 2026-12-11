@@ -13,5 +13,8 @@ export function readStudentHistoryModel(selection, now = new Date()) {
     const cancelled = isCancelledBooking(slot), past = !cancelled && !upcoming.has(slot.id);
     return { slot, coach: (service ? studentCoach(slot.coachId) : getCoach(slot.coachId)).name, category: cancelled ? 'cancelled' : past ? 'completed' : 'upcoming', statusLabel: getBookingStatusLabel({ status: slot.status, past, cancelled }), editable: !cancelled && !past, cancellable: !cancelled && !past && (service || canCancelBooking(slot, now)), service };
   });
-  return studentHistoryView(rows, selection, todayIso(0, now));
+  // Reuse the existing pure week projection for both surfaces. Its legacy
+  // range/calendarDate arguments are adapters, never a second UI state owner.
+  const model = studentHistoryView(rows, { ...selection, range: 'week', calendarDate: selection.date, page: 0 }, todayIso(0, now));
+  return { ...model, total: model.rows.length };
 }

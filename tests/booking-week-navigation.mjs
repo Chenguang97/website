@@ -44,9 +44,10 @@ try {
     const button = panel.querySelector(`[data-date="${date}"]`);
     assert.ok(button, `Date ${date} is available in this view`); button.click();
   };
-  assert.equal(title.tagName, 'H4');
-  assert.equal(title.closest('button'), null, 'Week title is separate from the calendar button');
-  assert.equal(trigger.textContent.trim(), '');
+  assert.equal(title.closest('h4')?.className, 'date-navigation-heading booking-week-title');
+  assert.equal(title.closest('button'), trigger, 'Week title and left calendar icon share one native trigger');
+  assert.equal(trigger.textContent.trim(), title.textContent.trim());
+  assert.equal(trigger.querySelector('svg use').getAttribute('href'), '../assets/control-icons.svg#calendar-grid');
   assert.equal(d.querySelector('.bookings-panel .coach-booking-date-filter'), null);
   assert.equal(d.getElementById('todayScheduleWeek').textContent, '今天');
   assert.equal(d.querySelectorAll('#exceptionCalendarWeekStart').length, 1);

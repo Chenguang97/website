@@ -40,6 +40,10 @@ export function buildCalendarAvailabilityEdit({ slots, planning, blocked, model,
   if (!validSelections(ranges)) return fail('invalid', '请选择有效日期及分钟范围，结束不能跨越午夜。');
   if (ranges.some(row => row.date < today || row.date === today && minuteOf(row.start) < currentMinute)) return fail('past', '不能修改已经开始或过去的时间，请选择未来范围。');
   if (command.kind === 'delete' && !['once', 'weekly-from'].includes(command.mode)) return fail('scope', '请明确选择仅本次或从所选日期起对应每周段。');
+  if (command.kind === 'delete' && command.scope) {
+    const scope = normalizeAvailabilityScope(command.scope);
+    if (!scope || scope.mode !== 'weekly' || command.mode !== 'weekly-from' || ranges.some(row => row.date < scope.start || scope.end !== null && row.date > scope.end)) return fail('scope', '所选日期不在当前每周有效范围内。');
+  }
   const own = slots.filter(row => row.coachId === coachId);
   const protectedRanges = [...blocked, ...planning.locks, ...planning.blocks.filter(row => row.kind !== 'open')].filter(row => row.coachId === coachId);
   if (command.kind !== 'delete') {
@@ -69,13 +73,14 @@ export function buildCalendarAvailabilityEdit({ slots, planning, blocked, model,
     const selectedSupply = [...new Set(ranges.map(row => row.date))].flatMap(date => resolveWeeklySupply(slots, planning, blocked, coachId, date, date).filter(row => row.coachId === coachId && row.date === date && !row.booked));
     const visible = [...own.filter(row => !row.booked), ...selectedSupply, ...own.filter(isActiveBooking).flatMap(row => (row.consumedAvailabilitySlots?.length ? row.consumedAvailabilitySlots : [row]).map(source => ({ ...source, date: row.date })))];
     const useful = ranges.filter(range => {
-      const previousIndex = planning.dateOverrides.findLastIndex(row => row.kind === 'availability-closure' && row.coachId === coachId && row.date === range.date && row.start === range.start && row.end === range.end && row.recurrence === command.mode);
+      const previousIndex = planning.dateOverrides.findLastIndex(row => row.kind === 'availability-closure' && row.coachId === coachId && row.date === range.date && row.start === range.start && row.end === range.end && row.recurrence === command.mode
+        && (!row.effectiveUntil || command.scope?.end && row.effectiveUntil >= command.scope.end));
       if (previousIndex >= 0 && !planning.dateOverrides.some(row => row.kind === 'open' && row.reopensClosureIds?.includes(planning.dateOverrides[previousIndex].id))) return false;
-      return visible.some(row => (command.mode === 'once' ? row.date === range.date : row.date >= range.date && dayOf(row.date) === dayOf(range.date)) && minuteOf(row.start) < minuteOf(range.end) && minuteOf(row.end) > minuteOf(range.start))
-      || command.mode === 'weekly-from' && planning.templates.some(template => template.coachId === coachId && (!template.effectiveUntil || template.effectiveUntil >= range.date) && template.workWeek?.some(row => row.weekday === dayOf(range.date) && minuteOf(row.start) < minuteOf(range.end) && minuteOf(row.end) > minuteOf(range.start)));
+      return visible.some(row => (command.mode === 'once' ? row.date === range.date : row.date >= range.date && (!command.scope?.end || row.date <= command.scope.end) && dayOf(row.date) === dayOf(range.date)) && minuteOf(row.start) < minuteOf(range.end) && minuteOf(row.end) > minuteOf(range.start))
+      || command.mode === 'weekly-from' && planning.templates.some(template => template.coachId === coachId && (!template.effectiveUntil || template.effectiveUntil >= range.date) && (!command.scope?.end || template.effectiveFrom <= command.scope.end) && template.workWeek?.some(row => row.weekday === dayOf(range.date) && minuteOf(row.start) < minuteOf(range.end) && minuteOf(row.end) > minuteOf(range.start)));
     });
     if (!useful.length) return fail('empty', '选区内没有可删除的开放供给。');
-    for (const range of useful) nextPlanning.dateOverrides.push({ id: createId(), coachId, date: range.date, start: range.start, end: range.end, kind: 'availability-closure', source: 'calendar', location: 'Unavailable', recurrence: command.mode });
+    for (const range of useful) nextPlanning.dateOverrides.push({ id: createId(), coachId, date: range.date, start: range.start, end: range.end, kind: 'availability-closure', source: 'calendar', location: 'Unavailable', recurrence: command.mode, ...(command.mode === 'weekly-from' && command.scope?.end ? { effectiveUntil: command.scope.end } : {}) });
   } else {
     for (const range of ranges) {
       cuts.push({ ...range, coachId });

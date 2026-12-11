@@ -12,8 +12,12 @@ try {
  assert.equal(document.querySelectorAll('#studentViewDateRange').length, 1);
  assert.equal(document.querySelector('#studentDateFilter, #studentDateActions, #studentPendingDateMessage'), null, 'Superseded native box/pending controls must actually exit.');
  const region = document.querySelector('.student-date-navigation');
- assert.equal(region.firstElementChild.id, 'studentViewDateRange');
- assert.deepEqual([...region.querySelectorAll('.date-navigation-actions > button')].map(button => button.id || button.dataset.action), ['student-week','student-today','student-week','studentDateTrigger']);
+ const heading = region.firstElementChild;
+ assert(heading.classList.contains('date-navigation-heading'));
+ const titleButton = heading.querySelector('button#studentDateTrigger');
+ assert(titleButton && titleButton.contains(document.querySelector('#studentViewDateRange')));
+ assert.equal(titleButton.firstElementChild.tagName.toLowerCase(), 'svg', 'The calendar icon precedes the title in the same clickable group.');
+ assert.deepEqual([...region.querySelectorAll('.date-navigation-actions > button')].map(button => button.id || button.dataset.action), ['student-week','student-today','student-week']);
  assert.equal(document.querySelector('#studentDateTrigger').getAttribute('aria-controls'), 'studentDatePopover');
  assert.equal(document.querySelector('#studentDatePopover').getAttribute('role'), 'dialog'); assert(document.querySelector('#studentDatePopover').hidden);
  api.setStudentViewMode('week'); api.renderStudentViewDateRange('2026-12-31', '2026-12-28');
@@ -24,7 +28,7 @@ try {
  assert.equal(document.querySelector('#studentViewDateRange').textContent, '2026年12月31日');
  assert.equal(document.querySelectorAll('[data-view-mode]').length, 2); assert(document.querySelector('[data-action="student-show-all-day"]'));
 } finally { dom.window.close(); }
-console.log('Student date navigation view PASS: single real day/week/cross-year title, original day/week/all-day controls and step buttons, accessible independent calendar trigger, superseded native box removed. Shared picker runtime not exercised by this isolated rendering check.');
+console.log('Student date navigation view PASS: single real day/week/cross-year title, original day/week/all-day controls and step buttons, accessible title/calendar-icon group, superseded native box removed. Shared picker runtime not exercised by this isolated rendering check.');
 
 // Match the actual same-level coach typography at both sides of its breakpoint.
 const studentStyle = cssTree.parse(fs.readFileSync('css/student-product.css', 'utf8'));

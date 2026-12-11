@@ -1347,7 +1347,14 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
 .availability-panel .coach-availability-calendar-toolbar { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
 .availability-panel .coach-availability-calendar-toolbar > .rink-picker { flex: 1 1 640px; min-width: 0; }
 .availability-panel .coach-availability-calendar-toolbar > #toggleCalendarHours { flex: 0 0 auto; margin-left: auto; }
-.availability-panel .coach-calendar-feedback-row { min-height: 0; gap: 4px 16px; }
+/* Selection/status changes must never move the grid under an active pointer.
+   Reuse the live feedback nodes as a compact non-interactive notification; no
+   empty space is reserved and the existing error/success lifetime is retained. */
+.availability-panel .coach-calendar-feedback-row { position: fixed; left: 16px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 31; width: max-content; max-width: min(480px, calc(100vw - 32px)); min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 3px 12px #393c2f14; pointer-events: none; overflow-wrap: anywhere; }
+.availability-panel .coach-calendar-feedback-row > p { margin: 0; }
+@media (max-width: 760px) {
+  .availability-panel .coach-calendar-feedback-row { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
 .availability-panel .coach-calendar-feedback-row:not(:has(> p:not([hidden]))) { display: none; }
 .availability-panel .coach-calendar-feedback-row > [hidden] { display: none !important; }
 .availability-panel #calendarRinkOptions > button[data-rink=""] { position: relative; margin-right: 20px; }
@@ -1576,7 +1583,7 @@ body[data-page="coach"] .coach-welcome-row h2 {
 .bookings-panel .booking-week-navigation { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-width: 0; width: 100%; }
 .bookings-panel .coach-booking-filter-row:has(> .booking-week-navigation) { grid-template-columns: minmax(0, 1fr); }
 .bookings-panel .booking-week-title { margin: 0; color: var(--text); font-size: 24px; font-weight: 650; line-height: 1.4; font-variant-numeric: tabular-nums; }
-.bookings-panel .booking-week-title span { display: inline-block; white-space: nowrap; }
+.bookings-panel .booking-week-title .date-navigation-label > span { display: inline-block; white-space: nowrap; }
 .bookings-panel[data-booking-view="list"] .booking-week-navigation { display: none; }
 @media (max-width: 760px) {
   .bookings-panel .booking-week-navigation { flex-wrap: wrap; gap: 12px; }

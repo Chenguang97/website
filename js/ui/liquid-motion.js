@@ -7,8 +7,8 @@ export const clamp = (value) => Math.max(0, Math.min(1, value));
 export const smooth = (value) => { const t = clamp(value); return t * t * (3 - 2 * t); };
 export const mix = (from, to, progress) => from + (to - from) * progress;
 
-function node(name, attributes = {}) {
-  const element = document.createElementNS(SVG_NS, name);
+function node(name, attributes = {}, documentRoot = globalThis.document) {
+  const element = documentRoot.createElementNS(SVG_NS, name);
   Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
   return element;
 }
@@ -55,17 +55,18 @@ export function liquidBody(time, velocity, direction, amplitude, { deformation =
     height: 68 - bounce * 8, tail: direction * length };
 }
 
-export function createLiquidSurface({ id, className, width = 360, droplets = 3 }) {
-  const svg = node("svg", { viewBox: `0 0 ${width} 88`, "aria-hidden": "true", focusable: "false", class: className });
-  const defs = node("defs");
-  const gradient = node("linearGradient", { id: `${id}-color`, x1: "0", y1: "0", x2: ".25", y2: "1" });
-  gradient.append(node("stop", { offset: "0%", "stop-color": "#829174" }), node("stop", { offset: "100%", "stop-color": "#68795c" }));
-  const filter = node("filter", { id: `${id}-merge`, x: "-60%", y: "-100%", width: "220%", height: "300%", "color-interpolation-filters": "sRGB" });
-  filter.append(node("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2" }), node("feColorMatrix", { values: "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" }));
+export function createLiquidSurface({ id, className, width = 360, droplets = 3, document: documentRoot = globalThis.document }) {
+  const create = (name, attributes) => node(name, attributes, documentRoot);
+  const svg = create("svg", { viewBox: `0 0 ${width} 88`, "aria-hidden": "true", focusable: "false", class: className });
+  const defs = create("defs");
+  const gradient = create("linearGradient", { id: `${id}-color`, x1: "0", y1: "0", x2: ".25", y2: "1" });
+  gradient.append(create("stop", { offset: "0%", "stop-color": "#829174" }), create("stop", { offset: "100%", "stop-color": "#68795c" }));
+  const filter = create("filter", { id: `${id}-merge`, x: "-60%", y: "-100%", width: "220%", height: "300%", "color-interpolation-filters": "sRGB" });
+  filter.append(create("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2" }), create("feColorMatrix", { values: "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" }));
   defs.append(gradient, filter);
-  const group = node("g", { fill: `url(#${id}-color)`, filter: `url(#${id}-merge)` });
-  const path = node("path");
-  const beads = Array.from({ length: droplets }, () => node("ellipse", { rx: "0", ry: "0" }));
+  const group = create("g", { fill: `url(#${id}-color)`, filter: `url(#${id}-merge)` });
+  const path = create("path");
+  const beads = Array.from({ length: droplets }, () => create("ellipse", { rx: "0", ry: "0" }));
   group.append(path, ...beads);
   svg.append(defs, group);
   return { svg, path, beads };

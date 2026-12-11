@@ -166,7 +166,7 @@ try {
   assert.equal(createLiquidSwitchMotion(a.buttons, options), aController, 'same root returns its live controller');
   assert.equal(a.root.querySelectorAll('svg').length, 1); assert.equal(media.length, 1); assert.equal(observers.active.size, 1);
   const aSvg = a.root.querySelector('svg');
-  assert.equal(aSvg.querySelector('path').getAttribute('d'), liquidOutline({ center: 260, width: 140, height: 68, tail: 0 }), 'initial selection and measured geometry remain unchanged');
+  assert.equal(aSvg.querySelector('path').getAttribute('d'), liquidOutline({ center: 260, width: 180, height: 68, tail: 0 }), 'initial DOM selection is retained and the two 40px-gap tracks now meet at their midpoint');
   const bController = createLiquidSwitchMotion(b.buttons, { ...options, id: 'second-test' });
   const cController = createLiquidSwitchMotion(c.buttons, { ...options, id: 'foreign-test' });
   assert.equal(observers.active.size, 2); assert.equal(otherObservers.active.size, 1);
@@ -196,7 +196,7 @@ try {
   assert.equal(a.buttons[1].getAttribute('aria-pressed'), 'true', 'decoration never changes business selection');
   const next = createLiquidSwitchMotion(a.buttons, options), nextSvg = a.root.querySelector('svg');
   const nextPath = nextSvg.querySelector('path').getAttribute('d');
-  assert.equal(nextPath, liquidOutline({ center: 260, width: 140, height: 68, tail: 0 }), 'rebuild reads current DOM selection instead of stale target');
+  assert.equal(nextPath, liquidOutline({ center: 260, width: 180, height: 68, tail: 0 }), 'rebuild reads current DOM selection instead of stale target');
   aController.destroy(); aController.refresh(); aController.animate(a.buttons[0]); staleTick(clock.now() + 900);
   assert.equal(a.root.querySelector('svg'), nextSvg); assert.equal(nextSvg.querySelector('path').getAttribute('d'), nextPath);
   assert.equal(a.root.classList.contains('has-liquid-switch'), true);

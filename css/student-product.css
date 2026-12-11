@@ -52,7 +52,7 @@ body[data-page="student"] .student-filter-compact { display: block; }
 body[data-page="student"] .student-filter-compact input { width: 100%; padding-right: 32px; }
 body[data-page="student"] .student-filter-group.is-filter-open { z-index: 50; }
 body[data-page="student"] .student-filter-panel { z-index: 51; max-height: min(360px, 55vh); overflow-y: auto; padding: 12px; top: 100%; }
-body[data-page="student"] .student-filter-panel .student-filter-toggle { width: 100%; margin-top: 12px; }
+body[data-page="student"] .student-filter-panel .student-filter-toggle { display: flex; width: auto; min-height: 36px; margin: 12px 0 0 auto; padding: 7px 14px; }
 body[data-page="student"] .student-controls:has(.student-filter-panel:not(.is-hidden))::before { display: none; }
 body[data-page="student"] .student-filter-chips { margin-top: 8px; }
 body[data-page="student"] .student-filter-chips:has(.is-all) { display: none; }
@@ -94,7 +94,7 @@ body[data-page="student"] .empty-state { margin: 12px 0; }
 body[data-page="student"] .student-history-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
 body[data-page="student"] .student-history-controls > label { display: grid; gap: 8px; flex: 0 1 170px; }
 body[data-page="student"] .student-history-controls > .student-view-mode-buttons { margin-left: auto; }
-body[data-page="student"] .student-history-week, body[data-page="student"] .student-history-pagination { display: flex; align-items: center; gap: 8px; }
+body[data-page="student"] .student-history-pagination { display: flex; align-items: center; gap: 8px; }
 body[data-page="student"] .student-history-pagination { justify-content: center; padding: 12px; }
 body[data-page="student"] .student-history-controls > p { flex: 1 0 100%; margin: 0; color: var(--muted); font-size: 13px; }
 body[data-page="student"] .student-history-week-calendar { min-width: 0; overflow-x: auto; margin: 0; }
@@ -250,3 +250,14 @@ body[data-page="student"] [data-batch-coach] label { display: grid; gap: 8px; }
   body[data-page="student"] .student-history-controls > .student-view-mode-buttons { margin-left: 0; }
   body[data-page="student"] dialog form { padding: 20px; }
 }
+
+/* Request access and conversations stay discoverable on the booking page. */
+.student-request-entry { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.student-request-entry h4, .student-request-entry p { margin: 0; }
+.student-request-entry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.student-request-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+.student-request-section > h3 { margin-top: 0; }
+#studentRequestAccess { padding: 12px 0; }
+#studentRequestAccess p { margin: 0 0 8px; }
+.student-request-section .student-request-detail, .student-request-section .student-request-master { min-width: 0; }
+.student-request-section .student-request-message span { overflow-wrap: anywhere; }

@@ -1,12 +1,12 @@
+import { renderedCalendarTimeRange } from '../../ui/calendar-time-range.mjs';
 import { calendarContours, calendarChangedRegions } from '../../ui/calendar-contours.mjs';
 import { coachElements as elements } from '../../dom/coach-elements.js';
-import { coreDayStart, coreDayEnd, fullDayStart, fullDayEnd, currentCoachId } from '../../core/config.js';
+import { currentCoachId } from '../../core/config.js';
 import { getCoachUnderlyingAvailability } from '../../core/scheduling-rules.js';
 import { addDaysIso } from '../../core/utils-data.js';
 import { minuteOf, timeOf } from "../../domain/calendar-primitives.mjs";
 import { formatLocationShortLabel } from '../../ui/display.js';
 import { getRinkColor } from '../calendar-colors.js';
-import { availabilityShowsFullDay } from './view-state.js';
 import { selectOpenRange } from '../../domain/open-availability-operations.mjs';
 import { getOpenSelection, setOpenSelection, getOpenClipboard, getOpenPasteTarget, setOpenPasteTarget, openSelectionRanges } from './calendar-selection.js';
 export function visibleOpenRanges() {
@@ -14,8 +14,7 @@ export function visibleOpenRanges() {
   return getCoachUnderlyingAvailability(currentCoachId, week, addDaysIso(week, 6));
 }
 export function placeOpenBlock(node, range) {
-  const start = minuteOf(availabilityShowsFullDay() ? fullDayStart : coreDayStart);
-  const end = minuteOf(availabilityShowsFullDay() ? fullDayEnd : coreDayEnd);
+  const { start, end } = renderedCalendarTimeRange(elements.dragCalendar);
   const day = Math.round((new Date(`${range.date}T12:00:00Z`) - new Date(`${elements.calendarWeekStart.value}T12:00:00Z`)) / 86400000);
   const from = Math.max(start, minuteOf(range.start)), until = Math.min(end, minuteOf(range.end));
   if (day < 0 || day > 6 || until <= from) return false;
@@ -112,7 +111,7 @@ function selectionRegions(selected, ranges) {
 }
 function drawContours(regions, className, exclusions = []) {
   const calendar = elements.dragCalendar;
-  const start = minuteOf(availabilityShowsFullDay() ? fullDayStart : coreDayStart), end = minuteOf(availabilityShowsFullDay() ? fullDayEnd : coreDayEnd);
+  const { start, end } = renderedCalendarTimeRange(calendar);
   const week = elements.calendarWeekStart.value;
   const rectanglesFor = (items) => items.map((range) => {
     const day = Math.round((new Date(`${range.date}T12:00:00Z`) - new Date(`${week}T12:00:00Z`)) / 86400000);

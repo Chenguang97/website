@@ -102,6 +102,7 @@ try {
  assert(d.querySelector('#dropdownOpenSlots .availability-range-card')?.textContent.includes('09:07–10:13'),'Far weekly overview resolves the canonical long-term template');
  d.querySelector('[data-method="calendarPanel"]').click();assert([...d.querySelectorAll('.calendar-open-block')].some(row=>row.getAttribute('aria-label').includes('09:07–10:13')));
  const draftContents = () => JSON.stringify({ slots: owner.readScheduleState().slots, scheduling: owner.readScheduleState().scheduling });
+ node('toggleCalendarHours').click(); // Explicit 24h canvas for the blank 10:30 target.
  const beforeDraw=draftContents();
  d.querySelector('#calendarRinkOptions [data-rink="Zoom"]').click();
  d.querySelector('#dragCalendar .calendar-cell[data-day-index="1"][data-minutes="630"]').click();

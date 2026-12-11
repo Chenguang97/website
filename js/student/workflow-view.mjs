@@ -1,3 +1,4 @@
+import { canAcceptBookingRequest } from "../domain/booking-requests.mjs";
 const statuses = { negotiating: '商议中', agreed: '已达成', ended: '已结束', expired: '已到期' };
 export function studentRequestStatus(request, now = Date.now()) {
   const status = request.status === 'negotiating' && Date.parse(request.expiresAt) <= now ? 'expired' : request.status;
@@ -18,5 +19,5 @@ export function studentRequestResult(request, status = studentRequestStatus(requ
   if (status.status === 'agreed') return request.bookingId ? '调整已达成，请在我的预约查看更新。' : '约课已达成，请在我的预约查看课程。';
   if (status.status === 'ended') return request.endedBy?.role === 'coach' ? '教练已拒绝此请求；未因此变更预约。' : '请求已结束；未因此变更预约。';
   if (status.status === 'expired') return '请求已到期；未因此变更预约。';
-  return request.waitingFor === 'student' ? '教练提出了新方案，请核对后回应。' : '等待教练处理；确认前不占用新时段，原预约保持不变。';
+  return canAcceptBookingRequest(request, 'student') ? '教练提出了新方案，请核对后回应。' : '等待教练处理；确认前不占用新时段，原预约保持不变。';
 }

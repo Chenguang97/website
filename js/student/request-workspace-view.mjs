@@ -1,3 +1,4 @@
+import { canAcceptBookingRequest } from "../domain/booking-requests.mjs";
 import { studentRequestStatus, studentRequestType, studentRequestResult, requestRoleLabel, requestEventLabel } from './workflow-view.mjs';
 import { escapeHtml as h, escapeAttribute as a } from '../ui/safe-html.mjs';
 
@@ -32,6 +33,7 @@ function renderDetail(request, { data, coachName, instantLabel, drafts, blocked 
   const original = data.slots?.find(slot => slot.id === request.bookingId);
   const resultingBooking = data.slots?.find(slot => slot.specialRequestId === request.id && slot.booked && slot.status !== 'Cancelled');
   const accepted = request.acceptedBy?.includes('student');
+  const canAccept = canAcceptBookingRequest(request, 'student');
   const messages = [...(request.events || [])];
   if (request.note) messages.unshift({ type: 'message', actorRole: request.proposerRole || 'student', message: request.note, at: request.createdAt });
   const events = messages.map(event => {
@@ -46,7 +48,7 @@ function renderDetail(request, { data, coachName, instantLabel, drafts, blocked 
     <p role="status" data-student-request-result>${h(studentRequestResult(request, status))}</p>
     ${status.status === 'agreed' && resultingBooking ? `<p>当前预约：${h(resultingBooking.date)} ${h(resultingBooking.start)}–${h(resultingBooking.end)} · ${h(resultingBooking.location)} · $${h(resultingBooking.lessonPrice)}</p>` : ''}
     <dl class="student-request-summary"><div><dt>时间</dt><dd>${h(proposal.date)}<br>${h(proposal.start)}–${h(proposal.end)}</dd></div><div><dt>地点</dt><dd>${h(proposal.location)}</dd></div>
-      <div><dt>商议价格</dt><dd>$${h(proposal.price)}</dd></div><div><dt>当前方案</dt><dd>版本 ${h(proposal.version)} · ${h(request.waitingFor ? `等待${requestRoleLabel(request.waitingFor)}回应` : status.label)}</dd></div></dl>
+      <div><dt>商议价格</dt><dd>$${h(proposal.price)}</dd></div><div><dt>当前方案</dt><dd>版本 ${h(proposal.version)} · ${h(status.negotiating ? `${requestRoleLabel(request.proposerRole)}提出` : status.label)}</dd></div></dl>
     ${request.bookingId && status.negotiating ? `<p class="student-request-original">原预约：${original ? `${h(original.date)} ${h(original.start)}–${h(original.end)} · $${h(original.lessonPrice)}` : '请刷新核对原预约记录'}。双方确认前保留。</p>` : ''}
     <section class="student-request-conversation" aria-labelledby="studentRequestConversationTitle"><h5 id="studentRequestConversationTitle">交流记录</h5>
       <div class="student-request-events" role="log" aria-live="polite" aria-label="交流记录">${events}</div>
@@ -54,5 +56,5 @@ function renderDetail(request, { data, coachName, instantLabel, drafts, blocked 
     </section>
     <p class="student-request-meta">已确认：${h((request.acceptedBy || []).map(requestRoleLabel).join('、') || '无')} · 到期：${h(instantLabel(request.expiresAt))}</p>
     ${status.negotiating ? `<div class="student-request-actions"><div><button class="student-request-text-action is-danger" type="button" ${blocked ? 'disabled' : ''} data-action="student-request-end" data-id="${a(request.id)}">结束商议</button><button class="student-request-text-action" type="button" ${blocked ? 'disabled' : ''} data-action="student-request-extend" data-id="${a(request.id)}">申请延长</button></div>
-      <div><button class="ghost-button" type="button" data-action="student-request-accept" data-id="${a(request.id)}" data-version="${a(proposal.version)}" ${accepted ? 'disabled data-version-accepted="true"' : blocked ? 'disabled' : ''}>${accepted ? '已确认此版本' : '同意此版本'}</button><button class="primary-button" type="button" ${blocked ? 'disabled' : ''} data-action="student-request-propose" data-id="${a(request.id)}">提出新方案</button></div></div>` : ''}`;
+      <div><button class="ghost-button" type="button" data-action="student-request-accept" data-id="${a(request.id)}" data-version="${a(proposal.version)}" ${accepted ? 'disabled data-version-accepted="true"' : !canAccept ? 'disabled data-request-ineligible="true"' : blocked ? 'disabled' : ''}>${accepted ? '已确认此版本' : '同意此版本'}</button><button class="primary-button" type="button" ${blocked ? 'disabled' : ''} data-action="student-request-propose" data-id="${a(request.id)}">提出新方案</button></div></div>` : ''}`;
 }

@@ -23,11 +23,10 @@ function selectedStudents(students) {
 }
 
 function closedLabel(students) {
-  const selected = selectedStudents(students);
-  if (getAppliedCoachBookingStudentKeys() === null) return "全部学生";
-  if (!selected.length) return "已选 0 位学生";
-  if (selected.length === 1) return selected[0].name;
-  return `已选 ${selected.length} 位学生`;
+  const selected = getAppliedCoachBookingStudentKeys() === null ? students : selectedStudents(students);
+  if (!selected.length) return "未选学生";
+  const names = selected.slice(0, 2).map(student => student.name).join("、");
+  return selected.length > 2 ? `${names} + 另 ${selected.length - 2} 位` : names;
 }
 
 function duplicateNames(students) {

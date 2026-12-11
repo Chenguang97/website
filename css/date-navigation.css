@@ -1,0 +1,5 @@
+/* Date browsing structure only; shared controls own colour, borders and motion. */
+.date-navigation-heading { margin: 0; min-width: 0; max-width: 100%; }
+.date-navigation-title { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; width: auto; min-height: 44px; padding: 0; font: inherit; line-height: inherit; text-align: left; white-space: normal; }
+.date-navigation-title > .date-navigation-icon { display: block; flex: 0 0 20px; width: 20px; height: 20px; pointer-events: none; }
+.date-navigation-label { min-width: 0; white-space: normal; }

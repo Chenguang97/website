@@ -1,3 +1,4 @@
+import { renderedCalendarTimeRange } from '../../ui/calendar-time-range.mjs';
 import { syncPlanningScopeFields } from './editing-range.js';
 import { coachUsesService } from "../service-controller.js";
 import { isPhysicalLocation } from "../../domain/schedule-connections.mjs";
@@ -10,10 +11,9 @@ import { renderSchedulePreview } from "./planner-preview.js";
 import { plannerTravelRows } from "./planner-travel.js";
 import { getRinkColor } from "../calendar-colors.js";
 import { availabilityWeekDays } from "./work-time-model.js";
-import { availabilityShowsFullDay } from "./view-state.js";
 import { getOptimizationScope, optimizationPreviewBasis } from "./planner-state.js";
 import { coachElements } from "../../dom/coach-elements.js";
-import { currentCoachId, coreDayStart, fullDayStart } from "../../core/config.js";
+import { currentCoachId } from "../../core/config.js";
 import { escapeHtml, escapeAttribute } from "../../ui/safe-html.mjs";
 import { minuteOf } from "../../domain/calendar-primitives.mjs";
 import { formatLocationShortLabel } from "../../ui/display.js";
@@ -101,17 +101,22 @@ function currentCalendarPreview() {
   const preview = readPlanningPreview();
   return preview && preview.basis === optimizationPreviewBasis() ? preview : null;
 }
+// The range calculator and overlay consume the same actually displayed preview.
+export function planningCalendarRangeRows(snapshot = readScheduleState()) {
+  const preview = currentCalendarPreview(), previewDates = new Set(preview?.days.filter((day) => day.feasible !== false && !day.excluded).map((day) => day.date) || []);
+  return [...snapshot.scheduling.blocks.filter((item) => !previewDates.has(item.date) || preview.days.some((day) => day.date === item.date && minuteOf(item.start) < day.notBefore)), ...snapshot.scheduling.locks, ...(preview?.days.filter((day) => day.feasible !== false && !day.excluded).flatMap((day) => day.blocks.filter((block) => !block.locked).map((block) => ({ ...block, preview: true }))) || [])].filter(item => item.coachId === currentCoachId && (item.kind !== "commute" || isPhysicalLocation(item.origin || item.from) && isPhysicalLocation(item.destination || item.to)));
+
+}
 function renderPlanningCalendarBlocks() {
   const snapshot = readScheduleState();
   const calendar = coachElements.dragCalendar;
   calendar.querySelectorAll(".planning-calendar-block").forEach((block) => block.remove());
   calendar.querySelectorAll(".is-planning-locked").forEach((cell) => cell.classList.remove("is-planning-locked"));
   const week = coachElements.calendarWeekStart.value;
-  const displayStart = minuteOf(availabilityShowsFullDay() ? fullDayStart : coreDayStart);
+  const { start: displayStart } = renderedCalendarTimeRange(calendar);
   calendar.querySelectorAll('.calendar-cell[data-planning-block]').forEach((cell) => { delete cell.dataset.planningBlock; });
-  const preview = currentCalendarPreview(), previewDates = new Set(preview?.days.filter((day) => day.feasible !== false && !day.excluded).map((day) => day.date) || []);
-  const blocks = [...snapshot.scheduling.blocks.filter((item) => !previewDates.has(item.date) || preview.days.some((day) => day.date === item.date && minuteOf(item.start) < day.notBefore)), ...snapshot.scheduling.locks, ...(preview?.days.filter((day) => day.feasible !== false && !day.excluded).flatMap((day) => day.blocks.filter((block) => !block.locked).map((block) => ({ ...block, preview: true }))) || [])];
-  for (const block of blocks.filter((item) => item.coachId === currentCoachId && (item.kind !== "commute" || isPhysicalLocation(item.origin || item.from) && isPhysicalLocation(item.destination || item.to)))) {
+  const blocks = planningCalendarRangeRows(snapshot);
+  for (const block of blocks) {
     const offset = Math.round((new Date(`${block.date}T12:00:00Z`) - new Date(`${week}T12:00:00Z`)) / 864e5);
     if (offset < 0 || offset > 6 || minuteOf(block.end) <= displayStart) continue;
     const firstCell = calendar.querySelector(`.calendar-cell[data-day-index="${offset}"][data-minutes="${Math.floor(minuteOf(block.start) / 30) * 30}"]`);

@@ -46,6 +46,7 @@ const style = d.createElement('style'); d.head.append(style);
 const home = d.querySelector('.page-back-nav > .role-home-link');
 const range = d.getElementById('coachEditingRangeFields');
 const modes = [...d.querySelectorAll('.availability-method-switch > button')];
+const fallbackPrimary=d.createElement('button');fallbackPrimary.className='primary-button';d.body.append(fallbackPrimary);
 try {
   for (const width of [540, 760, 1024, 1440]) {
     style.textContent = cssFor(width);
@@ -77,8 +78,16 @@ try {
     for (const button of modes) {
       assert.equal(css(button).flexGrow, '0'); assert.equal(css(button).flexShrink, '0');
       assert.equal(css(button).padding, '8px 18px'); assert.equal(css(button).gap, '10px');
-      assert.equal(css(button).whiteSpace, 'nowrap'); assert.equal(css(button).backgroundColor, 'rgba(0, 0, 0, 0)');
+      assert.equal(css(button).whiteSpace, 'nowrap');
+      assert.equal(css(button).backgroundColor, button.getAttribute('aria-selected')==='true'?css(fallbackPrimary).backgroundColor:'rgba(0, 0, 0, 0)', 'Unenhanced native controls retain a visible selected fallback');
     }
+    const owner=modes[0].parentElement;
+    owner.classList.add('segmented-switch','has-liquid-switch');
+    for(const button of modes) {
+      assert.equal(css(button).backgroundColor,'rgba(0, 0, 0, 0)','Mounted liquid owner must have no second selected fill');
+      assert.equal(css(button).backgroundImage,'none');assert.equal(css(button).boxShadow,'none');
+    }
+    owner.classList.remove('segmented-switch','has-liquid-switch');
     // Task4: preserve source glyph/accessibility/actions; hide only font paint.
     for (const [id, glyph, label] of [['previousCalendarWeek','‹','上一周'],['nextCalendarWeek','›','下一周'],['previousScheduleWeek','‹','上一周'],['nextScheduleWeek','›','下一周']]) {
       const button = d.getElementById(id);

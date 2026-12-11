@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { JSDOM } from 'jsdom';
+import * as css from 'css-tree';
+import { build } from './fixtures/owner-build.mjs';
+const source=(await build({stdin:{contents:`export {syncLocationOptions} from './js/coach/availability/render.js';export {renderCoachCalendarFilterSummary} from './js/coach/bookings/render.js';`,resolveDir:process.cwd()},bundle:true,write:false,format:'iife',globalName:'ports'})).outputFiles[0].text;
+const dom=new JSDOM(fs.readFileSync('coach/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,''),{url:'https://range.test/coach/',runScripts:'outside-only'});
+try{dom.window.eval(source);dom.window.ports.syncLocationOptions();const note=dom.window.document.querySelector('.schedule-request-note');assert.equal(note.textContent,'商议中的请求不会占用或锁定日历时段。');assert.equal(note.querySelectorAll('br').length,0);for(const count of [0,1,17]){dom.window.ports.renderCoachCalendarFilterSummary({weekCount:count});const summary=dom.window.document.querySelector('#coachCalendarFilterSummary');assert.equal(summary.textContent,`本周 ${count} 条`);assert.equal(summary.classList.contains('is-empty'),count===0)}}finally{dom.window.close()}
+let declarations;css.walk(css.parse(fs.readFileSync('css/coach-workspace.css','utf8')),{visit:'Rule',enter(rule){if(css.generate(rule.prelude)==='.schedule-request-note'){declarations={};rule.block.children.forEach(n=>{if(n.type==='Declaration')declarations[n.property]=css.generate(n.value)})}}});assert.equal(declarations['grid-column'],'1/-1');assert.equal(declarations['white-space'],'normal');assert.equal(declarations['font-size'],'12px');assert.equal(declarations['overflow-wrap'],'break-word');assert.equal(declarations.width,undefined);
+console.log('Interaction note PASS: exact approved sentence, no forced break, full grid row/normal wrapping with readable existing legend scale, concise exact week counts for zero/one/many. Browser actual width requires independent verification.');

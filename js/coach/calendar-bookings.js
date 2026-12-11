@@ -1,4 +1,4 @@
-import { coreDayEnd, coreDayStart, fullDayEnd, fullDayStart } from "../core/config.js";
+import { renderedCalendarTimeRange } from '../ui/calendar-time-range.mjs';
 import { captureCoachBookingReadModel } from "./bookings/read-model.js";
 import { addDaysIso, minutesFromTime } from "../core/utils-data.js";
 import { hasBookingLocationChanged } from "../core/scheduling-rules.js";
@@ -13,11 +13,10 @@ export function getCoachCalendarBookingLabel(slot, studentName = slot?.student?.
   return `${studentName}，${slot.start}–${slot.end}，${availabilityLabel}：${availabilityLocation}，实际授课地点：${actualLocation}`;
 }
 
-export function renderCoachBookingBlocks({ calendar, weekStart, showsFullDay, filtersStudents = false, enablesDetails = false, readModel = captureCoachBookingReadModel({ weekStart }) }) {
+export function renderCoachBookingBlocks({ calendar, weekStart, filtersStudents = false, enablesDetails = false, readModel = captureCoachBookingReadModel({ weekStart }) }) {
   calendar.querySelectorAll(".coach-calendar-booking").forEach((block) => block.remove());
 
-  const displayStart = minutesFromTime(showsFullDay ? fullDayStart : coreDayStart);
-  const displayEnd = minutesFromTime(showsFullDay ? fullDayEnd : coreDayEnd);
+  const { start: displayStart, end: displayEnd } = renderedCalendarTimeRange(calendar);
   const weekDates = Array.from({ length: 7 }, (_, index) => addDaysIso(weekStart, index));
   readModel.weekBookings
     .forEach((slot) => {

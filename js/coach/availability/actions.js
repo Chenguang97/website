@@ -46,6 +46,10 @@ function goToCurrentCalendarWeek() {
 export function changeCalendarAvailability(command, options) {
   if (!coachCanManage()) return { ok: false, reason: 'unauthorized', message: '申请待审核，目前仅可完善资料。' };
   const scope = getPlanningScope();
+  if (command.kind === 'delete') {
+    if (command.scope && JSON.stringify(command.scope) !== JSON.stringify(scope)) return { ok: false, reason: 'scope', message: '安排方式或有效范围已变化，请重新确认删除。' };
+    command = { ...command, mode: scope.mode === 'weekly' ? 'weekly-from' : 'once', ...(scope.mode === 'weekly' ? { scope } : {}) };
+  }
   if (command.kind !== 'delete' && command.scope?.mode !== scope.mode) return { ok: false, reason: 'scope', message: '安排方式已变化，请重新选择范围。' };
   if (scope.mode === 'dates') {
     if (command.kind === 'delete' && command.mode !== 'once') return { ok: false, reason: 'scope', message: '自由安排仅修改选中的具体日期。' };

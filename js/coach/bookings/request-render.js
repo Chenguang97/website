@@ -1,4 +1,5 @@
-import { coachCanManage } from "../service-controller.js";
+import { coachUsesService, coachCanManage } from "../service-controller.js";
+import { canAcceptBookingRequest } from "../../domain/booking-requests.mjs";
 import { captureCoachBookingReadModel } from "./read-model.js";
 import { formatLocationLabel } from "../../ui/display.js";
 import { escapeAttribute, escapeHtml } from "../../ui/safe-html.mjs";
@@ -149,7 +150,7 @@ function renderRequestDetail(request, model) {
     elements.counterCoachRequest, elements.openCoachRequestProposal]) button.disabled = !negotiating || busy;
   elements.endCoachRequest.textContent = "拒绝请求";
   elements.coachRequestReply.parentElement.hidden = !negotiating;
-  elements.acceptCoachRequest.hidden = !negotiating || request.waitingFor !== "coach";
+  elements.acceptCoachRequest.hidden = !negotiating || !canAcceptBookingRequest(request, "coach", model.clock.at);
   elements.acceptCoachRequest.disabled = !negotiating || busy || Boolean(conflict);
   if (!negotiating) elements.openCoachRequestProposal.hidden = true;
   elements.extendCoachRequest.hidden = !negotiating;
@@ -157,6 +158,8 @@ function renderRequestDetail(request, model) {
 }
 
 export function renderCoachBookingRequests(model = captureCoachBookingReadModel()) {
+  const modeNote = elements.coachRequestWorkspace.querySelector("[data-coach-request-mode-note]");
+  if (modeNote) modeNote.hidden = coachUsesService();
   const history = model.requestFilter === "history";
   elements.coachRequestScopeTitle.textContent = history ? "请求历史" : "当前请求";
   elements.coachRequestReturnCurrent.hidden = !history;

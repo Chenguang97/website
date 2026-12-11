@@ -6,7 +6,7 @@ import { isStudentService, studentCoach } from "./service-data.js";
 import { escapeAttribute, escapeHtml } from "../ui/safe-html.mjs";
 import { coreDayEnd, coreDayStart, dayLabels, publicStudentPreviewHours, studentHasFullAccess } from "../core/config.js";
 import { studentElements as elements } from "../dom/student-elements.js";
-import { getStudentSelectedDate, getStudentViewMode } from "./view-state.js";
+import { studentShowsFullDay, getStudentSelectedDate, getStudentViewMode } from "./view-state.js";
 import { addDaysIso, formatDate, getCoach, minutesFromTime, startOfWeekIso, timeFromMinutes } from "../core/utils-data.js";
 export function renderStudentDayAvailability(daySlots, selectedDate = getStudentSelectedDate(), { unloaded = false } = {}) {
   if (!elements.studentDayAvailability) return;
@@ -51,6 +51,10 @@ export function renderStudentDayAvailability(daySlots, selectedDate = getStudent
 }
 
 export function renderStudentViewModeButtons() {
+  elements.studentCalendarToolbar?.querySelectorAll('[data-action="student-show-all-day"]').forEach(button => {
+    button.textContent = studentShowsFullDay() ? "收起全天" : "显示全天";
+    button.setAttribute('aria-pressed', String(studentShowsFullDay()));
+  });
   elements.studentCalendarToolbar?.querySelectorAll('[data-action="student-week"]').forEach(button => {
     button.setAttribute('aria-label', `${Number(button.dataset.offset) < 0 ? '上一' : '下一'}${getStudentViewMode() === 'day' ? '天' : '周'}`);
   });
@@ -214,5 +218,5 @@ function getStudentAvailabilityLevel(count) {
 }
 
 function calendarMinutes(slots) {
-  return studentTimeline(slots, { start: minutesFromTime(coreDayStart), end: minutesFromTime(coreDayEnd), step: 15 }).ticks;
+  return studentTimeline(slots, { start: minutesFromTime(coreDayStart), end: minutesFromTime(coreDayEnd), step: 15, fullDay: studentShowsFullDay() }).ticks;
 }

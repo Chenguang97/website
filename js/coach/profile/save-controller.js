@@ -1,3 +1,4 @@
+import { revealAccountField } from '../../ui/account-tabs.js';
 import { recordProfileInputEdit } from "./draft.js";
 import { coachUsesService, runCoachServiceOperation } from "../service-controller.js";
 import { saveCoachProfile as saveServiceProfile } from "../../service/operations.js";
@@ -10,7 +11,7 @@ import { prepareProfileSave, replaceProfileFields } from "../../domain/profile-e
 import { readProfileEdit, discardProfileEdit } from "./draft.js";
 import { collectLessonCatalogFromForm } from "./lesson-controller.js";
 import { getSelectedServedRinks, getSelectedTeachingDisciplines } from "./fields-controller.js";
-import { renderCoachProfile, renderCoachProfileIdentity, captureCoachProfileInputs, acceptCoachProfileInputCheckpoint } from "./render.js";
+import { renderCoachProfile, renderCoachProfileIdentity, captureCoachProfileInputs, acceptCoachProfileInputCheckpoint, hasUnprojectedCoachProfileInputs } from "./render.js";
 import { syncLocationOptions } from "../availability/render.js";
 import { refreshProfileFeedback, setProfileSaveStatus, setProfileSaving, showProfileMessage, showProfileSaveFailure } from "./status.js";
 function discardProfileChanges() {
@@ -20,21 +21,45 @@ function discardProfileChanges() {
   refreshProfileViews();
 }
 
+export function hasUnsavedCoachProfileChanges() {
+  return readProfileState(currentCoachId).dirty || hasUnprojectedCoachProfileInputs();
+}
+
 function confirmDiscardProfileChanges() {
-  if (!readProfileState(currentCoachId).dirty) return true;
+  if (!hasUnsavedCoachProfileChanges()) return true;
   const confirmed = window.confirm("你有尚未保存的更改，确定要放弃这些更改并离开吗？");
   if (confirmed) {
     discardProfileChanges();
   }
   return confirmed;
 }
+// Reconcile only represented checkbox choices. Unrepresented legacy values
+// remain owned by the draft; merely saving another field must not erase them.
+function collectProfileSelections(selector, previous, valueOf) {
+  const inputs = [...elements.coachProfileForm.querySelectorAll(selector)];
+  if (!inputs.length) return previous;
+  const represented = new Set(inputs.map(valueOf));
+  const checked = inputs.filter(input => input.checked).map(valueOf);
+  if (!Array.isArray(previous) && !checked.length) return previous;
+  const saved = Array.isArray(previous) ? previous : [];
+  return [...saved.filter(value => !represented.has(value) || checked.includes(value)),
+    ...checked.filter(value => !saved.includes(value))];
+}
+
 function saveCoachProfile(event) {
   event.preventDefault();
   if (isCoachProfileSaving()) return;
   renderCoachProfileIdentity();
-  // Explicit submit checkpoint, including autofill without a row change event.
+  // Explicit submit checkpoint, including native/autofill values with no event.
+  // Photo and Add-editor candidates keep their existing explicit confirmation.
+  const profile = readProfileEdit();
   const lessons = collectLessonCatalogFromForm();
-  const checkpoint = checkpointCoachProfileDraft(currentCoachId, replaceProfileFields(readProfileEdit(), { lessonOptions: lessons }));
+  const checkpoint = checkpointCoachProfileDraft(currentCoachId, replaceProfileFields(profile, {
+    bio: elements.coachBio.value,
+    specialties: collectProfileSelections('input[name="coachSpecialties"]', profile.specialties, input => input.value),
+    selectedCustomSpecialties: collectProfileSelections('input[data-action="toggle-custom-specialty"]', profile.selectedCustomSpecialties, input => input.dataset.specialty),
+    lessonOptions: lessons,
+  }));
   if (!checkpoint.ok) { showProfileMessage(checkpoint.message, true); return; }
   refreshProfileFeedback();
   const candidate = prepareProfileSave(readProfileEdit(), {
@@ -46,7 +71,14 @@ function saveCoachProfile(event) {
     teachingDisciplines: getSelectedTeachingDisciplines(),
     lessonOptions: lessons,
   }, pricing);
-  if (!candidate.ok) { showProfileMessage(candidate.message, true); return; }
+  if (!candidate.ok) {
+    const badPrice = lessons.findIndex(lesson => !pricing.isValidLessonPrice(lesson.price));
+    const target = !pricing.isValidBasePrice(elements.coachRate.value) ? elements.coachRate
+      : badPrice >= 0 ? elements.lessonOptionsList.querySelectorAll('.lesson-price-input')[badPrice]
+      : document.getElementById('servedRinks').querySelector('input') || document.getElementById('servedRinks');
+    revealAccountField(target, { focus: true });
+    showProfileMessage(candidate.message, true); return;
+  }
   // Retain all validated form fields in the draft even when durable publication fails.
   const prepared = checkpointCoachProfileDraft(currentCoachId, candidate.profile);
   if (!prepared.ok) { showProfileMessage(prepared.message, true); return; }

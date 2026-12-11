@@ -11,27 +11,24 @@ import { readStudentHistoryModel } from './history-query.js';
 export function renderStudentOwnBookings() {
   if (!elements.studentOwnBookings) return;
   if (elements.studentHistoryControls) elements.studentHistoryControls.hidden = !studentHasFullAccess;
+  elements.studentHistoryCalendarNavigation.hidden = !studentHasFullAccess;
   if (!studentHasFullAccess) {
     elements.studentOwnBookings.innerHTML = '<p class="empty-state">登录后可查看自己的预约记录。</p><a class="primary-button public-login-link" href="login/index.html">登录 / 注册</a>'; return;
   }
   const model = readStudentHistoryModel(readStudentHistoryState());
-  elements.studentHistoryStatus.value = model.status; elements.studentHistoryRange.value = model.range; elements.studentHistoryDate.value = model.date;
+  elements.studentHistoryStatus.value = model.status;
   elements.studentHistoryControls.querySelectorAll('[data-history-view]').forEach(button => {
     const selected = button.dataset.historyView === model.view;
     button.classList.toggle('active', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
-  const calendar = model.view === 'calendar';
-  elements.studentHistoryCalendarNavigation.hidden = !calendar;
-  elements.studentHistoryControls.querySelectorAll('[data-history-list-control]').forEach(control => { control.hidden = calendar; });
-  elements.studentHistoryControls.querySelectorAll('[data-history-week-control]').forEach(control => { control.hidden = calendar || model.range !== 'week'; });
   const end = addDaysIso(model.week, 6);
   const label = (date, year = true) => `${year ? Number(date.slice(0, 4)) + '年' : ''}${Number(date.slice(5, 7))}月${Number(date.slice(8))}日`;
   elements.studentHistoryWeekTitle.textContent = `${label(model.week)}–${label(end, model.week.slice(0, 4) !== end.slice(0, 4))}`;
-  elements.studentHistorySummary.textContent = calendar ? `本周 ${model.rows.length} 条 · 筛选共 ${model.total} 条预约` : `${model.range === 'week' ? formatDate(model.week) + ' 至 ' + formatDate(addDaysIso(model.week, 6)) : '全部日期'} · ${model.total} 条预约`;
+  elements.studentHistorySummary.textContent = `本周 ${model.rows.length} 条预约`;
 
   const body = model.view === 'calendar' ? renderHistoryCalendar(model) : renderHistoryList(model.rows);
-  elements.studentOwnBookings.innerHTML = body + (!calendar && model.pages > 1 ? `<div class="student-history-pagination"><button type="button" class="ghost-button" data-history-page="${model.page - 1}" ${model.page === 0 ? 'disabled' : ''}>上一页</button><span>第 ${model.page + 1} / ${model.pages} 页</span><button type="button" class="ghost-button" data-history-page="${model.page + 1}" ${model.page + 1 >= model.pages ? 'disabled' : ''}>下一页</button></div>` : '');
+  elements.studentOwnBookings.innerHTML = body;
 }
 function actions(row) {
   if (!row.editable) return '';

@@ -26,6 +26,8 @@
     <link rel="stylesheet" href="../css/coach-workspace.css?v=structure-1" />
   <link rel="stylesheet" href="../css/coach-service.css" />
     <link rel="stylesheet" href="../css/coach-calendar-tools.css" />
+    <link rel="stylesheet" href="../css/date-navigation.css" />
+    <link rel="stylesheet" href="../css/account-sections.css" />
   </head>
   <body data-page="coach">
     <main class="app-shell coach-app-shell">
@@ -69,158 +71,165 @@
 
           <div class="coach-layout">
             <form id="coachProfileForm" class="profile-panel coach-panel active" data-coach-content="profilePanel">
-              <section class="photo-panel profile-photo-panel" aria-label="个人资料">
-                <div class="panel-heading">
-                  <div>
-                    <h3>个人资料</h3>
+              <div class="account-section-tabs" role="tablist" aria-label="账户资料分区">
+                <button id="coachAccountBasicTab" class="account-section-tab" type="button" role="tab" data-account-tab="basic" aria-selected="true" aria-controls="coachAccountBasicPanel" tabindex="0">基本资料</button>
+                <button id="coachAccountSkatingTab" class="account-section-tab" type="button" role="tab" data-account-tab="skating" aria-selected="false" aria-controls="coachAccountSkatingPanel" tabindex="-1">滑冰资料</button>
+                <button id="coachAccountPreferencesTab" class="account-section-tab" type="button" role="tab" data-account-tab="preferences" aria-selected="false" aria-controls="coachAccountPreferencesPanel" tabindex="-1">偏好设置</button>
+              </div>
+              <div id="coachAccountBasicPanel" class="account-section-panel" role="tabpanel" data-account-section="basic" aria-labelledby="coachAccountBasicTab">
+                <section class="photo-panel profile-photo-panel" aria-label="个人资料">
+                  <div class="panel-heading">
+                    <div>
+                      <h3>基本资料</h3>
+                    </div>
                   </div>
-                </div>
-                <div class="profile-personal-layout">
-                  <div class="profile-form-row profile-avatar-row">
-                    <span class="profile-row-label">头像</span>
-                    <div class="profile-row-control profile-identity-control">
-                      <div class="profile-avatar-action">
-                        <button id="openCoachPhotoDialog" class="avatar-change-button" type="button" aria-label="更换头像" title="更换头像">
-                          <span id="coachPhotoPreview" class="avatar-preview" aria-label="教练头像">MC</span>
-                          <span class="avatar-camera-badge" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" focusable="false">
-                              <path d="M8.6 5.5 10 3.8h4l1.4 1.7H18a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3h2.6ZM12 16.8a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6Zm0-2a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6Z" />
-                            </svg>
-                          </span>
-                        </button>
-                      </div>
-                      <div class="profile-identity-copy">
-                        <strong id="coachProfileName" aria-label="注册姓名"></strong>
-                        <span data-coach-login-email aria-label="登录邮箱" hidden></span>
-                        <div class="profile-identity-meta" aria-label="教练身份信息">
-                          <span class="coach-role-badge">
-                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a5 5 0 0 1 3.9 8.13A8 8 0 0 1 20 17v3H4v-3a8 8 0 0 1 4.1-6.87A5 5 0 0 1 12 2Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm0 8c-3.31 0-6 2.24-6 5v1h12v-1c0-2.76-2.69-5-6-5Z" /></svg>
-                            教练
-                          </span>
+                  <div class="profile-personal-layout">
+                    <div class="profile-form-row profile-avatar-row">
+                      <span class="profile-row-label">头像</span>
+                      <div class="profile-row-control profile-identity-control">
+                        <div class="profile-avatar-action">
+                          <button id="openCoachPhotoDialog" class="avatar-change-button" type="button" aria-label="更换头像" title="更换头像">
+                            <span id="coachPhotoPreview" class="avatar-preview" aria-label="教练头像">MC</span>
+                            <span class="avatar-camera-badge" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" focusable="false">
+                                <path d="M8.6 5.5 10 3.8h4l1.4 1.7H18a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3h2.6ZM12 16.8a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6Zm0-2a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6Z" />
+                              </svg>
+                            </span>
+                          </button>
                         </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="profile-form-row profile-disciplines-field" role="group" aria-labelledby="coachTeachingDisciplinesLabel" aria-describedby="coachTeachingDisciplinesHint">
-                    <div class="profile-row-heading">
-                      <span id="coachTeachingDisciplinesLabel" class="profile-row-label">教学项目</span>
-                      <span id="coachTeachingDisciplinesHint" class="profile-row-hint">选填，可多选</span>
-                    </div>
-                    <div id="coachTeachingDisciplines" class="profile-row-control coach-teaching-disciplines"></div>
-                  </div>
-                  <div class="profile-form-row profile-bio-row">
-                    <label class="profile-row-label" for="coachBio">个人介绍</label>
-                    <div class="profile-row-control">
-                      <textarea id="coachBio" rows="4" placeholder="教学方向与经历（选填）"></textarea>
-                    </div>
-                  </div>
-                  <div class="profile-form-row profile-specialties-field" role="group" aria-labelledby="coachSpecialtiesLabel" aria-describedby="coachSpecialtiesHint">
-                    <div class="profile-row-heading">
-                      <span id="coachSpecialtiesLabel" class="profile-row-label">教学专长</span>
-                      <span id="coachSpecialtiesHint" class="profile-row-hint">选填，可多选</span>
-                    </div>
-                    <div class="profile-row-control coach-specialty-group">
-                      <div id="coachSpecialtyOptions" class="coach-specialty-options"></div>
-                      <div id="coachCustomSpecialties" class="coach-custom-specialties" aria-label="其他教学专长"></div>
-                      <button id="toggleCustomSpecialty" class="specialty-add-trigger" type="button" aria-expanded="false" aria-controls="customSpecialtyEditor">＋ 添加专长</button>
-                      <div id="customSpecialtyEditor" class="custom-specialty-editor" hidden>
-                        <label class="visually-hidden" for="customSpecialtyInput">其他专长</label>
-                        <div class="custom-specialty-entry">
-                          <input id="customSpecialtyInput" type="text" maxlength="30" placeholder="例如：成人零基础" />
-                          <button id="addCustomSpecialty" class="specialty-editor-action specialty-editor-add" type="button">添加</button>
-                          <button id="cancelCustomSpecialty" class="specialty-editor-action" type="button">取消</button>
-                        </div>
-                        <p id="customSpecialtyMessage" class="field-hint" aria-live="polite"></p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <section class="teaching-location-panel" aria-label="授课地点">
-                <div class="panel-heading">
-                  <h3>授课地点</h3>
-                </div>
-                <div class="teaching-location-grid">
-                  <div class="profile-field profile-field-rinks">
-                    <span class="profile-field-title">可授课冰场</span>
-                    <div id="servedRinks" class="checkbox-stack">
-                      <label><input type="checkbox" name="servedRinks" value="Arcadia Ice Arena" /> Arcadia Ice Arena</label>
-                      <label><input type="checkbox" name="servedRinks" value="Oceanside Ice Arena" /> Oceanside Ice Arena</label>
-                      <label><input type="checkbox" name="servedRinks" value="Polar Ice Rink" checked /> Polar Ice Rink</label>
-                    </div>
-                  </div>
-                  <div class="profile-field profile-field-travel">
-                    <div class="profile-field profile-travel-control">
-                      <label class="profile-field-title" for="travelsToOtherRinks">接受在其他冰场授课</label>
-                      <select id="travelsToOtherRinks">
-                        <option value="no">不接受</option>
-                        <option value="negotiable">可协商</option>
-                      </select>
-                    </div>
-                    <label id="travelConditionsLabel" class="profile-field profile-field-conditions is-hidden" for="travelConditions">
-                      授课条件（选填）
-                      <textarea id="travelConditions" rows="3" maxlength="200" placeholder="例如：可授课范围、交通安排或需协商的费用"></textarea>
-                    </label>
-                  </div>
-                </div>
-              </section>
-
-              <section class="lesson-rate-panel" aria-label="课程时长和价格">
-                <div class="panel-heading">
-                  <h3>课程时长和价格</h3>
-                </div>
-                <div class="lesson-rate-layout">
-                  <div class="rate-summary-card">
-                    <div class="profile-field profile-field-rate">
-                      <div class="rate-label-copy">
-                        <label for="coachRate">基础价格</label>
-                      </div>
-                      <span class="money-input">
-                        <span>$</span>
-                        <input id="coachRate" type="number" min="1" step="1" placeholder="60" />
-                        <span>/30分钟</span>
-                      </span>
-                    </div>
-                  </div>
-                  <div class="lesson-options-area">
-                    <div class="lesson-options-list">
-                      <div class="lesson-option-header" aria-hidden="true">
-                        <span>课程名称</span>
-                        <span>时长（分钟）</span>
-                        <span>价格（美元）</span>
-                        <span>操作</span>
-                      </div>
-                      <div id="lessonOptionsList" class="lesson-options-rows"></div>
-                      <div class="lesson-add-section">
-                        <button id="openLessonOptionEditor" class="lesson-add-trigger" type="button" aria-expanded="false" aria-controls="lessonOptionEditor">＋ 添加课程</button>
-                        <div id="lessonOptionEditor" class="lesson-option-editor" hidden>
-                          <div class="lesson-option-new-row">
-                            <div class="lesson-new-field">
-                              <input id="lessonName" type="text" placeholder="例如：45 分钟私教" aria-label="课程名称" />
-                              <span id="lessonNameError" class="lesson-field-error" aria-live="polite"></span>
-                            </div>
-                            <div class="lesson-new-field">
-                              <input id="lessonDuration" type="number" min="15" step="15" placeholder="例如：45" aria-label="时长（分钟）" aria-describedby="lessonDurationError" />
-                              <span id="lessonDurationError" class="lesson-field-error" aria-live="polite"></span>
-                            </div>
-                            <div class="lesson-new-field">
-                              <input id="lessonPrice" type="number" min="0" step="0.01" placeholder="例如：90" aria-label="价格（美元）" aria-describedby="lessonPriceError" />
-                              <span id="lessonPriceError" class="lesson-field-error" aria-live="polite"></span>
-                            </div>
-                            <span class="lesson-new-operation" aria-hidden="true"></span>
+                        <div class="profile-identity-copy">
+                          <strong id="coachProfileName" aria-label="注册姓名"></strong>
+                          <span data-coach-login-email aria-label="登录邮箱" hidden></span>
+                          <div class="profile-identity-meta" aria-label="教练身份信息">
+                            <span class="coach-role-badge">
+                              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a5 5 0 0 1 3.9 8.13A8 8 0 0 1 20 17v3H4v-3a8 8 0 0 1 4.1-6.87A5 5 0 0 1 12 2Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm0 8c-3.31 0-6 2.24-6 5v1h12v-1c0-2.76-2.69-5-6-5Z" /></svg>
+                              教练
+                            </span>
                           </div>
-                          <div class="lesson-new-actions">
-                            <button id="addLessonOption" class="primary-button" type="button">添加</button>
-                            <button id="cancelLessonOption" class="ghost-button" type="button">取消</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="profile-form-row profile-bio-row">
+                      <label class="profile-row-label" for="coachBio">个人介绍</label>
+                      <div class="profile-row-control">
+                        <textarea id="coachBio" rows="4" placeholder="教学方向与经历（选填）"></textarea>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <div id="coachAccountSkatingPanel" class="account-section-panel" role="tabpanel" data-account-section="skating" aria-labelledby="coachAccountSkatingTab" hidden>
+                <section class="photo-panel profile-photo-panel" aria-label="教学资料"><div class="panel-heading"><h3>教学资料</h3></div><div class="profile-personal-layout"><div class="profile-form-row profile-disciplines-field" role="group" aria-labelledby="coachTeachingDisciplinesLabel" aria-describedby="coachTeachingDisciplinesHint">
+                      <div class="profile-row-heading">
+                        <span id="coachTeachingDisciplinesLabel" class="profile-row-label">教学项目</span>
+                        <span id="coachTeachingDisciplinesHint" class="profile-row-hint">选填，可多选</span>
+                      </div>
+                      <div id="coachTeachingDisciplines" class="profile-row-control coach-teaching-disciplines"></div>
+                    </div><div class="profile-form-row profile-specialties-field" role="group" aria-labelledby="coachSpecialtiesLabel" aria-describedby="coachSpecialtiesHint">
+                      <div class="profile-row-heading">
+                        <span id="coachSpecialtiesLabel" class="profile-row-label">教学专长</span>
+                        <span id="coachSpecialtiesHint" class="profile-row-hint">选填，可多选</span>
+                      </div>
+                      <div class="profile-row-control coach-specialty-group">
+                        <div id="coachSpecialtyOptions" class="coach-specialty-options"></div>
+                        <div id="coachCustomSpecialties" class="coach-custom-specialties" aria-label="其他教学专长"></div>
+                        <button id="toggleCustomSpecialty" class="specialty-add-trigger" type="button" aria-expanded="false" aria-controls="customSpecialtyEditor">＋ 添加专长</button>
+                        <div id="customSpecialtyEditor" class="custom-specialty-editor" hidden>
+                          <label class="visually-hidden" for="customSpecialtyInput">其他专长</label>
+                          <div class="custom-specialty-entry">
+                            <input id="customSpecialtyInput" type="text" maxlength="30" placeholder="例如：成人零基础" />
+                            <button id="addCustomSpecialty" class="specialty-editor-action specialty-editor-add" type="button">添加</button>
+                            <button id="cancelCustomSpecialty" class="specialty-editor-action" type="button">取消</button>
+                          </div>
+                          <p id="customSpecialtyMessage" class="field-hint" aria-live="polite"></p>
+                        </div>
+                      </div>
+                </div></div></section>
+                <section class="lesson-rate-panel" aria-label="课程时长和价格">
+                  <div class="panel-heading">
+                    <h3>课程时长和价格</h3>
+                  </div>
+                  <div class="lesson-rate-layout">
+                    <div class="rate-summary-card">
+                      <div class="profile-field profile-field-rate">
+                        <div class="rate-label-copy">
+                          <label for="coachRate">基础价格</label>
+                        </div>
+                        <span class="money-input">
+                          <span>$</span>
+                          <input id="coachRate" type="number" min="1" step="1" placeholder="60" />
+                          <span>/30分钟</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="lesson-options-area">
+                      <div class="lesson-options-list">
+                        <div class="lesson-option-header" aria-hidden="true">
+                          <span>课程名称</span>
+                          <span>时长（分钟）</span>
+                          <span>价格（美元）</span>
+                          <span>操作</span>
+                        </div>
+                        <div id="lessonOptionsList" class="lesson-options-rows"></div>
+                        <div class="lesson-add-section">
+                          <button id="openLessonOptionEditor" class="lesson-add-trigger" type="button" aria-expanded="false" aria-controls="lessonOptionEditor">＋ 添加课程</button>
+                          <div id="lessonOptionEditor" class="lesson-option-editor" hidden>
+                            <div class="lesson-option-new-row">
+                              <div class="lesson-new-field">
+                                <input id="lessonName" type="text" placeholder="例如：45 分钟私教" aria-label="课程名称" />
+                                <span id="lessonNameError" class="lesson-field-error" aria-live="polite"></span>
+                              </div>
+                              <div class="lesson-new-field">
+                                <input id="lessonDuration" type="number" min="15" step="15" placeholder="例如：45" aria-label="时长（分钟）" aria-describedby="lessonDurationError" />
+                                <span id="lessonDurationError" class="lesson-field-error" aria-live="polite"></span>
+                              </div>
+                              <div class="lesson-new-field">
+                                <input id="lessonPrice" type="number" min="0" step="0.01" placeholder="例如：90" aria-label="价格（美元）" aria-describedby="lessonPriceError" />
+                                <span id="lessonPriceError" class="lesson-field-error" aria-live="polite"></span>
+                              </div>
+                              <span class="lesson-new-operation" aria-hidden="true"></span>
+                            </div>
+                            <div class="lesson-new-actions">
+                              <button id="addLessonOption" class="ghost-button" type="button">添加</button>
+                              <button id="cancelLessonOption" class="ghost-button" type="button">取消</button>
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </section>
-
+                </section>
+              </div>
+              <div id="coachAccountPreferencesPanel" class="account-section-panel" role="tabpanel" data-account-section="preferences" aria-labelledby="coachAccountPreferencesTab" hidden>
+                <section class="teaching-location-panel" aria-label="授课地点">
+                  <div class="panel-heading">
+                    <h3>授课地点</h3>
+                  </div>
+                  <div class="teaching-location-grid">
+                    <div class="profile-field profile-field-rinks">
+                      <span class="profile-field-title">可授课冰场</span>
+                      <div id="servedRinks" class="checkbox-stack">
+                        <label><input type="checkbox" name="servedRinks" value="Arcadia Ice Arena" /> Arcadia Ice Arena</label>
+                        <label><input type="checkbox" name="servedRinks" value="Oceanside Ice Arena" /> Oceanside Ice Arena</label>
+                        <label><input type="checkbox" name="servedRinks" value="Polar Ice Rink" checked /> Polar Ice Rink</label>
+                      </div>
+                    </div>
+                    <div class="profile-field profile-field-travel">
+                      <div class="profile-field profile-travel-control">
+                        <label class="profile-field-title" for="travelsToOtherRinks">接受在其他冰场授课</label>
+                        <select id="travelsToOtherRinks">
+                          <option value="no">不接受</option>
+                          <option value="negotiable">可协商</option>
+                        </select>
+                      </div>
+                      <label id="travelConditionsLabel" class="profile-field profile-field-conditions is-hidden" for="travelConditions">
+                        授课条件（选填）
+                        <textarea id="travelConditions" rows="3" maxlength="200" placeholder="例如：可授课范围、交通安排或需协商的费用"></textarea>
+                      </label>
+                    </div>
+                  </div>
+                </section>
+              </div>
               <div id="profileFeedback" class="profile-feedback" role="status" aria-live="polite">
                 <span id="profileMessage" class="form-message"></span>
                 <button id="undoProfileChange" class="profile-undo-button" type="button" hidden>撤销</button>
@@ -242,8 +251,8 @@
                 <div class="availability-date-region coach-editing-range">
                   <div id="coachArrangementMode" class="coach-arrangement-mode" role="group" aria-labelledby="availabilityRangeLabel">
                     <span class="availability-range-label" id="availabilityRangeLabel">安排方式</span>
-                    <label><input id="coachArrangementWeekly" name="coachArrangementMode" type="radio" value="weekly" checked/><span>每周安排</span></label>
-                    <label><input id="coachArrangementFree" name="coachArrangementMode" type="radio" value="dates"/><span>自由安排</span></label>
+                    <label><input aria-label="每周安排" aria-describedby="coachWeeklyModeTip" id="coachArrangementWeekly" name="coachArrangementMode" type="radio" value="weekly" checked/><span>每周安排</span><span id="coachWeeklyModeTip" class="coach-mode-tooltip" role="tooltip">设置每周固定的开放时段，在生效日期范围内按周重复。</span></label>
+                    <label><input aria-label="自由安排" aria-describedby="coachFreeModeTip" id="coachArrangementFree" name="coachArrangementMode" type="radio" value="dates"/><span>自由安排</span><span id="coachFreeModeTip" class="coach-mode-tooltip" role="tooltip">仅调整所选日期的开放时段，不影响每周规则及其他日期。</span></label>
                   </div>
                   <div id="coachEditingRangeFields" class="planner-scope-controls" role="group" aria-labelledby="availabilityRangeLabel">
                     <div class="planner-date-field">
@@ -274,12 +283,16 @@
                 <button id="openCoachScheduler" class="ghost-button" type="button">自动排程</button>
               </div>
               <div class="availability-week-row">
-                <h4 id="availabilityWeekRange" class="coach-schedule-week-range" aria-live="polite" aria-atomic="true"></h4>
+                <h4 class="date-navigation-heading coach-schedule-week-range">
+                  <button id="availabilityWeekTrigger" type="button" aria-labelledby="availabilityWeekRange" aria-label="选择开放时间周" aria-haspopup="dialog" aria-expanded="false" aria-controls="availabilityWeekPopover" class="date-navigation-title">
+                    <svg class="date-navigation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#calendar-grid"/></svg>
+                    <span id="availabilityWeekRange" class="date-navigation-label" aria-live="polite" aria-atomic="true"></span>
+                  </button>
+                </h4>
                 <div class="date-navigation-actions" role="group" aria-label="切换开放时间周">
                   <button id="previousCalendarWeek" type="button" aria-label="上一周" class="date-nav-button date-nav-arrow date-nav-previous">‹</button>
                   <button id="todayCalendarWeek" type="button" class="date-nav-button date-nav-today">今天</button>
                   <button id="nextCalendarWeek" type="button" aria-label="下一周" class="date-nav-button date-nav-arrow date-nav-next">›</button>
-                  <button id="availabilityWeekTrigger" type="button" aria-label="选择开放时间周" aria-haspopup="dialog" aria-expanded="false" aria-controls="availabilityWeekPopover" class="date-nav-button date-nav-calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#calendar-grid"/></svg></button>
                   <input id="calendarWeekStart" type="hidden" />
                   <div id="availabilityWeekPopover" class="coach-schedule-date-popover" role="dialog" aria-label="选择开放时间周" hidden></div>
                 </div>
@@ -322,7 +335,7 @@
                 <div id="coachSchedulerConfig"></div>
                 <div id="coachSchedulePreview" class="planner-section" hidden></div>
                 <p id="coachSchedulerMessage" class="form-message" role="status" aria-live="polite"></p>
-                <div class="planner-generate-actions"><button id="generateCoachSchedule" class="primary-button" type="button">生成开放草稿</button></div>
+                <div class="planner-generate-actions"><button id="generateCoachSchedule" class="ghost-button" type="button">生成开放草稿</button></div>
               </details>
               <div class="availability-actions" hidden>
                 <button id="saveAvailability" class="primary-button" type="button">保存</button>
@@ -381,7 +394,7 @@
                       </div>
                       <div class="coach-student-panel-actions">
                         <button type="button" class="ghost-button" data-student-action="cancel">取消</button>
-                        <button type="button" class="primary-button" data-student-action="apply" aria-describedby="coachBookingStudentValidation">应用筛选</button>
+                        <button type="button" class="ghost-button" data-student-action="apply" aria-describedby="coachBookingStudentValidation">应用筛选</button>
                       </div>
                     </div>
                   </div>
@@ -390,12 +403,16 @@
                 </div>
 
                 <div class="booking-week-navigation">
-                  <h4 id="coachScheduleWeekRange" class="booking-week-title" aria-live="polite" aria-atomic="true"></h4>
+                  <h4 class="date-navigation-heading booking-week-title">
+                    <button id="coachScheduleDateTrigger" type="button" aria-labelledby="coachScheduleWeekRange" aria-label="选择预约查看日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachScheduleDatePopover" class="date-navigation-title">
+                      <svg class="date-navigation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#calendar-grid"/></svg>
+                      <span id="coachScheduleWeekRange" class="date-navigation-label" aria-live="polite" aria-atomic="true"></span>
+                    </button>
+                  </h4>
                   <div class="date-navigation-actions" role="group" aria-label="切换预约周">
                     <button id="previousScheduleWeek" type="button" aria-label="上一周" class="date-nav-button date-nav-arrow date-nav-previous">‹</button>
                     <button id="todayScheduleWeek" type="button" class="date-nav-button date-nav-today">今天</button>
                     <button id="nextScheduleWeek" type="button" aria-label="下一周" class="date-nav-button date-nav-arrow date-nav-next">›</button>
-                    <button id="coachScheduleDateTrigger" type="button" aria-label="选择预约查看日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="coachScheduleDatePopover" class="date-nav-button date-nav-calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="../assets/control-icons.svg#calendar-grid"/></svg></button>
                   </div>
                   <input id="exceptionCalendarWeekStart" type="hidden" />
                   <div id="coachScheduleDatePopover" class="coach-schedule-date-popover" role="dialog" aria-label="选择预约查看日期" hidden></div>
@@ -409,7 +426,7 @@
                 </div>
                 <div class="coach-booking-calendar-actions">
                   <button id="toggleExceptionCalendarHours" class="ghost-button" type="button">显示全天</button>
-                  <button id="openBlockDialog" class="danger-button" type="button">＋ 不可预约时间</button>
+                  <button id="openBlockDialog" class="ghost-button" type="button">＋ 不可预约时间</button>
                 </div>
               </div>
               </div>
@@ -438,6 +455,7 @@
               </section>
 
               <section id="coachRequestWorkspace" class="coach-request-workspace" aria-label="特殊请求" hidden>
+                <p class="coach-request-mode-note" data-coach-request-mode-note role="status" hidden>本地演示：回复和处理结果仅保存在此浏览器，不会发送给真实学生。真实请求请在已连接账号服务的工作台处理。</p>
                 <div class="coach-request-workspace-body">
                   <aside class="coach-request-master" aria-label="商议记录">
                     <div id="coachRequestScopeHeading" class="coach-request-scope-heading">
@@ -503,8 +521,8 @@
                           <button id="extendCoachRequest" class="coach-request-text-action" type="button">延长商议</button>
                         </div>
                         <div class="coach-request-primary-actions">
-                          <button id="acceptCoachRequest" class="ghost-button" type="button">接受当前方案</button>
-                          <button id="openCoachRequestProposal" class="primary-button" type="button">提出具体方案</button>
+                          <button id="acceptCoachRequest" class="primary-button" type="button">接受当前方案</button>
+                          <button id="openCoachRequestProposal" class="ghost-button" type="button">提出具体方案</button>
                         </div>
                       </div>
                     </div>
@@ -528,7 +546,7 @@
         <details class="availability-note"><summary>备注（可选）</summary><label>备注<textarea id="coachWorkTimeMemo" rows="2"></textarea></label></details>
         <p id="coachWorkTimeNote" class="coach-filter-note"></p>
         <p id="coachWorkTimeMessage" class="form-message" role="status"></p>
-        <div class="planner-generate-actions"><button class="primary-button" type="submit">确认修改</button><button id="deleteCoachWorkTime" class="ghost-button" type="button" hidden>确认删除</button><button id="cancelCoachWorkTime" class="ghost-button" type="button">取消</button></div>
+        <div class="planner-generate-actions"><button class="primary-button" type="submit">确认修改</button><button id="deleteCoachWorkTime" class="danger-button" type="button" hidden>确认删除</button><button id="cancelCoachWorkTime" class="ghost-button" type="button">取消</button></div>
       </form>
     </dialog>
     <dialog id="coachPhotoDialog" class="booking-dialog coach-photo-dialog" aria-labelledby="coachPhotoDialogTitle">
@@ -562,7 +580,7 @@
         <div id="bookingDetailsBody" class="details-list"></div>
         <div class="dialog-actions">
           <button class="danger-button" type="button" id="removeBookingDetails">取消预约</button>
-          <button class="primary-button" type="submit">关闭</button>
+          <button class="ghost-button" type="submit">关闭</button>
         </div>
       </form>
     </dialog>
@@ -609,11 +627,6 @@
       <form id="coachCalendarDeleteForm">
         <h3 id="coachCalendarDeleteTitle">删除开放时段</h3>
         <p id="coachCalendarDeleteSelection"></p>
-        <fieldset>
-          <legend>删除范围</legend>
-          <label><input type="radio" name="calendarDeleteMode" value="once" checked />仅本次</label>
-          <label><input type="radio" name="calendarDeleteMode" value="weekly-from" />从所选日期起删除对应每周时段</label>
-        </fieldset>
         <p id="coachCalendarDeleteImpact"></p>
         <p>已有预约的时间、地点和价格不变；删除结果保存后发布。</p>
         <p id="coachCalendarDeleteMessage" class="form-message" role="alert" hidden></p>

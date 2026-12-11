@@ -1,3 +1,4 @@
+import { confirmHistoryDate } from './navigation-support/history-date.mjs';
 import assert from 'node:assert/strict';
 import { freshStudentExperience, setup, date, now, waitFor } from './fixtures/student-experience.mjs';
 
@@ -26,7 +27,7 @@ async function settled(page) { await waitFor(()=>!page.api.studentCommands.read(
   assert.equal(facts(fixture),before);
   page.release(); await settled(page);
   assert.equal($('#studentRequestDialog').open,false);
-  assert($('#studentBookingsPanel').classList.contains('active')); assert($('#studentSpecialRequests').open);
+  assert($('#studentBookPanel').classList.contains('active')); assert.equal($('#studentSpecialRequests').tagName,'SECTION');
   let row=fixture.store.readWorkspace().data.bookingRequests.at(-1);
   assert.equal(row.type,'special-booking'); assert.equal(row.coachId,'coach2'); assert.equal(row.studentUserId,'s1');
   assert.equal(row.waitingFor,'coach'); assert.equal(facts(fixture),before);
@@ -37,7 +38,7 @@ async function settled(page) { await waitFor(()=>!page.api.studentCommands.read(
   assert($('.student-request-status').textContent.includes('教练已拒绝')); assert.equal(facts(fixture),before);
   assert.equal(doc.querySelector('[data-action="student-request-accept"]'),null);
   $('[data-student-panel="studentBookPanel"]').click();
-  $('#studentRequestEntry [data-action="student-request-results"]').click(); assert($('#studentSpecialRequests').open);
+  $('#studentRequestEntry [data-action="student-request-results"]').click(); assert.equal($('#studentSpecialRequests').tagName,'SECTION');
   $('[data-student-panel="studentBookPanel"]').click();
   $('#studentRequestEntry [data-action="new-student-request"]').click(); proposal(page); send(page); await settled(page);
   row=fixture.store.readWorkspace().data.bookingRequests.at(-1);
@@ -57,7 +58,8 @@ async function settled(page) { await waitFor(()=>!page.api.studentCommands.read(
  try {
   const {$,api,w,doc,posts}=page;
   $('[data-student-panel="studentBookingsPanel"]').click();
-  api.changeStudentHistory({view:'calendar',calendarDate:date});api.renderStudentOwnBookings();
+  confirmHistoryDate(doc, date);
+  $('[data-history-view="calendar"]').click();
   $(`[data-history-details="${bookingId}"]`).click();
   const detail=$('#studentHistoryDetailsDialog');assert(detail.open);
   const action=$('#studentHistoryDetailsBody [data-action="student-negotiate"]');assert.equal(action.textContent,'申请调整');action.click();

@@ -193,7 +193,7 @@ input::file-selector-button { padding: 6px 12px; margin-right: 10px; border: 0; 
 :where(.lesson-option-header, .lesson-option-row) { border-color: var(--line); }
 .lesson-option-header { background: var(--surface-strong); color: var(--muted); font-weight: 600; }
 :where(.lesson-option-row input, .lesson-option-form input) { background: var(--surface-white); border-color: var(--line); }
-.lesson-option-row .danger-button { background: transparent; border-color: transparent; color: var(--muted); }
+.lesson-option-row .danger-button { background: transparent; border-color: transparent; color: var(--red); }
 .lesson-option-row .danger-button:hover:not(:disabled) { background: var(--danger-soft); color: var(--red); }
 .admin-rule-card { display: grid; gap: 14px; margin-top: 20px; }
 .admin-card strong { color: var(--brand); font-size: 30px; }
@@ -461,49 +461,6 @@ svg [stroke="#fbbf24"], svg [fill="#f6c453"] { stroke: #a17d4f; }
 .dialog-field-message { margin: -2px 0 0; color: var(--red); font-size: 12px; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 
-/* Compact liquid switches keep their text above one animated SVG surface. */
-.liquid-switch.method-switch {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-wrap: nowrap;
-  flex-shrink: 0;
-  width: 204px;
-  height: 50px;
-  padding: 0;
-  gap: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: #eae5da;
-}
-.liquid-switch.booking-period-switch { width: 204px; height: 44px; }
-:where(.booking-view-liquid, .booking-period-liquid, .availability-method-liquid) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  z-index: -1;
-}
-.liquid-switch > .method-button {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  padding: 9px 8px;
-  color: #292d24;
-  background: transparent;
-  transition: color .18s;
-}
-.liquid-switch > .method-button.active,
-.liquid-switch > .method-button:hover { background: transparent; box-shadow: none; }
-.liquid-switch > .method-button.active { color: #fffdf5; }
-.liquid-switch > .method-button:focus,
-.liquid-switch > .method-button:focus-visible { outline: 0 !important; outline-offset: 0 !important; }
-html[data-input-modality="keyboard"] .liquid-switch > .method-button:focus { box-shadow: inset 0 0 0 2px rgba(255, 253, 248, .72); }
-@media (prefers-reduced-motion: reduce) {
-  .liquid-switch > .method-button { transition: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   .coach-header-action { transition: none; }
   .coach-header-action:active:not(:disabled) { transform: none; }
@@ -558,17 +515,11 @@ html[data-input-modality="keyboard"] .liquid-switch > .method-button:focus { box
 .primary-page-tabs > button.active { color: #fffdf5; background: var(--brand); }
 .primary-page-tabs > button:hover:not(:disabled) { color: var(--text); background: #ffffff70; }
 .primary-page-tabs > button.active:hover { color: #fffdf5; background: var(--brand); }
-.primary-page-tabs > :is(.coach-tab-liquid, .student-tab-liquid) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
-.primary-page-tabs:is(.has-liquid-tabs, .has-liquid-switch) > button,
-.primary-page-tabs:is(.has-liquid-tabs, .has-liquid-switch) > button:hover { background: transparent; box-shadow: none; }
 .primary-page-tabs > button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 /* One intrinsic-size calendar/list recipe; existing liquid owners keep their state. */
 .view-icon-switch, .view-icon-switch.liquid-switch { position: relative; isolation: isolate; display: flex; flex-wrap: nowrap; width: max-content; max-width: 100%; height: auto; gap: 0; padding: 4px; border: 0; border-radius: var(--radius-pill); background: #eae5da; }
 .view-icon-switch > :is(.method-button, .student-view-mode-button) { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; gap: 10px; min-height: 42px; padding: 8px 18px; border: 0; border-radius: var(--radius-pill); color: var(--text); font: inherit; font-size: 14px; line-height: 1.4; white-space: nowrap; }
 .view-icon-switch > button.active { color: #fffdf5; background: var(--brand); }
-.view-icon-switch.has-liquid-switch > button,
-.view-icon-switch.has-liquid-switch > button:hover { background: transparent; box-shadow: none; }
-.view-icon-switch > :is(.student-history-liquid, .booking-view-liquid, .availability-method-liquid) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
 .control-view-icon { width: 17px; height: 17px; flex: 0 0 17px; color: currentColor; pointer-events: none; }
 /* Four date-navigation callers, one geometry and one dotted calendar artwork. */
 .date-navigation-actions { position: relative; display: flex; align-items: center; flex: 0 0 auto; flex-wrap: wrap; gap: 6px; max-width: 100%; min-width: 0; margin-left: auto; }
@@ -587,3 +538,24 @@ html[data-input-modality="keyboard"] .liquid-switch > .method-button:focus { box
   .primary-page-tabs > button { padding-inline: 10px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .primary-page-tabs > button { transition: none; } }
+
+/* One accepted-selection decoration. The feature owns ARIA and business state. */
+.segmented-switch { position: relative; isolation: isolate; min-width: 0; }
+.segmented-switch:not(.primary-page-tabs), .account-section-tabs { display: inline-flex; align-items: center; flex-wrap: nowrap; flex: 0 0 auto; width: max-content; max-width: 100%; height: auto; gap: 0; padding: 4px; border: 0; border-radius: var(--radius-pill); background: #eae5da; }
+.segmented-switch:not(.primary-page-tabs) > button, .account-section-tabs > .account-section-tab { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto; gap: 10px; min-width: 0; min-height: 42px; padding: 8px 18px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text); font: inherit; font-size: 14px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; transition: color 180ms ease; }
+.segmented-switch > .liquid-switch-surface { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
+.segmented-switch.has-liquid-switch > button,
+.segmented-switch.has-liquid-switch > button:is(.active, :hover, :focus) { background: transparent; box-shadow: none; }
+.segmented-switch.has-liquid-switch > button:is(.active, [aria-selected="true"], [aria-pressed="true"]) { color: #fffdf5; }
+.segmented-switch > button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.account-section-tabs, .account-section-tabs.segmented-switch { padding: 3px; background: var(--surface-strong); }
+.account-section-tabs > .account-section-tab, .account-section-tabs.segmented-switch > .account-section-tab { min-height: 36px; padding: 7px 14px; font-size: 13px; }
+.account-section-tabs:not(.has-liquid-switch) > .account-section-tab[aria-selected="true"] { background: #7a8c6b; color: #fffdf5; }
+.date-navigation-title { display: inline-flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 4px 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.date-navigation-title:hover:not(:disabled) { color: var(--brand-hover); }
+.date-navigation-title:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .segmented-switch > button { transition: none; } }
+
+.student-view-mode-buttons:not(.has-liquid-switch) > button.active { color: #fffdf5; background: var(--brand); }
+
+.segmented-switch > button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

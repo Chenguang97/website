@@ -16,10 +16,9 @@ export function calendarUI(win) {
     selectTool(value = '') {
       [...doc.querySelectorAll('#calendarRinkOptions [data-rink]')].find(node => node.dataset.rink === value)?.click();
     },
-    confirmDelete(mode = 'once') {
+    confirmDelete() {
       const dialog = doc.getElementById('coachCalendarDeleteDialog');
       if (!dialog.open) throw new Error('Deletion must open the shared confirmation dialog first.');
-      doc.querySelector(`[name="calendarDeleteMode"][value="${mode}"]`).click();
       doc.getElementById('coachCalendarDeleteForm').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
     },
   };

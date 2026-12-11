@@ -7,15 +7,20 @@ export function validAvailabilityClosure(row) {
   return isAvailabilityClosure(row) && ['once', 'weekly-from'].includes(row.recurrence)
     && isCalendarDate(row.date) && minuteOf(row.start) >= 0 && minuteOf(row.start) < 1440
     && minuteOf(row.end) > minuteOf(row.start) && minuteOf(row.end) <= 1440
-    && row.location === 'Unavailable' && row.source === 'calendar';
+    && row.location === 'Unavailable' && row.source === 'calendar'
+    && (row.effectiveUntil === undefined || row.recurrence === 'weekly-from' && isCalendarDate(row.effectiveUntil) && row.effectiveUntil >= row.date);
+}
+
+export function availabilityClosureAppliesOn(row, date) {
+  return isAvailabilityClosure(row) && (!row.effectiveUntil || date <= row.effectiveUntil)
+    && (row.date === date || row.recurrence === 'weekly-from' && row.date <= date && dayOf(row.date) === dayOf(date));
 }
 
 // A closure constrains supply, never established lessons or required rests.
 // Later explicit manual openings can reopen a single occurrence. A weekly rule
 // or a booking cancellation cannot implicitly undo this persisted instruction.
 export function availabilityClosuresOn(planning, coachId, date) {
-  let cuts = (planning?.dateOverrides || []).filter(row => row.coachId === coachId && isAvailabilityClosure(row)
-    && (row.date === date || row.recurrence === 'weekly-from' && row.date <= date && dayOf(row.date) === dayOf(date))).map(row => ({ ...row, date }));
+  let cuts = (planning?.dateOverrides || []).filter(row => row.coachId === coachId && availabilityClosureAppliesOn(row, date)).map(row => ({ ...row, date }));
   for (const row of planning?.dateOverrides || []) {
     if (row.coachId !== coachId || row.date !== date || row.kind !== 'open' || !['manual', 'weekly'].includes(row.source) || row.location === 'Unavailable' || !Array.isArray(row.reopensClosureIds)) continue;
     cuts = cuts.flatMap(cut => row.reopensClosureIds.includes(cut.id) ? subtractAvailability(cut, [row]) : [cut]);

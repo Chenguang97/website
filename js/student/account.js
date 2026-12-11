@@ -1,3 +1,5 @@
+import { initializeAccountTabs, reportAccountValidity } from '../ui/account-tabs.js';
+import { readAccountAgeCategory } from '../domain/account-age.mjs';
 import { selectStudentServiceElements } from "../dom/student-service-elements.js";
 import { productClient } from '../service/runtime.js';
 import { studentProjection } from './service-data.js';
@@ -14,6 +16,8 @@ let editing = null;
 export function mountStudentAccount(scope, root = document) {
   const elements = selectStudentServiceElements(root);
   const form = elements.studentAccountForm;
+  const tabs = initializeAccountTabs(form);
+  scope.add(() => tabs.destroy());
   const fields = [...form.querySelectorAll('[data-student-profile]')].filter(field => field.dataset.studentProfile !== 'contact.name' && !['studentAccountName', 'studentAccountEmail'].includes(field.id));
   // Unavailable delivery preferences still project saved values, but never
   // participate in edits, dirty checks or patches. Their history stays intact.
@@ -26,7 +30,7 @@ export function mountStudentAccount(scope, root = document) {
   scope.add(() => { active = false; editing = { session, version, base, draft }; });
   const key = (field) => field.dataset.studentProfile;
   function flat(profile) { return Object.fromEntries(fields.map((field) => {
-    const value = get(profile, key(field));
+    const value = key(field) === 'ageCategory' ? readAccountAgeCategory(profile) : get(profile, key(field));
     return [key(field), field.type === 'checkbox' ? value === true : value === undefined || value === null ? '' : String(value)];
   })); }
   // Read native controls against the existing saved base. No event/checkpoint is
@@ -37,8 +41,11 @@ export function mountStudentAccount(scope, root = document) {
   function dirty() { return editableFields.some((field) => draft[key(field)] !== base[key(field)]); }
   function controls() {
     for (const field of fields) { if (field.type === 'checkbox') field.checked = draft[key(field)] === true; else field.value = draft[key(field)] ?? ''; }
-    for (const id of ['studentGuardianName', 'studentGuardianPhone']) root.querySelector(`#${id}`).required = draft.participantKind === 'minor';
+    for (const id of ['studentGuardianName', 'studentGuardianPhone']) root.querySelector(`#${id}`).required = studentProjection()?.data.studentProfile?.participantKind === 'minor';
     form.dataset.dirty = String(dirty());
+  }
+  function captureNativeDraft() {
+    for (const field of editableFields) draft[key(field)] = field.type === 'checkbox' ? field.checked : field.value;
   }
   function receive() {
     const identity = productClient.readSession()?.user;
@@ -46,6 +53,7 @@ export function mountStudentAccount(scope, root = document) {
     email.value = identity?.email || '';
     const profile = studentProjection()?.data.studentProfile || { version: 0 };
     if (version === profile.version) return;
+    if (version >= 0) captureNativeDraft();
     const next = flat(profile);
     for (const field of fields) { const path = key(field); if (version < 0 || draft[path] === base[path]) draft[path] = next[path]; }
     base = next; version = profile.version; controls();
@@ -73,13 +81,14 @@ export function mountStudentAccount(scope, root = document) {
     const field = event.target.closest('[data-student-profile]'); if (!editableFields.includes(field)) return;
     draft[key(field)] = field.type === 'checkbox' ? field.checked : field.value;
     // Updating required state must not rewrite another field's editing value.
-    for (const id of ['studentGuardianName', 'studentGuardianPhone']) root.querySelector(`#${id}`).required = draft.participantKind === 'minor';
+    for (const id of ['studentGuardianName', 'studentGuardianPhone']) root.querySelector(`#${id}`).required = studentProjection()?.data.studentProfile?.participantKind === 'minor';
     form.dataset.dirty = String(dirty()); message.textContent = dirty() ? '有未保存的修改。' : '';
   }
   scope.listen(form, 'input', updateDraft);
   scope.listen(form, 'change', updateDraft);
   scope.listen(form, 'submit', (event) => {
-    event.preventDefault(); if (!form.reportValidity()) return;
+    event.preventDefault(); if (!reportAccountValidity(form)) return;
+    captureNativeDraft(); form.dataset.dirty = String(dirty());
     const patch = {};
     for (const field of editableFields) {
       const path = key(field); if (draft[path] === base[path]) continue;

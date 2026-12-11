@@ -12,7 +12,7 @@ import {
   getBookingRequest,
 } from "../../core/booking-requests.js";
 import { readProfileState, readScheduleState } from "../../core/state.js";
-import { getBookingRequestStatus } from "../../domain/booking-requests.mjs";
+import { canAcceptBookingRequest, getBookingRequestStatus } from "../../domain/booking-requests.mjs";
 import { openBookingDetails } from "../../ui/booking-details.js";
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { activateBookingSection, activateCoachPanel } from "../navigation.js";
@@ -25,6 +25,7 @@ import {
 } from "./request-editor.js";
 import { isCoachRequestBusy, setCoachRequestBusy, getCoachCurrentRequestFilter, getCoachRequestFilter, getCoachRequestStudentScope, setCoachRequestFilter, setSelectedCoachRequestId } from "./request-state.js";
 import { selectCoachBookingFilterScope } from "./filter-state.js";
+import { captureCoachBookingReadModel } from "./read-model.js";
 import { previewCoachScheduledBooking } from "../../core/scheduling-rules.js";
 import { clearCoachBookingStudentFilter, closeCoachBookingFilter, renderAppliedCoachBookingStudentFilter } from "./controls.js";
 
@@ -35,9 +36,22 @@ function selectRequestFilter(filter) {
   selectCoachBookingFilterScope(getCoachRequestStudentScope(), { inheritFrom: enteringHistory ? "requests" : null });
 }
 
-function refreshRequests(message = "") {
+// Reveal the same thread after an acknowledged operation. Replies can change
+// response party and terminal results move to history; neither should discard
+// the conversation by silently selecting a different record.
+function revealRequestOutcome(requestId) {
+  const request = getBookingRequest(requestId);
+  if (!request || request.coachId !== currentCoachId) return;
+  if (getBookingRequestStatus(request, captureProductClock().at) !== "negotiating") selectRequestFilter("history");
+  else if (!captureCoachBookingReadModel().visibleRequest(requestId)) selectRequestFilter("all");
+  setSelectedCoachRequestId(requestId);
+}
+
+function refreshRequests(message = "", { reset = false } = {}) {
+  const requestId = elements.coachRequestId.value;
   synchronizeCoachBookingRequests();
-  receiveCoachBookingChanges({ resetRequest: true });
+  revealRequestOutcome(requestId);
+  receiveCoachBookingChanges({ resetRequest: reset });
   elements.coachRequestMessage.textContent = message;
 }
 
@@ -112,6 +126,7 @@ export function sendCoachRequestReply() {
     elements.coachRequestMessage.textContent = "回复未保存，请检查商议状态或稍后重试。输入已保留。";
     return;
   }
+  if (elements.coachRequestReply.value.trim() === message) elements.coachRequestReply.value = "";
   refreshRequests("回复已保存，等待学生回应；未发送通知。");
 }
 
@@ -135,7 +150,7 @@ export function endCurrentCoachRequest() {
     elements.coachRequestMessage.textContent = "结束商议未能保存，原状态已保留，请重试。";
     return;
   }
-  refreshRequests("商议已结束，记录已保留；未发送通知。");
+  refreshRequests("请求已拒绝，记录已保留；未发送通知。");
 }
 
 export function counterCurrentCoachRequest() {
@@ -162,12 +177,12 @@ export function counterCurrentCoachRequest() {
     elements.coachRequestMessage.textContent = "新方案未能保存，输入已保留，请重试。";
     return;
   }
-  refreshRequests("新方案已保存，旧方案的同意已失效；等待学生回应，未发送通知。");
+  refreshRequests("新方案已保存，旧方案的同意已失效；等待学生回应，未发送通知。", { reset: true });
 }
 
 export function acceptCurrentCoachRequest() {
   const request = getBookingRequest(elements.coachRequestId.value);
-  if (!actionableCoachRequest() || request.waitingFor !== "coach" || request.proposerRole === "coach") return;
+  if (!actionableCoachRequest() || !canAcceptBookingRequest(request, "coach", captureProductClock().at)) return;
   if (request) {
     const preview = previewCoachScheduledBooking({ ...request.proposal, id: request.bookingId || `request-${request.id}`, replacesBookingId: request.bookingId, coachId: request.coachId });
     if (!preview.allowed) { refreshRequests(preview.message); return; }
@@ -202,7 +217,15 @@ function requestCommand(type, fields, message, success) {
       if (elements.coachRequestId.value !== requestId) return;
       receiveCoachBookingRequests();
     },
-    success() { if (elements.coachRequestId.value === requestId) { success?.(); elements.coachRequestMessage.textContent = message; } },
+    success() {
+      // Do not steal focus/selection if the coach chose another thread while
+      // this command was pending. Its own projection will still update.
+      if (elements.coachRequestId.value !== requestId) return;
+      revealRequestOutcome(requestId);
+      receiveCoachBookingChanges();
+      success?.();
+      elements.coachRequestMessage.textContent = message;
+    },
     failure(receipt) { if (elements.coachRequestId.value === requestId) elements.coachRequestMessage.textContent = receipt.message || '结果未确认，输入已保留。'; },
     message,
   });

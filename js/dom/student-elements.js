@@ -7,7 +7,7 @@ export const studentElements = selectElements({
   studentCalendarToolbar: "#studentCalendarToolbar",
   studentHistoryCalendarNavigation: "#studentHistoryCalendarNavigation", studentHistoryWeekTitle: "#studentHistoryWeekTitle",
   studentHistoryDateTrigger: "#studentHistoryDateTrigger", studentHistoryDatePopover: "#studentHistoryDatePopover",
-  studentHistoryControls: "#studentHistoryControls", studentHistoryStatus: "#studentHistoryStatus", studentHistoryRange: "#studentHistoryRange", studentHistoryDate: "#studentHistoryDate", studentHistorySummary: "#studentHistorySummary",
+  studentHistoryControls: "#studentHistoryControls", studentHistoryStatus: "#studentHistoryStatus", studentHistorySummary: "#studentHistorySummary",
   studentBookingSessions: "#studentBookingSessions",
   studentQueryMessage: "#studentQueryMessage",
   studentCoachFilterGroup: "#studentCoachFilterGroup", studentRinkFilterGroup: "#studentRinkFilterGroup",

@@ -1,8 +1,11 @@
+import { calendarTimeRange, renderedCalendarTimeRange } from '../../ui/calendar-time-range.mjs';
+import { readScheduleState } from '../../core/state.js';
+import { isCancelledBooking } from '../../domain/scheduling.mjs';
 import { captureCoachBookingReadModel } from "./read-model.js";
 import { readAvailabilityChanges } from "../../core/state.js";
 import { scheduleShowsFullDay } from "./view-state.js";
-import { coreDayEnd, coreDayStart, fullDayEnd, fullDayStart } from "../../core/config.js";
-import { addDaysIso, startOfWeekIso, todayIso } from "../../core/utils-data.js";
+import { currentCoachId } from "../../core/config.js";
+import { addDaysIso, startOfWeekIso, todayIso, timeFromMinutes } from "../../core/utils-data.js";
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { renderCalendarLocationWatermarks, renderWeekCalendarGrid, setCalendarCellLocation } from "../../ui/calendar-grid.js";
 import { formatLocationLabel } from "../../ui/display.js";
@@ -19,18 +22,19 @@ export function renderExceptionDragCalendar(model) {
   if (elements.coachScheduleWeekRange) {
     elements.coachScheduleWeekRange.innerHTML = `<span>${startYear}年${startMonth}月${startDay}日</span><wbr>—<wbr><span>${endYear !== startYear ? `${endYear}年` : ""}${endMonth}月${endDay}日</span>`;
   }
-  const displayStart = scheduleShowsFullDay() ? fullDayStart : coreDayStart;
-  const displayEnd = scheduleShowsFullDay() ? fullDayEnd : coreDayEnd;
-
-  renderWeekCalendarGrid(elements.exceptionDragCalendar, weekStart, displayStart, displayEnd);
   renderExceptionCalendarAvailability(model);
 }
 
 export function renderExceptionCalendarAvailability(model = captureCoachBookingReadModel()) {
   const changes = readAvailabilityChanges();
-  if (!elements.exceptionDragCalendar || !elements.exceptionDragCalendar.children.length) return;
+  if (!elements.exceptionDragCalendar) return;
 
   const weekStart = elements.exceptionCalendarWeekStart.value;
+  const end = addDaysIso(weekStart, 6), snapshot = readScheduleState();
+  const visible = row => row.coachId === currentCoachId && row.date >= weekStart && row.date <= end;
+  const range = calendarTimeRange([...snapshot.slots.filter(row => visible(row) && !isCancelledBooking(row)), ...snapshot.blockedExceptions.filter(visible)], { fullDay: scheduleShowsFullDay() });
+  const current = renderedCalendarTimeRange(elements.exceptionDragCalendar);
+  if (!elements.exceptionDragCalendar.children.length || elements.exceptionDragCalendar.dataset.rangeWeek !== weekStart || current.start !== range.start || current.end !== range.end) renderWeekCalendarGrid(elements.exceptionDragCalendar, weekStart, timeFromMinutes(range.start), timeFromMinutes(range.end));
   const cells = elements.exceptionDragCalendar.querySelectorAll(".calendar-cell");
   cells.forEach((cell) => {
     const date = addDaysIso(weekStart, Number(cell.dataset.dayIndex));
@@ -74,7 +78,6 @@ export function renderExceptionCalendarAvailability(model = captureCoachBookingR
   renderCoachBookingBlocks({
     calendar: elements.exceptionDragCalendar,
     weekStart,
-    showsFullDay: scheduleShowsFullDay(),
     filtersStudents: true,
     enablesDetails: true,
     readModel: model,

@@ -8,13 +8,13 @@ import { renderStudentOwnBookings } from "./history-render.js";
 
 let motion = null;
 export function mountStudentHistoryControls(scope) {
-  if (!readStudentHistoryState().calendarDate) changeStudentHistory({ calendarDate: readStudentHistoryModel(readStudentHistoryState()).date });
+  if (!readStudentHistoryState().date) changeStudentHistory({ date: readStudentHistoryModel(readStudentHistoryState()).date });
   const picker = createDatePicker({
     trigger: elements.studentHistoryDateTrigger, popover: elements.studentHistoryDatePopover,
     template: createDatePickerTemplate(elements.studentHistoryDateTrigger.ownerDocument), idPrefix: 'studentHistory',
     confirmSelection: true, fitViewport: true,
-    getValue: () => readStudentHistoryState().calendarDate,
-    onSelect(date) { changeStudentHistory({ calendarDate: date }); renderStudentOwnBookings(); },
+    getValue: () => readStudentHistoryState().date,
+    onSelect(date) { changeStudentHistory({ date }); renderStudentOwnBookings(); },
   });
   scope.add(() => picker.destroy());
   scope.listen(elements.studentHistoryCalendarNavigation, 'click', handleStudentHistoryEvent);
@@ -33,16 +33,12 @@ export function handleStudentHistoryEvent(event) {
   const target = event.target;
   if (event.type === 'change') {
     if (target === elements.studentHistoryStatus) changeStudentHistory({ status: target.value });
-    else if (target === elements.studentHistoryRange) changeStudentHistory({ range: target.value });
-    else if (target === elements.studentHistoryDate && target.value) changeStudentHistory({ date: target.value, range: 'week' });
     else return;
   } else {
     const button = target.closest('button'); if (!button) return;
     const state = readStudentHistoryState(), model = readStudentHistoryModel(state);
     if (button.dataset.historyView) changeStudentHistory({ view: button.dataset.historyView });
-    else if ('historyCalendarStep' in button.dataset) changeStudentHistory({ calendarDate: Number(button.dataset.historyCalendarStep) === 0 ? todayIso() : addDaysIso(model.week, Number(button.dataset.historyCalendarStep)) });
-    else if ('historyPage' in button.dataset) changeStudentHistory({ page: Number(button.dataset.historyPage) });
-    else if ('historyWeek' in button.dataset) changeStudentHistory({ date: Number(button.dataset.historyWeek) === 0 ? readStudentHistoryModel({ ...state, date: '' }).date : addDaysIso(model.week, Number(button.dataset.historyWeek)), range: 'week' });
+    else if ('historyCalendarStep' in button.dataset) changeStudentHistory({ date: Number(button.dataset.historyCalendarStep) === 0 ? todayIso() : addDaysIso(model.week, Number(button.dataset.historyCalendarStep)) });
     else return;
   }
   renderStudentOwnBookings();

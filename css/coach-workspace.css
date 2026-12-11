@@ -218,7 +218,7 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-booking-related-request { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: #faf7f0; color: var(--text); text-align: left; }
 .coach-booking-related-request span { color: var(--brand-hover); font-size: 12px; font-weight: 600; }
 .coach-booking-related-request strong { font-size: 12px; font-weight: 500; }
-.schedule-request-note { flex: 1 1 100%; margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.schedule-request-note { grid-column: 1 / -1; margin: 4px 0 0; color: var(--muted); font-size: 12px; white-space: normal; overflow-wrap: break-word; }
 
 
 
@@ -247,3 +247,13 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .availability-day-add { width: 100%; min-height: 34px; border: 1px dashed var(--border); border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
 .availability-day-add:hover { color: var(--text); border-color: var(--muted); background: var(--surface, #fff); }
 .availability-day-add:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.coach-request-mode-note {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}

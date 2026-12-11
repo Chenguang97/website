@@ -1,11 +1,14 @@
+import { openSelectionRanges } from './calendar-selection.js';
+import { openCalendarDeleteDialog } from './calendar-delete-dialog.js';
 import { coachCanManage } from "../service-controller.js";
 import { coachAuthorizedRinks } from "../profile/rink-directory.js";
 import { createControlScope } from "../../ui/control-lifecycle.js";
+import { getPlanningScope } from './planner-state.js';
 import { ensureEditingRange } from './editing-range.js';
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { currentCoachId } from "../../core/config.js";
 import { readProfileState } from "../../core/state.js";
-import { changeWorkTimeRange } from "./actions.js";
+import { changeCalendarAvailability, changeWorkTimeRange } from "./actions.js";
 
 let controller = null;
 let editing = null;
@@ -36,8 +39,39 @@ export function openWorkTimeEditor(target, deleting = false) {
   elements.coachWorkTimeDialog.showModal();
   if (deleting) elements.deleteCoachWorkTime.focus();
 }
+// One dialog owns its local inputs for an entire explicit selection. The
+// existing atomic paste kernel replaces the footprint, retaining bookings and
+// refusing protected rests/locks; no second editing draft or business rules.
+export function openWorkTimeSelectionEditor(selection) {
+  const selections = openSelectionRanges(selection).map(row => ({ ...row }));
+  if (!selections.length) return;
+  const first = selections[0];
+  const target = { day: { date: first.date }, scope: getPlanningScope(), label: selections.map(row => `${row.date} ${row.start}–${row.end}`).join('；') };
+  openWorkTimeEditor(target);
+  if (!editing) return;
+  editing = { ...target, selections };
+  elements.coachWorkTimeTitle.textContent = '设置选区开放时间';
+  elements.coachWorkTimeNote.textContent = '替换所选范围内的开放安排；已有预约保持不变，休息和锁定占用会检查冲突。保存后发布。';
+  elements.coachWorkTimeStart.value = selection.start;
+  elements.coachWorkTimeEnd.type = selection.end === '24:00' ? 'text' : 'time';
+  elements.coachWorkTimeEnd.value = selection.end;
+  const locations = [...new Set((selection.ranges || []).map(row => row.location))];
+  if (locations.length === 1) elements.coachWorkTimeLocation.value = locations[0];
+  elements.deleteCoachWorkTime.hidden = !(selection.ranges || []).length;
+}
 function confirmEdit(next) {
   if (!editing) return;
+  if (editing.selections && next) {
+    const ranges = editing.selections.map(row => ({ date: row.date, ...next }));
+    const footprint = [...editing.selections, ...ranges].map(({ date, start, end }) => ({ date, start, end }));
+    const anchor = footprint.slice().sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))[0];
+    const result = changeCalendarAvailability({ kind: 'paste', scope: editing.scope,
+      clipboard: { version: 2, anchor: { date: anchor.date, start: anchor.start }, footprint, ranges },
+      target: { date: anchor.date, start: anchor.start } });
+    if (!result.ok) elements.coachWorkTimeMessage.textContent = result.message;
+    else elements.coachWorkTimeDialog.close();
+    return;
+  }
   const error = changeWorkTimeRange(editing.day, editing.range, next, editing.scope);
   if (error) elements.coachWorkTimeMessage.textContent = error;
   else elements.coachWorkTimeDialog.close();
@@ -48,7 +82,12 @@ export function initializeWorkTimeEditor() {
   let destroyed = false;
   scope.listen(elements.cancelCoachWorkTime, 'click', () => elements.coachWorkTimeDialog.close());
   scope.listen(elements.coachWorkTimeDialog, 'close', () => { editing = null; });
-  scope.listen(elements.deleteCoachWorkTime, 'click', () => { if (editing?.range) confirmEdit(null); });
+  scope.listen(elements.deleteCoachWorkTime, 'click', () => {
+    if (!editing) return;
+    const ranges = editing.selections || (editing.range ? [{ ...editing.range, date: editing.day.date }] : []);
+    elements.coachWorkTimeDialog.close();
+    openCalendarDeleteDialog(ranges, elements.dragCalendar);
+  });
   scope.listen(elements.coachWorkTimeForm, 'submit', (event) => {
     event.preventDefault();
     confirmEdit({ start: elements.coachWorkTimeStart.value, end: elements.coachWorkTimeEnd.value, location: elements.coachWorkTimeLocation.value, note: document.getElementById('coachWorkTimeMemo').value.trim() });

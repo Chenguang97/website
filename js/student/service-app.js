@@ -11,6 +11,38 @@ import { renderStudentRequestFeedback } from './request-workspace-view.mjs';
 import { bindStudentDialogs } from './dialogs.js';
 import { refreshStudentFilterCatalog } from './filter-controls.js';
 
+// Request access also mounts in static demo; it never fabricates a session or command.
+export function mountStudentRequestAccess(scope, root = document) {
+  const access = root.querySelector('#studentRequestAccess');
+  if (!access) return;
+  const message = root.querySelector('#studentRequestAccessMessage');
+  const login = root.querySelector('#studentRequestLogin');
+  const service = productClient.readContext().service;
+  const authenticated = service && productClient.readSession()?.user?.role === 'student' && !productClient.readContext().publicView;
+  access.hidden = authenticated;
+  login.hidden = !service || authenticated;
+  if (service && !authenticated) message.textContent = '登录学生账户后，可向教练发送请求并查看回复。';
+  const link = root.querySelector('#studentRequestServiceLink');
+  link.hidden = true; link.removeAttribute('href');
+  // Optional launch/deployment configuration, never a student-facing server form.
+  const configured = new URL(root.defaultView.location.href).searchParams.get('requestServiceOrigin');
+  if (!service && configured) {
+    try {
+      const origin = new URL(configured);
+      if (!['http:', 'https:'].includes(origin.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname) || origin.origin === root.defaultView.location.origin || origin.username || origin.password || origin.pathname !== '/' || origin.search || origin.hash) throw Error('origin');
+      link.href = new URL('/student/index.html', origin.origin).href; link.hidden = false;
+      message.textContent = '本地演示不会发送请求，请在服务版继续。';
+    } catch { message.textContent = '本地演示未连接约课服务，请使用服务版发起请求。'; }
+  }
+  scope.listen(root, 'click', event => {
+    const link = event.target.closest('[data-request-workspace-link]');
+    if (!link) return;
+    event.preventDefault();
+    const section = root.querySelector('#studentSpecialRequests');
+    section?.scrollIntoView({ block: 'start' }); section?.focus({ preventScroll: true });
+  });
+}
+
 export function mountStudentService(scope, { renderPage, renderSlots }, root = document) {
   const elements = selectStudentServiceElements(root);
   const toolbar = elements.studentServiceToolbar; toolbar.hidden = false;
@@ -40,13 +72,14 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
       for (const dialog of root.querySelectorAll('dialog[open]')) dialog.close();
     }
     toolbar.setAttribute('aria-busy', String(state.busy));
+    root.querySelectorAll('[data-request-refresh]').forEach(button => { button.disabled = state.busy || invalidIdentity; });
     toolbar.querySelector('[data-student-service="retry"]').hidden = state.last?.committed !== 'unknown' || !state.last?.operation;
     toolbar.querySelector('[data-student-service="undo"]').disabled = state.blocked || !state.canUndo;
     toolbar.querySelector('[data-student-service="undo"]').hidden = !state.canUndo;
     toolbar.querySelector('[data-student-service="refresh"]').disabled = state.busy || invalidIdentity;
     toolbar.querySelector('[data-student-service="retry"]').disabled = state.busy;
     toolbar.querySelector('[data-student-service="reload"]').hidden = !state.last?.reload && !invalidIdentity;
-    for (const button of root.querySelectorAll('dialog button[type="submit"], #studentAccountSave, #studentServiceRecords button[data-action], #studentServiceRecords form button[type="submit"]')) button.disabled = !productClient.readSession()?.user || state.blocked || button.dataset.versionAccepted === 'true';
+    for (const button of root.querySelectorAll('dialog button[type="submit"], #studentAccountSave, #studentServiceRecords button[data-action], #studentServiceRecords form button[type="submit"]')) button.disabled = !productClient.readSession()?.user || state.blocked || button.dataset.versionAccepted === 'true' || button.dataset.requestIneligible === 'true';
     // The feedback stays reachable while a modal dialog is open.
     for (const dialog of root.querySelectorAll('dialog[open]')) {
       let feedback = dialog.querySelector('[data-student-operation-feedback]');

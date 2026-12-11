@@ -1,10 +1,12 @@
+import { createLiquidSwitchMotion } from '../ui/liquid-switch-motion.js';
+import { initializeAccountTabs } from '../ui/account-tabs.js';
 import { initializeStudentWelcome } from "./welcome-controller.js";
 import { mountStudentDateNavigation } from "./date-navigation.js";
 import { mountStudentHistoryDetails } from './history-details.js';
 import { handleStudentHistoryEvent, mountStudentHistoryControls } from "./history-controls.js";
 import { loadStudentCalendarWindow, refreshStudentCalendar, refreshStudentPage } from "./calendar-controller.js";
 import { isStudentService } from "./service-data.js";
-import { mountStudentService } from "./service-app.js";
+import { mountStudentService, mountStudentRequestAccess } from "./service-app.js";
 import {
   applyStudentFilterPanel, handleStudentAction,
 } from "./actions.js";
@@ -78,12 +80,28 @@ export function initializeStudentApp() {
   mounted = controller;
   const welcome = initializeStudentWelcome();
   scope.add(() => welcome.destroy());
+  const viewMotion = createLiquidSwitchMotion(elements.studentViewModeButtons || [], { id: 'student-view-liquid', className: 'student-view-liquid', selectedAttribute: 'aria-pressed' });
+  if (viewMotion) scope.add(() => viewMotion.destroy());
   bindStudentEvents(scope);
   mountStudentHistoryDetails(scope);
   mountStudentHistoryControls(scope);
   initializeStudentNavigation(scope);
   mountStudentDateNavigation(scope);
+  mountStudentRequestAccess(scope);
   if (isStudentService()) service = mountStudentService(scope, { renderPage: renderStudentPage, renderSlots: renderStudentSlots });
+  else {
+    const form = document.getElementById('studentAccountForm');
+    if (form) {
+      const tabs = initializeAccountTabs(form);
+      scope.add(() => tabs.destroy());
+      // Demo has no account persistence. Keep navigation/editing available,
+      // but never let this static form POST or imply a confirmed profile save.
+      scope.listen(form, 'submit', event => {
+        event.preventDefault();
+        document.getElementById('studentAccountMessage').textContent = '本地演示不保存账户资料，请登录后保存。';
+      });
+    }
+  }
   if (initialized && isStudentService()) { void loadStudentCalendarWindow(); renderStudentPage(); }
   if (!initialized) {
     renderStudentFilterControls();

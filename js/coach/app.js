@@ -1,10 +1,11 @@
+import { initializeCoachAccountSections } from './profile/account-sections.js';
 import { receiveCoachBookingChanges } from "./bookings/refresh.js";
 import { initializeCoachServiceController, coachUsesService, coachCanManage, refreshCoachService } from "./service-controller.js";
 import { undoRemoteCoachBooking, updateRemoteUndoButton } from "./bookings/service-commands.js";
 import { renderCoachRinkDirectory } from "./profile/rink-directory.js";
 import { renderCoachHeaderSave } from "./header-status.js";
 import { createControlScope } from "../ui/control-lifecycle.js";
-import { readAvailabilityChanges, readProfileState } from "../core/state.js";
+import { readAvailabilityChanges } from "../core/state.js";
 import { synchronizeCoachBookingRequests } from "./bookings/request-sync.js";
 import { clearCalendarFeedback } from "./availability/status.js";
 import { initializeTimePickers } from "../ui/time-picker.js";
@@ -46,7 +47,7 @@ import { initializeCoachPhotoController, closeCoachPhotoDialog, confirmCoachPhot
 import { refreshCoachProfileFromService, addCustomSpecialty, closeCustomSpecialtyEditor, handleCoachBioInput, handleCoachTeachingDisciplinesChange,
   handleCoachSpecialtiesChange, handleCustomSpecialtyChange, handleCustomSpecialtyDelete, handleCustomSpecialtyKeydown,
   handleTravelConditionsInput, handleTravelPreferenceChange, previewServedRinksChange, toggleCustomSpecialtyEditor } from "./profile/fields-controller.js";
-import { saveCoachProfile } from "./profile/save-controller.js";
+import { saveCoachProfile, hasUnsavedCoachProfileChanges } from "./profile/save-controller.js";
 import { handleProfileUndoKeydown, undoProfileChange } from "./profile/undo.js";
 import { activeCoachPanelStorageKey } from "../core/config.js";
 import { bookingDetailsElements } from "../dom/booking-details-elements.js";
@@ -166,7 +167,7 @@ function bindCoachEvents(scope) {
   scope.listen(bookingDetailsElements.removeBookingDetails, "click", removeCoachBookingFromDetails);
   scope.listen(document, "keydown", handleCoachUndoKeydown);
   scope.listen(window, "beforeunload", (event) => {
-    if (!readProfileState().dirty && !readAvailabilityChanges().dirty) return;
+    if (!hasUnsavedCoachProfileChanges() && !readAvailabilityChanges().dirty) return;
     event.preventDefault();
     event.returnValue = "";
   });
@@ -232,6 +233,7 @@ export function initializeCoachApp() {
   own(initializeAvailabilityMethodMotion(elements.methodButtons));
   own(initializeCoachTabMotion(elements.coachTabs));
   own(initializeCoachPhotoController());
+  own(initializeCoachAccountSections());
   bindCoachEvents(scope);
   own(initializeSchedulingPlanner());
   own(initializeOpenCalendarOperations());

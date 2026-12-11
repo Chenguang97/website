@@ -39,9 +39,9 @@ export function weekdayIndex(dateString) {
   return new Date(`${dateString}T00:00:00`).getDay();
 }
 
-export function isPastCalendarCell(date, minutes, now = new Date()) {
+export function isPastCalendarCell(date, minutes, now = new Date(), duration = calendarStep) {
   const clock = captureProductClock(now);
-  const time = timeFromMinutes(minutes + calendarStep);
+  const time = timeFromMinutes(minutes + duration);
   const cellEnd = clock.instant ? clock.instant(date, time) : new Date(`${date}T${time}`);
   return cellEnd < clock.at;
 }

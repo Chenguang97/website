@@ -1,4 +1,4 @@
-import { addBookingRequestMessage, proposeBookingRequestVersion, acceptBookingRequest, endBookingRequest, extendBookingRequest, getBookingRequestStatus, calculateRequestExpiry } from "../../js/domain/booking-requests.mjs";
+import { addBookingRequestMessage, proposeBookingRequestVersion, acceptBookingRequest, canAcceptBookingRequest, endBookingRequest, extendBookingRequest, getBookingRequestStatus, calculateRequestExpiry } from "../../js/domain/booking-requests.mjs";
 import { isValidLessonPrice } from "../../js/domain/pricing.mjs";
 import { minuteOf } from "../../js/domain/calendar-primitives.mjs";
 import { fail, keys, object, range, signature, text } from "./business-values.mjs";
@@ -52,7 +52,7 @@ function requestCommand(ctx, type, payload) {
   }
   if (type === "accept-request") {
     if (payload.proposalVersion !== request.proposal.version) fail("proposal-version", "提案版本已变化，请检查后重新接受。", 409);
-    if (request.proposerRole === ctx.actor.role) fail("request-not-actionable", "不能代替另一方接受自己提出的版本。", 409);
+    if (!canAcceptBookingRequest(request, ctx.actor.role, ctx.now)) fail("request-not-actionable", "当前方案不能由该方接受。", 409);
     next = acceptBookingRequest(request, ctx.actor.role, ctx.now);
     if (next === request) fail("request-not-actionable", "当前不轮到该方接受。", 409);
     negotiatedBooking(ctx, next);

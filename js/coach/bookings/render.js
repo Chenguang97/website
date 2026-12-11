@@ -86,12 +86,8 @@ function renderCoachBookingCard(slot, model) {
 function renderCoachCalendarFilterSummary(model = captureCoachBookingReadModel()) {
   if (!elements.coachCalendarFilterSummary) return;
   const count = model.weekCount;
-  const selectedStudents = model.selectedStudents;
-  const selectedLabel = selectedStudents.length === 1 ? selectedStudents[0].name : selectedStudents.length > 1 ? `${selectedStudents.length}位学生` : model.hasStudentFilter ? "未选学生" : "全部学生";
   elements.coachCalendarFilterSummary.classList.toggle("is-empty", count === 0);
-  elements.coachCalendarFilterSummary.textContent = count
-    ? `正在查看${selectedLabel}的预约 · 本周 ${count} 条`
-    : `正在查看${selectedLabel}的预约 · 本周暂无预约`;
-  renderCoachBookingStudentPicker(model.students);
+  elements.coachCalendarFilterSummary.textContent = `本周 ${count} 条`;
+
 }
 export { renderCoachCalendarFilterSummary, renderCoachSlots };

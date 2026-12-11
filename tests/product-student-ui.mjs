@@ -1,3 +1,4 @@
+import { confirmHistoryDate } from './navigation-support/history-date.mjs';
 import { confirmStudentDate } from './fixtures/student-date-picker.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -94,6 +95,7 @@ let booked = store.readWorkspace().data.slots.find(slot => slot.booked && slot.s
 assert.equal(booked.student.email, actor.email); assert(!Object.hasOwn(commands[0].payload, 'email'));
 const bookingId = booked.id, price = booked.lessonPrice;
 $('[data-student-panel="studentBookingsPanel"]').click();
+confirmHistoryDate(doc, booked.date);
 assert($(`[data-action="modify-student-booking"][data-id="${bookingId}"]`));
 $(`[data-action="modify-student-booking"][data-id="${bookingId}"]`).click(); change('#studentNote', 'Edited contact note'); submit('#bookingForm'); await settled();
 booked = store.readWorkspace().data.slots.find(slot => slot.id === bookingId); assert.equal(booked.student.note, 'Edited contact note'); assert.equal(booked.lessonPrice, price);

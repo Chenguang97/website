@@ -3,6 +3,10 @@ import { addDaysIso, minutesFromTime, timeFromMinutes, todayIso } from "../core/
 import { formatLocationShortLabel } from "./display.js";
 
 export function renderWeekCalendarGrid(calendar, weekStart, displayStart, displayEnd, cellStep = calendarStep) {
+  calendar.dataset.rangeWeek = weekStart;
+  calendar.dataset.rangeStart = String(minutesFromTime(displayStart));
+  calendar.dataset.rangeEnd = String(minutesFromTime(displayEnd));
+  calendar.dataset.rangeStep = String(cellStep);
   const currentDate = todayIso();
   const displayStartMinutes = minutesFromTime(displayStart);
   const header = [

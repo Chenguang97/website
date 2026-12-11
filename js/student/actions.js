@@ -1,3 +1,4 @@
+import { renderStudentSlots } from './render.js';
 import { isStudentService } from "./service-data.js";
 import { removeStudentFilterChip, closeStudentFilterPanel } from "./filter-controls.js";
 import {
@@ -8,7 +9,7 @@ import {
 } from "./booking-actions.js";
 import { studentElements } from "../dom/student-elements.js";
 import { refreshStudentCalendar } from "./calendar-controller.js";
-import { getStudentViewMode, getStudentSelectedDate, selectStudentDate, setStudentViewMode } from "./view-state.js";
+import { toggleStudentFullDay, getStudentViewMode, getStudentSelectedDate, selectStudentDate, setStudentViewMode } from "./view-state.js";
 import { addDaysIso, nextWeekdayIso, todayIso } from "../core/utils-data.js";
 
 const elements = studentElements;
@@ -26,7 +27,8 @@ export function handleStudentAction(event) {
     selectStudentDate(addDaysIso(getStudentSelectedDate() || nextWeekdayIso(), offset));
     refreshStudentCalendar();
   } else if (action === "student-show-all-day") {
-    document.querySelectorAll(".student-calendar-scroll").forEach(scroller => { scroller.scrollTop = 0; });
+    toggleStudentFullDay();
+    renderStudentSlots();
   } else if (action === "set-student-view-mode") {
     setStudentViewMode(button.dataset.viewMode);
     refreshStudentCalendar();

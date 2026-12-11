@@ -20,15 +20,21 @@ for(const role of ['student','coach']){
   for(const tab of tabs.querySelectorAll(':scope > button')){assert.equal(style(tab).fontSize,'14px');assert.equal(style(tab).padding,'9px 16px');assert.equal(style(tab).minHeight,'40px');}
   const groups=[...d.querySelectorAll('.date-navigation-actions')];assert.equal(groups.length,2);
   for(const group of groups){
-   const buttons=[...group.querySelectorAll(':scope > button')];assert.equal(buttons.length,4);
+   const buttons=[...group.querySelectorAll(':scope > button')];assert.equal(buttons.length,3);
    for(const [i,b]of buttons.entries()){
     assert.equal(b.type,'button');assert.equal(style(b).width,i===1?'76px':'44px');assert.equal(style(b).height,'44px');assert.equal(style(b).borderRadius,i===1?'999px':'10px');
     b.focus();assert.equal(d.activeElement,b);
     if(i===0||i===2){assert.equal(b.textContent,i===0?'‹':'›');assert(b.getAttribute('aria-label'));}
    }
-   assert.equal(buttons[3].getAttribute('aria-haspopup'),'dialog');assert.equal(buttons[3].getAttribute('aria-expanded'),'false');
-   assert(d.getElementById(buttons[3].getAttribute('aria-controls')).hidden);
-   assert.equal(buttons[3].querySelector('use').getAttribute('href'),'../assets/control-icons.svg#calendar-grid');
+   assert.deepEqual(buttons.map(button=>button.textContent.trim()),['‹','今天','›']);
+   assert.equal(group.querySelector(':scope > button.date-nav-calendar'),null);
+   const heading=group.parentElement.querySelector('.date-navigation-heading');
+   const trigger=heading.querySelector('button.date-navigation-title');
+   assert.equal(trigger.type,'button');assert(trigger.contains(d.getElementById(trigger.getAttribute('aria-labelledby'))));
+   assert.equal(trigger.getAttribute('aria-haspopup'),'dialog');assert.equal(trigger.getAttribute('aria-expanded'),'false');
+   assert(d.getElementById(trigger.getAttribute('aria-controls')).hidden);
+   assert.equal(trigger.querySelector('use').getAttribute('href'),'../assets/control-icons.svg#calendar-grid');
+   trigger.focus();assert.equal(d.activeElement,trigger);
   }
   const switches=[...d.querySelectorAll('.view-icon-switch')];assert.equal(switches.length,role==='coach'?2:1);
   for(const control of switches){

@@ -1,0 +1,13 @@
+/* Account-only layout; segmented visuals and animation belong to shared controls. */
+.account-section-tabs { display: flex; gap: 0; width: fit-content; max-width: 100%; }
+.account-section-panel { display: grid; gap: 14px; min-width: 0; }
+.account-section-panel[hidden] { display: none !important; }
+.account-section-tab { min-width: 0; }
+@media (max-width: 640px) {
+  .account-section-tabs { width: 100%; }
+  .account-section-tab { flex: 1 1 0; }
+  /* Give the travel select and its grid label separate, usable rows. */
+  .account-section-panel[data-account-section="preferences"] .profile-field-travel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

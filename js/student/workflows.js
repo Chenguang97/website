@@ -1,3 +1,4 @@
+import { canAcceptBookingRequest } from "../domain/booking-requests.mjs";
 import { requestReceiptMessage } from "./workflow-view.mjs";
 import { renderStudentRequestWorkspace, renderStudentRequestFeedback } from './request-workspace-view.mjs';
 import { selectStudentServiceElements } from "../dom/student-service-elements.js";
@@ -43,12 +44,13 @@ export function mountStudentWorkflows(scope, root = document) {
   const $ = (id) => elements[id];
   const data = () => studentProjection()?.data || {};
   const requestEntry = root.querySelector('#studentRequestEntry');
-  if (requestEntry) { requestEntry.hidden = false; scope.add(() => { requestEntry.hidden = true; }); }
+  const requestStart = requestEntry?.querySelector('[data-action="new-student-request"]');
+  if (requestStart) { requestStart.hidden = false; scope.add(() => { requestStart.hidden = true; }); }
   function showRequestResults() {
-    activateStudentPanel('studentBookingsPanel');
+    activateStudentPanel('studentBookPanel');
     const section = root.querySelector('#studentSpecialRequests');
-    if (section) section.open = true;
-    root.querySelector('[data-student-request-select].is-selected')?.focus();
+    section?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    (root.querySelector('[data-student-request-select].is-selected') || section)?.focus({ preventScroll: true });
   }
   function finishRequestSubmission(snapshot) {
     if (!active || signature($('studentRequestForm')) !== snapshot) return;
@@ -157,7 +159,10 @@ export function mountStudentWorkflows(scope, root = document) {
       if (booking) openRequest({ booking });
     }
     else if (action === 'student-request-propose') openRequest({ request: data().bookingRequests?.find((request) => request.id === id) });
-    else if (action === 'student-request-accept') void studentCommands.run('accept-request', { requestId: id, proposalVersion: Number(button.dataset.version) });
+    else if (action === 'student-request-accept') {
+      const request = data().bookingRequests?.find(request => request.id === id);
+      if (request && canAcceptBookingRequest(request, 'student')) void studentCommands.run('accept-request', { requestId: id, proposalVersion: Number(button.dataset.version) });
+    }
     else if (action === 'student-request-end' || action === 'student-request-extend') void studentCommands.run(action === 'student-request-end' ? 'end-request' : 'extend-request', { requestId: id });
     else if (action === 'subscribe-opening') openWaitlist();
     else if (action === 'student-waitlist-remove') void studentCommands.run('waitlist-unsubscribe', { id });

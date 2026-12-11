@@ -1,3 +1,4 @@
+import { measureSwitchLayout } from './switch-geometry.js';
 import { createControlScope } from "./control-lifecycle.js";
 import { LIQUID_DURATION, clamp, smooth, mix, liquidOutline, createLiquidSpring, liquidBody, createLiquidSurface } from "./liquid-motion.js";
 
@@ -8,7 +9,7 @@ const owners = new WeakMap();
 export function createLiquidSwitchMotion(buttonList, {
   id,
   className,
-  dynamicLayout = false,
+  dynamicLayout = true,
   restingCenters = [90, 270],
   restingWidth = 164,
   restingHeight = 68,
@@ -26,14 +27,16 @@ export function createLiquidSwitchMotion(buttonList, {
   const view = root.ownerDocument.defaultView;
   // In-page controls use the current realm; foreign-document roots use theirs.
   const runtime = root.ownerDocument === globalThis.document ? globalThis : view;
+  if (typeof runtime.requestAnimationFrame !== "function" || typeof runtime.cancelAnimationFrame !== "function") return null;
   const requestFrame = runtime.requestAnimationFrame.bind(runtime);
   const cancelFrame = runtime.cancelAnimationFrame.bind(runtime);
   const addedClass = !root.classList.contains("has-liquid-switch");
+  const addedSegmentedClass = !root.classList.contains("segmented-switch");
   let destroyed = false;
   let generation = 0;
-  const { svg, path, beads } = createLiquidSurface({ id, className });
+  const { svg, path, beads } = createLiquidSurface({ id, className: `${className || ''} liquid-switch-surface`, document: root.ownerDocument });
   root.prepend(svg);
-  root.classList.add("has-liquid-switch");
+  root.classList.add("has-liquid-switch", "segmented-switch");
   const selected = Math.max(0, buttons.findIndex((button) => button.getAttribute(selectedAttribute) === "true"));
   const motion = {
     buttons, root, svg, path, beads, frame: null, target: selected, velocity: 0,
@@ -48,14 +51,8 @@ export function createLiquidSwitchMotion(buttonList, {
     const bounds = root.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return false;
     const scale = 88 / bounds.height;
-    const layout = buttons.map((button) => {
-      const rect = button.getBoundingClientRect();
-      return {
-        center: (rect.left - bounds.left + rect.width / 2) * scale,
-        width: rect.width * scale,
-        height: Math.min(rect.height * scale, rect.width * scale),
-      };
-    });
+    const layout = measureSwitchLayout(bounds, buttons.map(button => button.getBoundingClientRect()));
+    if (!layout) return false;
     const changed = layout.some((item, index) => Object.keys(item).some((key) => Math.abs(item[key] - motion.layout[index][key]) > .01));
     motion.layout = layout;
     svg.setAttribute("viewBox", `0 0 ${bounds.width * scale} 88`);
@@ -84,6 +81,7 @@ export function createLiquidSwitchMotion(buttonList, {
     if (destroyed) return;
     stopFrame();
     motion.velocity = 0;
+    path.parentElement.removeAttribute("filter");
     motion.shape = { ...motion.layout[motion.target], tail: 0 };
     motion.droplets.forEach((drop) => { drop.rx = drop.ry = 0; });
     draw();
@@ -94,13 +92,16 @@ export function createLiquidSwitchMotion(buttonList, {
     if (measure() || motion.frame === null) settle();
   }
 
-  function animate(button) {
+  function animate(button, { animate: shouldAnimate = true } = {}) {
     if (destroyed) return;
     const next = buttons.indexOf(button);
-    if (next < 0 || next === motion.target || button.disabled || button.getAttribute("aria-disabled") === "true") return;
+    if (next < 0 || button.disabled || button.getAttribute("aria-disabled") === "true") return;
     if (measure()) settle();
+    if (!shouldAnimate) { motion.target = next; settle(); return; }
+    if (next === motion.target) return;
     stopFrame();
     motion.target = next;
+    path.parentElement.setAttribute("filter", `url(#${id}-merge)`);
     if (motion.media?.matches) { settle(); return; }
     const initial = { ...motion.shape };
     const target = motion.layout[next];
@@ -124,6 +125,7 @@ export function createLiquidSwitchMotion(buttonList, {
     function tick(now) {
       if (destroyed || flight !== generation) return;
       const elapsed = (now - start) / 1000;
+      if (elapsed <= 0) { motion.frame = requestFrame(tick); return; }
       if (elapsed >= LIQUID_DURATION) { settle(); return; }
       const pose = poseAt(elapsed);
       const blend = smooth(elapsed / .12);
@@ -175,6 +177,7 @@ export function createLiquidSwitchMotion(buttonList, {
         if (addedClass) {
           root.classList.remove("has-liquid-switch");
         }
+        if (addedSegmentedClass) root.classList.remove("segmented-switch");
         owners.delete(root);
       }
     },
@@ -191,6 +194,21 @@ export function createLiquidSwitchMotion(buttonList, {
   if (dynamicLayout && typeof runtime.ResizeObserver === "function") {
     const observer = new runtime.ResizeObserver(refresh);
     observer.observe(root);
+    buttons.forEach(button => observer.observe(button));
+    scope.add(() => observer.disconnect());
+  }
+  if (dynamicLayout) {
+    scope.listen(view, 'resize', refresh);
+    const fonts = root.ownerDocument.fonts;
+    fonts?.ready?.then(() => { if (!destroyed) refresh(); });
+    if (fonts?.addEventListener) scope.listen(fonts, 'loadingdone', refresh);
+  }
+  if (view.MutationObserver) {
+    const observer = new view.MutationObserver(() => {
+      const button = buttons.find(item => item.getAttribute(selectedAttribute) === 'true');
+      if (button) animate(button);
+    });
+    buttons.forEach(button => observer.observe(button, { attributes: true, attributeFilter: [selectedAttribute] }));
     scope.add(() => observer.disconnect());
   }
   return controller;

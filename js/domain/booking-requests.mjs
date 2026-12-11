@@ -94,8 +94,18 @@ export function proposeBookingRequestVersion(request, proposal, actorRole, now =
   };
 }
 
+// Conversation replies move waitingFor, but do not revoke proposal consent.
+// Legacy records without proposerRole retain their original turn-based rule.
+export function canAcceptBookingRequest(request, actorRole, now = new Date()) {
+  if (!['student', 'coach'].includes(actorRole)
+    || getBookingRequestStatus(request, now) !== bookingRequestStatuses.negotiating
+    || (request.acceptedBy || []).includes(actorRole)) return false;
+  return ['student', 'coach'].includes(request.proposerRole)
+    ? request.proposerRole !== actorRole : request.waitingFor === actorRole;
+}
+
 export function acceptBookingRequest(request, actorRole, now = new Date()) {
-  if (!requestNeedsActionFrom(request, actorRole, now)) return request;
+  if (!canAcceptBookingRequest(request, actorRole, now)) return request;
   return {
     ...request,
     status: bookingRequestStatuses.agreed,

@@ -8,7 +8,7 @@ import { addDaysIso } from '../../core/utils-data.js';
 import { minuteOf, timeOf } from '../../domain/calendar-primitives.mjs';
 import { selectOpenRange } from '../../domain/open-availability-operations.mjs';
 import { resolveWorkTimeTarget } from './work-time-model.js';
-import { openWorkTimeEditor } from './work-time-editor.js';
+import { openWorkTimeEditor, openWorkTimeSelectionEditor } from './work-time-editor.js';
 import { ensureEditingRange } from './editing-range.js';
 import { getPlanningScope } from './planner-state.js';
 import { changeCalendarAvailability } from './actions.js';
@@ -17,11 +17,12 @@ import { clearCalendarFeedback, showCalendarFeedback } from './status.js';
 import { renderCalendarRinkOptions } from './render.js';
 import { visibleOpenRanges, renderOpenSelection } from './open-block-render.js';
 import { getOpenClipboard, setOpenClipboard, getOpenSelection, setOpenSelection, getOpenPasteTarget, setOpenPasteTarget, openSelectionRanges } from './calendar-selection.js';
-import { openCalendarDeleteDialog, bindCalendarDeleteDialog, closeCalendarDeleteDialog } from './calendar-delete-dialog.js';
+import { openCalendarDeleteDialog, bindCalendarDeleteDialog, closeCalendarDeleteDialog, calendarDeleteCommand } from './calendar-delete-dialog.js';
 
 let controller = null;
 let drag = null;
 let suppressClick = false;
+let cancelledGestureClick = false;
 let menuReturnFocus = null;
 let menuScope = null;
 const calendar = () => elements.dragCalendar;
@@ -94,7 +95,11 @@ function daySelection(date) {
   return { kind: 'day', date, start: '00:00', end: '24:00', ranges: visibleOpenRanges().filter(range => range.date === date) };
 }
 function pasteCommand() {
-  const clipboard = getOpenClipboard(), target = getOpenPasteTarget();
+  const clipboard = getOpenClipboard();
+  const selected = getOpenSelection();
+  const selection = openSelectionRanges(selected)[0];
+  const selectionTarget = selection && { date: selection.date, minutes: minuteOf(selection.start) };
+  const target = selected?.selections ? selectionTarget : getOpenPasteTarget() || selectionTarget;
   return clipboard && target ? { kind: 'paste', clipboard, target: { date: target.date, start: timeOf(target.minutes) }, scope: getPlanningScope() } : null;
 }
 function run(command) {
@@ -133,7 +138,9 @@ function perform(action) {
   } else if (action === 'delete') {
     openCalendarDeleteDialog(openSelectionRanges(selected), calendar());
   } else if (action === 'edit') {
-    if (selected?.kind === 'range' && selected.ranges.length === 1) openWorkTimeEditor(resolveWorkTimeTarget(selected.ranges[0].date, undefined, selected.ranges[0]));
+    if (selected?.kind === 'range' && !selected.selections && selected.ranges.length === 1 && openSelectionRanges(selected).length === 1
+        && selected.start === selected.ranges[0].start && selected.end === selected.ranges[0].end) openWorkTimeEditor(resolveWorkTimeTarget(selected.ranges[0].date, undefined, selected.ranges[0]));
+    else if (selected) openWorkTimeSelectionEditor(selected);
   } else if (action === 'undo') undoAvailabilityChange();
   else if (action === 'redo') redoAvailabilityChange();
 }
@@ -159,7 +166,7 @@ function showMenu(x, y, focusNode) {
     positionViewportLayer({ anchor: button, panel: tooltip, gap: 4 });
   }
   const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent);
-  function item(label, action, reason = '', shortcut = '') {
+  function item(label, action, reason = '', shortcut = '', hint = '') {
     const button = document.createElement('button');
     button.type = 'button'; button.setAttribute('role', 'menuitem');
     button.dataset.calendarAction = action;
@@ -173,11 +180,12 @@ function showMenu(x, y, focusNode) {
     }
     button.tabIndex = -1;
     button.setAttribute('aria-disabled', String(Boolean(reason)));
-    if (reason) {
+    const explanation = hint ? `${hint}${reason ? ` ${reason}` : ''}` : reason;
+    if (explanation) {
       button.setAttribute('aria-describedby', tooltip.id);
-      menuScope.listen(button, 'mouseenter', () => { hoveredReason = { button, reason }; updateExplanation(); });
+      menuScope.listen(button, 'mouseenter', () => { hoveredReason = { button, reason: explanation }; updateExplanation(); });
       menuScope.listen(button, 'mouseleave', () => { hoveredReason = null; updateExplanation(); });
-      menuScope.listen(button, 'focus', () => { focusedReason = { button, reason }; updateExplanation(); });
+      menuScope.listen(button, 'focus', () => { focusedReason = { button, reason: explanation }; updateExplanation(); });
       menuScope.listen(button, 'blur', () => { focusedReason = null; updateExplanation(); });
     }
     menuScope.listen(button, 'focus', () => {
@@ -200,14 +208,15 @@ function showMenu(x, y, focusNode) {
   const copying = copyCoachAvailabilitySelection(currentCoachId, selections);
   const command = pasteCommand();
   const pasting = command ? changeCalendarAvailability(command, { preflight: true }) : { message: '先复制选区，再单击目标时间格。' };
-  const deleting = changeCalendarAvailability({ kind: 'delete', mode: 'once', ranges: selections }, { preflight: true });
+  const deleting = changeCalendarAvailability(calendarDeleteCommand(selections), { preflight: true });
   const history = readAvailabilityHistory();
-  item('编辑', 'edit', selected?.kind === 'range' && selected.ranges.length === 1 ? '' : '请选择一个开放时段。');
+  item('编辑', 'edit', copying.ok ? '' : '请先选择有效时段。');
   item('复制', 'copy', copying.ok ? '' : copying.message, 'C');
   item('粘贴', 'paste', pasting.ok ? '' : pasting.message, 'V');
   item('删除', 'delete', deleting.ok ? '' : deleting.message, 'Delete');
   item('撤销', 'undo', history.canUndo ? '' : '没有可撤销的开放时间修改。', 'Z');
-  item('重做', 'redo', history.canRedo ? '' : '没有可重做的开放时间修改。', 'Shift+Z');
+  item('重做', 'redo', history.canRedo ? '' : '没有可重做的开放时间修改。', 'Shift+Z', '恢复上一步撤销的操作。');
+  menu().querySelector('[data-calendar-action="redo"]').title = '恢复上一步撤销的操作。';
   menu().hidden = false;
   // Context-menu coordinates are viewport pixels, just like a DOM anchor rect.
   // A zero-size virtual anchor lets the shared owner convert them to CSS insets.
@@ -218,6 +227,9 @@ function showMenu(x, y, focusNode) {
 function clearDrag(restore = false) {
   if (!drag) return;
   const operation = drag; drag = null;
+  // Escape/blur can end our drag before the browser releases the button and
+  // dispatches its compatibility click. Keep only that gesture tail inert.
+  if (restore) cancelledGestureClick = true;
   delete calendar().dataset.openGesture;
   if (restore) { setOpenSelection(operation.previous); setOpenPasteTarget(operation.previousTarget); renderOpenSelection(); }
   if (calendar().hasPointerCapture?.(operation.pointerId)) calendar().releasePointerCapture(operation.pointerId);
@@ -230,6 +242,9 @@ export function initializeOpenCalendarOperations() {
   const scope = createControlScope();
   let destroyed = false;
   bindCalendarDeleteDialog(scope);
+  // A fresh pointerdown is an independent action, including day headers or
+  // controls excluded from the drag handler. No timeout can swallow it.
+  scope.listen(document, 'pointerdown', () => { cancelledGestureClick = false; }, true);
   scope.listen(calendar(), 'pointerdown', event => {
     if (!active() || event.button !== 0 || event.target.closest('.planning-calendar-block, .calendar-day')) return;
     const target = targetAt(event); if (!target) return;
@@ -263,6 +278,11 @@ export function initializeOpenCalendarOperations() {
   for (const name of ['pointercancel', 'lostpointercapture']) scope.listen(calendar(), name, () => clearDrag(true));
   scope.listen(calendar(), 'click', event => {
     if (!active() || event.target.closest('.planning-calendar-block')) return;
+    if (cancelledGestureClick) {
+      cancelledGestureClick = false;
+      // Keyboard/programmatic activation has no physical gesture tail.
+      if (event.detail !== 0) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+    }
     if (suppressClick) { suppressClick = false; return; }
     const header = event.target.closest('.calendar-day');
     if (header) select(daySelection(header.dataset.date), { kind: 'day', date: header.dataset.date });
@@ -280,7 +300,7 @@ export function initializeOpenCalendarOperations() {
     if (!target) return;
     event.preventDefault(); event.stopImmediatePropagation(); clearDrag(true);
     if (header) select(daySelection(target.date), target);
-    else select(selectedAt(target) || selectBlock(target, sourceAt(event.target)), target);
+    else if (!selectedAt(target)) select(selectBlock(target, sourceAt(event.target)), target);
     showMenu(event.clientX, event.clientY, calendar());
   }, true);
   scope.listen(document, 'pointerdown', event => { if (!menu().contains(event.target)) closeMenu(); });
@@ -316,7 +336,7 @@ export function initializeOpenCalendarOperations() {
     if ((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu') {
       const target = targetAt(event), header = node.closest('.calendar-day');
       if (header) select(daySelection(header.dataset.date), { kind: 'day', date: header.dataset.date });
-      else if (target) select(selectedAt(target) || selectBlock(target, sourceAt(node)), target);
+      else if (target && !selectedAt(target)) select(selectBlock(target, sourceAt(node)), target);
       const rect = node.getBoundingClientRect();
       event.preventDefault(); showMenu(rect.right, rect.bottom, node); return;
     }
@@ -326,6 +346,7 @@ export function initializeOpenCalendarOperations() {
     destroy() {
       if (destroyed) return;
       destroyed = true; cancelOpenCalendarInteraction(); scope.destroy();
+      cancelledGestureClick = false; suppressClick = false;
       menu().replaceChildren(); controller = null;
     },
   };

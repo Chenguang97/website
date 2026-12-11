@@ -1,3 +1,4 @@
+import { calendarTimeRange, renderedCalendarTimeRange } from '../../ui/calendar-time-range.mjs';
 import { syncPlanningScopeFields } from './editing-range.js';
 import { coachAuthorizedRinks } from "../profile/rink-directory.js";
 import {
@@ -11,8 +12,6 @@ import { renderOpenAvailabilityBlocks } from "./open-block-render.js";
 import { availabilityShowsFullDay } from "./view-state.js";
 import {
   calendarStep,
-  coreDayEnd,
-  coreDayStart,
   currentCoachId,
   defaultStart,
   fullDayEnd,
@@ -36,7 +35,7 @@ import { formatLocationLabel } from "../../ui/display.js";
 import { escapeHtml } from "../../ui/safe-html.mjs";
 import { renderCoachBookingBlocks } from "../calendar-bookings.js";
 import { getBookedRinkColor, getRinkColor } from "../calendar-colors.js";
-import { renderWorkTimetable, renderPlanningCalendarBlocks } from "./planner-render.js";
+import { renderWorkTimetable, renderPlanningCalendarBlocks, planningCalendarRangeRows } from "./planner-render.js";
 
 function rinkOptionsForCoach(coachId) {
   const profileState = readProfileState(coachId);
@@ -150,7 +149,7 @@ function renderScheduleLegend() {
       `;
     }),
     `<div class="schedule-legend-row compact"><strong>不可预约</strong><div class="schedule-legend-states"><span><i class="legend-dot blocked"></i>不可预约</span></div></div>`,
-    `<p class="schedule-request-note">商议中的特殊请求不会在日历中占用或锁定时段。</p>`,
+    `<p class="schedule-request-note">商议中的请求不会占用或锁定日历时段。</p>`,
   ].join("");
   elements.scheduleLegend.innerHTML = markup;
 }
@@ -164,10 +163,6 @@ export function renderDragCalendar() {
   const rangeLabel = `${year}年${month}月${day}日—${endYear !== year ? `${endYear}年` : ""}${endMonth}月${endDay}日`;
   elements.availabilityWeekRange.textContent = rangeLabel;
   elements.availabilityWeekTrigger.setAttribute("aria-label", `选择开放时间周：${rangeLabel}`);
-  const displayStart = availabilityShowsFullDay() ? fullDayStart : coreDayStart;
-  const displayEnd = availabilityShowsFullDay() ? fullDayEnd : coreDayEnd;
-
-  renderWeekCalendarGrid(elements.dragCalendar, weekStart, displayStart, displayEnd, getSchedulingConfig().enabled ? 15 : calendarStep);
   renderCalendarAvailability();
 }
 
@@ -189,13 +184,20 @@ export function renderCalendarAvailability() {
   syncPlanningScopeFields();
   const snapshot = readScheduleState();
   const changes = readAvailabilityChanges();
-  if (!elements.dragCalendar || !elements.dragCalendar.children.length) return;
+  if (!elements.dragCalendar) return;
 
   const weekStart = elements.calendarWeekStart.value;
   const selectedCoach = currentCoachId;
+  const weekEnd = addDaysIso(weekStart, 6);
+  const visible = row => row.coachId === selectedCoach && row.date >= weekStart && row.date <= weekEnd;
+  const ranges = getCoachUnderlyingAvailability(selectedCoach, weekStart, weekEnd);
+  const range = calendarTimeRange([...ranges, ...snapshot.slots.filter(row => visible(row) && isActiveBooking(row)), ...snapshot.blockedExceptions.filter(visible), ...planningCalendarRangeRows(snapshot).filter(visible)], { fullDay: availabilityShowsFullDay() });
+  const current = renderedCalendarTimeRange(elements.dragCalendar);
+  const step = getSchedulingConfig().enabled ? 15 : calendarStep;
+  if (!elements.dragCalendar.children.length || elements.dragCalendar.dataset.rangeWeek !== weekStart || current.start !== range.start || current.end !== range.end || Number(elements.dragCalendar.dataset.rangeStep) !== step) renderWeekCalendarGrid(elements.dragCalendar, weekStart, timeFromMinutes(range.start), timeFromMinutes(range.end), step);
   const cells = elements.dragCalendar.querySelectorAll(".calendar-cell");
   const byDate = new Map();
-  getCoachUnderlyingAvailability(selectedCoach, weekStart, addDaysIso(weekStart, 6)).map((range) => ({ ...range, id: range.slotIds[0] })).forEach((slot) => { if (!byDate.has(slot.date)) byDate.set(slot.date, []); byDate.get(slot.date).push(slot); });
+  ranges.map((range) => ({ ...range, id: range.slotIds[0] })).forEach((slot) => { if (!byDate.has(slot.date)) byDate.set(slot.date, []); byDate.get(slot.date).push(slot); });
   cells.forEach((cell) => {
     const date = addDaysIso(weekStart, Number(cell.dataset.dayIndex));
     const minutes = Number(cell.dataset.minutes);
@@ -204,7 +206,7 @@ export function renderCalendarAvailability() {
     const isUnsavedOpen = Boolean(slot && changes.addedSlotIds.includes(slot.id));
     const isUnsavedBlock = !slot && changes.blockedCellKeys.includes(cellKey(date, minutes));
     const isRecurringEdit = changes.recurringCellKeys.includes(cellKey(date, minutes));
-    const isPast = isPastCalendarCell(date, minutes);
+    const isPast = isPastCalendarCell(date, minutes, undefined, Number(cell.dataset.duration || calendarStep));
 
     cell.style.removeProperty("--rink-color");
     if (slot) {
@@ -226,7 +228,6 @@ export function renderCalendarAvailability() {
   renderCoachBookingBlocks({
     calendar: elements.dragCalendar,
     weekStart,
-    showsFullDay: availabilityShowsFullDay(),
   });
   renderPlanningCalendarBlocks();
   renderOpenAvailabilityBlocks();

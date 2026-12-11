@@ -1,9 +1,9 @@
+import { calendarTimeRange } from '../ui/calendar-time-range.mjs';
 // Presentation geometry only. Scheduling eligibility and offer payloads stay with queries/actions.
 const minute = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
-export function studentTimeline(rows, { start = 480, end = 1080, step = 30 } = {}) {
-  const from = Math.min(start, ...rows.map(row => Math.floor(minute(row.start) / step) * step));
-  const until = Math.max(end, ...rows.map(row => Math.ceil(minute(row.end) / step) * step));
-  return { start: from, end: until, ticks: Array.from({ length: (until - from) / step }, (_, i) => from + i * step) };
+export function studentTimeline(rows, { start = 480, end = 1080, step = 30, fullDay = false } = {}) {
+  const range = calendarTimeRange(rows, { step, fullDay, defaultStart: start, defaultEnd: end });
+  return { ...range, ticks: Array.from({ length: (range.end - range.start) / step }, (_, i) => range.start + i * step) };
 }
 export function layoutStudentEvents(rows, start) {
   const result = [];

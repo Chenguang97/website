@@ -17,3 +17,7 @@ export function selectStudentDate(value) {
   selectedDate = value;
   dateDraft = value;
 }
+
+let fullDay = false;
+export function studentShowsFullDay() { return fullDay; }
+export function toggleStudentFullDay() { fullDay = !fullDay; }

@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import { createLiquidSwitchMotion } from '../js/ui/liquid-switch-motion.js';
+const dom=new JSDOM('<div><button aria-selected="false">日历</button><button aria-selected="true">时段总览</button><button aria-selected="false">偏好设置</button></div>',{pretendToBeVisual:true});
+const w=dom.window,d=w.document,root=d.querySelector('div'),buttons=[...root.querySelectorAll('button')];
+let now=0,id=-1,hidden=false,widths=[86,142,112],fontReady;const frames=new Map(),observers=new Set();
+w.performance.now=()=>now;w.requestAnimationFrame=fn=>{frames.set(++id,fn);return id;};w.cancelAnimationFrame=id=>frames.delete(id);
+const media=new w.EventTarget();media.matches=false;w.matchMedia=()=>media;
+w.ResizeObserver=class{constructor(fn){this.fn=fn;observers.add(this);}observe(){}disconnect(){observers.delete(this);}};
+const fonts=new w.EventTarget();fonts.ready=new Promise(resolve=>fontReady=resolve);Object.defineProperty(d,'fonts',{value:fonts});
+const mutations=new Set(), NativeMutationObserver=w.MutationObserver;
+w.MutationObserver=class extends NativeMutationObserver { constructor(fn){super(fn);mutations.add(this);} disconnect(){super.disconnect();mutations.delete(this);} };
+const registrations=new Map(),add=w.EventTarget.prototype.addEventListener,remove=w.EventTarget.prototype.removeEventListener;
+w.EventTarget.prototype.addEventListener=function(type,fn,options){if([w,media,fonts].includes(this)&&['resize','change','loadingdone'].includes(type)){const list=registrations.get(this)||new Set();list.add(fn);registrations.set(this,list);}return add.call(this,type,fn,options);};
+w.EventTarget.prototype.removeEventListener=function(type,fn,options){registrations.get(this)?.delete(fn);return remove.call(this,type,fn,options);};
+
+root.getBoundingClientRect=()=>({left:10,width:hidden?0:widths.reduce((a,b)=>a+b,0)+16,height:hidden?0:50});
+buttons.forEach((button,i)=>button.getBoundingClientRect=()=>({left:18+widths.slice(0,i).reduce((a,b)=>a+b,0),width:hidden?0:widths[i],height:hidden?0:42}));
+const step=ms=>{now+=ms;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(now));};
+const path=()=>root.querySelector('path').getAttribute('d');
+const center=()=>{const n=path().match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi).map(Number);return(n[0]+n[2])/2;};
+const expected=i=>(8+widths.slice(0,i).reduce((a,b)=>a+b,0)+widths[i]/2)*88/50;
+let controller;
+try {
+ controller=createLiquidSwitchMotion(buttons,{id:'controlled',className:'custom-surface'});
+ assert.equal(root.querySelectorAll('svg').length,1);assert.equal(createLiquidSwitchMotion(buttons),controller);
+ assert.equal(root.querySelector('svg').ownerDocument,d,'surface uses actual owner document without ambient global document');
+ assert(Math.abs(center()-expected(1))<1e-8,'initial selected value measured before animation');
+ assert.equal(root.querySelector('path').parentElement.hasAttribute('filter'),false,'stable contour has no blur/filter expansion');
+ const business=buttons.map(b=>b.outerHTML).join('');
+ controller.animate(buttons[0]);step(259);const flying=path();controller.animate(buttons[2]);step(0);assert.equal(path(),flying,'rapid reversal preserves live outline');step(1850);
+ assert(Math.abs(center()-expected(2))<1e-8);assert.equal(frames.size,0);
+ assert.equal(root.querySelector('path').parentElement.hasAttribute('filter'),false);
+ assert.equal(buttons.map(b=>b.outerHTML).join(''),business,'motion never rewrites business ARIA/classes or clicks');
+ widths=[104.5,174.25,91.25];[...observers].forEach(o=>o.fn());assert(Math.abs(center()-expected(2))<1e-8,'resize remeasures selected capsule');
+ widths=[127.25,199.25,95.25];fontReady();await Promise.resolve();assert(Math.abs(center()-expected(2))<1e-8,'font readiness remeasures width/position');
+ buttons.forEach((b,i)=>b.setAttribute('aria-selected',String(i===0)));await Promise.resolve();step(1850);assert(Math.abs(center()-expected(0))<1e-8,'accepted ARIA selection automatically follows same spring');
+ media.matches=true;media.dispatchEvent(new w.Event('change'));controller.animate(buttons[1]);assert.equal(frames.size,0);assert(Math.abs(center()-expected(1))<1e-8,'reduced motion instantly settles exact geometry');
+ buttons[2].disabled=true;const before=path();controller.animate(buttons[2]);assert.equal(path(),before);
+ controller.destroy();controller.destroy();assert.equal(root.querySelector('svg'),null);assert.equal(observers.size,0);assert.equal(frames.size,0);assert(!root.classList.contains('segmented-switch'));
+ hidden=true;buttons[2].disabled=false;
+ controller=createLiquidSwitchMotion(buttons,{id:'hidden'});hidden=false;[...observers].forEach(o=>o.fn());assert(Math.abs(center()-expected(0))<1e-8,'initially hidden group measures on reveal');
+ controller.destroy();assert.equal(observers.size,0);assert.equal(mutations.size,0);
+ for(const listeners of registrations.values())assert.equal(listeners.size,0,'owned resize/media/font listeners removed');
+ buttons[1].setAttribute('aria-selected','true');await Promise.resolve();w.dispatchEvent(new w.Event('resize'));fonts.dispatchEvent(new w.Event('loadingdone'));assert.equal(frames.size,0,'destroy leaves no reactive observers/frames');
+ console.log('interaction-controls-motion PASS: actual paths initial/reveal/font/resize, rapid reversal, accepted ARIA ownership, reduced motion, disabled controls, one surface and idempotent resource cleanup.');
+}finally{controller?.destroy();dom.window.close();}

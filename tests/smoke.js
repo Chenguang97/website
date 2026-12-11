@@ -8,6 +8,16 @@ function assert(condition, message) {
   }
 }
 
+// Expected names come from the actual scoped read model; fixture names/counts
+// are separately asserted by interaction-range-coach and seven-filters-coach.
+function expectedCoachStudentNames(win) {
+  const model = win.captureCoachBookingReadModel();
+  const students = model.hasStudentFilter ? model.selectedStudents : model.students;
+  if (!students.length) return "未选学生";
+  const names = students.slice(0, 2).map(student => student.name).join("、");
+  return students.length > 2 ? `${names} + 另 ${students.length - 2} 位` : names;
+}
+
 function calendarMenuLabel(node) { return node.querySelector('.coach-open-menu-label')?.textContent || node.textContent; }
 
 // Interact through the public combobox/listbox contract, never native select state.
@@ -54,6 +64,8 @@ async function loadPage(fileName, options = {}) {
       import { openBookingDialog, openModifyBookingDialog, syncBookingForSelf } from ${JSON.stringify(path.resolve("js/student/booking-actions.js"))};
       import { formatCoachWelcome } from ${JSON.stringify(path.resolve("js/coach/welcome.js"))};
       import { renderCoachPage } from ${JSON.stringify(path.resolve("js/coach/render.js"))};
+      import { captureCoachBookingReadModel } from ${JSON.stringify(path.resolve("js/coach/bookings/read-model.js"))};
+      Object.assign(globalThis, { captureCoachBookingReadModel });
       import { renderDragCalendar } from ${JSON.stringify(path.resolve("js/coach/availability/render.js"))};
       import { renderExceptionDragCalendar } from ${JSON.stringify(path.resolve("js/coach/bookings/calendar-render.js"))};
       import { renderStudentPage } from ${JSON.stringify(path.resolve("js/student/render.js"))};
@@ -488,7 +500,7 @@ async function testPublicCoachProfile() {
 }
 
 async function testFullStudentPage() {
-  const { dom, errors } = await loadPage("student/index.html?access=full");
+  const { dom, errors } = await loadPage("student/index.html?access=full", { now: "2035-01-03T12:00:00" });
   const { document } = dom.window;
 
   assertNoRuntimeErrors("student/index.html?access=full", errors);
@@ -518,17 +530,44 @@ async function testFullStudentPage() {
     "Student bookings tab did not activate.",
   );
   const statusFilter = document.querySelector("#studentHistoryStatus");
-  assert(statusFilter && document.querySelector('#studentHistoryRange option[value="all"]'), "All booking history must remain reachable through the shared filters.");
+  assert(statusFilter && !document.querySelector('#studentHistoryRange, #studentHistoryDate') && !document.querySelector('#studentHistoryCalendarNavigation').hidden, "Booking history shares one date navigation and status filter in both views.");
+  // Explicit current-week facts make status/count checks non-vacuous; a later
+  // week remains reachable without appearing in the current week's total.
+  const historyBase = { coachId: "maya", start: "10:00", end: "10:30", location: "Zoom", booked: true, status: "Booked", student: { name: "Demo Student", email: "student@example.com" }, lessonDuration: 30, lessonPrice: 60 };
+  dom.window.slots = [
+    { ...historyBase, id: "history-completed", date: "2035-01-02" },
+    { ...historyBase, id: "history-upcoming-1", date: "2035-01-04" },
+    { ...historyBase, id: "history-upcoming-2", date: "2035-01-05" },
+    { ...historyBase, id: "history-cancelled", date: "2035-01-06", status: "Cancelled" },
+    { ...historyBase, id: "history-other-week", date: "2035-01-10" },
+  ];
+  const historyFacts = JSON.stringify(dom.window.slots);
+  dom.window.renderStudentOwnBookings();
+  const expectedHistory = { upcoming: ["history-upcoming-1", "history-upcoming-2"], completed: ["history-completed"], cancelled: ["history-cancelled"] };
+  const assertHistoryCount = (expected, category) => {
+    const historyRows = [...document.querySelectorAll('#studentOwnBookings [data-booking-id]')];
+    assert(JSON.stringify(historyRows.map(row => row.dataset.bookingId).sort()) === JSON.stringify([...expected].sort()), "The shared viewing week must expose exactly the filtered booking IDs, without loss or duplicates.");
+    assert(historyRows.every(row => category === "all" || row.dataset.bookingStatus === category), `History filter mixed ${category} with another status`);
+    const total = document.querySelector("#studentHistorySummary")?.textContent.match(/^本周\s*(\d+)\s*条预约$/);
+    assert(total && Number(total[1]) === expected.length, "History must report the actual filtered current-week total, including an empty result.");
+    assert(!document.querySelector('.student-history-pagination'), "Single-week history is not independently paginated.");
+    assert(Number(total[1]) === historyRows.length, "An unpaginated history total must match every displayed booking.");
+  };
   for (const category of ["upcoming", "completed", "cancelled"]) {
     assert(statusFilter.querySelector(`option[value="${category}"]`), `Missing history status ${category}`);
     statusFilter.value = category; statusFilter.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
-    const historyRows = [...document.querySelectorAll('#studentOwnBookings [data-booking-id]')];
-    assert(historyRows.every(row => row.dataset.bookingStatus === category), `History filter mixed ${category} with another status`);
-    const total = document.querySelector("#studentHistorySummary")?.textContent.match(/·\s*(\d+)\s*条预约/);
-    assert(total && Number(total[1]) >= historyRows.length, "History must report the filtered total, including an empty result.");
-    if (!document.querySelector('.student-history-pagination')) assert(Number(total[1]) === historyRows.length, "An unpaginated history total must match the displayed bookings.");
+    for (const view of ["calendar", "list"]) {
+      document.querySelector(`[data-history-view="${view}"]`).click();
+      assertHistoryCount(expectedHistory[category], category);
+    }
   }
   statusFilter.value = "all"; statusFilter.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  assertHistoryCount(Object.values(expectedHistory).flat(), "all");
+  document.querySelector('[data-history-calendar-step="7"]').click();
+  assertHistoryCount(["history-other-week"], "all");
+  document.querySelector('[data-history-calendar-step="7"]').click();
+  assertHistoryCount([], "all");
+  assert(JSON.stringify(dom.window.slots) === historyFacts, "Week navigation and status/view filters must not discard or rewrite historical facts.");
   document.querySelector('[data-student-panel="studentAccountPanel"]').click();
   const accountText = document.querySelector('[data-student-content="studentAccountPanel"]')?.textContent || "";
   assert(accountText.includes("联系方式"), "Student account should include contact information.");
@@ -598,6 +637,24 @@ async function testCoachProfileDraftAndSave() {
   const { dom, errors } = await loadPage("coach/index.html");
   const win = dom.window;
   const doc = win.document;
+  function showProfileSection(key, root = doc) {
+    const form = root.querySelector('#coachProfileForm'), currentWindow = root.defaultView;
+    const beforeDraft = JSON.stringify(currentWindow.readProfileState('maya').effective);
+    const beforeSaved = JSON.stringify(currentWindow.readProfileState('maya').saved);
+    const beforeStorage = currentWindow.localStorage.getItem('ice-skating-coach-profiles-v2');
+    const nodes = [...form.querySelectorAll('input,textarea,select')];
+    const raw = () => JSON.stringify(nodes.map(node => [node.value, node.checked, node.selectionStart, node.selectionEnd]));
+    const beforeRaw = raw();
+    const button = form.querySelector(`[role="tab"][data-account-tab="${key}"]`);
+    assert(button, `Profile section ${key} must expose a real accessible tab.`);
+    button.click();
+    const panel = root.getElementById(button.getAttribute('aria-controls'));
+    assert(button.getAttribute('aria-selected') === 'true' && button.tabIndex === 0 && panel?.getAttribute('role') === 'tabpanel' && panel.getAttribute('aria-labelledby') === button.id && !panel.hidden, 'Selecting an account tab must reveal its associated panel.');
+    assert(form.querySelectorAll('[data-account-tab][aria-selected="true"]').length === 1 && form.querySelectorAll('[data-account-section]:not([hidden])').length === 1, 'Exactly one internal account panel and tab may be selected.');
+    assert(nodes.every((node, index) => form.querySelectorAll('input,textarea,select')[index] === node) && raw() === beforeRaw, 'Switching account tabs must retain native fields, raw drafts and selections.');
+    assert(JSON.stringify(currentWindow.readProfileState('maya').effective) === beforeDraft && JSON.stringify(currentWindow.readProfileState('maya').saved) === beforeSaved && currentWindow.localStorage.getItem('ice-skating-coach-profiles-v2') === beforeStorage, 'Internal tab selection must not save, reset or replace the single profile draft.');
+    return panel;
+  }
   const originalProfile = JSON.parse(JSON.stringify(win.readProfileState("maya").effective));
   const rinkInput = [...doc.querySelectorAll('input[name="servedRinks"]')].find((input) => input.value !== originalProfile.homeRink);
 
@@ -628,17 +685,26 @@ async function testCoachProfileDraftAndSave() {
   assert(!doc.querySelector("#coachProfileForm").contains(doc.querySelector("#coachPhotoFile")), "Photo controls must not remain as an always-visible profile form.");
   assert(doc.querySelector("#coachPhotoDialog").contains(doc.querySelector("#coachPhotoFile")), "Photo upload must be contained in the avatar dialog.");
   assert(!doc.body.textContent.includes("编辑公开资料"), "The ambiguous public-profile edit entry was not removed.");
-  const profileSections = [...doc.querySelectorAll("#coachProfileForm > section")];
-  assert(profileSections[0].classList.contains("profile-photo-panel"), "Personal details must be the first profile section.");
-  assert(profileSections[1].classList.contains("teaching-location-panel"), "Teaching locations must follow personal details and photos.");
-  assert(profileSections[2].classList.contains("lesson-rate-panel"), "Lesson rates must be the last profile section.");
-  assert(profileSections.map((section) => section.querySelector(":scope > .panel-heading h3")?.textContent.trim()).join("|") === "个人资料|授课地点|课程时长和价格", "Profile section titles must share the same heading structure.");
-  const personalLayout = doc.querySelector(".profile-personal-layout");
-  assert([...personalLayout.children].every((row) => row.classList.contains("profile-form-row")), "Personal details do not use one shared form-row layout.");
-  assert(personalLayout.children[0].classList.contains("profile-avatar-row") && personalLayout.children[0].querySelector(":scope > .profile-row-label").textContent.trim() === "头像" && personalLayout.children[0].querySelector(".profile-identity-control > .profile-avatar-action + .profile-identity-copy"), "Avatar and identity are not aligned in the right form column.");
-  assert(personalLayout.children[1].querySelector("#coachTeachingDisciplines") && personalLayout.children[1].querySelector(".profile-row-label").textContent.trim() === "教学项目", "Teaching disciplines are not placed after the identity row.");
-  assert(personalLayout.children[2].querySelector("label[for='coachBio']").textContent.trim() === "个人介绍" && personalLayout.children[2].querySelector(":scope > .profile-row-control > #coachBio"), "Biography is not placed in the shared form layout.");
-  assert(personalLayout.children[3].classList.contains("profile-specialties-field") && personalLayout.children[3].querySelector(".profile-row-label").textContent.trim() === "教学专长" && personalLayout.children[3].querySelector(".profile-row-hint").textContent.trim() === "选填，可多选", "Teaching specialties and helper copy are not placed in the shared form layout.");
+  const profileForm = doc.querySelector('#coachProfileForm');
+  const internalTabs = [...profileForm.querySelectorAll('[role="tab"][data-account-tab]')];
+  const accountPanels = [...profileForm.querySelectorAll('[role="tabpanel"][data-account-section]')];
+  assert(internalTabs.length === 3 && internalTabs.map(tab => tab.textContent.trim()).join('|') === '基本资料|滑冰资料|偏好设置', 'Approved profile sections must be discoverable through exactly three named internal tabs.');
+  assert(accountPanels.length === 3 && internalTabs.every(tab => doc.getElementById(tab.getAttribute('aria-controls'))?.getAttribute('aria-labelledby') === tab.id), 'Every internal tab must have its own correctly labelled panel.');
+  const basicPanel = showProfileSection('basic');
+  const skatingPanel = profileForm.querySelector('[data-account-section="skating"]');
+  const preferencesPanel = profileForm.querySelector('[data-account-section="preferences"]');
+  assert(basicPanel.querySelector(':scope > section')?.classList.contains('profile-photo-panel') && basicPanel.querySelector(':scope > section > .panel-heading h3')?.textContent.trim() === '基本资料', 'Basic profile must keep the original identity/photo card and shared heading.');
+  assert([...skatingPanel.querySelectorAll(':scope > section')].map(section => section.querySelector(':scope > .panel-heading h3')?.textContent.trim()).join('|') === '教学资料|课程时长和价格', 'Skating profile must group teaching and unchanged lesson-rate cards with their shared headings.');
+  assert(skatingPanel.querySelector(':scope > .profile-photo-panel') && skatingPanel.querySelector(':scope > .lesson-rate-panel'), 'Teaching and lesson sections must remain distinct profile cards.');
+  assert(preferencesPanel.querySelector(':scope > .teaching-location-panel > .panel-heading h3')?.textContent.trim() === '授课地点', 'Teaching locations must belong to the preferences panel, not disappear with the old direct-section layout.');
+  const personalLayout = basicPanel.querySelector('.profile-personal-layout');
+  const teachingLayout = skatingPanel.querySelector('.profile-personal-layout');
+  assert(personalLayout.children.length === 2 && teachingLayout.children.length === 2 && [...personalLayout.children, ...teachingLayout.children].every(row => row.classList.contains('profile-form-row')), 'Basic and teaching fields must retain their shared form-row layout in their approved groups.');
+  assert(personalLayout.children[0].classList.contains('profile-avatar-row') && personalLayout.children[0].querySelector(':scope > .profile-row-label').textContent.trim() === '头像' && personalLayout.children[0].querySelector('.profile-identity-control > .profile-avatar-action + .profile-identity-copy'), 'Avatar and identity are not aligned in the right form column.');
+  assert(personalLayout.children[1].querySelector('label[for="coachBio"]').textContent.trim() === '个人介绍' && personalLayout.children[1].querySelector(':scope > .profile-row-control > #coachBio'), 'Biography must stay in the basic shared form layout.');
+  assert(teachingLayout.children[0].querySelector('#coachTeachingDisciplines') && teachingLayout.children[0].querySelector('.profile-row-label').textContent.trim() === '教学项目', 'Teaching disciplines must lead the skating teaching fields.');
+  assert(teachingLayout.children[1].classList.contains('profile-specialties-field') && teachingLayout.children[1].querySelector('.profile-row-label').textContent.trim() === '教学专长' && teachingLayout.children[1].querySelector('.profile-row-hint').textContent.trim() === '选填，可多选', 'Specialties and their existing helper must follow teaching disciplines in skating.');
+  assert(basicPanel.querySelector('#coachProfileName')?.getAttribute('aria-label') === '注册姓名' && !basicPanel.querySelector('#coachProfileName').matches('input,textarea,select,[contenteditable="true"]') && basicPanel.querySelector('[data-coach-login-email]')?.getAttribute('aria-label') === '登录邮箱' && !basicPanel.querySelector('[data-coach-login-email]').matches('input,textarea,select,[contenteditable="true"]'), 'Registered name and login email must remain readonly identity projections.');
   assert(doc.querySelector("#coachBio").rows === 4, "Biography did not retain its resizable four-row initial height.");
   assert(!doc.querySelector("#coachCity") && !doc.querySelector(".profile-city-field"), "The removed city field is still present in the profile editor.");
   assert(!doc.querySelector("#coachBioHint") && !doc.querySelector("#coachBio").hasAttribute("aria-describedby") && doc.querySelector("#coachBio").placeholder === "教学方向与经历（选填）", "The biography field guidance is missing or duplicated.");
@@ -746,12 +812,15 @@ async function testCoachProfileDraftAndSave() {
   doc.querySelector('[data-coach-panel="bookingsPanel"]').click();
   doc.querySelector('[data-coach-panel="profilePanel"]').click();
   assert(win.readProfileState("maya").effective.photoUrl === originalPhotoUrl, "Discarding an uploaded photo draft changed the saved profile.");
+  showProfileSection('skating');
   assert(doc.querySelector("#coachRate").value === "60", "Maya's default base price must be $60 per 30 minutes.");
   assert(doc.querySelector("#coachRate").min === "1" && doc.querySelector("#coachRate").step === "1", "Base price input must accept positive integers in increments of one.");
   assert(doc.querySelector("#coachRate").closest(".money-input").textContent.includes("/30分钟"), "Base price unit must be 30 minutes.");
   win.confirm = () => true;
+  showProfileSection('basic');
   doc.querySelector("#coachBio").value = "这段介绍应被放弃。";
   doc.querySelector("#coachBio").dispatchEvent(new win.Event("input", { bubbles: true }));
+  showProfileSection('skating');
   doc.querySelector('#coachTeachingDisciplines input[value="pairs"]').click();
   assert(doc.querySelector("#profileSaveStatus").textContent.trim() === "未保存更改", "Editing must show its pending state.");
   const draftBeforePreview = JSON.stringify(win.readProfileState("maya").effective);
@@ -775,7 +844,9 @@ async function testCoachProfileDraftAndSave() {
   assert(!win.readProfileState("maya").saved.bio && !win.readProfileState("maya").saved.specialties.length && !win.readProfileState("maya").saved.teachingDisciplines.length, "Personal detail edits mutated saved data before submit.");
   doc.querySelector('[data-coach-panel="bookingsPanel"]').click();
   doc.querySelector('[data-coach-panel="profilePanel"]').click();
+  showProfileSection('basic');
   assert(doc.querySelector("#coachBio").value === "" && !doc.querySelector('#coachSpecialtyOptions input[value="spins"]').checked && !doc.querySelector('#coachTeachingDisciplines input[value="pairs"]').checked, "Discarding profile edits did not restore biography, disciplines, and specialties.");
+  showProfileSection('preferences');
   rinkInput.checked = false;
   rinkInput.dispatchEvent(new win.Event("change", { bubbles: true }));
   assert(win.readProfileState("maya").dirty, "Editing teaching rinks did not mark the profile draft as unsaved.");
@@ -785,15 +856,19 @@ async function testCoachProfileDraftAndSave() {
   assert(JSON.stringify(win.readProfileState("maya").effective) === JSON.stringify(originalProfile), "Discarding profile edits changed saved profile data.");
 
   doc.querySelector('[data-coach-panel="profilePanel"]').click();
+  showProfileSection('preferences');
   const rinkInputs = [...doc.querySelectorAll('input[name="servedRinks"]')];
   rinkInputs.forEach((input) => { input.checked = false; });
   submit(doc.querySelector("#coachProfileForm"));
   assert(doc.querySelector("#profileMessage").textContent.includes("至少选择一个"), "The unified save lost the teaching-rink validation.");
+  assert(!preferencesPanel.hidden && doc.activeElement?.name === "servedRinks", "Rink validation must reveal preferences and focus its invalid field.");
   assert(JSON.stringify(win.readProfileState("maya").saved) === JSON.stringify(originalProfile), "Invalid profile data was saved.");
   rinkInputs.forEach((input) => { input.checked = originalProfile.servedRinks.includes(input.value); });
+  showProfileSection('skating');
   doc.querySelector("#coachRate").value = "47.5";
   submit(doc.querySelector("#coachProfileForm"));
   assert(doc.querySelector("#profileMessage").textContent.includes("整数"), "Base price validation accepted a decimal value.");
+  assert(!skatingPanel.hidden && doc.activeElement?.id === "coachRate", "Rate validation must reveal skating and focus the price field.");
   assert(JSON.stringify(win.readProfileState("maya").saved) === JSON.stringify(originalProfile), "Invalid base price changed saved profile data.");
 
   doc.querySelector("#coachRate").value = "55";
@@ -828,8 +903,10 @@ async function testCoachProfileDraftAndSave() {
   const savedBio = "多年冰上训练经验。\n注重基础滑行，并根据学生目标调整练习。";
   doc.querySelector("#coachRate").value = String(newRate);
   doc.querySelector("#coachRate").dispatchEvent(new win.Event("input", { bubbles: true }));
+  showProfileSection('basic');
   doc.querySelector("#coachBio").value = savedBio;
   doc.querySelector("#coachBio").dispatchEvent(new win.Event("input", { bubbles: true }));
+  showProfileSection('skating');
   for (const disciplineId of ["singles", "ice-dance"]) {
     doc.querySelector(`#coachTeachingDisciplines input[value="${disciplineId}"]`).click();
   }
@@ -870,17 +947,20 @@ async function testCoachProfileDraftAndSave() {
   doc.querySelector("#customSpecialtyInput").value = "同样不应添加";
   doc.querySelector("#cancelCustomSpecialty").click();
   assert(doc.querySelector("#customSpecialtyEditor").hidden && doc.querySelector("#customSpecialtyInput").value === "", "Cancel did not clear and collapse the custom specialty editor.");
+  showProfileSection('preferences');
   doc.querySelector("#travelsToOtherRinks").value = "negotiable";
   doc.querySelector("#travelsToOtherRinks").dispatchEvent(new win.Event("change", { bubbles: true }));
   assert(!doc.querySelector("#travelConditionsLabel").classList.contains("is-hidden"), "Negotiable travel selection did not reveal the optional conditions field.");
   doc.querySelector("#travelConditions").value = "限市区范围，交通费用另议。";
   doc.querySelector("#travelConditions").dispatchEvent(new win.Event("input", { bubbles: true }));
   assert(win.readProfileState("maya").effective.travelsToOtherRinks && win.readProfileState("maya").effective.travelConditions.includes("交通费用"), "Travel preference or conditions did not enter the profile draft.");
+  showProfileSection('basic');
   doc.querySelector("#openCoachPhotoDialog").click();
   await selectPhoto("saved.png");
   doc.querySelector("#confirmCoachPhoto").click();
   assert(win.readProfileState("maya").effective.photoUrl === newPhotoUrl, "Confirming the photo did not update the profile draft.");
   assert(win.readProfileState("maya").saved.photoUrl === originalPhotoUrl, "Confirming the photo persisted it before the unified page save.");
+  showProfileSection('preferences');
   assert(doc.querySelector("#saveProfileChanges").classList.contains("has-unsaved"), "The header save button did not show the unsaved state.");
   doc.querySelector("#saveProfileChanges").click();
   assert(win.readProfileState("maya").effective.rate === newRate, "Saving the profile did not update the coach rate.");
@@ -908,12 +988,16 @@ async function testCoachProfileDraftAndSave() {
   assert(reloaded.dom.window.readProfileState("maya").effective.lessonOptions.some((lesson) => lesson.name === "45 分钟测试课" && lesson.price === 82.75), "Saved lesson price was lost or recalculated after reload.");
   assert(reloaded.dom.window.readProfileState("maya").effective.photoUrl === newPhotoUrl, "Saved coach photo was lost after reload.");
   assert(!reloaded.dom.window.document.querySelector("#coachCity"), "The removed city field returned after reload.");
+  showProfileSection('basic', reloaded.dom.window.document);
   assert(reloaded.dom.window.document.querySelector("#coachBio").value === savedBio, "Saved biography was lost after reload.");
+  showProfileSection('skating', reloaded.dom.window.document);
   assert([...reloaded.dom.window.document.querySelectorAll('#coachTeachingDisciplines input[name="coachTeachingDisciplines"]:checked')].map((input) => input.value).join(",") === "singles,ice-dance", "Saved teaching disciplines were lost after reload.");
   assert([...reloaded.dom.window.document.querySelectorAll('#coachSpecialtyOptions input[name="coachSpecialties"]:checked')].map((input) => input.value).join(",") === "edges,footwork", "Saved preset specialties were lost after reload.");
   assert(reloaded.dom.window.document.querySelector("#coachCustomSpecialties").textContent.includes("成人零基础"), "Saved custom specialty was lost after reload.");
   assert(reloaded.dom.window.document.querySelector('input[data-specialty="成人零基础"]').checked && !reloaded.dom.window.document.querySelector('input[data-specialty="待选专长"]').checked, "Custom specialty checked states were lost after reload.");
+  showProfileSection('preferences', reloaded.dom.window.document);
   assert(reloaded.dom.window.document.querySelector("#travelsToOtherRinks").value === "negotiable" && reloaded.dom.window.document.querySelector("#travelConditions").value === "限市区范围，交通费用另议。", "Saved travel conditions were lost after reload.");
+  showProfileSection('basic', reloaded.dom.window.document);
   assert(reloaded.dom.window.document.querySelector("#coachPhotoPreview").style.backgroundImage.includes(newPhotoUrl), "Reloaded photo data was not restored to the profile avatar.");
   reloaded.dom.window.close();
 }
@@ -926,6 +1010,8 @@ async function testLegacyBasePriceMigration() {
   };
   const firstLoad = await loadPage("coach/index.html", { localStorage: { "ice-skating-coach-profiles-v2": JSON.stringify(legacyProfiles) } });
   assertNoRuntimeErrors("legacy base price migration", firstLoad.errors);
+  firstLoad.dom.window.document.querySelector('[data-account-tab="skating"]').click();
+  assert(!firstLoad.dom.window.document.querySelector('[data-account-section="skating"]').hidden && firstLoad.dom.window.document.querySelectorAll('#coachProfileForm [data-account-section]:not([hidden])').length === 1, 'Migrated pricing must be reached through the skating account tab.');
   assert(firstLoad.dom.window.readProfileState("maya").effective.rate === 60, "Maya's hourly rate did not migrate to a 30-minute base price.");
   assert(firstLoad.dom.window.readProfileState("alex").effective.rate === 47, "Alex's hourly rate did not discard the fractional conversion.");
   assert(firstLoad.dom.window.readProfileState("sam").effective.rate === 55, "Sam's hourly rate did not migrate to a 30-minute base price.");
@@ -936,6 +1022,8 @@ async function testLegacyBasePriceMigration() {
   assert(firstLoad.dom.window.readProfileState("maya").effective.coachingStartYear === 2015, "A legacy year without a visibility flag was not preserved.");
   assert(firstLoad.dom.window.readProfileState("alex").effective.skatingStartYear === 2012, "A formerly private retained year was discarded during migration.");
   assert(firstLoad.dom.window.readProfileState("sam").effective.coachingStartYear === 2014, "A formerly public year was lost during migration.");
+  firstLoad.dom.window.document.querySelector('[data-account-tab="preferences"]').click();
+  assert(!firstLoad.dom.window.document.querySelector('[data-account-section="preferences"]').hidden, 'Migrated travel fields must be shown in preferences.');
   assert(firstLoad.dom.window.document.querySelector("#travelsToOtherRinks").value === "negotiable", "Legacy other-rink acceptance did not map to negotiable.");
   const migratedStorage = dumpLocalStorage(firstLoad.dom.window);
   const storedProfiles = JSON.parse(migratedStorage["ice-skating-coach-profiles-v2"]);
@@ -955,6 +1043,11 @@ async function testLessonDeletionDraftAndSave() {
   const { dom, errors } = await loadPage("coach/index.html");
   const win = dom.window;
   const doc = win.document;
+  function showLessons(root = doc) {
+    root.querySelector('#coachProfileForm [data-account-tab="skating"]').click();
+    assert(!root.querySelector('[data-account-section="skating"]').hidden && root.querySelectorAll('#coachProfileForm [data-account-section]:not([hidden])').length === 1, 'Lesson actions must be driven from the one visible skating account panel.');
+  }
+  showLessons();
   const lessonName = "45 分钟私教";
   const initialButtons = [...doc.querySelectorAll('button[data-action="remove-lesson"]')];
 
@@ -981,6 +1074,7 @@ async function testLessonDeletionDraftAndSave() {
   win.confirm = () => true;
   doc.querySelector('[data-coach-panel="bookingsPanel"]').click();
   doc.querySelector('[data-coach-panel="profilePanel"]').click();
+  showLessons();
   assert(win.readProfileState("maya").effective.lessonOptions.some((lesson) => lesson.id === savedLesson.id) && findDeleteButton(), "Discarding lesson deletion did not restore the saved course.");
 
   findDeleteButton().click();
@@ -992,6 +1086,7 @@ async function testLessonDeletionDraftAndSave() {
   dom.window.close();
 
   const reloaded = await loadPage("coach/index.html", { localStorage: savedStorage });
+  showLessons(reloaded.dom.window.document);
   assert(!reloaded.dom.window.readProfileState("maya").effective.lessonOptions.some((lesson) => lesson.id === savedLesson.id), "Refreshing restored a course that was formally deleted and saved.");
   assertNoRuntimeErrors("saved lesson deletion reload", reloaded.errors);
   reloaded.dom.window.close();
@@ -1001,11 +1096,17 @@ async function testProfileSaveFailureKeepsDraft() {
   const { dom, errors } = await loadPage("coach/index.html");
   const win = dom.window;
   const doc = win.document;
+  function showSection(key) {
+    doc.querySelector(`#coachProfileForm [data-account-tab="${key}"]`).click();
+    assert(!doc.querySelector(`[data-account-section="${key}"]`).hidden && doc.querySelectorAll('#coachProfileForm [data-account-section]:not([hidden])').length === 1, 'Failure/retry uses actual internal account navigation.');
+  }
+  showSection('basic');
   const originalBio = win.readProfileState("maya").saved.bio;
   const nativeSetItem = win.localStorage.setItem;
 
   doc.querySelector("#coachBio").value = "保存失败时必须保留的草稿";
   doc.querySelector("#coachBio").dispatchEvent(new win.Event("input", { bubbles: true }));
+  showSection('preferences');
   win.localStorage.setItem = () => { throw new win.DOMException("Storage unavailable", "QuotaExceededError"); };
   doc.querySelector("#saveProfileChanges").click();
 
@@ -1015,6 +1116,9 @@ async function testProfileSaveFailureKeepsDraft() {
   assert(!doc.querySelector("#coachSaveError").hidden && doc.querySelector("#coachSaveError").textContent.includes("存储"), "The floating save area must explain a failed save beside the retry action.");
   assert(!doc.querySelector("#saveProfileChanges").disabled && !doc.querySelector("#saveProfileChanges").hasAttribute("aria-busy"), "The save action remained locked after failure.");
 
+  showSection('basic');
+  assert(doc.querySelector('#coachBio').value === '保存失败时必须保留的草稿', 'Returning from a failed save must retain the actual biography input.');
+  showSection('skating');
   win.localStorage.setItem = nativeSetItem;
   doc.querySelector("#saveProfileChanges").click();
   assert(win.readProfileState("maya").saved.bio === "保存失败时必须保留的草稿" && doc.querySelector("#saveProfileChanges").disabled && doc.querySelector("#coachSaveError").hidden && doc.querySelector("#profileSaveStatus").textContent === "已保存", "Retrying from the floating action area must save the retained profile draft and clear its error.");
@@ -1110,7 +1214,7 @@ async function testRecurringAvailabilityAcceptance() {
   editRow.querySelector('[data-planner-action="edit-work-range"]').click();
   editDocument.querySelector('#coachWorkTimeLocation').value = 'Zoom';
   submit(editDocument.querySelector('#coachWorkTimeForm'));
-  editDocument.querySelector("#saveAvailability").click();
+  editDocument.querySelector("#saveProfileChanges").click();
 
   const editedSlots = reloadedCoachPage.dom.window.slots.filter((slot) => slot.coachId === "maya" && [saturday, nextSaturday].includes(slot.date) && slot.start >= "17:00" && slot.end <= "18:00");
   assert(editedSlots.length === 2 && editedSlots.every((slot) => slot.location === "Zoom"), "Recurring availability edit did not update existing weekly slots.");
@@ -1141,12 +1245,37 @@ async function testRecurringAvailabilityAcceptance() {
   overviewDate(deleteDocument, saturday);
   const deleteButton = deleteDocument.querySelector(`#dropdownOpenSlots [data-work-day="${saturday}"] [data-planner-action="edit-work-range"]`);
   assert(deleteButton, 'Recurring availability delete action must be available.');
+  const deleteWin = deletePage.dom.window;
+  const beforeDelete = JSON.stringify(deleteWin.captureAvailabilityUndoState());
+  const publishedBeforeDelete = JSON.stringify(deleteWin.getTestPublishedSchedule());
+  const bookedBeforeDelete = JSON.stringify(deleteWin.slots.find(slot => slot.id === bookedSlot.id));
+  assert(deleteDocument.querySelector('#coachArrangementWeekly').checked, 'Recurring deletion uses the actual current weekly mode.');
   deleteButton.click();
   deleteDocument.querySelector('#deleteCoachWorkTime').click();
-  deleteDocument.querySelector("#saveAvailability").click();
+  assert(!deleteDocument.querySelector('#coachWorkTimeDialog').open && deleteDocument.querySelector('#coachCalendarDeleteDialog').open, 'Deleting from the overview must open the actual weekly confirmation.');
+  assert(deleteDocument.querySelector('#coachCalendarDeleteSelection').textContent.includes('每周六17:00–18:00'), 'Confirmation must name the precise weekly source interval.');
+  assert(JSON.stringify(deleteWin.captureAvailabilityUndoState()) === beforeDelete && JSON.stringify(deleteWin.getTestPublishedSchedule()) === publishedBeforeDelete, 'Opening deletion must leave the entire draft/history and published facts unchanged.');
+  deleteDocument.querySelector('#cancelCoachCalendarDelete').click();
+  assert(!deleteDocument.querySelector('#coachCalendarDeleteDialog').open && JSON.stringify(deleteWin.captureAvailabilityUndoState()) === beforeDelete, 'Cancelling weekly deletion must preserve the complete draft/history.');
+  deleteButton.click(); deleteDocument.querySelector('#deleteCoachWorkTime').click();
+  submit(deleteDocument.querySelector('#coachCalendarDeleteForm'));
+  assert(!deleteDocument.querySelector('#coachCalendarDeleteDialog').open && JSON.stringify(deleteWin.getTestPublishedSchedule()) === publishedBeforeDelete, 'Confirm applies only to draft until the unified save.');
+  deleteDocument.querySelector("#saveProfileChanges").click();
 
   const afterDelete = deletePage.dom.window.slots.filter((slot) => slot.coachId === "maya" && slot.date >= saturday && deletePage.dom.window.weekdayIndex(slot.date) === 6 && slot.start >= "17:00" && slot.end <= "18:00");
   assert(afterDelete.every((slot) => slot.booked), "Recurring availability delete left unbooked weekly availability behind.");
+  assert(afterDelete.filter(slot => slot.id === bookedSlot.id).length === 1 && JSON.stringify(deleteWin.slots.find(slot => slot.id === bookedSlot.id)) === bookedBeforeDelete, 'Weekly deletion must retain the unique original booking, including price and contact facts.');
+  const deletionSaved = deleteWin.getTestPublishedSchedule();
+  const weeklyClosures = deletionSaved.planning.dateOverrides.filter(row => row.coachId === 'maya' && row.kind === 'availability-closure' && row.date === saturday && row.start === '17:00' && row.end === '18:00');
+  assert(weeklyClosures.length === 1 && weeklyClosures[0].recurrence === 'weekly-from' && weeklyClosures[0].effectiveUntil === deleteWin.addDaysIso(saturday, 28), 'The saved weekly closure must have exactly the selected start and configured finite cutoff.');
+  const deleteReload = await loadPage('coach/index.html', { localStorage: dumpLocalStorage(deleteWin) });
+  const restoredDelete = deleteReload.dom.window.getTestPublishedSchedule();
+  assert(restoredDelete.planning.dateOverrides.filter(row => row.id === weeklyClosures[0].id).length === 1, 'Weekly closure identity must survive refresh without duplication.');
+  require('node:assert/strict').deepStrictEqual(JSON.parse(JSON.stringify(restoredDelete.planning.dateOverrides.find(row => row.id === weeklyClosures[0].id))), JSON.parse(JSON.stringify(weeklyClosures[0])), 'Refresh must preserve all weekly closing fields.');
+  require('node:assert/strict').deepStrictEqual(JSON.parse(JSON.stringify(restoredDelete.slots.find(row => row.id === bookedSlot.id))), JSON.parse(bookedBeforeDelete), 'Refresh must preserve every established booking field.');
+  assert(restoredDelete.slots.filter(row => row.coachId === 'maya' && row.date >= saturday && row.date <= deleteWin.addDaysIso(saturday, 28) && deleteWin.weekdayIndex(row.date) === 6 && !row.booked && row.start < '18:00' && row.end > '17:00').length === 0, 'Refresh must not recreate closed unbooked weekly supply.');
+  assertNoRuntimeErrors('Recurring availability confirmed deletion', deletePage.errors);
+  assertNoRuntimeErrors('Recurring availability deletion reload', deleteReload.errors); deleteReload.dom.window.close();
 }
 
 async function testTicketAcceptanceCoverage() {
@@ -1451,14 +1580,25 @@ async function testCoachScheduleFilters() {
   assert(doc.documentElement.dataset.inputModality === "pointer" && win.getComputedStyle(listTab).outlineStyle === "none", "Pointer selection must not leave the liquid option inside a second outlined capsule.");
   doc.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
   const modalityCss = fs.readFileSync(path.resolve("css/design-system.css"), "utf8");
-  assert(doc.documentElement.dataset.inputModality === "keyboard" && /\.liquid-switch > \.method-button:focus[\s\S]*?outline:\s*0 !important/s.test(modalityCss), "Focused liquid options must never render an external outline capsule.");
-  assert(/html\[data-input-modality="keyboard"\] \.liquid-switch > \.method-button:focus\s*\{[^}]*box-shadow:\s*inset/s.test(modalityCss), "Keyboard navigation must retain an internal focus indicator without recreating an outer capsule.");
+  assert(doc.documentElement.dataset.inputModality === "keyboard", "Keyboard events retain the real input modality owner.");
+  const keyboardRule = modalityCss.match(/\.segmented-switch > button:focus-visible\s*\{([^}]+)\}/)?.[1];
+  const focusBrand = modalityCss.match(/--brand:\s*([^;]+)/)?.[1];
+  assert(keyboardRule && focusBrand, "Shared liquid controls declare their keyboard focus treatment.");
+  // JSDOM focus-visible updates are incomplete; apply the exact declaration as
+  // :focus for a cascade proof. Actual keyboard focus-visible is also host-tested.
+  const focusProof = doc.createElement("style");
+  focusProof.textContent = `.segmented-switch > button:focus {${keyboardRule.replaceAll("var(--brand)", focusBrand)}}`;
+  doc.head.append(focusProof); listTab.focus();
+  const focusedLiquid = win.getComputedStyle(listTab);
+  assert(/^2px solid /.test(focusedLiquid.outline) && focusedLiquid.outlineOffset === "2px", "Keyboard selection retains the approved visible outline.");
+  assert(focusedLiquid.backgroundColor === "rgba(0, 0, 0, 0)" && focusedLiquid.backgroundImage === "none" && focusedLiquid.boxShadow === "none" && listTab.parentElement.querySelectorAll(":scope > .liquid-switch-surface").length === 1, "Focus must not create a second selected background or decoration.");
+  focusProof.remove();
   calendarViewIcon.dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
   assert(doc.querySelector("#bookingCalendarSection").classList.contains("active"), "Clicking the calendar icon must activate the same option as clicking its text.");
-  assert(!doc.querySelector("#coachBookingStudentFilter") && pickerTrigger.tagName === "BUTTON" && pickerSummary.textContent === "全部学生" && search.placeholder === "搜索姓名或邮箱", "Student filtering must keep a read-only summary trigger separate from the panel search field.");
+  assert(!doc.querySelector("#coachBookingStudentFilter") && pickerTrigger.tagName === "BUTTON" && pickerSummary.textContent === expectedCoachStudentNames(win) && search.placeholder === "搜索姓名或邮箱", "Student filtering must keep a read-only summary trigger separate from the panel search field.");
   assert(doc.querySelector("#openBlockDialog").parentElement.classList.contains("coach-booking-calendar-actions") && doc.querySelector("#toggleExceptionCalendarHours").parentElement === doc.querySelector("#openBlockDialog").parentElement, "Calendar actions must share the feedback bar without duplicate buttons.");
   assert(doc.querySelector(".bookings-panel").contains(doc.querySelector("#exceptionDragCalendar")) && !doc.querySelector(".bookings-panel .calendar-panel"), "Appointment heading, tools and calendar must remain in one outer card without a nested calendar card.");
-  assert(!doc.querySelector("#coachBookingContentNote") && doc.querySelector("#coachBookingStudentLabel").textContent === "查看学生" && doc.querySelector("#coachScheduleWeekRange").tagName === "H4" && !doc.querySelector("#coachScheduleWeekRange").closest("button") && !doc.querySelector(".bookings-panel .coach-booking-date-filter"), "Appointment heading or aligned filter labels are missing.");
+  assert(!doc.querySelector("#coachBookingContentNote") && doc.querySelector("#coachBookingStudentLabel").textContent === "查看学生" && doc.querySelector("#coachScheduleWeekRange").closest("h4") && doc.querySelector("#coachScheduleWeekRange").closest("button") === doc.querySelector("#coachScheduleDateTrigger") && !doc.querySelector(".bookings-panel .coach-booking-date-filter"), "Appointment heading or aligned filter labels are missing.");
   const bookingPanelHeading = doc.querySelector(".coach-booking-schedule-workspace > .coach-panel-heading");
   const availabilityPanelHeading = doc.querySelector(".availability-panel > .coach-panel-heading");
   assert(bookingPanelHeading && availabilityPanelHeading && !availabilityPanelHeading.querySelector(".eyebrow"), "Coach schedule cards must share one header structure without the repeated availability eyebrow.");
@@ -1502,13 +1642,13 @@ async function testCoachScheduleFilters() {
   search.dispatchEvent(new win.Event("input", { bubbles: true }));
   assert(!results.hidden && results.textContent.includes("Bea") && !results.textContent.includes("bea@example.com"), "Unique-name results should stay concise while email search remains supported.");
   const clearSearch = results.querySelector('[data-student-action="clear-search"]');
-  assert(!clearSearch.hidden && pickerSummary.textContent === "全部学生", "Searching must not replace the applied-filter summary.");
+  assert(!clearSearch.hidden && pickerSummary.textContent === expectedCoachStudentNames(win), "Searching must not replace the applied-filter summary.");
   clearSearch.click();
   assert(search.value === "" && clearSearch.hidden && results.querySelectorAll(".coach-student-option").length === allStudentOptionCount && [...results.querySelectorAll('input[type="checkbox"]')].every((checkbox) => checkbox.checked), "Clearing panel search must restore all candidates without changing the draft selection.");
   search.value = "bea@example.com";
   search.dispatchEvent(new win.Event("input", { bubbles: true }));
   results.querySelector('[data-student-action="clear-draft"]').click();
-  assert(!results.querySelector('[data-student-action="apply"]').disabled && doc.querySelector("#coachBookingStudentDraftCount").textContent === "已选 0 位学生" && doc.querySelector("#coachBookingStudentValidation").hidden && pickerSummary.textContent === "全部学生", "An empty draft is valid for Apply without an invalid-selection error and must not clear the applied filter early.");
+  assert(!results.querySelector('[data-student-action="apply"]').disabled && doc.querySelector("#coachBookingStudentDraftCount").textContent === "已选 0 位学生" && doc.querySelector("#coachBookingStudentValidation").hidden && pickerSummary.textContent === expectedCoachStudentNames(win), "An empty draft is valid for Apply without an invalid-selection error and must not clear the applied filter early.");
   assert([...results.querySelectorAll(".coach-student-option")].every((option) => option.getAttribute("aria-selected") === "false" && !option.querySelector('input[type="checkbox"]').checked), "Clearing the draft must remove both selected-row state and every checkbox check.");
   assert(!results.querySelector(".coach-student-option.is-active") && !search.getAttribute("aria-activedescendant"), "Clearing the draft must not leave the first student visually active.");
   assert(!results.querySelector('[data-student-action="reset-filter"]') && !results.textContent.includes("重置筛选"), "The student picker must not expose a separate reset-filter action.");
@@ -1540,32 +1680,32 @@ async function testCoachScheduleFilters() {
   results.querySelector('[data-student-action="select-matches"]').click();
   assert(!results.hidden && rowIds() === "bea-near" && doc.querySelector("#coachBookingStudentDraftCount").textContent === "已选 2 位学生" && optionFor(win.getCoachBookingStudentKey(adaNear)).querySelector('input[type="checkbox"]').checked, "Selecting search results must add matches without clearing students selected outside the search.");
   results.querySelector('[data-student-action="apply"]').click();
-  assert(rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "已选 2 位学生", "Applying a multi-student draft must update both views and use the compact count label.");
+  assert(rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "Ada、Bea", "Applying a multi-student draft must update both views and use the compact count label.");
   assert(results.querySelector('[data-student-action="apply"]').textContent === "应用筛选" && doc.querySelector("#coachSaveToolbar").hidden && doc.querySelector("#saveProfileChanges").disabled, "Applying the list filter must take effect immediately without creating a manual-save draft.");
-  assert(doc.querySelector("#coachCalendarFilterSummary").textContent.includes("正在查看2位学生的预约") && doc.querySelector("#coachCalendarFilterSummary").textContent.includes("本周 2 条"), `Applied multi-select feedback must show the combined weekly appointments: ${doc.querySelector("#coachCalendarFilterSummary").textContent}`);
+  assert(doc.querySelector("#coachCalendarFilterSummary").textContent === "本周 2 条", `Applied multi-select feedback must show the combined weekly appointments: ${doc.querySelector("#coachCalendarFilterSummary").textContent}`);
   pickerTrigger.click();
   results.querySelector('[data-student-action="clear-draft"]').click();
   results.querySelector('[data-student-action="cancel"]').click();
-  assert(rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "已选 2 位学生", "Cancel must discard an un-applied draft.");
+  assert(rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "Ada、Bea", "Cancel must discard an un-applied draft.");
   pickerTrigger.click();
   results.querySelector('[data-student-action="clear-draft"]').click();
   doc.body.click();
-  assert(results.hidden && rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "已选 2 位学生", "Clicking outside must close the picker and discard its draft without changing the applied filter.");
+  assert(results.hidden && rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "Ada、Bea", "Clicking outside must close the picker and discard its draft without changing the applied filter.");
   pickerTrigger.click();
   results.querySelector('[data-student-action="clear-draft"]').click();
   assert(!results.querySelector('[data-student-action="apply"]').disabled && rowIds() === "ada-near,bea-near,ada-far", "Empty selection is a valid un-applied draft and must not filter early.");
   results.querySelector('[data-student-action="apply"]').click();
-  assert(results.hidden && rowIds() === "" && pickerSummary.textContent === "已选 0 位学生", "Applying zero students must close the picker and show zero appointments, never all.");
+  assert(results.hidden && rowIds() === "" && pickerSummary.textContent === "未选学生", "Applying zero students must close the picker and show zero appointments, never all.");
   pickerTrigger.click();
   assert(doc.querySelector("#coachBookingStudentDraftCount").textContent === "已选 0 位学生" && [...results.querySelectorAll('input[data-student-key]')].every(input => !input.checked), "Reopening must preserve the explicit empty applied owner.");
   optionFor(win.getCoachBookingStudentKey(adaNear)).querySelector('input[type="checkbox"]').click();
   optionFor(win.getCoachBookingStudentKey(beaNear)).querySelector('input[type="checkbox"]').click();
   results.querySelector('[data-student-action="apply"]').click();
-  assert(rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "已选 2 位学生", "Explicitly selecting two students restores the exact previous rowset.");
+  assert(rowIds() === "ada-near,bea-near,ada-far" && pickerSummary.textContent === "Ada、Bea", "Explicitly selecting two students restores the exact previous rowset.");
   pickerTrigger.click();
   results.querySelector('[data-student-action="clear-draft"]').click();
   search.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-  assert(results.hidden && doc.activeElement === pickerTrigger && pickerSummary.textContent === "已选 2 位学生" && rowIds() === "ada-near,bea-near,ada-far", "Escape must discard pending checkbox edits, restore trigger focus and preserve the applied filter.");
+  assert(results.hidden && doc.activeElement === pickerTrigger && pickerSummary.textContent === "Ada、Bea" && rowIds() === "ada-near,bea-near,ada-far", "Escape must discard pending checkbox edits, restore trigger focus and preserve the applied filter.");
   pickerTrigger.click();
   search.value = "bea@example.com";
   search.dispatchEvent(new win.Event("input", { bubbles: true }));
@@ -1620,7 +1760,7 @@ async function testCoachScheduleFilters() {
   calendarTab.click();
   win.shiftScheduleWeek(5);
   const emptyWeekSummary = doc.querySelector("#coachCalendarFilterSummary").textContent;
-  assert(emptyWeekSummary === "正在查看Ada的预约 · 本周暂无预约", `Calendar must explain when the selected student has no bookings that week: ${emptyWeekSummary}`);
+  assert(emptyWeekSummary === "本周 0 条", `Calendar must explain when the selected student has no bookings that week: ${emptyWeekSummary}`);
   listTab.click();
   assert(rowIds() === "ada-past,ada-older" && doc.querySelector('[data-coach-booking-period="past"]').classList.contains("active"), "List dates and selected range must survive calendar week navigation and view switching.");
   assert(JSON.stringify(win.slots) === snapshot, "Filtering and changing views must not mutate booking data.");
@@ -1632,7 +1772,7 @@ async function testCoachScheduleFilters() {
   clearSearch.click();
   results.querySelector('[data-student-action="select-matches"]').click();
   results.querySelector('[data-student-action="apply"]').click();
-  assert(pickerSummary.textContent === "全部学生" && search.value === "" && results.hidden, "Selecting every student and applying must restore the dynamic all-students state and close the panel.");
+  assert(pickerSummary.textContent === expectedCoachStudentNames(win) && search.value === "" && results.hidden, "Selecting every student and applying must restore the dynamic all-students state and close the panel.");
   calendarTab.click();
   doc.querySelector("#exceptionCalendarWeekStart").value = win.startOfWeekIso(future);
   win.renderExceptionDragCalendar();
@@ -1663,7 +1803,7 @@ async function testCoachScheduleFilters() {
   pickerTrigger.click();
   results.querySelector('[data-student-action="select-matches"]').click();
   results.querySelector('[data-student-action="apply"]').click();
-  assert(pickerSummary.textContent === "全部学生" && rowIds().includes("bea-near"), "Selecting all and applying must restore other students' appointments.");
+  assert(pickerSummary.textContent === expectedCoachStudentNames(win) && rowIds().includes("bea-near"), "Selecting all and applying must restore other students' appointments.");
   assertNoRuntimeErrors("Coach schedule interactions", errors);
   dom.window.close();
 }
@@ -1701,7 +1841,7 @@ async function testCoachStudentPickerViewportPlacement() {
   win.innerHeight = 800;
   bounds = { ...bounds, top: 10, bottom: 46 };
   doc.dispatchEvent(new win.Event("scroll"));
-  assert(panel.hidden && doc.querySelector("#coachBookingStudentSummary").textContent === "全部学生", "Scrolling the trigger behind the fixed header must discard its un-applied draft without changing the active filter.");
+  assert(panel.hidden && doc.querySelector("#coachBookingStudentSummary").textContent === expectedCoachStudentNames(win), "Scrolling the trigger behind the fixed header must discard its un-applied draft without changing the active filter.");
   win.innerWidth = 1512;
   win.innerHeight = 724;
   bounds = { left: 263, top: 170, bottom: 206, width: 327, height: 36 };
@@ -1713,7 +1853,7 @@ async function testCoachStudentPickerViewportPlacement() {
     assert(panel.dataset.placement === "below" && panel.style.getPropertyValue("--coach-student-panel-max-height") === "480px", `The ${scope} request picker must reserve viewport space for its footer at the scrolled desktop position.`);
     const originalCount = doc.querySelector("#coachBookingStudentDraftCount").textContent;
     panel.querySelector('[data-student-action="clear-draft"]').click();
-    assert(!panel.querySelector('[data-student-action="apply"]').disabled && doc.querySelector("#coachBookingStudentValidation").hidden && doc.querySelector("#coachBookingStudentSummary").textContent === "全部学生", `Clearing students in ${scope} requests must stay a draft and keep the applied request scope unchanged.`);
+    assert(!panel.querySelector('[data-student-action="apply"]').disabled && doc.querySelector("#coachBookingStudentValidation").hidden && doc.querySelector("#coachBookingStudentSummary").textContent === expectedCoachStudentNames(win), `Clearing students in ${scope} requests must stay a draft and keep the applied request scope unchanged.`);
     options.dispatchEvent(new win.Event("scroll"));
     assert(!panel.hidden && !panel.querySelector(".coach-student-panel-footer").hidden, `Scrolling ${scope} request students must keep confirmation controls available.`);
     panel.querySelector('[data-student-action="cancel"]').click();
@@ -1738,7 +1878,7 @@ async function testCoachScheduleWeekNavigation() {
   assert(doc.querySelector('[data-coach-panel="bookingsPanel"]').textContent === "预约管理", "Coach navigation must use the appointment management name.");
   assert(doc.querySelector('.bookings-panel h3').textContent === "预约记录" && !doc.querySelector('.bookings-panel .panel-heading .eyebrow'), "Appointment title must describe established booking records.");
   assert(doc.querySelectorAll('#previousScheduleWeek').length === 1 && doc.querySelectorAll('#nextScheduleWeek').length === 1, "Week arrows must not be duplicated.");
-  assert(doc.querySelector('#previousScheduleWeek').parentElement === trigger.parentElement && doc.querySelector('#nextScheduleWeek').parentElement === trigger.parentElement, "Week arrows and the independent calendar button must share the navigation action group.");
+  assert(trigger.contains(range) && !doc.querySelector('#previousScheduleWeek').parentElement.contains(trigger) && doc.querySelector('#previousScheduleWeek').parentElement === doc.querySelector('#nextScheduleWeek').parentElement, "Clickable date heading stays left of the three navigation actions.");
   assert(input.type === "hidden" && trigger.getAttribute("aria-haspopup") === "dialog" && popover.hidden && !doc.body.textContent.includes("跳转到日期"), "The independent calendar button must expose one themed date panel without an intermediate input popover.");
   trigger.click();
   assert(!popover.hidden && doc.querySelectorAll("#coachScheduleDateGrid [data-date]").length === 42 && doc.querySelector("#coachScheduleDateGrid .is-selected"), "Opening the range must show one accessible Monday-first calendar grid.");
@@ -1897,7 +2037,7 @@ async function testCoachPendingRequestFlow() {
   win.scrollTo = ({ top }) => { pageScroll = top; };
   doc.querySelector("#coachRequestConversation").scrollTop = 71;
   doc.querySelector("#coachBookingRecordsTrigger").click();
-  assert(doc.querySelector("#coachBookingStudentSummary").textContent === "全部学生" && doc.querySelector(".bookings-panel").dataset.bookingView === "list" && doc.querySelector('[data-coach-booking-period="past"]').classList.contains("active"), "Returning to booking records must restore its own student filter, view and history selection.");
+  assert(doc.querySelector("#coachBookingStudentSummary").textContent === expectedCoachStudentNames(win) && doc.querySelector(".bookings-panel").dataset.bookingView === "list" && doc.querySelector('[data-coach-booking-period="past"]').classList.contains("active"), "Returning to booking records must restore its own student filter, view and history selection.");
   pageScroll = 200;
   doc.querySelector("#coachRequestSectionTrigger").click();
   assert(doc.querySelector("#coachBookingStudentSummary").textContent === "Existing Student" && doc.querySelector("#coachRequestId").value === preservedRequestId && pageScroll === 430 && doc.querySelector("#coachRequestConversation").scrollTop === 71 && doc.querySelector("#exceptionCalendarWeekStart").value === preservedWeek, "Switching workspaces must preserve their independent filters, selected request, week and scroll positions.");
@@ -1905,7 +2045,7 @@ async function testCoachPendingRequestFlow() {
   doc.querySelector("#coachPendingTrigger").click();
   assert(!doc.querySelector("#coachRequestWorkspace").hidden && !doc.querySelector("#coachBookingScheduleWorkspace").hidden, "The header entry must reuse the embedded request workspace without replacing appointment management.");
   assert(!doc.querySelector("#coachPendingPanel") && !doc.querySelector("#coachRequestDialog") && !doc.querySelector(".coach-request-records"), "Superseded duplicate pending and request surfaces must be removed.");
-  assert(doc.querySelector("#coachBookingStudentSummary").textContent === "全部学生" && doc.querySelector('[data-request-filter="coach"]').classList.contains("active") && doc.querySelector("#coachRequestSectionTrigger").classList.contains("active") && !doc.querySelector('[data-booking-section="bookingCalendarSection"]').classList.contains("active") && !doc.querySelector('[data-booking-section="bookingListSection"]').classList.contains("active"), "The pending shortcut must restore all students and select the top-level special-request view and waiting-for-me.");
+  assert(doc.querySelector("#coachBookingStudentSummary").textContent === expectedCoachStudentNames(win) && doc.querySelector('[data-request-filter="coach"]').classList.contains("active") && doc.querySelector("#coachRequestSectionTrigger").classList.contains("active") && !doc.querySelector('[data-booking-section="bookingCalendarSection"]').classList.contains("active") && !doc.querySelector('[data-booking-section="bookingListSection"]').classList.contains("active"), "The pending shortcut must restore all students and select the top-level special-request view and waiting-for-me.");
   const initiallySelectedRequest = win.bookingRequests.find((request) => request.id === doc.querySelector('#coachRequestRecords .is-selected')?.dataset.requestId);
   assert(doc.querySelectorAll('#coachRequestRecords [data-request-id]').length === 2 && initiallySelectedRequest?.waitingFor === "coach", "The shortcut must show only actionable requests in the shared workspace.");
   assert(doc.querySelector("#coachRequestFilterBadge").textContent === "2" && doc.querySelector("#coachPendingBadge").textContent === "2" && doc.querySelector("#coachRequestNavBadge").textContent === "2", "The workspace, top-level entry, and header must share the actionable-request count.");
@@ -1961,6 +2101,9 @@ async function testCoachPendingRequestFlow() {
   doc.querySelector("#endCoachRequest").click();
   assert(win.bookingRequests.find((request) => request.id === "request-waiting").status === "ended" && win.bookingRequests.find((request) => request.id === "request-waiting").endedBy.role === "coach", "Either party must be able to actively end a negotiation while retaining its record.");
 
+  assert(doc.querySelector("#coachRequestScopeTitle").textContent === "请求历史" && doc.querySelector("#coachRequestId").value === "request-waiting" && doc.querySelector("#coachRequestStatus").textContent === "已拒绝" && !doc.querySelector("#coachRequestReturnCurrent").hidden, "Refusing must keep the processed request selected in history with its result and a return action.");
+  doc.querySelector("#coachRequestReturnCurrent").click();
+  assert(doc.querySelector('[data-request-filter="all"]').classList.contains("active") && doc.querySelector("#coachRequestScopeTitle").textContent === "当前请求" && doc.querySelector('#coachRequestRecords [data-request-id="request-change"]') && win.bookingRequests.find((request) => request.id === "request-change").status === "negotiating" && JSON.stringify(win.slots.find((slot) => slot.id === booked.id)) === JSON.stringify(booked), "Returning must restore the current all-request scope, including the unprocessed adjustment, without changing its original booking.");
   const originalSchedule = `${booked.date}|${booked.start}|${booked.end}|${booked.location}|${booked.lessonPrice}`;
   doc.querySelector('#coachRequestRecords [data-request-id="request-change"]').click();
   assert(doc.querySelector(".coach-request-rule-note").textContent === "原预约继续保留；新方案尚未生效，拟调整的时段不保留。" && !doc.querySelector("#coachRequestSummary").textContent.includes("尚未形成预约"), "Unagreed modification requests must distinguish the retained original booking from the unheld proposed time.");
@@ -2481,7 +2624,19 @@ async function testOpenCalendarButtons() {
   assert(block(2, '08:00')?.getAttribute('aria-label').includes('10:00') && block(2, '11:25')?.getAttribute('aria-label').includes('14:00') && !win.slots.some(row=>!row.booked&&row.date===date(2)&&row.start<'10:43'&&row.end>'10:13'), 'Keyboard replacement retains outside supply and clears the copied booked-gap blank.'); win.undoAvailabilityChange(); assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeConflict, 'Undo restores all replaced fragments and planning.');
 
   doc.querySelector(`#dragCalendar .calendar-day[data-date="${date(0)}"]`).click(); action('copy').click();
-  assert((action('edit').getAttribute('aria-disabled') === 'true'), 'A full day is not a single-range edit.');
+  const beforeFullDayEdit = JSON.stringify(win.captureAvailabilityUndoState());
+  const dayPasteState = action('paste').getAttribute('aria-disabled');
+  assert(action('edit').getAttribute('aria-disabled') === 'false', 'Approved full-day mixed selection is editable.');
+  action('edit').click();
+  assert(doc.getElementById('coachWorkTimeDialog').open && doc.getElementById('coachWorkTimeDate').textContent.includes(date(0)), 'Full-day edit opens for the selected business date.');
+  assert(doc.getElementById('coachWorkTimeStart').value === '00:00' && doc.getElementById('coachWorkTimeEnd').type === 'text' && doc.getElementById('coachWorkTimeEnd').value === '24:00', 'Full-day range is exactly 00:00–24:00 using the existing text end fallback.');
+  doc.getElementById('coachWorkTimeEnd').value = '23:59';
+  assert(doc.getElementById('coachWorkTimeEnd').value === '23:59', 'The full-day end remains manually editable.');
+  doc.getElementById('coachWorkTimeEnd').value = '24:00';
+  assert(doc.getElementById('coachWorkTimeEnd').value === '24:00', 'The text boundary retains 24:00.');
+  doc.getElementById('cancelCoachWorkTime').click();
+  assert(JSON.stringify(win.captureAvailabilityUndoState()) === beforeFullDayEdit && JSON.stringify(win.slots.find((item) => item.id === booking.id)) === bookingBefore && JSON.stringify(win.getTestPublishedSchedule()) === published, 'Cancelling full-day edit changes no draft/history, established booking or published fact.');
+  assert(action('paste').getAttribute('aria-disabled') === dayPasteState, 'Cancelling retains clipboard/target availability; the following original exact next-day paste assertion proves its contents.');
   doc.querySelector(`#dragCalendar .calendar-day[data-date="${date(3)}"]`).click(); action('paste').click();
   assert(block(3, '09:47')?.getAttribute('aria-label').includes('10:00') && block(3, '10:30')?.getAttribute('aria-label').includes('11:12'), 'Day copy preserves exact open times and leaves the booking gap uncopied.');
   win.undoAvailabilityChange();
@@ -2503,7 +2658,9 @@ async function testOpenCalendarOperations() {
   const location = win.readProfileState('maya').saved.servedRinks[0], other = win.readProfileState('maya').saved.servedRinks[1];
   const slot = (id, day, start, end, place = location, booked = false) => ({ id, coachId: 'maya', date: date(day), start, end, location: place, availabilityLocation: place, booked, status: booked ? 'Booked' : 'Open', lessonName: '私教课', lessonDuration: 30, lessonPrice: 60 });
   const booking = { ...slot('reference', 0, '10:00', '10:30', other, true), availabilityLocation: location, student: { name: 'Reference student', email: 'reference@example.com' } };
-  win.slots = [slot('before', 0, '09:00', '10:00'), booking, slot('after', 0, '10:30', '11:00'), slot('second-place', 0, '11:00', '12:00', 'Zoom'), slot('target', 2, '08:00', '14:00', 'Any served rink'), slot('precise', 4, '09:47', '11:12'), slot('base', 5, '10:00', '12:00', 'Any served rink')];
+  const historicalBooking = { ...slot('historical-reference', -14, '10:00', '10:30', other, true), lessonPrice: 188.88, student: { name: 'Historical student', unknown: { retain: true } }, unknown: { historical: true } };
+  const historicalBefore = JSON.stringify(historicalBooking);
+  win.slots = [historicalBooking, slot('before', 0, '09:00', '10:00'), booking, slot('after', 0, '10:30', '11:00'), slot('second-place', 0, '11:00', '12:00', 'Zoom'), slot('target', 2, '08:00', '14:00', 'Any served rink'), slot('precise', 4, '09:47', '11:12'), slot('base', 5, '10:00', '12:00', 'Any served rink')];
   // This editor now targets weekly rules, not an isolated historical date row.
   const planning = win.getTestPublishedSchedule().planning;
   win.setTestAvailabilityPlanning({...planning, templates:[{id:'operations-weekly-source',coachId:'maya',effectiveFrom:week,effectiveUntil:date(6),workWeek:[{weekday:0,start:'09:00',end:'11:00',location},{weekday:0,start:'11:00',end:'12:00',location:'Zoom'},{weekday:2,start:'08:00',end:'14:00',location:'Any served rink'},{weekday:4,start:'09:47',end:'11:12',location},{weekday:5,start:'10:00',end:'12:00',location:'Any served rink'}]}]});
@@ -2577,7 +2734,7 @@ async function testOpenCalendarOperations() {
   assert(!calendar.querySelector('.calendar-open-drop') && JSON.stringify(win.captureAvailabilityUndoState()) === beforeEscape, 'Escape cancels a selection gesture without any draft mutation.');
   assert(!calendar.hasAttribute('data-open-gesture') && [...calendar.querySelectorAll('[title]')].some((node) => node.title), 'Cancelling selection retains ordinary hover information and clears gesture state.');
   // Closing the supply below an established appointment changes only its underlay.
-  choose(0, 600, 600); context(cell(0, 600)); command('删除'); ui.confirmDelete('once');
+  choose(0, 600, 600); context(cell(0, 600)); command('删除'); ui.confirmDelete();
   assert(!block(0, '09:00').getAttribute('aria-label').includes('11:00') && doc.querySelector('.coach-calendar-booking.is-availability-booking'), 'Closing a booked period must split availability while retaining the reference card.');
   assert(JSON.stringify(win.slots.find((item) => item.id === 'reference')) === bookingBefore, 'Established appointment records must remain byte-for-byte unchanged.');
   overviewDate(doc, date(0));
@@ -2597,9 +2754,24 @@ async function testOpenCalendarOperations() {
   assert(block(6, '09:00')?.getAttribute('aria-label').includes('10:00') && block(6, '10:30')?.getAttribute('aria-label').includes('11:00') && block(6, '11:00')?.getAttribute('aria-label').includes('Zoom') && !win.slots.some((item) => item.date === date(6) && item.booked), 'Day copy must include the underlying supply without copying bookings.');
   assert(JSON.stringify(win.getTestPublishedSchedule()) === published && JSON.stringify(win.slots.find((item) => item.id === 'reference')) === bookingBefore, 'All changes must remain draft-only and preserve the appointment.');
   // Save uses the same persistence and keeps the closing override beneath the booking.
-  choose(0, 600, 600); context(cell(0, 600)); command('删除'); ui.confirmDelete('once'); doc.getElementById('saveProfileChanges').click();
+  choose(0, 600, 600); context(cell(0, 600)); command('删除'); ui.confirmDelete(); doc.getElementById('saveProfileChanges').click();
   const saved = win.getTestPublishedSchedule();
-  assert(JSON.stringify(saved.slots.find((item) => item.id === 'reference')) === bookingBefore && saved.planning.dateOverrides.some((item) => item.date === date(0) && item.start === '10:00' && item.end === '10:30' && item.kind === 'availability-closure' && item.recurrence === 'once'), 'Save must persist the underlying closure and preserve the original booking.');
+  const savedScope = saved.planning.editingScopes.maya;
+  assert(savedScope.mode === 'weekly' && savedScope.start === week && savedScope.end === date(6), 'The fixture remains an explicitly bounded weekly editor; confirmation does not choose a different mode.');
+  const closures = saved.planning.dateOverrides.filter(item => item.coachId === 'maya' && item.kind === 'availability-closure' && item.date === date(0) && item.start === '10:00' && item.end === '10:30');
+  assert(closures.length === 1, 'Save must persist exactly one underlying closure for the selected precise interval.');
+  const closure = closures[0];
+  assert(typeof closure.id === 'string' && closure.id.length > 0 && closure.recurrence === 'weekly-from' && closure.date === savedScope.start && closure.effectiveUntil === savedScope.end && closure.source === 'calendar' && closure.location === 'Unavailable', 'Weekly deletion begins on the selected date and ends inclusively at the actual finite scope cutoff.');
+  assert(JSON.stringify(saved.slots.find(item => item.id === 'reference')) === bookingBefore && JSON.stringify(saved.slots.find(item => item.id === historicalBooking.id)) === historicalBefore, 'Save must preserve both the selected-day booking and past appointment including prices and unknown fields.');
+  const reloaded = await loadPage('coach/index.html', { localStorage: dumpLocalStorage(win) });
+  const restored = reloaded.dom.window.getTestPublishedSchedule();
+  const restoredClosures = restored.planning.dateOverrides.filter(item => item.id === closure.id);
+  assert(restoredClosures.length === 1 && JSON.stringify(restoredClosures[0]) === JSON.stringify(closure) && JSON.stringify(restored.planning.editingScopes.maya) === JSON.stringify(savedScope), 'Refresh must restore the same unique weekly closure, exact interval and effective dates without converting it to once or unbounded.');
+  // The compact codec changes property insertion order; compare all keys,
+  // values and types strictly after decoding, rather than its JSON key order.
+  require('node:assert/strict').deepStrictEqual(JSON.parse(JSON.stringify(restored.slots.find(item => item.id === 'reference'))), JSON.parse(bookingBefore), 'Refresh must retain every original booking field.');
+  require('node:assert/strict').deepStrictEqual(JSON.parse(JSON.stringify(restored.slots.find(item => item.id === historicalBooking.id))), JSON.parse(historicalBefore), 'Refresh must retain every historical booking field, including unknown data and price.');
+  assertNoRuntimeErrors('Reloaded weekly closure beneath booking', reloaded.errors); reloaded.dom.window.close();
   assertNoRuntimeErrors('Partial open calendar operations', errors); dom.window.close();
 }
 
@@ -2618,6 +2790,7 @@ async function testPreciseAvailabilitySave() {
   doc.querySelector('[data-coach-panel="availabilityPanel"]').click();
   const field = (id, value) => { doc.getElementById(id).value = value; doc.getElementById(id).dispatchEvent(new win.Event('change', { bubbles: true })); };
   field('coachPlannerFrom', date); field('coachPlannerTo', date); win.renderSchedulingSettings();
+  overviewDate(doc, date); // Viewing date is independent from the editing scope.
   doc.querySelector('#dropdownOpenSlots .availability-range-card').click(); field('coachWorkTimeEnd', '11:13'); submit(doc.getElementById('coachWorkTimeForm'));
   doc.getElementById('saveProfileChanges').click();
   assert(win.getTestPublishedSchedule().slots.some((slot) => slot.start === '09:47' && slot.end === '11:13'), 'Save changes must publish precise endpoints without rounding or losing trailing minutes.');
@@ -3018,7 +3191,16 @@ async function testAvailabilityWeekOverview() {
   doc.querySelector('[data-method="dropdownPanel"]').click();
   assert(card().textContent.includes('15:27'), 'Editing from the calendar must immediately update the form card.');
   assert(JSON.stringify(scope) === JSON.stringify(['coachPlannerFrom', 'coachPlannerTo'].map((id) => doc.getElementById(id).value)), 'View changes must retain editing mode and date bounds.');
+  const beforeDelete = JSON.stringify(win.slots);
   card().click(); doc.getElementById('deleteCoachWorkTime').click();
+  assert(!doc.getElementById('coachWorkTimeDialog').open && doc.getElementById('coachCalendarDeleteDialog').open, 'Card deletion must open the actual mode-specific confirmation.');
+  assert(JSON.stringify(win.slots) === beforeDelete && card() && [...doc.querySelectorAll('.calendar-open-block')].some(node => node.getAttribute('aria-label').includes('14:07–15:27')), 'Opening the delete confirmation must not change either draft projection.');
+  assert(doc.getElementById('coachCalendarDeleteSelection').textContent.includes(`${sunday.slice(0, 4)}年${Number(sunday.slice(5, 7))}月${Number(sunday.slice(8))}日`) && doc.getElementById('coachCalendarDeleteSelection').textContent.includes('每周日14:07–15:27'), 'Confirmation must describe the selected Sunday and precise weekly interval.');
+  doc.getElementById('cancelCoachCalendarDelete').click();
+  assert(!doc.getElementById('coachCalendarDeleteDialog').open && JSON.stringify(win.slots) === beforeDelete && card(), 'Cancel must preserve all draft slots and the visible card.');
+  card().click(); doc.getElementById('deleteCoachWorkTime').click();
+  submit(doc.getElementById('coachCalendarDeleteForm'));
+  assert(!doc.getElementById('coachCalendarDeleteDialog').open, 'The actual confirmation submit must complete deletion.');
   assert(!card() && ![...doc.querySelectorAll('.calendar-open-block')].some((node) => node.getAttribute('aria-label').includes('14:07')), 'Deleting must synchronize both draft views.');
   assert(JSON.stringify(win.slots.find((slot) => slot.id === booking.id)) === JSON.stringify(booking) && JSON.stringify(win.getTestPublishedSchedule()) === published, 'Draft editing must preserve bookings and published data.');
   assertNoRuntimeErrors('Availability week overview', errors); dom.window.close();

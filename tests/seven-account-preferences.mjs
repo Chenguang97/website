@@ -22,7 +22,7 @@ for (const outcome of ['hold', '409']) {
     const section = $('#studentNotificationPreferences'); assert(section.hidden);
     const style = doc.createElement('style'); style.textContent = fs.readFileSync('css/student-product.css', 'utf8'); doc.head.append(style);
     assert.equal(w.getComputedStyle(section).display, 'none', 'Existing stylesheet must honor hidden notification controls.');
-    assert.deepEqual([...$('#studentParticipantKind').options].map(option => option.value), ['', 'adult', 'minor']);
+    assert.deepEqual([...$('#studentParticipantKind').options].map(option => option.value), ['', 'kids-teens', 'adults']);
     assert.deepEqual([...$('#studentSkatingGoal').options].map(option => option.value), ['', 'basics', 'jumps', 'spins', 'dance', 'competition']);
     const notify = [...section.querySelectorAll('input')]; assert.equal(notify.length, 4);
     for (const input of notify) {

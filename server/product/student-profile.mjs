@@ -9,7 +9,7 @@ const fields = {
   notifications: ['bookingReminder', 'bookingChanges', 'waitlist', 'marketing'],
 };
 const enumValues = {
-  participantKind: ['', 'adult', 'minor'], preferredChannel: ['', 'sms', 'email'],
+  ageCategory: ['', 'kids-teens', 'adults'], participantKind: ['', 'adult', 'minor'], preferredChannel: ['', 'sms', 'email'],
   level: ['', 'beginner', 'basic', 'freestyle', 'competition'],
   goal: ['', 'basics', 'jumps', 'spins', 'dance', 'competition'],
 };
@@ -38,7 +38,7 @@ function valueFor(field, value) {
 export function saveStudentProfile(ctx, payload) {
   if (ctx.actor.role !== 'student') fail('forbidden', '只能保存本人的学生资料。', 403);
   keys(payload, ['profileVersion', 'patch']);
-  keys(payload.patch, [...Object.keys(fields), 'participantKind', 'safetyNote']);
+  keys(payload.patch, [...Object.keys(fields), 'participantKind', 'ageCategory', 'safetyNote']);
   const current = privateStudentProfile(ctx.data, ctx.actor);
   if (!Number.isSafeInteger(payload.profileVersion) || payload.profileVersion !== current.version) fail('student-profile-conflict', '资料已有更新，请同步并检查保留的草稿。', 409);
   const contact = payload.patch.contact;

@@ -24,7 +24,7 @@ try {
   assert.equal($('[data-history-view="list"]').getAttribute('aria-pressed'), 'true');
   $('[data-student-panel="studentBookingsPanel"]').click();
   assert.equal(doc.querySelectorAll('.student-history-liquid').length, 1);
-  $('[data-history-page="1"]').click();
+  assert.equal(doc.querySelector('[data-history-page], #studentHistoryRange, #studentHistoryDate'), null, 'One shared week replaces the independent list range/page entry.');
   const listState = api.readStudentHistoryState(), listIds = [...doc.querySelectorAll('#studentOwnBookings [data-booking-id]')].map(node => node.dataset.bookingId).sort();
   const ids = () => [...doc.querySelectorAll('#studentOwnBookings [data-booking-id]')].map(node => node.dataset.bookingId).sort();
   const one = expected => {
@@ -39,7 +39,8 @@ try {
   assert.notEqual(liquidPath.getAttribute('d'), initialShape, 'Calendar/list switch uses the actual shared liquid animation.');
   const currentIds = slots.filter(slot => slot.date >= '2035-01-01' && slot.date < '2035-01-08' && slot.studentUserId === 's1').map(slot => slot.id);
   one(currentIds); assert.equal(currentIds.length, 121); assert($('#studentHistorySummary').textContent.includes('本周 121 条'));
-  assert.equal(api.readStudentHistoryState().page, listState.page); assert.equal(api.readStudentHistoryState().range, listState.range);
+  assert.equal(api.readStudentHistoryState().date, listState.date);
+  assert.deepEqual(ids(), listIds, 'List and calendar show identical IDs for their shared week.');
   const active = $('[data-history-details="dense-14"]'), cancelled = $('[data-history-details="cancelled-overlap"]');
   assert.notEqual(active.style.marginLeft, cancelled.style.marginLeft, 'Cancelled + rebooked same-time records remain separate reachable lanes.');
   for (const button of [active,cancelled]) { button.focus(); button.click(); assert($('#studentHistoryDetailsDialog').open); $('[data-history-close]').click(); assert.equal(doc.activeElement, button); }
@@ -48,7 +49,7 @@ try {
   for (let i = 0; i < 4; i++) api.renderStudentOwnBookings();
   assert.equal(JSON.stringify(api.readStudentHistoryState()), paintSnapshot); one(currentIds);
   $('[data-history-calendar-step="-7"]').click(); one([]);
-  assert.equal(api.readStudentHistoryState().calendarDate, '2034-12-25');
+  assert.equal(api.readStudentHistoryState().date, '2034-12-25');
   $('[data-history-calendar-step="-7"]').click(); one(['old-history']);
   $('[data-history-calendar-step="0"]').click(); one(currentIds);
   const popover = $('#studentHistoryDatePopover'), trigger = $('#studentHistoryDateTrigger');
@@ -75,19 +76,18 @@ try {
   const preserved = api.readStudentHistoryState(); api.initializeStudentApp().destroy(); api.initializeStudentApp(); one(cancelledIds);
   assert.deepEqual(api.readStudentHistoryState(),preserved); assert.equal(doc.querySelectorAll('.student-history-liquid').length,1);
   $('#studentHistoryStatus').value='all'; $('#studentHistoryStatus').dispatchEvent(new w.Event('change',{bubbles:true})); one(currentIds);
-  // A calendar date change never changes the saved list range/date/page.
-  $('[data-history-view="list"]').click(); api.changeStudentHistory({page:listState.page}); api.renderStudentOwnBookings(); assert.deepEqual(ids(),listIds);
-  $('#studentHistoryRange').value='week'; $('#studentHistoryRange').dispatchEvent(new w.Event('change',{bubbles:true}));
-  $('#studentHistoryDate').value='2034-12-18'; $('#studentHistoryDate').dispatchEvent(new w.Event('change',{bubbles:true})); assert.deepEqual(ids(),['old-history']);
-  const rangeState=api.readStudentHistoryState(); $('[data-history-view="calendar"]').click(); one(currentIds);
-  assert.equal(api.readStudentHistoryState().date,rangeState.date); assert.equal(api.readStudentHistoryState().range,'week');
+  // Calendar and list now share one date owner; archived dates remain reachable.
+  $('[data-history-view="list"]').click(); api.renderStudentOwnBookings(); assert.deepEqual(ids(),listIds);
+  stage('2034-12-18'); popover.querySelector('[data-date-action="confirm"]').click(); assert.deepEqual(ids(),['old-history']);
+  const rangeState=api.readStudentHistoryState(); $('[data-history-view="calendar"]').click(); one(['old-history']);
+  assert.equal(api.readStudentHistoryState().date,rangeState.date);
   $('[data-history-view="list"]').click(); assert.deepEqual(ids(),['old-history']);
-  const listButton=$('[data-history-view="list"]'); listButton.focus(); listButton.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true})); one(currentIds);
+  const listButton=$('[data-history-view="list"]'); listButton.focus(); listButton.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true})); one(['old-history']);
   assert.equal(doc.activeElement,$('[data-history-view="calendar"]')); assert.equal($('[data-history-view="calendar"]').getAttribute('aria-pressed'),'true');
   assert.equal(page.posts.length,0); assert.equal(JSON.stringify(page.store.readWorkspace()),business,'Navigation/filter/refresh/view changes never modify stored bookings, IDs, counts or unknown fields.');
   assert(ownerBefore.includes('"view":"list"'));
 } finally { page.close(); }
-console.log('Student single-week history PASS: one empty/populated 7-day calendar, 121 events untruncated by list range/page, archived list reachability, week/today/cross-year/shared confirm/cancel/Escape/outside, status/refresh/remount, detail lanes, native keyboard/liquid/default-list and zero booking mutations.');
+console.log('Student single-week history PASS: one empty/populated 7-day calendar, 121 events untruncated, shared list/calendar week and archived reachability, week/today/cross-year/shared confirm/cancel/Escape/outside, status/refresh/remount, detail lanes, native keyboard/liquid/default-list and zero booking mutations.');
 
 // Match the reported three-week shape without inferring duplicate business data.
 const threeSlots = ['2026-12-10','2026-12-17','2026-12-24'].map((date,i)=>booking(`separate-week-${i}`,date));
@@ -96,17 +96,20 @@ try {
   const { api, $, doc } = threePage;
   const allIds = () => [...doc.querySelectorAll('#studentOwnBookings [data-booking-id]')].map(node=>node.dataset.bookingId).sort();
   const expected = threeSlots.map(slot=>slot.id).sort(), business = JSON.stringify(threePage.store.readWorkspace());
-  assert.deepEqual(allIds(),expected);
+  assert.deepEqual(allIds(),[], 'The current shared week excludes historical weeks; data remains reachable by date.');
   $('[data-history-view="calendar"]').click();
   for (const slot of threeSlots) {
-    api.changeStudentHistory({calendarDate:slot.date}); api.renderStudentOwnBookings();
+    api.changeStudentHistory({date:slot.date}); api.renderStudentOwnBookings();
     assert.equal(doc.querySelectorAll('.student-history-calendar').length,1);
     assert.equal(doc.querySelectorAll('.student-history-calendar .calendar-day').length,7);
     assert.deepEqual(allIds(),[slot.id]);
+    $('[data-history-view="list"]').click(); assert.deepEqual(allIds(),[slot.id]);
+    $('[data-history-view="calendar"]').click();
   }
-  api.changeStudentHistory({calendarDate:'2027-01-11'}); api.renderStudentOwnBookings();
+  api.changeStudentHistory({date:'2027-01-11'}); api.renderStudentOwnBookings();
   assert.equal(doc.querySelectorAll('.student-history-calendar').length,1); assert.equal(doc.querySelectorAll('.student-history-calendar .calendar-day').length,7); assert.deepEqual(allIds(),[]);
-  $('[data-history-view="list"]').click(); assert.deepEqual(allIds(),expected);
+  $('[data-history-view="list"]').click(); assert.deepEqual(allIds(),[]);
+  assert.deepEqual(threePage.store.readWorkspace().data.slots.map(slot=>slot.id).sort(),expected, 'All three underlying bookings remain intact even in an empty viewed week.');
   assert.equal(JSON.stringify(threePage.store.readWorkspace()),business); assert.equal(threePage.posts.length,0);
 } finally { threePage.close(); }
-console.log('Student three-week data regression PASS: three distinct appointments preserved in list, exactly one corresponding week at a time, empty week still seven days, no mutation.');
+console.log('Student three-week data regression PASS: three distinct appointments preserved, list/calendar share exactly one corresponding week at a time, empty week still seven days, no mutation.');

@@ -1,3 +1,4 @@
+import { availabilityClosureAppliesOn } from './availability-closures.mjs';
 import { isOnlineBuffer } from "./schedule-connections.mjs";
 // Pure availability candidate construction. Runtime owner supplies all source
 // records, profile/lesson, range scope, IDs and date arithmetic explicitly.
@@ -7,7 +8,7 @@ import { isActiveBooking, slotSort } from "./scheduling.mjs";
 import { recordDateOverride, setWeeklyTemplate, setWeeklyTemplateLifetime } from "./planning-draft.mjs";
 import { recordAvailabilityPlan } from "./availability-provenance.mjs";
 import { retainsRestWithoutLunch } from "./schedule-review.mjs";
-import { underlyingAvailabilityTimetable, weekdayOf } from "./availability-timetable.mjs";
+import { underlyingAvailabilityTimetable } from "./availability-timetable.mjs";
 import { schedulingConfigFingerprint } from "./scheduling-config.mjs";
 import { looseMinuteOf as minutesFromTime, timeOf as timeFromMinutes } from "./calendar-primitives.mjs";
 const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -46,8 +47,7 @@ function buildOpenAvailabilityCandidate({
     if (scope.mode === 'weekly') {
       planning.dateOverrides = planning.dateOverrides.flatMap(item => item.coachId === coachId && item.source === 'weekly' && item.reopensClosureIds
         ? subtractAvailability(item, [range]).map((part, index) => index ? { ...part, id: createId() } : part) : [item]);
-      const closes = planning.dateOverrides.some(item => item.coachId === coachId && item.kind === 'availability-closure'
-        && (item.date === range.date || item.recurrence === 'weekly-from' && item.date <= range.date && weekdayOf(item.date) === weekdayOf(range.date)));
+      const closes = planning.dateOverrides.some(item => item.coachId === coachId && availabilityClosureAppliesOn(item, range.date));
       if (location !== 'Unavailable' && closes) {
         recordDateOverride(planning, createId, coachId, range.date, range.start, range.end, location, 'weekly', range.note);
         return;

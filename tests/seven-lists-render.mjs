@@ -1,3 +1,4 @@
+import { confirmHistoryDate } from './navigation-support/history-date.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
@@ -18,7 +19,7 @@ try {
   doc.querySelector('[data-student-panel="studentBookingsPanel"]').click();
   assert.equal(api.readStudentHistoryState().view, 'list');
   const records = [...doc.querySelectorAll('#studentOwnBookings .booking-list-card')];
-  assert.equal(records.length, slots.length);
+  assert.deepEqual(records.map(node => node.dataset.bookingId).sort(), slots.filter(slot => slot.date === '2035-01-02').map(slot => slot.id).sort(), 'Only the six current-week records appear, with no duplicates.');
   const grouped = doc.querySelector('[data-booking-id="list-0"]').closest('.student-booking-section');
   assert(grouped.querySelector('time[datetime]')); assert.equal(grouped.querySelectorAll('.booking-list-card').length > 1, true, 'multiple same-day records remain distinct');
   const business = JSON.stringify(page.store.readWorkspace());
@@ -26,7 +27,17 @@ try {
   const d = coach.window.document, c = coach.window.lists;
   const makeModel = (bookings, extra = {}) => ({ students: [], period: 'upcoming', bookings, groups: [...new Set(bookings.map(s => s.date))].map(date => ({date,slots:bookings.filter(s => s.date===date)})), booking: s => ({ status: s.id==='ended' ? '已结束' : s.status==='Cancelled' ? '已取消' : '已预约', past: s.id==='ended', cancelled: s.status==='Cancelled', cancellation: {allowed: s.id!=='ended'&&s.status!=='Cancelled'} }), activeChange: () => null, selectedStudents: [], hasStudentFilter: false, weekCount: 0, ...extra });
   c.renderCoachSlots(makeModel(slots));
+  const reached = new Set();
+  for (const date of [...new Set(slots.map(slot => slot.date))]) {
+    confirmHistoryDate(doc, date);
+    const actual = [...doc.querySelectorAll('#studentOwnBookings [data-booking-id]')].map(node => node.dataset.bookingId).sort();
+    const expected = slots.filter(slot => slot.date === date).map(slot => slot.id).sort();
+    assert.deepEqual(actual, expected, 'Each viewed week exposes exactly its own records.');
+    actual.forEach(id => reached.add(id));
+  }
+  assert.deepEqual([...reached].sort(), slots.map(slot => slot.id).sort(), 'All history remains reachable across weeks.');
   for (const slot of slots) {
+    confirmHistoryDate(doc, slot.date);
     const a = doc.querySelector(`[data-booking-id="${slot.id}"]`), b = d.querySelector(`[data-slot-id="${slot.id}"]`);
     for (const card of [a,b]) {
       assert(card); assert.equal(card.style.getPropertyValue('--booking-location-soft'), getRinkColor(slot.location));
@@ -46,18 +57,23 @@ try {
     else for(const action of ['modify-student-booking','student-reschedule','student-negotiate','cancel-student-booking']) assert(a.querySelector(`[data-action="${action}"][data-id="${slot.id}"]`));
     assert(b.querySelector(`[data-action="coach-booking-details"][data-id="${slot.id}"]`));
   }
+  confirmHistoryDate(doc, slots[0].date);
   assert.equal(doc.querySelector('[data-booking-id="list-0"] [data-action="student-negotiate"]').textContent,'申请调整');
   assert.equal(doc.querySelector('[data-booking-id="list-4"] .booking-list-price').textContent,'价格暂未提供');
   assert.equal(d.querySelector('[data-slot-id="list-4"] .booking-list-price').textContent,'价格暂未提供');
   assert.equal(JSON.stringify(page.store.readWorkspace()),business,'render does not mutate business data');
-  c.renderCoachCalendarFilterSummary(makeModel([], {hasStudentFilter:true}));
-  assert(d.getElementById('coachCalendarFilterSummary').textContent.includes('未选学生'), 'explicit-none integration label');
-  c.renderCoachCalendarFilterSummary(makeModel([]));
-  assert(d.getElementById('coachCalendarFilterSummary').textContent.includes('全部学生'));
   c.renderCoachSlots(makeModel([]));assert(d.querySelector('#coachSlots .empty-state'));
   // Actual delegated student commands and dialog reuse stay wired after structure changes.
   const opener = doc.querySelector('[data-booking-id="list-0"] [data-action="modify-student-booking"]');
   opener.click(); assert(doc.querySelector('dialog[open]'), 'existing modify action still reaches its dialog');
+  c.renderCoachCalendarFilterSummary(makeModel([], {hasStudentFilter:true}));
+  assert.equal(d.getElementById('coachCalendarFilterSummary').textContent, '本周 0 条', 'Explicit-none displays the real zero week count; selected names belong to the picker.');
+  assert(d.getElementById('coachCalendarFilterSummary').classList.contains('is-empty'));
+  c.renderCoachCalendarFilterSummary(makeModel([]));
+  assert.equal(d.getElementById('coachCalendarFilterSummary').textContent, '本周 0 条');
+  c.renderCoachCalendarFilterSummary(makeModel(slots, {weekCount: 4}));
+  assert.equal(d.getElementById('coachCalendarFilterSummary').textContent, '本周 4 条');
+  assert(!d.getElementById('coachCalendarFilterSummary').classList.contains('is-empty'));
   console.log('seven-lists-render PASS: both role lists, all location mappings/fallback vs actual calendar functions, same-day records, textual status/past tone, safe long content, price fallback, action attributes/delegation, empty state and explicit-none summary; render leaves business data unchanged.');
 } finally { await page.close();coach.window.close(); }
 

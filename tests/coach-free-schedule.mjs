@@ -56,6 +56,7 @@ try {
   const cell=(day,minutes)=>node('dragCalendar').querySelector(`.calendar-cell[data-day-index="${day}"][data-minutes="${minutes}"]`);
   node('todayCalendarWeek').click(); // fixture clock is before this known Monday
   field('calendarWeekStart',date);
+  node('toggleCalendarHours').click(); // Explicit 24h canvas for drawing outside current supply.
   const publishedBefore=JSON.stringify(api.owner.readScheduleState().publishedScheduling);
   let hit;
   d.elementsFromPoint=()=>hit?[hit]:[];
@@ -116,7 +117,8 @@ try {
   ui.key('z',ui.calendar,{ctrlKey:true});assert.equal(api.owner.readScheduleState().slots.some(row=>row.date==='2035-01-17'&&row.start==='17:00'),false);
   secondBlock().click();ui.key('Delete');
   assert.equal(node('coachCalendarDeleteDialog').open,true);
-  assert.equal(d.querySelector('[name="calendarDeleteMode"][value="weekly-from"]').disabled,true);
+  assert.equal(d.querySelector('[name="calendarDeleteMode"]'),null);
+  assert.match(node('coachCalendarDeleteImpact').textContent,/不影响每周/);
   node('cancelCoachCalendarDelete').click();assert(second());
   ui.key('Delete');ui.confirmDelete('once');assert.equal(second(),undefined);
   ui.key('z',ui.calendar,{ctrlKey:true});assert(second());

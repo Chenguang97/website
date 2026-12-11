@@ -41,12 +41,6 @@
   white-space: nowrap;
 }
 
-.student-view-mode-button.active {
-  background: #ffffff;
-  color: #1d4ed8;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-}
-
 .student-view-date-range {
   grid-column: 3 / -1;
   margin: -4px 0 0;
@@ -234,26 +228,6 @@ button.student-filter-chip:hover {
   color: #64748b;
   font-size: 14px;
   font-weight: 800;
-}
-
-.student-page-tab.active {
-  background: #ffffff;
-  color: #1d4ed8;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
-}
-
-html[data-active-student-panel="studentBookingsPanel"] .student-page-tab.active:not([data-student-panel="studentBookingsPanel"]),
-html[data-active-student-panel="studentAccountPanel"] .student-page-tab.active:not([data-student-panel="studentAccountPanel"]) {
-  background: transparent;
-  color: #64748b;
-  box-shadow: none;
-}
-
-html[data-active-student-panel="studentBookingsPanel"] .student-page-tab[data-student-panel="studentBookingsPanel"],
-html[data-active-student-panel="studentAccountPanel"] .student-page-tab[data-student-panel="studentAccountPanel"] {
-  background: #ffffff;
-  color: #1d4ed8;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
 }
 
 .student-tab-panel {

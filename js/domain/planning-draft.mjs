@@ -1,3 +1,4 @@
+import { availabilityClosureAppliesOn } from './availability-closures.mjs';
 import { templateForDate } from './weekly-supply.mjs';
 import { looseMinuteOf as minutesFromTime } from "./calendar-primitives.mjs";
 import { weekdayOf } from "./availability-timetable.mjs";
@@ -8,8 +9,7 @@ export function recordDateOverride(planning, createId, coachId, date, start, end
     if (item.kind === "availability-closure" || item.kind === "optimization-basis" || item.kind === "lunch-policy" || item.coachId !== coachId || item.date !== date || minutesFromTime(item.end) <= from || minutesFromTime(item.start) >= until) return [item];
     return [minutesFromTime(item.start) < from ? { ...item, end: start } : null, minutesFromTime(item.end) > until ? { ...item, start: end } : null].filter(Boolean).map((part, index) => index && item.reopensClosureIds ? { ...part, id: createId() } : part);
   });
-  const reopensClosureIds = location === "Unavailable" ? [] : planning.dateOverrides.filter(item => item.kind === "availability-closure" && item.coachId === coachId
-    && (item.date === date || item.recurrence === "weekly-from" && item.date <= date && weekdayOf(item.date) === weekdayOf(date))
+  const reopensClosureIds = location === "Unavailable" ? [] : planning.dateOverrides.filter(item => item.coachId === coachId && availabilityClosureAppliesOn(item, date)
     && minutesFromTime(item.start) < until && minutesFromTime(item.end) > from).map(item => item.id);
   planning.dateOverrides = [...retained, { ...(reopensClosureIds.length ? { reopensClosureIds } : {}), id: createId(), coachId, date, start, end, location, source, ...(note ? { note } : {}), kind: location === "Unavailable" ? "rest" : "open" }];
 }

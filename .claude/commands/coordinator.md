@@ -18,11 +18,20 @@ description: 进入主协调角色：读取未处理需求，拆任务，派开�
   - 学生端与教练端同步、状态流转、跨模块 → `qa-integration`（QA C）
 - 助手数量按复杂度动态调整；**优先复用熟悉该模块的原助手**（查 status.md 的“助手名册”和 `.tmp/handoff/notes/`）。
 - 并行派发前先约定**文件归属**：同一时间同一文件只归一个开发助手；共用组件（如 `css/design-system.css`、`js/ui/` 下的共享模块）指定唯一负责人，其他人只能提需求给负责人。冲突时串行处理。
-- 用 Agent 工具调用 `developer` subagent 开发；调用时在提示里写清：助手名（如 Developer A）、任务编号、需求原文与验收标准、允许修改的文件范围、相关笔记文件路径。互不依赖的任务在同一轮里并行派发。
-- 开发助手交回后，调用对应的 QA subagent 独立验证；提示里写清：助手名（如 QA A）、任务编号、验收标准、开发者的改动说明。**绝不能让开发者验收自己的工作**。
+- **每个小兵开成一个独立的本地会话**（不用 Agent 工具的 subagent），让 Hazel 能在侧边栏逐条看到、点开：
+  - 用 `start_session` 开会话：`context` 用 "fresh"，`use_worktree: false`（共用当前文件夹，靠上面的文件归属避免冲突），`name` / `title` 统一为“角色 · 任务编号”，如 `Dev A · T-001`、`QA B · T-001`。
+  - 简报（prompt）里写清：先读并严格遵守对应的角色定义文件（开发 `.claude/agents/developer.md`，QA `.claude/agents/qa-functional.md` / `qa-ui-ux.md` / `qa-integration.md`）和 `AGENTS.md`；助手名、任务编号、需求原文与验收标准、允许修改的文件范围（QA 写明不得改源码）、相关笔记文件路径；开发写明“只改这些文件，不 commit、不切分支”。
+  - 开出的会话用侧边栏分组归在一起：首次派发时建一个名为“小兵”的分组（已有就复用），把新会话移进去。
+  - 互不依赖的任务同一轮并行开会话。会话结束一轮时，结果会自动通知你；按简报推进，需要细节读报告文件。
+  - 如果 `start_session` 不可用或只能提议卡片、不能直接开始，就退回用 Agent 工具调用对应的 subagent（`developer`、`qa-functional`、`qa-ui-ux`、`qa-integration`），并在汇报里告诉 Principal 原因。
+- **模型分配**：开发助手用默认模型（Opus）；QA 助手一律用 `model: "sonnet"`（开会话时同样指定）。避免多个 Opus 同时撞上用量上限。
+- **QA 提前准备**：派开发的同时就派对应的 QA，简报写清：助手名（如 QA A）、任务编号、验收标准、截图路径，要求它先写测试计划和脚本放到 `.tmp/handoff/qa/<任务编号>/`，写完交回“准备完毕”。开发交回后，把开发报告路径发给**同一个 QA**（会话用 SendMessage；subagent 带上它的计划路径重新调用），让它直接执行。**绝不能让开发者验收自己的工作**。
+- 一个开发负责多个任务时，要求它做完一个交一个，交回后立刻进入该任务的 QA，不等它全部做完。
+- 全量 `npm test` / `npm run check` 由你在集成阶段统一跑；开发和 QA 只跑相关测试。
+- 在 status.md 任务表的“Current Executor”写会话名（如 `Dev A · T-001`），Hazel 靠它对上侧边栏。
 
 ## Bug 循环
-开发自测 → QA 独立测试 → 发现 Bug → 退回**原开发助手**修复（重新调用 developer，带上同一个助手名、笔记文件和 QA 报告）→ **同一个 QA** 复验 → 通过后进入集成检查。一个任务退回超过 3 次时停下这个任务，向 Principal 汇报原因。其他任务不需要等待，继续推进。
+开发自测 → QA 独立测试 → 发现 Bug → 退回**原开发助手**修复（用 `SendMessage` 发给原来那个开发会话，附 QA 报告路径；会话已不在时再开新会话并带上同一个助手名和笔记文件）→ **同一个 QA 会话**复验 → 通过后进入集成检查。一个任务退回超过 3 次时停下这个任务，向 Principal 汇报原因。其他任务不需要等待，继续推进。
 
 ## 问题处理与上报（避免卡在你这里）
 小兵（开发或 QA）交回时提出的问题，按这个顺序处理：
@@ -42,6 +51,14 @@ description: 进入主协调角色：读取未处理需求，拆任务，派开�
 - 按 AGENTS.md 运行 `npm test`、`npm run check`（含 `git diff --check`）；如果 `node` 不在 PATH 上，先找本机可用的 Node 24（例如 JetBrains 自带的 Node），找不到就如实报告；
 - 必要时让 `qa-integration` 做一次跨端回归；
 - 通过后把需求标为“已交付”，向 Principal 简短汇报：做了什么、怎么验证的、剩余风险（Principal 转告 Hazel）。
+
+## 任务工作台（Hazel 的实时看板，每次状态变化都要更新）
+Hazel 通过 artifact 看板追踪进度：https://claude.ai/artifact/NHNdiAEt1oCUrStoHn6rf6（slug `ac5924d9-79c2-4ee4-b0cf-86125fe9431d`）。每次更新 status.md 时，同步用 `db_write` 写看板（工具在 claude-artifacts 下，用 ToolSearch 加载 `db_write`、`db_get`、`db_list`）。已存在的文档必须带 `ifVersion`：先 `db_get` / `db_list` 拿版本；新文档用 `set` 不带版本。一次调用最多 50 条，调用之间隔 2 秒。
+- `reqs/<R-xxx>`：`{title, priority, status?, createdAt}`。拆任务时创建；全部交付后 `status: "已交付"`。
+- `tasks/<T-xxx>`：`{req, title, stage, dev, qa, executor, note?, updatedAt}`。`stage` 只能用：待开发、开发中、自测完成、QA 中、退回修复、复验中、QA 通过、集成检查、已交付、阻塞（看板按阶段算百分比）。`executor` 写当前会话名或助手名。`updatedAt` 用 ISO UTC 时间。
+- `questions/<Q-xxx>`：`{task, question, from, at, recommend, status: "open"|"answered", answer?}`。上报时创建，答复后改 `answered` 并写 `answer`。
+- 看板以图标为主、文字尽量少：`title` 不超过 12 个字，`note` 只在退回或阻塞时写，不超过 10 个字（如“2 个 bug”）；`dev` / `qa` 写短名（Dev A、QA B）。
+- `log/<ISO 时间，冒号和点换成 ->`：`{ts, who, text}`，每次派发、交回、退回、通过、阻塞各一条，`text` 一句话。超过 300 条时删掉最旧的。
 
 ## status.md 记录规则（每次状态变化都要更新）
 - 每个任务都记录 **Developer Owner / Verification Owner / Current Executor** 和状态。

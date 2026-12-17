@@ -14,8 +14,9 @@ model: inherit
 6. 为改动的规则补充或更新以行为为中心的测试。
 
 ## 自测
-- 运行与改动相关的测试文件（`node tests/<file>.mjs` 或 `npm test`），以及 `git diff --check`。
-- UI 改动尽量在真实浏览器里看一下主要交互（`npm run dev`）。
+- 只跑与改动相关的测试文件（`node tests/<file>.mjs`）、`node scripts/check-modules.mjs` 和 `git diff --check`；全量 `npm test` 由主协调在集成阶段统一跑。
+- UI 改动用 headless playwright 看主要交互（启动 `npm run dev` 后用脚本打开），**不要用会话共用的浏览器面板**（会挤掉 Hazel 的标签）；本机找不到 playwright 时如实说明哪些没看。
+- 负责多个任务时，做完一个交一个：每个任务单独写报告、单独交回，不攒到最后。
 - `node` 不在 PATH 时先找本机可用的 Node 24；找不到就如实说明哪些没测。
 - 自测通过不等于验收，验收由独立 QA 做。
 

@@ -1,3 +1,4 @@
+import { isStudentRequestDemo, mountStudentDemoRequests } from "./demo-requests.js";
 import { loginDestination, bookingContext } from "../service/navigation.js";
 import { selectStudentServiceElements } from "../dom/student-service-elements.js";
 import { loadStudentCalendarWindow } from "./calendar-controller.js";
@@ -34,6 +35,10 @@ export function mountStudentRequestAccess(scope, root = document) {
       message.textContent = '本地演示不会发送请求，请在服务版继续。';
     } catch { message.textContent = '本地演示未连接约课服务，请使用服务版发起请求。'; }
   }
+  if (isStudentRequestDemo()) {
+    message.textContent = '本地 Demo · 示例与对话仅保存在此浏览器，未发送真实请求。';
+    mountStudentDemoRequests(scope, root);
+  }
   scope.listen(root, 'click', event => {
     const link = event.target.closest('[data-request-workspace-link]');
     if (!link) return;
@@ -62,6 +67,7 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
   }
   function changed() {
     const state = studentCommands.read();
+    account.syncCommandState(state);
     elements.studentServiceMessage.textContent = state.message;
     const requestFeedback = root.querySelector('#studentRequestFeedback');
     if (requestFeedback) requestFeedback.innerHTML = renderStudentRequestFeedback(state);
@@ -79,7 +85,7 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
     toolbar.querySelector('[data-student-service="refresh"]').disabled = state.busy || invalidIdentity;
     toolbar.querySelector('[data-student-service="retry"]').disabled = state.busy;
     toolbar.querySelector('[data-student-service="reload"]').hidden = !state.last?.reload && !invalidIdentity;
-    for (const button of root.querySelectorAll('dialog button[type="submit"], #studentAccountSave, #studentServiceRecords button[data-action], #studentServiceRecords form button[type="submit"]')) button.disabled = !productClient.readSession()?.user || state.blocked || button.dataset.versionAccepted === 'true' || button.dataset.requestIneligible === 'true';
+    for (const button of root.querySelectorAll('dialog button[type="submit"], #studentServiceRecords button[data-action], #studentServiceRecords form button[type="submit"]')) button.disabled = !productClient.readSession()?.user || state.blocked || button.dataset.versionAccepted === 'true' || button.dataset.requestIneligible === 'true';
     // The feedback stays reachable while a modal dialog is open.
     for (const dialog of root.querySelectorAll('dialog[open]')) {
       let feedback = dialog.querySelector('[data-student-operation-feedback]');
@@ -93,7 +99,7 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
     }
   }
   scope.add(studentCommands.mount({ changed, projected }));
-  scope.listen(root, 'student-dialog-open', changed);
+  scope.listen(root, 'student-dialog-open', () => { studentCommands.dismissRejection(); changed(); });
   scope.listen(root, 'click', (event) => {
     const button = event.target.closest('[data-student-service]'); if (!button) return;
     if (button.dataset.studentService === 'retry') void studentCommands.retry();

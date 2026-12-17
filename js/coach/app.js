@@ -23,7 +23,7 @@ import {
 } from "./availability/actions.js";
 import {
   addBlockException, clearBlockTimeDialogErrors, closeBlockTimeDialog, goToCurrentScheduleWeek,
-  handleCoachBookingAction, openBlockTimeDialog, shiftScheduleWeek,
+  handleCoachBookingAction, shiftScheduleWeek,
   toggleScheduleCalendarHours,
 } from "./bookings/actions.js";
 import { handleAvailabilityUndoKeydown } from "./availability/undo.js";
@@ -38,9 +38,9 @@ import { initializeCoachScheduleDatePicker } from "./bookings/date-picker.js";
 import {
   acceptCurrentCoachRequest, cancelCoachRequestProposal,
   counterCurrentCoachRequest, endCurrentCoachRequest, extendCurrentCoachRequest, filterCoachRequests,
-  handleCoachRequestRecordClick, openCoachRequestOriginalBooking, openCoachRequestProposal, openCoachRequestSection, openCoachRequestWorkspace, returnToCurrentCoachRequests, sendCoachRequestReply,
+  handleCoachRequestRecordClick, openCoachRequestOriginalBooking, openCoachRequestProposal, openCoachRequestSection, openCoachRequestWorkspace, sendCoachRequestReply,
 } from "./bookings/request-actions.js";
-import { addLessonOption, closeLessonOptionEditor, handleLessonOptionChange, handleLessonOptionClick,
+import { addLessonOption, closeLessonOptionEditor, handleLessonOptionChange, handleLessonOptionInput, handleLessonOptionClick,
   handleBasePriceInput, handleNewLessonDurationInput, handleNewLessonPriceInput, openLessonOptionEditor } from "./profile/lesson-controller.js";
 import { initializeCoachPhotoController, closeCoachPhotoDialog, confirmCoachPhoto, handleCoachPhotoDialogCancel,
   handleCoachPhotoFileChange, openCoachPhotoDialog } from "./profile/photo-controller.js";
@@ -68,6 +68,7 @@ import { previewCoachSavedProfile, saveCoachHeaderChanges } from "./header-actio
 import { initializeCoachSaveToolbarLayout } from "./save-toolbar-layout.js";
 import { initializeCoachBookingListLayout } from "./bookings/list-layout.js";
 import { initializeSchedulingPlanner } from "./availability/planner-actions.js";
+import { releaseConversationEnd } from "../ui/conversation-scroll.js";
 
 
 const elements = coachElements;
@@ -91,8 +92,8 @@ function bindCoachEvents(scope) {
   elements.coachBookingPeriods.forEach((button) => scope.listen(button, "click", switchCoachBookingPeriod));
   scope.listen(elements.coachPendingTrigger, "click", () => openCoachRequestWorkspace());
   elements.coachRequestFilters.forEach((button) => scope.listen(button, "click", filterCoachRequests));
-  scope.listen(elements.coachRequestReturnCurrent, "click", returnToCurrentCoachRequests);
   scope.listen(elements.coachRequestRecords, "click", handleCoachRequestRecordClick);
+  scope.listen(elements.coachRequestHistoryRecords, "click", handleCoachRequestRecordClick);
   scope.listen(elements.coachRequestSummary, "click", openCoachRequestOriginalBooking);
   scope.listen(bookingDetailsElements.bookingDetailsBody, "click", handleCoachRequestRecordClick);
   scope.listen(elements.openCoachRequestProposal, "click", openCoachRequestProposal);
@@ -135,13 +136,13 @@ function bindCoachEvents(scope) {
   scope.listen(elements.lessonDuration, "input", handleNewLessonDurationInput);
   scope.listen(elements.lessonPrice, "input", handleNewLessonPriceInput);
   scope.listen(elements.lessonOptionsList, "change", handleLessonOptionChange);
+  scope.listen(elements.lessonOptionsList, "input", handleLessonOptionInput);
   scope.listen(elements.lessonOptionsList, "click", handleLessonOptionClick);
   scope.listen(elements.undoProfileChange, "click", undoProfileChange);
   scope.listen(elements.coachRate, "input", handleBasePriceInput);
   scope.listen(elements.travelConditions, "input", handleTravelConditionsInput);
   scope.listen(document.getElementById("servedRinks"), "change", previewServedRinksChange);
   scope.listen(elements.travelsToOtherRinks, "change", handleTravelPreferenceChange);
-  scope.listen(elements.openBlockDialog, "click", openBlockTimeDialog);
   scope.listen(elements.blockDialogForm, "submit", addBlockException);
   scope.listen(elements.closeBlockDialog, "click", closeBlockTimeDialog);
   scope.listen(elements.cancelBlockDialog, "click", closeBlockTimeDialog);
@@ -172,6 +173,9 @@ function bindCoachEvents(scope) {
     event.returnValue = "";
   });
   scope.listen(window, "focus", refreshCoachRequestState);
+  // Local demo: the student page writes the same browser storage, so pick up
+  // its replies and endings immediately, like the student page does.
+  scope.listen(window, "storage", () => { if (!coachUsesService()) refreshCoachRequestState(); });
   scope.listen(document, "visibilitychange", () => {
     if (document.visibilityState === "visible") refreshCoachRequestState();
   });
@@ -205,6 +209,7 @@ export function initializeCoachApp() {
   if (appController) return appController;
   const scope = createControlScope();
   let destroyed = false;
+  scope.add(releaseConversationEnd);
   function own(controller) {
     if (controller?.destroy) scope.add(() => controller.destroy());
     return controller;

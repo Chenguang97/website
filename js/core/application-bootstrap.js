@@ -1,6 +1,7 @@
+import { decodeSchedule, serializeSlots } from "../domain/schedule-codec.mjs";
 import { readServiceContext, requireServiceProjection } from "./config.js";
 import { slotsStorageKey, profileStorageKey, blockedStorageKey, bookingRequestsStorageKey, rinks } from "./config.js";
-import { createDefaultProfiles, createDefaultProfile, createDefaultLessonOptions, createDefaultBookingRequests, createDefaultSlots, ensureLocationChangeDemoBookings } from "./demo-data.js";
+import { createDefaultProfiles, createDefaultProfile, createDefaultLessonOptions, createDefaultBookingRequests, createStudentDemoRequests, createDefaultSlots, ensureLocationChangeDemoBookings } from "./demo-data.js";
 import { slotSort } from "../domain/scheduling.mjs";
 import { storageGetItem, writeStorageItem } from "./storage-adapter.js";
 import { normalizeSchedulingData, decodeLegacyArray } from "./storage-codecs.js";
@@ -18,7 +19,8 @@ export function initializeLocalProfileData() {
   return { coachProfiles: plan.profiles, writes };
 }
 function initializeLocalApplicationData() {
-  const schedule = planLocalScheduleInitialization(storageGetItem(slotsStorageKey), {
+  const storedSchedule = storageGetItem(slotsStorageKey);
+  const schedule = planLocalScheduleInitialization(storedSchedule, {
     createSlots: createDefaultSlots, migrateDemoBookings: ensureLocationChangeDemoBookings,
   });
   // Preserve historical resource IO ordering: schedule write, then profile read /
@@ -28,8 +30,16 @@ function initializeLocalApplicationData() {
   writes.push(...profiles.writes);
   const blockedExceptions = Array.isArray(schedule.envelope?.blockedExceptions)
     ? schedule.envelope.blockedExceptions : decodeLegacyArray(storageGetItem(blockedStorageKey), []);
-  const bookingRequests = Array.isArray(schedule.envelope?.bookingRequests)
+  let bookingRequests = Array.isArray(schedule.envelope?.bookingRequests)
     ? schedule.envelope.bookingRequests : readLocalRequests(schedule.slots);
+  if (readServiceContext().mode === 'demo' && !readServiceContext().publicView && (!storedSchedule || decodeSchedule(storedSchedule).readable) && !schedule.envelope?.studentRequestDemoVersion) {
+    const ids = new Set(bookingRequests.map(request => request.id));
+    bookingRequests = bookingRequests.concat(createStudentDemoRequests(schedule.slots).filter(request => !ids.has(request.id)));
+    // Preserve existing v2 slot rows byte-for-byte; only append request metadata.
+    const envelope = schedule.envelope || JSON.parse(serializeSlots(schedule.slots));
+    const write = writeStorageItem(slotsStorageKey, JSON.stringify({ ...envelope, studentRequestDemoVersion: 1, bookingRequests }));
+    writes.push(write);
+  }
   return { slots: schedule.slots, scheduling: normalizeSchedulingData(schedule.envelope?.scheduling),
     blockedExceptions, bookingRequests, coachProfiles: profiles.coachProfiles, writes };
 }

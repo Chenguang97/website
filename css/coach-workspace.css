@@ -1,4 +1,5 @@
 @import url("./booking-list.css");
+@import url("./conversation.css");
 
 /* Coach schedule: one searchable student picker shared by calendar and list. */
 .bookings-panel { display: grid; gap: 16px; }
@@ -52,11 +53,12 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 }
 .coach-booking-filter-row { display: grid; grid-template-columns: minmax(300px, 1fr) auto; align-items: start; gap: 24px 32px; }
 .coach-student-picker { position: relative; display: grid; gap: 8px; min-width: 0; }
-.coach-student-picker-input { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-white); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.coach-student-picker-input { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; height: auto; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-white); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+#coachBookingStudentSummary { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .coach-student-picker-input:hover { border-color: #c8c0b3; }
 .coach-student-picker-input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 #coachBookingStudentTrigger[aria-expanded="true"] .coach-student-picker-caret { transform: rotate(180deg); }
-.coach-student-results { position: fixed; top: var(--coach-student-panel-top, 0px); left: var(--coach-student-panel-left, 16px); z-index: 30; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; width: min(420px, calc(100vw - 32px)); max-height: var(--coach-student-panel-max-height, min(480px, calc(100dvh - 32px))); overflow: hidden; border: 1px solid #d8d1c5; border-radius: 12px; background: #fffdf8; box-shadow: 0 16px 42px rgba(58, 52, 43, 0.18); }
+.coach-student-results { position: fixed; top: var(--coach-student-panel-top, 0px); left: var(--coach-student-panel-left, 16px); z-index: 30; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; width: min(420px, calc(100vw - 32px)); max-height: var(--coach-student-panel-max-height, min(480px, calc(100dvh - 32px))); overflow: hidden; border: 1px solid var(--menu-border); border-radius: var(--menu-radius); background: var(--menu-surface); box-shadow: var(--menu-shadow); backdrop-filter: saturate(1.4) blur(18px); }
 .coach-student-results[data-placement="above"] { top: auto; bottom: var(--coach-student-panel-bottom); }
 .coach-student-results[hidden] { display: none; }
 .coach-student-search-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin: 10px 10px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-white); }
@@ -69,18 +71,15 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-student-search-clear:hover, .coach-student-search-clear:focus-visible { background: var(--brand-soft); color: var(--text); }
 .coach-student-panel-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line); }
 .coach-student-select-all { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
-.coach-student-select-all input { width: auto; margin: 0; }
 .coach-student-panel-toolbar button { min-height: 32px; padding: 5px 9px; border: 0; border-radius: 7px; background: transparent; color: var(--brand-hover); font-size: 12px; font-weight: 600; cursor: pointer; }
 .coach-student-panel-toolbar button:hover, .coach-student-panel-toolbar button:focus-visible { background: var(--brand-soft); }
-.coach-student-options { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
-.coach-student-option { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 7px 10px; border-radius: 8px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
-.coach-student-option input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); pointer-events: none; }
+.coach-student-options { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--menu-padding); }
+.coach-student-option { display: grid; grid-template-columns: var(--menu-check-size) minmax(0, 1fr); align-items: center; gap: var(--menu-item-gap); width: 100%; min-height: 32px; padding: var(--menu-item-padding); border-radius: var(--menu-item-radius); background: transparent; color: var(--text); font-size: var(--menu-font-size); text-align: left; cursor: default; }
+.coach-student-option input[type="checkbox"] { pointer-events: none; }
 .coach-student-option-copy { display: grid; justify-items: start; gap: 2px; min-width: 0; }
-.coach-student-option strong { font-size: 13px; font-weight: 600; }
-.coach-student-option-copy > span { max-width: 100%; overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-.coach-student-option:hover { background: #f8f5ee; }
-.coach-student-option[aria-selected="true"] { background: #f3f7ec; color: var(--brand-hover); }
-.coach-student-option.is-active { box-shadow: inset 0 0 0 2px #7a7469; }
+.coach-student-option strong { font-size: var(--menu-font-size); font-weight: 400; }
+.coach-student-option-copy > span { max-width: 100%; overflow: hidden; color: inherit; opacity: 0.72; font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.coach-student-option:hover, .coach-student-options:not(:hover) .coach-student-option.is-active { background: var(--menu-highlight); color: var(--menu-highlight-text); }
 .coach-student-empty { padding: 12px 10px; color: var(--muted); font-size: 13px; }
 .coach-student-panel-footer { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--line); background: #faf7f0; color: var(--muted); font-size: 12px; }
 .coach-student-panel-footer .coach-student-selection-meta { display: grid; align-content: center; gap: 2px; min-width: 0; }
@@ -90,8 +89,7 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-student-panel-footer button { min-height: 36px; padding: 6px 12px; }
 .coach-student-panel-footer button:disabled { cursor: not-allowed; opacity: 0.45; }
 .coach-filter-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; font-weight: 400; }
-.coach-calendar-filter-summary { margin: 0; color: #3e5527; font-size: 13px; font-weight: 600; line-height: 1.5; }
-.coach-calendar-filter-summary.is-empty { color: #5f6d4c; }
+.coach-calendar-filter-summary { margin: 0; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
 
 @media (min-width: 761px) and (max-width: 1200px) {
   .coach-booking-filter-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -99,16 +97,12 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 }
 .coach-booking-filter-label { color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.4; }
 
-.coach-booking-feedback-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 9px 12px 9px 16px; border: 1px solid #dce8cb; border-radius: 10px; background: #f1f6e9; }
-.coach-booking-feedback-copy { display: grid; gap: 2px; min-width: 0; }
 .coach-booking-action-status { margin: 0; color: var(--brand-hover); font-size: 12px; line-height: 1.45; }
 .coach-booking-action-status.is-error { color: var(--red); }
-.coach-booking-calendar-actions { display: flex; align-items: center; gap: 10px; }
-.coach-booking-calendar-actions button { min-height: 40px; }
-.bookings-panel[data-booking-view="list"] #toggleExceptionCalendarHours,.bookings-panel[data-booking-view="list"] .coach-booking-feedback-copy { display: none; }
-.bookings-panel[data-booking-view="list"] .coach-booking-feedback-bar { min-height: 0; padding: 0; border: 0; background: transparent; justify-content: flex-end; }
-.bookings-panel[data-booking-view="requests"] .coach-booking-filter-row,
-.bookings-panel[data-booking-view="requests"] .coach-booking-feedback-bar { display: none; }
+.coach-booking-calendar-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.coach-booking-calendar-tools > button { margin-left: auto; }
+.bookings-panel:not([data-booking-view="calendar"]) .coach-booking-calendar-tools { display: none; }
+.bookings-panel[data-booking-view="requests"] .coach-booking-filter-row { display: none; }
 .bookings-panel[data-booking-view="requests"] .booking-view-liquid { opacity: 0; }
 .coach-booking-date-group { display: grid; gap: 8px; }
 .coach-booking-date-list { display: grid; gap: 8px; }
@@ -138,14 +132,14 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-request-master { min-width: 0; padding: 12px 20px 0 0; border-right: 1px solid var(--line); }
 .coach-request-student-filter-mount { margin-bottom: 12px; }
 .coach-request-student-filter-mount .coach-student-picker { gap: 5px; }
-.coach-request-student-filter-mount .coach-student-picker-input { height: 38px; }
+.coach-request-student-filter-mount .coach-student-picker-input { min-height: 38px; }
 .coach-request-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .coach-request-filter { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 7px 15px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .coach-request-filter.active { border-color: transparent; background: var(--brand-soft); color: var(--brand-hover); }
 .coach-request-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; color: var(--muted); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .coach-request-count.has-action { background: var(--warning-soft); color: #845b25; font-weight: 600; }
 .coach-request-record-list { display: grid; align-content: start; gap: 10px; }
-.coach-request-record { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fffdf8; color: var(--text); text-align: left; cursor: pointer; }
+.coach-request-record { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: #fffdf8; color: var(--text); text-align: left; cursor: pointer; }
 .coach-request-record:hover, .coach-request-record:focus-visible { border-color: #b9c7a5; background: #f7faef; }
 .coach-request-record.is-selected { border-color: #cedbbd; background: #f1f6e9; box-shadow: inset 3px 0 0 var(--brand); }
 .coach-request-record-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
@@ -168,6 +162,7 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-request-type { color: var(--muted); font-size: 12px; font-weight: 400; }
 .coach-request-status-pill { display: inline-flex; padding: 5px 10px; border-radius: 999px; background: #e8efdc; color: #3f572d; font-size: 11px; font-weight: 600; }
 .coach-request-action-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.coach-request-status-pill[hidden], .coach-request-action-label[hidden] { display: none; }
 .coach-request-action-label.needs-response { color: #845b25; font-weight: 600; }
 .coach-request-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px 14px; border: 1px solid var(--line); border-radius: 14px; }
 .coach-request-summary > div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 9px 10px; }
@@ -181,16 +176,6 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-request-conversation { display: grid; gap: 10px; }
 .coach-request-conversation h5 { margin: 0; font-size: 14px; }
 .coach-request-conversation-list { display: grid; gap: 10px; max-height: 270px; overflow-y: auto; padding-right: 4px; }
-.coach-request-message { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; gap: 9px; }
-.coach-request-message-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #eef1e5; color: #61704e; font-size: 12px; font-weight: 600; }
-.coach-request-message > div { min-width: 0; padding: 8px 11px; border-radius: 12px; background: #f7f3eb; }
-.coach-request-message.is-coach > div { background: #eef3e6; }
-.coach-request-message p { display: flex; align-items: baseline; gap: 7px; margin: 0 0 3px; }
-.coach-request-message strong { font-size: 12px; }
-.coach-request-message time { color: var(--muted); font-size: 10px; }
-.coach-request-message div > span { font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
-.coach-request-system-event { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; color: var(--muted); font-size: 10px; }
-.coach-request-system-event time { color: var(--muted); }
 .coach-request-event-group { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
 .coach-request-event-group summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none; font-size: 11px; cursor: pointer; }
 .coach-request-event-group summary::-webkit-details-marker { display: none; }
@@ -211,6 +196,8 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-request-expiry-actions { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 11px; }
 .coach-request-primary-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .coach-request-primary-actions > [hidden] { display: none !important; }
+.coach-request-accept-hint { margin: 6px 0 0; color: var(--muted, #6b6b6b); font-size: 12px; line-height: 1.4; text-align: right; }
+.coach-request-accept-hint[hidden] { display: none; }
 .coach-appointments-list-content { display: grid; gap: 22px; }
 .coach-history-group { display: grid; gap: 10px; }
 .coach-history-group > h4 { margin: 0 4px; font-size: 15px; }
@@ -231,7 +218,7 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 
 .availability-shared-week { margin: 0 0 20px; }
 .availability-week-list { display: grid; grid-template-columns: repeat(7, minmax(125px, 1fr)); gap: 10px; min-width: 935px; }
-.availability-week-day { display: flex; flex-direction: column; padding: 12px 8px 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface, #fff); min-width: 0; }
+.availability-week-day { display: flex; flex-direction: column; padding: 12px 8px 8px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface, #fff); min-width: 0; }
 .availability-week-day header { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding: 0 4px 12px; }
 .availability-week-day h5 { margin: 0; font-size: 14px; }
 .availability-week-day header span, .availability-week-empty { color: var(--muted); font-size: 12px; }
@@ -252,7 +239,7 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
   margin: 0 0 12px;
   padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;

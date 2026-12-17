@@ -10,7 +10,7 @@ import {
 import { studentElements } from "../dom/student-elements.js";
 import { refreshStudentCalendar } from "./calendar-controller.js";
 import { toggleStudentFullDay, getStudentViewMode, getStudentSelectedDate, selectStudentDate, setStudentViewMode } from "./view-state.js";
-import { addDaysIso, nextWeekdayIso, todayIso } from "../core/utils-data.js";
+import { addDaysIso, todayIso } from "../core/utils-data.js";
 
 const elements = studentElements;
 
@@ -24,7 +24,7 @@ export function handleStudentAction(event) {
     selectStudentDate(todayIso()); refreshStudentCalendar();
   } else if (action === "student-week") {
     const offset = Math.sign(Number(button.dataset.offset || 0)) * (getStudentViewMode() === "day" ? 1 : 7);
-    selectStudentDate(addDaysIso(getStudentSelectedDate() || nextWeekdayIso(), offset));
+    selectStudentDate(addDaysIso(getStudentSelectedDate() || todayIso(), offset));
     refreshStudentCalendar();
   } else if (action === "student-show-all-day") {
     toggleStudentFullDay();

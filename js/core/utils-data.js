@@ -1,4 +1,4 @@
-import { captureProductClock } from "./product-clock.js";
+import { captureProductClock, localCalendarDate } from "./product-clock.js";
 import { addCalendarDays, calendarWeekdayIndex, isCalendarDate, startOfCalendarWeek } from "../domain/calendar-date.mjs";
 import { looseMinuteOf as minutesFromTime, timeOf as timeFromMinutes } from "../domain/calendar-primitives.mjs";
 import { createAvailabilitySlot } from "../domain/availability-slot.mjs";
@@ -6,10 +6,10 @@ import { calendarStep, coaches, currentCoachId } from "./config.js";
 
 export function todayIso(offset = 0, now = new Date()) {
   const clock = captureProductClock(now);
-  if (clock.service) return addCalendarDays(clock.today, offset);
+  if (clock.service || Number.isInteger(offset)) return addCalendarDays(clock.today, offset);
   const date = clock.at;
   date.setDate(date.getDate() + offset);
-  return date.toISOString().slice(0, 10);
+  return localCalendarDate(date);
 }
 
 export function startOfWeekIso(dateString = todayIso()) {

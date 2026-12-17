@@ -87,7 +87,7 @@ export function createAdminProductController({ root, port }) {
   }
   function choices() {
     const data = projection().data;
-    const coaches = (data.users || []).filter(user => user.role === "coach").map(user => [user.coachId, `${user.name}（${user.email}）`]);
+    const coaches = (data.users || []).filter(user => user.coachId).map(user => [user.coachId, `${user.name}（${user.email}）`]);
     const rinks = (data.rinks || []).map(rink => [rink.id, rink.name]);
     replaceOptions(forms.get("user").form.elements.userId, (data.users || []).map(user => [user.id, `${user.name}（${user.email}）`]));
     for (const key of ["permission", "profile"]) replaceOptions(forms.get(key).form.elements.coachId, coaches);

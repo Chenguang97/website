@@ -2,7 +2,7 @@ import { refreshStudentWelcome } from "./welcome-controller.js";
 import { rememberStudentCalendarViewport, restoreStudentCalendarViewport } from "./calendar-viewport.js";
 import { studentHasFullAccess } from "../core/config.js";
 import { studentElements as elements } from "../dom/student-elements.js";
-import { addDaysIso, nextWeekdayIso, startOfWeekIso } from "../core/utils-data.js";
+import { addDaysIso, todayIso, startOfWeekIso } from "../core/utils-data.js";
 import { getStudentSelectedDate, getStudentViewMode } from "./view-state.js";
 import { readAppliedStudentFilters, readDraftStudentFilters } from "./filter-controls.js";
 import { getStudentAvailability, getPublicAvailabilityWindows } from "./queries.js";
@@ -25,7 +25,7 @@ export function renderStudentSlots() {
     return;
   }
   const filters = readAppliedStudentFilters() || readDraftStudentFilters();
-  const selectedDate = getStudentSelectedDate() || nextWeekdayIso();
+  const selectedDate = getStudentSelectedDate() || todayIso();
   const weekStart = startOfWeekIso(selectedDate);
   const { week, day, status, loaded } = getStudentAvailability({ ...filters, date: selectedDate, from: weekStart, until: addDaysIso(weekStart, 7), last: addDaysIso(weekStart, 6) });
   if (elements.studentQueryMessage) elements.studentQueryMessage.textContent = status || "";

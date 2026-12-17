@@ -8,13 +8,19 @@ function notReady() {
 }
 const identity = user => JSON.stringify([user?.id || null, user?.role || null, user?.coachId || null, user?.status || null]);
 
+const pad = value => String(value).padStart(2, "0");
+export function localCalendarDate(date) {
+  return `${String(date.getFullYear()).padStart(4, "0")}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 // Read the current port every time. No actor, projection or business clock cache.
 // A captured operation deliberately keeps its own instant and wall-clock fields.
 export function captureProductClock(now = new Date()) {
   const at = new Date(now.getTime());
   const context = readServiceContext();
   if (!context.service) {
-    return Object.freeze({ service: false, at, now: at, today: at.toISOString().slice(0, 10), instant: undefined });
+    // Local mode reads one device wall clock: date and minutes share the same zone.
+    return Object.freeze({ service: false, at, now: at, today: localCalendarDate(at), instant: undefined });
   }
   const bootstrap = readServiceBootstrap();
   const zone = bootstrap?.capabilities?.timeZone;

@@ -20,6 +20,7 @@ import {
   nextWeekdayIso,
   startOfWeekIso,
   todayIso,
+  timeFromMinutes,
   weekdayIndex
 } from "./utils-data.js";
 import { basePriceUnitMinutes, calculateLessonPrice } from "../domain/pricing.mjs";
@@ -91,10 +92,17 @@ function getDefaultAvailabilityLesson(coachId) {
   const baseLesson = lesson30 || profile.lessonOptions[0];
   return { ...baseLesson, duration: calendarStep };
 }
+// The alternate-venue cases need Monday's concrete rinks (Polar 06–09, Arcadia
+// 09–12); on any other weekday those times are "Any served rink" and no label shows.
+function nextMondayIso() {
+  let date = nextWeekdayIso();
+  while (weekdayIndex(date) !== 1) date = addDaysIso(date, 1);
+  return date;
+}
 function createLocationChangeDemoBookings() {
   return [
-    { date: nextWeekdayIso(), start: "08:30", location: "Arcadia Ice Arena", name: "Lena Wu", email: "lena.special@example.com", note: "Demo 验证：该时段开放冰场为 Polar Ice Rink，实际授课地点为 Arcadia Ice Arena，应显示「另约场地」。" },
-    { date: nextWeekdayIso(), start: "10:30", location: "Polar Ice Rink", name: "Alexandria Catherine Montgomery", email: "alexandria.special@example.com", note: "Demo 验证：该时段开放冰场为 Arcadia Ice Arena，实际授课地点为 Polar Ice Rink，应显示「另约场地」；用于检查长姓名截断及标签保留。" },
+    { date: nextMondayIso(), start: "08:30", location: "Arcadia Ice Arena", name: "Lena Wu", email: "lena.special@example.com", note: "Demo 验证：该时段开放冰场为 Polar Ice Rink，实际授课地点为 Arcadia Ice Arena，应显示「另约场地」。" },
+    { date: nextMondayIso(), start: "10:30", location: "Polar Ice Rink", name: "Alexandria Catherine Montgomery", email: "alexandria.special@example.com", note: "Demo 验证：该时段开放冰场为 Arcadia Ice Arena，实际授课地点为 Polar Ice Rink，应显示「另约场地」；用于检查长姓名截断及标签保留。" },
     { date: addDaysIso(startOfWeekIso(nextWeekdayIso()), 2), start: "08:30", location: "Polar Ice Rink", name: "Sofia Martinez", email: "any-rink.special@example.com", note: "Demo 验证对照：原开放地点为不限冰场，实际授课地点为 Polar Ice Rink，不应显示「另约场地」。" },
   ];
 }
@@ -267,3 +275,18 @@ export {
   ensureLocationChangeDemoBookings,
 };
 
+
+// Once-installed student-owned local examples, never a service fallback.
+export function createStudentDemoRequests(slots, now = new Date()) {
+  const future = slots.find(slot => slot.coachId === 'maya' && !slot.booked && new Date(`${slot.date}T${slot.start}`) > now);
+  const proposal = { version: 1, date: future?.date || todayIso(4, now), start: future?.start || '10:00', end: future ? timeFromMinutes(minutesFromTime(future.start) + 30) : '10:30', location: future?.location === 'Any served rink' ? rinks[0] : future?.location || 'Zoom', lessonId: 'lesson-30', lessonName: '30 min private lesson', duration: 30, price: 60 };
+  const at = offset => new Date(now.getTime() - offset * 60000).toISOString();
+  const base = { demoStudentScenario: true, type: 'special-booking', coachId: 'maya', student: { name: demoStudentIdentity.name, email: demoStudentIdentity.email }, proposal, expiresAt: new Date(Math.min(now.getTime() + 72*3600000, new Date(`${proposal.date}T${proposal.start}`).getTime())).toISOString(), createdAt: at(30) };
+  const message = (actorRole, text, offset) => ({ type: 'message', actorRole, actorName: actorRole === 'student' ? demoStudentIdentity.name : 'Maya Chen', message: text, at: at(offset), demo: true });
+  return [
+    { ...base, id: 'demo-student-request-pending-v1', status: 'negotiating', proposerRole: 'student', acceptedBy: ['student'], waitingFor: 'coach', events: [message('student', '想在测试前练习转体，可以安排这节专项课吗？', 25)] },
+    { ...base, id: 'demo-student-request-conversation-v1', status: 'negotiating', proposerRole: 'coach', acceptedBy: ['coach'], waitingFor: 'student', events: [message('student', '我想重点练习转体起跳，下午是否方便？', 25), message('coach', '可以。先按这份30分钟方案练习起跳和落冰，你也可以继续留言说明目标。', 15)] },
+    { ...base, id: 'demo-student-request-agreed-v1', status: 'agreed', demoHistoryExample: true, proposerRole: 'student', acceptedBy: ['student','coach'], waitingFor: null, agreedAt: at(10), events: [message('student', '希望增加一次基础滑行训练。', 25), {type:'proposal-accepted',actorRole:'coach',at:at(10),proposalVersion:1,demo:true}] },
+    { ...base, id: 'demo-student-request-declined-v1', status: 'ended', proposerRole: 'student', acceptedBy: ['student'], waitingFor: null, endedBy:{role:'coach',name:'Maya Chen'}, endedAt:at(10), events:[message('student','这天能否加课？',25), message('coach','这次时间无法安排，请另选日期再商议。',15),{type:'request-ended',actorRole:'coach',at:at(10),demo:true}] },
+  ];
+}

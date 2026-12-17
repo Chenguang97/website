@@ -10,7 +10,7 @@ body[data-page="admin"] .sidebar-panel .panel-label { margin: 0; }
 body[data-page="admin"] .stat-grid { display: flex; gap: 16px; }
 body[data-page="admin"] .stat-grid > div { display: flex; align-items: baseline; gap: 8px; padding: 0; border: 0; background: transparent; }
 body[data-page="admin"] .stat-grid strong { font-size: 20px; }
-.admin-product-panel { margin-top: 24px; padding: 24px; border: 1px solid var(--line, #d7dfcf); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow); }
+.admin-product-panel { margin-top: 24px; padding: 24px; border: 1px solid var(--line, #d7dfcf); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-card); }
 .admin-product-panel h3 { margin: 0 0 14px; }
 .admin-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .admin-form-grid label, .admin-product-panel > label { display: grid; gap: 6px; min-width: 0; }
@@ -43,7 +43,7 @@ body[data-page="admin"] [data-feedback]:focus { outline: 2px solid var(--brand, 
 [data-editor="servedRinks"] input, .admin-editor-row input[type="checkbox"] { width: auto; }
 .admin-diagnostics { margin: 8px 0; color: var(--muted, #626d5a); }
 .admin-product-panel fieldset { min-width: 0; margin: 12px 0; border: 1px solid var(--line, #d7dfcf); border-radius: 12px; padding: 12px; }
-#adminResetDialog { max-width: 32rem; padding: 24px; border: 1px solid var(--line, #d7dfcf); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow); }
+#adminResetDialog { max-width: 32rem; padding: 24px; border: 1px solid var(--line, #d7dfcf); border-radius: var(--radius-dialog); background: var(--surface); box-shadow: var(--shadow-dialog); }
 #adminResetDialog::backdrop { background: rgb(24 40 26 / 35%); }
 
 body[data-page="admin"] button:not([class]) { min-height: 44px; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-white); color: var(--text); font: inherit; font-weight: 600; }

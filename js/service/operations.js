@@ -1,4 +1,8 @@
 import { productClient } from "./runtime.js";
+// The server re-validates these commands against its latest facts, so a
+// revision moved by someone else's unrelated write is rebased once instead of
+// failing. Draft-carrying commands (profile, availability, admin) stay strict.
+const rebaseOnRevisionConflict = new Set(["book", "cancel-booking", "modify-booking", "create-request", "message-request", "propose-request", "accept-request", "end-request", "extend-request", "waitlist-subscribe", "waitlist-unsubscribe"]);
 const failed = (code, message, extra = {}) => Object.freeze({ ok: false, committed: false, status: 0, code, message, retryable: false, ...extra });
 
 // Lazy owner dependency is essential: importing this transport-facing module must
@@ -70,8 +74,18 @@ export function createServiceOperations({ client = productClient, loadOwner = ()
         if (!capture.ok) return failed(capture.reason, capture.message || "无法登记本次发布。");
         submission = capture.submission;
       }
-      const operation = Object.freeze({ actorId, command, resource, submission });
-      return apply(await client.executeCommand(command), operation, owner);
+      let operation = Object.freeze({ actorId, command, resource, submission });
+      let receipt = await client.executeCommand(command);
+      if (!receipt.ok && receipt.status === 409 && receipt.code === "revision-conflict" && !resource && rebaseOnRevisionConflict.has(type)) {
+        const refreshed = await operations.refreshServiceState();
+        const latest = client.readBootstrap();
+        if (refreshed.ok && latest && latest.revision > command.expectedRevision && (client.readSession()?.user?.id || null) === actorId) {
+          let rebased;
+          try { rebased = client.createCommand(type, candidate, { expectedRevision: latest.revision }); } catch { rebased = null; }
+          if (rebased) { operation = Object.freeze({ actorId, command: rebased, resource, submission }); receipt = await client.executeCommand(rebased); }
+        }
+      }
+      return apply(receipt, operation, owner);
     },
     async retryServiceOperation(receipt) {
       const operation = receipt?.operation, owner = ownerPort;

@@ -6,6 +6,7 @@ const ids = [
   'studentPasswordOpen', 'studentPasswordDialog', 'studentPasswordForm', 'studentPasswordMessage', 'studentCurrentPassword', 'studentNewPassword',
   'studentChangeDialog', 'studentChangeForm', 'studentChangeDate', 'studentChangeSearch', 'studentChangeMessage', 'studentChangeOffer',
   'studentRequestDialog', 'studentRequestForm', 'studentRequestTitle', 'studentRequestId', 'studentRequestBookingId', 'studentRequestCoach', 'studentRequestDate', 'studentRequestStart', 'studentRequestEnd', 'studentRequestLocation', 'studentRequestLesson', 'studentRequestPrice', 'studentRequestMessage', 'studentBatchChoices',
+  'studentDirectBookingDialog', 'studentDirectBookingSummary', 'studentDirectBookingNote', 'studentDirectBookingContinue', 'studentDirectBookingConfirm',
   'studentWaitlistDialog', 'studentWaitlistForm', 'studentWaitlistCoach', 'studentWaitlistDate', 'studentWaitlistStart', 'studentWaitlistEnd', 'studentWaitlistLocation',
 ];
 export function selectStudentServiceElements(root = document) {

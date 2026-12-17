@@ -13,6 +13,7 @@ export function initializeAuthPage({ role, documentRoot = document, locationRoot
   const identity = documentRoot.createElement("section"); identity.dataset.authIdentity = ""; identity.hidden = true;
   message.before(identity);
   const mismatch = documentRoot.createElement("a"); mismatch.dataset.authRoleLink = ""; mismatch.hidden = true; message.after(mismatch);
+  const heading = view(".auth-copy h2"), headingText = heading?.textContent || "", passwordPlaceholder = password?.placeholder || "";
   const cleanups = []; let active = true, busy = false, registering = false, available = false;
   function listen(target, type, handler) { if (!target) return; target.addEventListener(type, handler); cleanups.push(() => target.removeEventListener(type, handler)); }
   function say(text, error = false) { message.textContent = text; message.setAttribute("role", error ? "alert" : "status"); mismatch.hidden = true; mismatch.removeAttribute("href"); }
@@ -40,7 +41,9 @@ export function initializeAuthPage({ role, documentRoot = document, locationRoot
     refresh();
   }
   listen(form, "submit", async event => {
-    event.preventDefault(); if (!active || busy || !available || client.readSession()?.user || !form.reportValidity()) return;
+    event.preventDefault(); if (!active || busy || !available || client.readSession()?.user) return;
+    // Drop an earlier server error so it is not mistaken for this field problem.
+    if (!form.reportValidity()) { say(""); return; }
     busy = true; say(""); refresh();
     const credentials = { email: email.value.trim(), password: password.value, remember: Boolean(remember?.checked), entryRole: role };
     const result = registering ? await client.register({ name: name.value.trim(), email: credentials.email, password: credentials.password, role }) : await client.login(credentials);
@@ -67,6 +70,8 @@ export function initializeAuthPage({ role, documentRoot = document, locationRoot
     name.closest("label").hidden = !registering; name.required = registering;
     password.autocomplete = registering ? "new-password" : "current-password";
     password.minLength = registering ? 12 : 1;
+    password.placeholder = registering ? "至少 12 位" : passwordPlaceholder;
+    if (heading) heading.textContent = registering ? (role === "coach" ? "申请教练账号" : "创建学生账号") : headingText;
     toggle.textContent = registering ? "已有账号，返回登录" : role === "coach" ? "申请教练账号" : "创建学生账号";
     toggle.setAttribute("aria-pressed", String(registering)); say(""); refresh();
     (registering ? name : email).focus();

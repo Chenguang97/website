@@ -1,5 +1,5 @@
 import { createLiquidSwitchMotion } from '../ui/liquid-switch-motion.js';
-import { initializeAccountTabs } from '../ui/account-tabs.js';
+import { mountDemoStudentAccount } from './account.js';
 import { initializeStudentWelcome } from "./welcome-controller.js";
 import { mountStudentDateNavigation } from "./date-navigation.js";
 import { mountStudentHistoryDetails } from './history-details.js';
@@ -17,12 +17,12 @@ import { bookingDetailsElements } from "../dom/booking-details-elements.js";
 import { studentElements } from "../dom/student-elements.js";
 import { activateStudentPanel, switchStudentPanel, initializeStudentNavigation } from "./navigation.js";
 import { renderStudentPage, renderStudentSlots } from "./render.js";
-import { selectStudentDate } from "./view-state.js";
+import { selectStudentDate, setStudentViewMode } from "./view-state.js";
 import { storageGetItem } from "../core/storage-adapter.js";
 import { handleStudentUndoKeydown } from "./undo.js";
 import { applyStudentBookingPreferences, renderStudentFilterControls, selectStudentLessonDuration, handleStudentFilterKeydown, handleStudentFilterFocusOut, handleStudentFilterChange, handleStudentFilterOutsideClick, handleStudentFilterSearch, openStudentFilterPanel } from "./filter-controls.js";
 import { createControlScope } from "../ui/control-lifecycle.js";
-import { nextWeekdayIso } from "../core/utils-data.js";
+import { todayIso } from "../core/utils-data.js";
 
 const elements = studentElements;
 
@@ -53,6 +53,7 @@ function bindStudentEvents(scope) {
   listen(elements.studentHistoryControls, "change", handleStudentHistoryEvent);
   listen(studentBookingElements.bookingForm, "submit", confirmBooking);
   listen(studentBookingElements.bookingForSelf, "change", syncBookingForSelf);
+  listen(studentBookingElements.studentName, "input", () => studentBookingElements.studentName.setCustomValidity(""));
   listen(studentBookingElements.closeDialog, "click", () => studentBookingElements.bookingDialog.close());
   listen(elements.closeStudentSlotOptions, "click", () => elements.studentSlotOptionsDialog.close());
   listen(bookingDetailsElements.closeBookingDetails, "click", () => bookingDetailsElements.bookingDetailsDialog.close());
@@ -89,25 +90,15 @@ export function initializeStudentApp() {
   mountStudentDateNavigation(scope);
   mountStudentRequestAccess(scope);
   if (isStudentService()) service = mountStudentService(scope, { renderPage: renderStudentPage, renderSlots: renderStudentSlots });
-  else {
-    const form = document.getElementById('studentAccountForm');
-    if (form) {
-      const tabs = initializeAccountTabs(form);
-      scope.add(() => tabs.destroy());
-      // Demo has no account persistence. Keep navigation/editing available,
-      // but never let this static form POST or imply a confirmed profile save.
-      scope.listen(form, 'submit', event => {
-        event.preventDefault();
-        document.getElementById('studentAccountMessage').textContent = '本地演示不保存账户资料，请登录后保存。';
-      });
-    }
-  }
+  else mountDemoStudentAccount(scope);
   if (initialized && isStudentService()) { void loadStudentCalendarWindow(); renderStudentPage(); }
   if (!initialized) {
     renderStudentFilterControls();
     if (isStudentService()) applyStudentBookingPreferences();
-    const initialDate = nextWeekdayIso();
+    const initialDate = todayIso();
     selectStudentDate(initialDate);
+    // Seven columns need sideways scrolling on a phone; start narrow screens on one day.
+    if (document.defaultView.innerWidth <= 640) setStudentViewMode("day");
     activateStudentPanel(storageGetItem(activeStudentPanelStorageKey) || "studentBookPanel", false);
     void loadStudentCalendarWindow();
     refreshStudentPage();

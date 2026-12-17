@@ -393,15 +393,31 @@ export function readCoachAvailabilityScopeForMode(coachId, mode, source = "draft
   return ownership.own({ scope: candidates[0], origin: "template" });
 }
 
+let scopeEditChain = null;
 export function setAvailabilityEditingScope(coachId, input, basis, { contextOnly = false } = {}) {
   if (readServiceContext().service && readServiceSession()?.user?.coachId !== coachId) return { ok: false, reason: "owner", message: "不能修改其它教练的编辑范围。" };
   if (basis !== readScheduleRevision()) return { ok: false, reason: "stale", message: "安排已变化，请重新检查编辑范围。" };
   const scope = normalizeAvailabilityScope(input);
   if (!scope) return { ok: false, reason: "scope", message: "单次安排必须有结束日期；每周长期请使用有效开始日期。" };
   if (JSON.stringify(readCoachAvailabilityScope(coachId)) === JSON.stringify(scope)) return { ok: true, changed: false, basis };
+  // Consecutive scope-only edits form one chain. Returning to the scope the
+  // chain started from restores that exact draft and history, so browsing
+  // dates never leaves split weekly templates or a phantom unsaved change.
+  // Arrangement-mode switches (contextOnly) stay individual undo steps and end a chain.
+  const chain = !contextOnly && scopeEditChain?.coachId === coachId && scopeEditChain.revision === basis
+    && scopeEditChain.undoDepth === state.undoStack.length ? scopeEditChain : null;
+  scopeEditChain = null;
+  if (chain && JSON.stringify(chain.scope) === JSON.stringify(scope)) {
+    restoreAvailabilityDraft(chain.snapshot);
+    commit({ undoStack: state.undoStack.slice(0, chain.baseUndoDepth) });
+    availabilityRedo = chain.redo;
+    refreshAvailabilityChangeSet();
+    return { ok: true, changed: true, restored: true, basis: readScheduleRevision(), message: "编辑范围已恢复为本次修改前的状态。" };
+  }
   const snapshot = captureAvailabilitySnapshot();
   const planning = withAvailabilityEditingScope(state.scheduling, coachId, scope);
   const previousScope = readCoachAvailabilityScope(coachId);
+  const chainBase = chain || { scope: previousScope, snapshot, baseUndoDepth: state.undoStack.length, redo: availabilityRedo };
   const week = !contextOnly && scope.mode === "weekly" ? weeklyAvailabilityTimetable(state.slots, state.scheduling, coachId, previousScope?.start || scope.start) : [];
   const template = week.length ? setWeeklyTemplateLifetime(planning, { createId, addDaysIso }, coachId, week, scope, previousScope) : null;
   const slots = template ? applyWeeklyTemplateLifetime(state.slots, planning, state.blockedExceptions, coachId, scope).slice().sort(slotSort) : state.slots;
@@ -411,6 +427,7 @@ export function setAvailabilityEditingScope(coachId, input, basis, { contextOnly
   else acceptAvailabilityModel(null);
   pushHistory(contextOnly ? { ...snapshot, scopeContextOnly: true } : snapshot);
   refreshAvailabilityChangeSet();
+  if (!contextOnly && chainBase.scope && chainBase.baseUndoDepth < state.undoStackLimit) scopeEditChain = { ...chainBase, coachId, revision: readScheduleRevision(), undoDepth: state.undoStack.length };
   return { ok: true, changed: true, basis: readScheduleRevision(), patternApplied: week.length > 0,
     message: scope.mode === "weekly" && !week.length ? "编辑范围已成为草稿；尚无可靠每周开放模式，请绘制开放时间后保存。" : "编辑范围和每周规则期限已成为草稿，仍需保存发布。" };
 }
@@ -673,6 +690,64 @@ export function discardCoachProfileDraft(coachId = currentCoachId) {
   clearHistory("coach-profile");
   return { ok: true };
 }
+// Local field publication acknowledges an explicit write set. History remains
+// the same mixed stack: only this coach's profile transitions are rebased.
+function sameProfileFields(left, right) {
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every(key => Object.hasOwn(right, key)
+    && (left[key] === right[key] || JSON.stringify(left[key]) === JSON.stringify(right[key])));
+}
+function profileWithPublishedFields(profile, published, fields) {
+  return ownership.own({ ...profile, ...Object.fromEntries(fields.map(field => [field, published[field]])) });
+}
+function rebaseProfileFieldHistory(coachId, published, fields, current) {
+  let nextRestore = current;
+  const history = [];
+  for (let index = state.undoStack.length - 1; index >= 0; index--) {
+    const snapshot = state.undoStack[index];
+    if (snapshot.type !== "coach-profile" || snapshot.coachProfileDraft?.coachId !== coachId
+        || (snapshot.coachId && snapshot.coachId !== coachId)) {
+      history.push(snapshot);
+      continue;
+    }
+    const draft = profileWithPublishedFields(snapshot.coachProfileDraft, published, fields);
+    // Adjacent effective transitions may become identical after saving a field.
+    // Keep every remaining unsaved transition, even across other history types.
+    if (sameProfileFields(draft, nextRestore)) continue;
+    history.push({ ...snapshot, coachProfileDraft: draft,
+      hasUnsavedProfileChanges: !sameProfileFields(draft, published) });
+    nextRestore = draft;
+  }
+  return history.reverse();
+}
+export function publishCoachProfileFields(coachId, validatedCandidate, fieldNames) {
+  const prepared = profileCandidate(coachId, validatedCandidate);
+  if (!coachId || !prepared.ok) return prepared.ok ? { ok: false, reason: "owner" } : prepared;
+  if (!Array.isArray(fieldNames) || !fieldNames.length || fieldNames.some(field => typeof field !== "string"
+      || !field.trim() || ["coachId", "id", "name", "email", "registeredName", "loginEmail"].includes(field)
+      || field === "prototype" || Object.hasOwn(Object.prototype, field) || !Object.hasOwn(prepared.candidate, field))) {
+    return { ok: false, reason: "fields", message: "请选择本次已验证且不包含身份信息的资料字段。" };
+  }
+  const fields = [...new Set(fieldNames)];
+  const saved = profileWithPublishedFields(savedProfileView(coachId), prepared.candidate, fields);
+  const profiles = { ...ownership.snapshot("coachProfiles"), [coachId]: saved };
+  const current = readProfileState(coachId);
+  const draft = profileWithPublishedFields(current.effective, saved, fields);
+  const dirty = !sameProfileFields(draft, saved);
+  const history = rebaseProfileFieldHistory(coachId, saved, fields, draft);
+  const persistence = persistProfiles(profiles);
+  if (!persistence.persisted) {
+    return { ok: false, reason: "storage", persistence,
+      message: getLastStorageRecoveryMessage() || "保存失败。请检查浏览器存储空间后重试，当前草稿仍已保留。" };
+  }
+  const ownsDraft = state.coachProfileDraft?.coachId === coachId;
+  if (ownsDraft) profileEditSequence++;
+  commit({ coachProfiles: profiles, undoStack: history,
+    ...(ownsDraft ? { coachProfileDraft: dirty ? draft : null, hasUnsavedProfileChanges: dirty } : {}) });
+  return { ok: true, persistence, profile: readProfileState(coachId).saved,
+    remainingDirty: readProfileState(coachId).dirty };
+}
+
 export function publishCoachProfileDraft(coachId, validatedCandidate) {
   const prepared = profileCandidate(coachId, validatedCandidate);
   if (!prepared.ok) return prepared;

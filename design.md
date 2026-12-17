@@ -199,11 +199,17 @@ Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft 
 
 | Token / 模式 | 值 | 用途 |
 | --- | --- | --- |
-| `--radius-card` | `24px` | 主卡片、对话框 |
-| `--radius-panel` | `16px` | 嵌套面板、小卡片 |
-| `--radius-control` | `12px` | 输入框、日历容器 |
-| `--radius-pill` | `999px` | 按钮、tab、chip |
-| `--shadow` | `0 10px 30px #584b3510` | 主表面轻阴影 |
+| `--radius-card` | `12px` | 主卡片、页面面板 |
+| `--radius-panel` | `10px` | 嵌套面板、小卡片 |
+| `--radius-control` | `8px` | 输入框、日历容器、列表项 |
+| `--radius-button` | `8px` | 按钮（含日期导航“今天”） |
+| `--radius-dialog` | `14px` | 对话框、登录卡、首页主容器 |
+| `--radius-pill` | `999px` | 分段切换 / tab（保留滑块动画）、chip |
+| `--shadow-card` | `0 1px 2px #29271f0a` | 页面卡片，几乎无阴影 |
+| `--shadow` | `0 1px 2px #29271f0a, 0 6px 18px #29271f0f` | 浮层、弹出面板 |
+| `--shadow-dialog` | `0 0 0 .5px #29271f14, 0 18px 50px #29271f2e` | 模态对话框 |
+
+**已确立（2026-12-17，Hazel 确认的“全站 Apple Calendar 风格”）：** 缩小圆角、弱化阴影、次要按钮去描边改为浅灰底、日历图例不再做成嵌套卡片、预约列表卡片去外框只保留场馆色左边条。品牌色和液态滑块动画保持不变。
 
 **不一致：** 首页主容器为 `32px`，登录卡片和公开资料卡片常用 `28px`；旧样式仍有 `6/8px` 圆角。当前形成的是“24px 为主、局部 28/32px”的家族，而不是严格单一尺度。
 

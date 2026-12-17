@@ -1,3 +1,4 @@
+import { initializeArrangementTooltips } from './arrangement-tooltips.js';
 import { reviewOptimizationInput } from "../../domain/scheduling-context.mjs";
 import { coachUsesService, coachCanManage, refreshCoachService } from "../service-controller.js";
 import { summarizeScheduleFailures } from "../../domain/schedule-connections.mjs";
@@ -239,6 +240,8 @@ function initializeSchedulingPlanner() {
   if (controller) return controller;
   const scope = createControlScope();
   let destroyed = false;
+  const modeTooltips = initializeArrangementTooltips(coachElements.coachArrangementWeekly.closest('[role="group"]'));
+  if (modeTooltips) scope.add(() => modeTooltips.destroy());
   const datePickerController = initializePlannerDatePickers();
   updateCalendarWorkHours(currentCoachId);
   renderAvailabilityStatus();

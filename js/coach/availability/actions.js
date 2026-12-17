@@ -103,7 +103,7 @@ function saveAvailabilityChanges() {
     } catch (error) { showFormMessage(error.message, true); return; }
     return runCoachServiceOperation('availability-save', () => publishServiceAvailability(payload, prepared.closedMinutes > 0 ? { acceptedSafety: prepared } : undefined), {
       busy: setCoachScheduleSaving,
-      success() { renderAvailabilityStatus(); renderAvailabilityChanges(); showFormMessage('提交的开放安排已发布，后来编辑仍保留在草稿中。'); },
+      success() { clearCalendarFeedback(); renderAvailabilityStatus(); renderAvailabilityChanges(); showFormMessage('提交的开放安排已发布，后来编辑仍保留在草稿中。'); },
       failure(receipt) { setCoachHeaderSaveFeedback('schedule', '发布未完成', 'error', receipt.message || '发布结果未确认，草稿已保留。'); },
       message: '提交的开放安排已发布。',
     });
@@ -117,6 +117,8 @@ function saveAvailabilityChanges() {
       showFormMessage(reason, true);
       return;
     }
+    // An earlier rejected gesture's error no longer describes the saved draft.
+    clearCalendarFeedback();
     renderAvailabilityStatus("已保存");
     showFormMessage(getLastStorageRecoveryMessage() || "可预约时间已保存。");
     renderAvailabilityChanges();

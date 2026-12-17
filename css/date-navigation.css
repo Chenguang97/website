@@ -1,5 +1,12 @@
-/* Date browsing structure only; shared controls own colour, borders and motion. */
+/* One clickable date title: calendar, current range and persistent disclosure. */
+.availability-week-row { min-width: 0; }
 .date-navigation-heading { margin: 0; min-width: 0; max-width: 100%; }
-.date-navigation-title { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; width: auto; min-height: 44px; padding: 0; font: inherit; line-height: inherit; text-align: left; white-space: normal; }
+.date-navigation-title { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; width: auto; min-height: 44px; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); font: inherit; line-height: inherit; text-align: left; white-space: normal; cursor: pointer; }
 .date-navigation-title > .date-navigation-icon { display: block; flex: 0 0 20px; width: 20px; height: 20px; pointer-events: none; }
-.date-navigation-label { min-width: 0; white-space: normal; }
+.date-navigation-title > .date-navigation-label { display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+/* Legacy coach span rules must not make the complete range unbreakable. */
+.date-navigation-heading .date-navigation-title > .date-navigation-label > span { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.date-navigation-title > .date-navigation-chevron { display: block; flex: 0 0 14px; width: 14px; height: 14px; pointer-events: none; }
+/* Reserve the border in every state; hover/focus must not move the date. */
+.date-navigation-title:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-soft); color: var(--text); }
+.date-navigation-title:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }

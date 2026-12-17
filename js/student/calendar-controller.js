@@ -1,6 +1,6 @@
 import { applyStudentFilters, renderStudentLessonDurationFilter } from './filter-controls.js';
 import { studentHasFullAccess } from '../core/config.js';
-import { addDaysIso, nextWeekdayIso, startOfWeekIso } from '../core/utils-data.js';
+import { addDaysIso, todayIso, startOfWeekIso } from '../core/utils-data.js';
 import { getStudentSelectedDate, cancelStudentDateDraft } from './view-state.js';
 import { isStudentService, studentAvailability } from './service-data.js';
 import { renderStudentSlots, renderStudentPage } from './render.js';
@@ -8,7 +8,7 @@ import { renderStudentSlots, renderStudentPage } from './render.js';
 // Controller-only side effect. Render/query modules never invoke this operation.
 export function loadStudentCalendarWindow() {
   if (!isStudentService() || !studentHasFullAccess) return;
-  const from = startOfWeekIso(getStudentSelectedDate() || nextWeekdayIso());
+  const from = startOfWeekIso(getStudentSelectedDate() || todayIso());
   return studentAvailability.loadWindow(from, addDaysIso(from, 6));
 }
 export function refreshStudentCalendar() {

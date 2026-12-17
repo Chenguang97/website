@@ -15,19 +15,19 @@ export function createDatePickerMenu({ trigger, onSelect }) {
   trigger.setAttribute('aria-controls', list.id); trigger.setAttribute('aria-expanded', 'false');
   let items = [], selected, active = -1;
   const enabled = () => items.map((item, index) => item.disabled ? -1 : index).filter(index => index >= 0);
-  function highlight(index) {
+  function highlight(index, { scroll = true } = {}) {
     active = index;
     for (const [i, option] of [...list.children].entries()) option.classList.toggle('is-active', i === active);
     const option = list.children[active];
     if (!option) { trigger.removeAttribute('aria-activedescendant'); return; }
     trigger.setAttribute('aria-activedescendant', option.id);
     // Scroll only this list, never the page/calendar or the user's viewport.
-    list.scrollTop = Math.max(0, option.offsetTop - (list.clientHeight - option.offsetHeight) / 2);
+    if (scroll) list.scrollTop = Math.max(0, option.offsetTop - (list.clientHeight - option.offsetHeight) / 2);
   }
   const layer = createNonModalLayer({
     element: list, anchors: [trigger], group: 'date-picker-menu', restoreFocusTo: trigger,
     onOpen() {
-      list.hidden = false; trigger.setAttribute('aria-expanded', 'true');
+      list.hidden = false; list.classList.remove('is-keyboard'); trigger.setAttribute('aria-expanded', 'true');
       highlight(items.findIndex(item => item.value === selected && !item.disabled));
       if (active < 0) highlight(enabled()[0] ?? -1);
     },
@@ -60,7 +60,13 @@ export function createDatePickerMenu({ trigger, onSelect }) {
     const indexes = enabled(), current = Math.max(0, indexes.indexOf(active));
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown: 6, PageUp: -6 }[event.key];
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? indexes.length - 1 : Math.max(0, Math.min(indexes.length - 1, current + step));
-    highlight(indexes[next] ?? -1);
+    list.classList.add('is-keyboard'); highlight(indexes[next] ?? -1);
+  });
+  // The pointer owns the single visible highlight; keyboard browsing resumes from the hovered row.
+  scope.listen(list, 'pointermove', event => {
+    list.classList.remove('is-keyboard');
+    const option = event.target.closest?.('[role="option"]');
+    if (option && list.contains(option) && option.getAttribute('aria-disabled') !== 'true' && Number(option.dataset.index) !== active) highlight(Number(option.dataset.index), { scroll: false });
   });
   // Keep focus on the combobox so aria-activedescendant owns keyboard navigation.
   scope.listen(list, 'mousedown', event => event.preventDefault());

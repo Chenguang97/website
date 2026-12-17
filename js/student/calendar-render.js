@@ -1,3 +1,4 @@
+import { lessonDisplayLabel } from '../domain/lesson-catalog.mjs';
 import { getFittingLessonOptionsForStart } from './queries.js';
 import { readAppliedStudentFilters, readDraftStudentFilters } from './filter-controls.js';
 import { formatLocationLabel } from '../ui/display.js';
@@ -86,7 +87,7 @@ function renderStudentDayAvailabilityCell(date, minutes, cellSlots) {
     return `<button type="button" class="student-day-course" data-action="book" data-id="${escapeAttribute(slot.id)}" data-lesson-id="${escapeAttribute(lesson.id)}" data-start="${escapeAttribute(slot.start)}">
       <strong>${escapeHtml(coach.name)}</strong>
       <span>${escapeHtml(slot.start)}–${escapeHtml(end)} · ${escapeHtml(formatLocationLabel(slot.location))}</span>
-      <span>${escapeHtml(lesson.name)} · ${escapeHtml(lesson.duration)} 分钟</span>
+      <span>${escapeHtml(lessonDisplayLabel(lesson.name, lesson.duration))}</span>
       <strong>$${escapeHtml(lesson.price)}</strong>
     </button>`;
   }));

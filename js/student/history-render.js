@@ -1,3 +1,4 @@
+import { lessonDisplayName } from '../domain/lesson-catalog.mjs';
 import { bookingLocationStyle, renderBookingListTime, renderBookingListLocation, renderBookingListDate } from '../ui/booking-list.js';
 import { studentTimeline, layoutStudentEvents } from './calendar-layout.mjs';
 import { studentHasFullAccess } from '../core/config.js';
@@ -7,6 +8,9 @@ import { escapeHtml as h, escapeAttribute as a } from '../ui/safe-html.mjs';
 import { formatDate, addDaysIso, timeFromMinutes } from '../core/utils-data.js';
 import { readStudentHistoryState } from './history-state.js';
 import { readStudentHistoryModel } from './history-query.js';
+import { renderBookingChangeLog } from '../ui/booking-change-log.mjs';
+import { captureProductClock } from '../core/product-clock.js';
+import { productClient } from '../service/runtime.js';
 
 export function renderStudentOwnBookings() {
   if (!elements.studentOwnBookings) return;
@@ -26,6 +30,7 @@ export function renderStudentOwnBookings() {
   const label = (date, year = true) => `${year ? Number(date.slice(0, 4)) + '年' : ''}${Number(date.slice(5, 7))}月${Number(date.slice(8))}日`;
   elements.studentHistoryWeekTitle.textContent = `${label(model.week)}–${label(end, model.week.slice(0, 4) !== end.slice(0, 4))}`;
   elements.studentHistorySummary.textContent = `本周 ${model.rows.length} 条预约`;
+  if (elements.studentHistoryLater) { elements.studentHistoryLater.textContent = model.laterUpcoming ? `之后几周还有 ${model.laterUpcoming} 条未结束预约，可用 › 查看。` : ''; elements.studentHistoryLater.hidden = !model.laterUpcoming; }
 
   const body = model.view === 'calendar' ? renderHistoryCalendar(model) : renderHistoryList(model.rows);
   elements.studentOwnBookings.innerHTML = body;
@@ -33,7 +38,14 @@ export function renderStudentOwnBookings() {
 function actions(row) {
   if (!row.editable) return '';
   const id = a(row.slot.id);
-  return `<button class="ghost-button" type="button" data-action="modify-student-booking" data-id="${id}">修改</button>${row.service ? `<button class="ghost-button" type="button" data-action="student-reschedule" data-id="${id}">普通改期</button><button class="ghost-button" type="button" data-action="student-negotiate" data-id="${id}">申请调整</button>` : ''}${row.cancellable ? `<button class="danger-button" type="button" data-action="cancel-student-booking" data-id="${id}">取消</button>` : ''}`;
+  return `<button class="ghost-button" type="button" data-action="modify-student-booking" data-id="${id}">修改</button>${row.service ? `<button class="ghost-button" type="button" data-action="student-reschedule" data-id="${id}">普通改期</button><button class="ghost-button" type="button" data-action="student-negotiate" data-id="${id}">申请调整</button>` : ''}${row.cancellable ? `<button class="danger-button" type="button" data-action="cancel-student-booking" data-id="${id}">取消</button>` : row.cancelNote ? `<small class="student-cancel-note">${h(row.cancelNote)}</small>` : ''}`;
+}
+// Server-recorded changes (e.g. a coach moving the time or attendee) stay visible to the student.
+function changeLog(slot) {
+  if (!slot.changeLog?.length) return '';
+  let timeZone;
+  try { timeZone = captureProductClock().timeZone; } catch { timeZone = undefined; }
+  return renderBookingChangeLog(slot.changeLog, { viewerId: productClient.readSession()?.user?.id || null, timeZone });
 }
 export function renderStudentHistoryCard(row) {
   const slot = row.slot;
@@ -46,8 +58,9 @@ export function renderStudentHistoryCard(row) {
       <div class="booking-list-person"><h4>${h(row.coach)}</h4><span class="booking-list-status" data-status-tone="${tone}">${h(row.statusLabel)}</span></div>
       <p class="booking-list-attendee"><span>上课人</span><span class="booking-list-attendee-name">${h(slot.student?.name || '未填写')}</span></p>
       <p class="booking-list-location">${renderBookingListLocation(slot.location)}</p>
-      <p class="booking-list-course"><span>课程</span>${h(slot.lessonName || '课程')}</p>
+      <p class="booking-list-course"><span>课程</span>${h(lessonDisplayName(slot.lessonName, '课程'))}</p>
       ${slot.student?.note ? `<p class="booking-list-note"><span>预约备注：</span>${h(slot.student.note)}</p>` : ''}
+      ${changeLog(slot)}
     </div>
     <div class="student-mini-booking-actions booking-list-actions"><span class="booking-list-price">${h(price)}</span>${actions(row)}</div>
   </article>`;

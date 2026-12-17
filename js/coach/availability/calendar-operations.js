@@ -174,9 +174,11 @@ function showMenu(x, y, focusNode) {
     caption.className = 'coach-open-menu-label'; caption.textContent = label; button.append(caption);
     if (shortcut) {
       const hint = document.createElement('kbd'); hint.className = 'coach-open-menu-shortcut';
-      hint.textContent = shortcut === 'Delete' ? 'Delete' : `${mac ? '⌘' : 'Ctrl+'}${shortcut}`;
+      // macOS orders modifier glyphs ⌃⌥⇧⌘ before the key: Shift+Z reads ⇧⌘Z.
+      const macShortcut = shortcut.startsWith('Shift+') ? `⇧⌘${shortcut.slice(6)}` : `⌘${shortcut}`;
+      hint.textContent = shortcut === 'Delete' ? (mac ? '⌫' : 'Delete') : mac ? macShortcut : `Ctrl+${shortcut}`;
       hint.setAttribute('aria-hidden', 'true'); button.append(hint);
-      button.setAttribute('aria-keyshortcuts', shortcut === 'Delete' ? 'Delete' : `${mac ? 'Meta' : 'Control'}+${shortcut}`);
+      button.setAttribute('aria-keyshortcuts', shortcut === 'Delete' ? 'Delete Backspace' : `${mac ? 'Meta' : 'Control'}+${shortcut}`);
     }
     button.tabIndex = -1;
     button.setAttribute('aria-disabled', String(Boolean(reason)));
@@ -247,6 +249,9 @@ export function initializeOpenCalendarOperations() {
   scope.listen(document, 'pointerdown', () => { cancelledGestureClick = false; }, true);
   scope.listen(calendar(), 'pointerdown', event => {
     if (!active() || event.button !== 0 || event.target.closest('.planning-calendar-block, .calendar-day')) return;
+    // Touch drags scroll the calendar (touch-action: pan-x pan-y); a tap still
+    // reaches the click handler, which selects or draws that single cell.
+    if (event.pointerType === 'touch') return;
     const target = targetAt(event); if (!target) return;
     event.preventDefault(); event.stopImmediatePropagation(); closeMenu();
     calendar().tabIndex = 0; calendar().focus({ preventScroll: true });
@@ -330,7 +335,8 @@ export function initializeOpenCalendarOperations() {
       if (drag) return;
       event.preventDefault(); closeMenu(); perform(key === 'c' ? 'copy' : 'paste'); return;
     }
-    if (event.key === 'Delete' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    // Mac keyboards label Backspace as "delete"; both keys open the same confirmation.
+    if ((event.key === 'Delete' || event.key === 'Backspace') && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault(); closeMenu(); perform('delete'); return;
     }
     if ((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu') {

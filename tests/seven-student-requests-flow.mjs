@@ -36,7 +36,7 @@ async function settled(page) { await waitFor(()=>!page.api.studentCommands.read(
   assert.equal(facts(fixture),before);
   page.release(); await settled(page);
   assert.equal($('#studentRequestDialog').open,false);
-  assert($('#studentBookPanel').classList.contains('active')); assert.equal($('#studentSpecialRequests').tagName,'SECTION');
+  assert($('#studentRequestsPanel').classList.contains('active')); assert.equal($('#studentSpecialRequests').tagName,'SECTION');
   let row=fixture.store.readWorkspace().data.bookingRequests.at(-1);
   assert.equal(row.type,'special-booking'); assert.equal(row.coachId,'coach2'); assert.equal(row.studentUserId,'s1');
   assert.equal(row.waitingFor,'coach'); assert.equal(facts(fixture),before);
@@ -47,7 +47,7 @@ async function settled(page) { await waitFor(()=>!page.api.studentCommands.read(
   assert($('.student-request-status').textContent.includes('教练已拒绝')); assert.equal(facts(fixture),before);
   assert.equal(doc.querySelector('[data-action="student-request-accept"]'),null);
   $('[data-student-panel="studentBookPanel"]').click();
-  $('#studentRequestEntry [data-action="student-request-results"]').click(); assert.equal($('#studentSpecialRequests').tagName,'SECTION');
+  $('[data-student-panel="studentRequestsPanel"]').click(); assert($('#studentRequestsPanel').classList.contains('active'));
   $('[data-student-panel="studentBookPanel"]').click();
   $('#studentRequestEntry [data-action="new-student-request"]').click(); proposal(page); send(page); await settled(page);
   row=fixture.store.readWorkspace().data.bookingRequests.at(-1);

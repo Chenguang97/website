@@ -31,6 +31,7 @@ export const blockedStorageKey = "ice-skating-coach-blocked-exceptions-v1";
 export const bookingRequestsStorageKey = "ice-skating-booking-requests-v1";
 export const activeCoachPanelStorageKey = "ice-skating-coach-active-panel-v1";
 export const activeStudentPanelStorageKey = "ice-skating-student-active-panel-v1";
+export const studentRequestSeenStorageKey = "ice-skating-student-request-seen-v1";
 export const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export const calendarStep = 30;
 export const unavailableSelection = "Unavailable";

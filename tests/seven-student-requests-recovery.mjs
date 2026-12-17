@@ -40,7 +40,7 @@ for (const outcome of ['409','lost','hold']) {
     const command=JSON.stringify(posts[0]);$('#studentRequestDialog [data-student-service="retry"]').click();await waitFor(()=>!api.studentCommands.read().busy,'Original request replay settles');
     assert.equal(JSON.stringify(posts[1]),command,'Retry preserves exact command and idempotency key');
    }
-   assert(!$('#studentRequestDialog').open);assert($('#studentBookPanel').classList.contains('active'));
+   assert(!$('#studentRequestDialog').open);assert($('#studentRequestsPanel').classList.contains('active'),'Submitted request is shown in the requests tab');
    assert.equal($('#studentSpecialRequests').tagName,'SECTION');assert($('[data-student-request-result]').textContent.includes('等待教练'));
    assert.equal(requests(page).length,1);assert.equal(posts.length,2);
   }

@@ -16,7 +16,7 @@ for(const role of ['student','coach']){
  try{
   const d=dom.window.document, style=n=>dom.window.getComputedStyle(n),tabs=d.querySelector('.primary-page-tabs');
   assert(tabs);assert.equal(style(tabs).padding,'8px');assert.equal(style(tabs).marginLeft,'21px');assert.equal(style(tabs).marginBottom,'20px');assert.equal(style(tabs).gap,'4px');
-  assert.equal(tabs.querySelectorAll(':scope > button').length,3);
+  assert.equal(tabs.querySelectorAll(':scope > button').length,role==='student'?4:3);
   for(const tab of tabs.querySelectorAll(':scope > button')){assert.equal(style(tab).fontSize,'14px');assert.equal(style(tab).padding,'9px 16px');assert.equal(style(tab).minHeight,'40px');}
   const groups=[...d.querySelectorAll('.date-navigation-actions')];assert.equal(groups.length,2);
   for(const group of groups){

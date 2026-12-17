@@ -1,11 +1,25 @@
 import { mountStudentCalendarViewport, rememberStudentCalendarViewport, revealStudentCalendarViewport } from "./calendar-viewport.js";
 import { createLiquidSwitchMotion } from "../ui/liquid-switch-motion.js";
-import { activeStudentPanelStorageKey } from "../core/config.js";
+import { activeStudentPanelStorageKey, studentHasFullAccess } from "../core/config.js";
 import { studentElements as elements } from "../dom/student-elements.js";
 import { writeStorageItem } from "../core/storage-adapter.js";
 
+const availableTabs = () => [...elements.studentTabs].filter((button) => !button.hidden);
+const panelListeners = new Set();
+
+// Features that care about which panel the student is looking at subscribe
+// here; navigation does not know about them.
+export function onStudentPanelChange(listener) {
+  panelListeners.add(listener);
+  return () => panelListeners.delete(listener);
+}
+
+export function activeStudentPanel() {
+  return document.documentElement.dataset.activeStudentPanel || "";
+}
+
 export function activateStudentPanel(panelId, shouldPersist = true) {
-  const targetPanelId = [...elements.studentTabs].some((button) => button.dataset.studentPanel === panelId) ? panelId : "studentBookPanel";
+  const targetPanelId = availableTabs().some((button) => button.dataset.studentPanel === panelId) ? panelId : "studentBookPanel";
   rememberStudentCalendarViewport();
   document.documentElement.dataset.activeStudentPanel = targetPanelId;
   elements.studentTabs.forEach((item) => {
@@ -18,6 +32,7 @@ export function activateStudentPanel(panelId, shouldPersist = true) {
   if (targetPanelId === "studentBookPanel") revealStudentCalendarViewport();
   motion?.animate([...elements.studentTabs].find(button => button.dataset.studentPanel === targetPanelId));
   if (shouldPersist) writeStorageItem(activeStudentPanelStorageKey, targetPanelId);
+  for (const listener of [...panelListeners]) listener(targetPanelId);
 }
 
 export function switchStudentPanel(event) {
@@ -28,11 +43,12 @@ export function switchStudentPanel(event) {
 let motion = null;
 export function initializeStudentNavigation(scope) {
   mountStudentCalendarViewport(scope);
+  // Requests belong to signed-in (full access) students; the public preview has no such tab.
+  for (const tab of elements.studentTabs) if (tab.dataset.requiresFullAccess !== undefined) tab.hidden = !studentHasFullAccess;
   if (typeof window.requestAnimationFrame === "function") motion = createLiquidSwitchMotion(elements.studentTabs, { id: "student-tab-liquid", className: "student-tab-liquid", dynamicLayout: true });
   const owned = motion;
-  const tabs = [...elements.studentTabs];
-  for (const tab of tabs) scope.listen(tab, "keydown", event => {
-    const index = tabs.indexOf(tab);
+  for (const tab of elements.studentTabs) scope.listen(tab, "keydown", event => {
+    const tabs = availableTabs(), index = tabs.indexOf(tab);
     const next = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index + tabs.length - 1) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
     if (next < 0) return;
     event.preventDefault(); tabs[next].focus(); activateStudentPanel(tabs[next].dataset.studentPanel);

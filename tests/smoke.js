@@ -422,7 +422,7 @@ async function testStudentPage() {
   assert(document.querySelector(".view.active")?.id === "studentView", "Student page did not open on the student view.");
   assert(document.querySelector('.role-page-nav a[href="../index.html"]')?.textContent.includes("角色入口"), "Student role-entry navigation and destination must remain explicit.");
   assert(!document.querySelector(".sidebar"), "Student page should use the layout without a sidebar.");
-  assert(document.querySelectorAll(".student-page-tab").length === 3, "Student page tabs did not render.");
+  assert(document.querySelectorAll(".student-page-tab").length === 4 && document.querySelectorAll(".student-page-tab:not([hidden])").length === 3, "Student page tabs did not render; the public preview hides the requests tab.");
   assert(document.querySelector("#studentControls")?.classList.contains("is-hidden"), "Public student page should hide full filters.");
   assert(document.querySelector("#studentSlots .public-calendar-card"), "Public student calendar did not render.");
   assert(!document.querySelector("#studentSlots").textContent.includes("Maya Chen"), "Public student preview should not show coach names.");
@@ -536,7 +536,7 @@ async function testFullStudentPage() {
   const ownDemoRequests = dom.window.bookingRequests.filter(request => request.demoStudentScenario);
   assert(ownDemoRequests.length === 4 && ownDemoRequests.every(request => request.student.name === demoStudentIdentity.name && request.student.email === demoStudentIdentity.email), 'Local request examples belong to the actual shared Demo identity, not another fixture student.');
   assert(ownDemoRequests.filter(request => request.status === 'negotiating').length === 2 && ownDemoRequests.some(request => request.status === 'agreed') && ownDemoRequests.some(request => request.status === 'ended' && request.endedBy.role === 'coach'), 'Demo retains waiting, ongoing, accepted and rejected scenarios.');
-  assert(document.querySelectorAll('[data-student-request-select]').length === 4 && !document.querySelector('#studentServiceRecords').hidden && document.querySelector('#studentRequestAccessMessage').textContent.includes('本地 Demo'), 'Local request workspace is discoverable and explicitly labels browser-only demonstration.');
+  assert(document.querySelectorAll('[data-student-request-select]').length === 4 && !document.querySelector('#studentServiceRecords').hidden && document.querySelector('#studentRequestAccess').hidden && !document.querySelector('#studentRequestDemoTag').hidden && document.querySelector('#studentRequestDemoTag').textContent === '本地 Demo', 'Local request workspace is discoverable and explicitly labels browser-only demonstration.');
   assert(targets.disabled && targets.options.length === 3 && [...targets.options].every(option => option.textContent === (dom.window.readProfileState(option.value).saved.name || demoCoaches.find(coach => coach.id === option.value).name)), 'Local multi-coach sending stays disabled while its choices reflect the real Demo catalog; real service multi-target/price integrity remains covered separately.');
   let demoPosts = 0;
   const demoFetch = dom.window.fetch;

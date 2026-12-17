@@ -15,9 +15,9 @@ for(const origin of ['', 'http://localhost:4441', 'http://localhost:63342', 'jav
  w.eval(bundle);const api=await w.requestAccessTest.boot;assert(api.started.ok,JSON.stringify(api.started));const d=w.document;
  // Normal actual entry must expose these even though static demo has no service mount.
  assert(!d.querySelector('#studentRequestEntry').hidden);assert.equal(d.querySelector('#studentSpecialRequests').tagName,'SECTION');
- assert.equal(d.querySelector('#studentSpecialRequests').closest('[data-student-content]').id,'studentBookPanel');
- assert(d.querySelector('#studentRequestEntry [data-request-workspace-link]'));
- d.querySelector('[data-request-workspace-link]').click();assert.equal(d.activeElement,d.querySelector('#studentSpecialRequests'),'Native accessible entry moves focus to the noncollapsed workspace');
+ assert.equal(d.querySelector('#studentSpecialRequests').closest('[data-student-content]').id,'studentRequestsPanel');
+ assert(!d.querySelector('#studentRequestHint').hidden,'Open Demo negotiations surface a hint above the calendar');
+ d.querySelector('#studentRequestHint').click();assert(d.querySelector('#studentRequestsPanel').classList.contains('active'));assert.equal(d.activeElement,d.querySelector('[data-student-request-select].is-selected'),'Hint opens the requests tab and focuses the selected request');
  assert(!d.querySelector('#studentRequestEntry [data-action="new-student-request"]').hidden,'Approved local Demo now exposes the shared local-only request form');
  assert(!d.querySelector('#studentServiceRecords').hidden);assert.equal(d.querySelectorAll('[data-student-request-select]').length,4);assert(d.querySelector('#studentRequestLogin').hidden);
  // This link is produced by the actual entry mounting seam, not a manual test call.

@@ -68,6 +68,7 @@
           <div class="student-workspace-tools">
           <nav class="student-page-tabs primary-page-tabs" role="tablist" aria-label="学生页面导航">
             <button class="student-page-tab active" type="button" id="studentBookPanelTab" role="tab" aria-controls="studentBookPanel" data-student-panel="studentBookPanel" aria-selected="true">预约课程</button>
+            <button class="student-page-tab" type="button" id="studentRequestsPanelTab" role="tab" aria-controls="studentRequestsPanel" data-student-panel="studentRequestsPanel" data-requires-full-access aria-selected="false">我的请求<span class="student-tab-badge" data-request-badge aria-hidden="true" hidden></span></button>
             <button class="student-page-tab" type="button" id="studentBookingsPanelTab" role="tab" aria-controls="studentBookingsPanel" data-student-panel="studentBookingsPanel" aria-selected="false">我的预约</button>
             <button class="student-page-tab" type="button" id="studentAccountPanelTab" role="tab" aria-controls="studentAccountPanel" data-student-panel="studentAccountPanel" aria-selected="false">账户</button>
           </nav>
@@ -81,7 +82,6 @@
                   <button class="ghost-button" type="button" data-action="new-student-request" hidden><svg class="student-request-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M8 11h8m-4-4v8"/></svg><span>特殊约课</span></button>
                   <a id="studentRequestServiceLink" class="ghost-button" hidden>服务版特殊约课</a>
                   <a id="studentRequestLogin" class="ghost-button" href="login/index.html" hidden>登录后特殊约课</a>
-                  <a class="ghost-button" href="#studentSpecialRequests" data-action="student-request-results" data-request-workspace-link>我的请求</a>
                 </div>
               </div>
             <div id="studentControls" class="student-controls">
@@ -117,6 +117,7 @@
               </label>
 
             </div>
+            <button id="studentRequestHint" class="student-request-hint" type="button" data-request-workspace-link hidden><span data-request-hint-text></span><span class="student-request-hint-link">查看我的请求 ›</span></button>
             <div class="student-calendar-workspace">
             <div id="studentCalendarToolbar" class="student-calendar-toolbar">
               <div class="student-date-navigation">
@@ -146,15 +147,19 @@
             <div id="studentSlots" class="booking-grid" aria-live="polite"></div>
             </div>
             <p class="student-booking-note">课程需至少提前 2 小时预约 · 冰票另购</p>
+            </div>
+          </section>
+
+          <section class="student-tab-panel" id="studentRequestsPanel" role="tabpanel" aria-labelledby="studentRequestsPanelTab" data-student-content="studentRequestsPanel">
+            <div class="student-simple-panel">
               <section id="studentSpecialRequests" class="student-special-requests student-request-section" aria-labelledby="studentRequestWorkspaceTitle" tabindex="-1">
-                <h3 id="studentRequestWorkspaceTitle">我的请求</h3>
+                <div class="student-panel-heading student-request-title"><h3 id="studentRequestWorkspaceTitle">我的请求</h3><span id="studentRequestDemoTag" class="student-demo-tag" title="示例与对话仅保存在此浏览器，未发送真实请求。" hidden>本地 Demo</span></div>
                 <div id="studentRequestAccess">
                   <p id="studentRequestAccessMessage" role="status">本地演示未连接约课服务，请使用服务版发起请求。</p>
                 </div>
                 <p id="studentSpecialMessage" role="status"></p>
                 <section id="studentServiceRecords" hidden aria-label="约课请求与候补">
-                  <div class="student-discussion-heading"><h4>约课请求</h4><div class="student-request-entry-actions"><button class="ghost-button" type="button" data-student-service="refresh" data-request-refresh>刷新对话</button><button class="primary-button" type="button" data-action="new-student-request">申请特殊约课</button></div></div>
-                  <p>商议不占用时段，双方确认前保留原预约。</p>
+                  <div class="student-discussion-heading"><p>商议不占用时段，双方确认前保留原预约。</p><div class="student-request-entry-actions"><button class="ghost-button" type="button" data-student-service="refresh" data-request-refresh>刷新对话</button><button class="primary-button" type="button" data-action="new-student-request">申请特殊约课</button></div></div>
                   <details class="student-special-section">
                     <summary>向多位教练发起商议</summary>
                     <fieldset class="student-filter-group">
@@ -175,7 +180,6 @@
                   </details>
                 </section>
               </section>
-
             </div>
           </section>
 

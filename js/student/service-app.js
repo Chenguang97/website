@@ -35,17 +35,13 @@ export function mountStudentRequestAccess(scope, root = document) {
       message.textContent = '本地演示不会发送请求，请在服务版继续。';
     } catch { message.textContent = '本地演示未连接约课服务，请使用服务版发起请求。'; }
   }
-  if (isStudentRequestDemo()) {
-    message.textContent = '本地 Demo · 示例与对话仅保存在此浏览器，未发送真实请求。';
+  // Local Demo is labelled by a small tag beside the title, not a full-width notice.
+  const demo = isStudentRequestDemo(), demoTag = root.querySelector('#studentRequestDemoTag');
+  if (demoTag) demoTag.hidden = !demo;
+  if (demo) {
+    access.hidden = true;
     mountStudentDemoRequests(scope, root);
   }
-  scope.listen(root, 'click', event => {
-    const link = event.target.closest('[data-request-workspace-link]');
-    if (!link) return;
-    event.preventDefault();
-    const section = root.querySelector('#studentSpecialRequests');
-    section?.scrollIntoView({ block: 'start' }); section?.focus({ preventScroll: true });
-  });
 }
 
 export function mountStudentService(scope, { renderPage, renderSlots }, root = document) {

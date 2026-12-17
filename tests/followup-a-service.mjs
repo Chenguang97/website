@@ -18,7 +18,7 @@ try {
  page.release();await waitFor(()=>!api.studentCommands.read().busy,'request settles');
  const row=fixture.store.readWorkspace().data.bookingRequests[0];assert.equal(row.coachId,'coach2');assert.equal(row.studentUserId,'s1');assert(!row.demoStudentScenario);
  assert.equal(doc.querySelectorAll('[data-student-request-select]').length,1,'Service must not receive seeded Demo rows');assert.equal(JSON.stringify(fixture.store.readWorkspace().data.slots),before);
- assert.equal(doc.querySelector('[data-request-workspace-link]').textContent,'我的请求');
+ assert.equal(doc.querySelector('[data-student-panel="studentRequestsPanel"]').firstChild.textContent,'我的请求');
  fixture.command('c2','message-request',{requestId:row.id,message:'Actual target coach reply'});await api.studentCommands.refresh();assert($('.student-request-events').textContent.includes('Actual target coach reply'));
  // Existing request and multi-target dialogs remain bound; waitlist retains its original default.
  $('[data-action="student-request-propose"]').click();assert.equal($('#studentRequestCoach').value,'coach2');assert($('#studentRequestCoach').disabled);assert(![...$('#studentRequestCoach').options].some(option=>option.value===''));

@@ -163,13 +163,13 @@ body[data-page="student"] .student-request-targets label:has(:checked) { border-
 .student-offer-sessions { margin-top: 8px; white-space: normal; overflow-wrap: anywhere; }
 body[data-page="student"] .student-coach-option { padding: 16px; }
 /* Infrequent requests are separate from ordinary booking and remain fully actionable. */
-body[data-page="student"] .student-special-requests { padding-top: 20px; border-top: 1px solid var(--line); }
 body[data-page="student"] .student-special-requests summary { color: var(--brand); font-weight: 600; cursor: pointer; padding: 8px 0; }
 body[data-page="student"] .student-special-requests p { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 12px 0; }
 body[data-page="student"] .student-special-requests fieldset { display: grid; gap: 12px; padding: 12px 0; border: 0; }
 body[data-page="student"] .student-special-section { margin: 12px 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius-panel); }
 #studentWaitlists article { display: grid; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .student-discussion-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
+body[data-page="student"] .student-discussion-heading p { margin: 0; }
 .student-discussion-heading h4 { margin: 0; font-size: 20px; }
 /* Phones: let the actions drop below the title instead of squeezing it onto two lines. */
 @media (max-width: 640px) { .student-discussion-heading { flex-wrap: wrap; } .student-discussion-heading h4 { white-space: nowrap; } }
@@ -258,8 +258,19 @@ body[data-page="student"] [data-batch-coach] label { display: grid; gap: 8px; }
 
 /* Request access and conversations stay discoverable on the booking page. */
 .student-request-entry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.student-request-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
-.student-request-section > h3 { margin-top: 0; }
+.student-request-section { scroll-margin-top: 24px; }
+/* "我的请求" tab: title with an optional small Local Demo tag. */
+body[data-page="student"] .student-request-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; }
+.student-demo-tag { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.6; cursor: help; }
+/* Unread count beside the tab label. */
+.student-tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: var(--radius-pill); background: var(--brand); color: #fffdf8; font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; vertical-align: 1px; }
+.student-tab-badge[hidden] { display: none; }
+/* Thin notice above the booking calendar while negotiations are open. */
+.student-request-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin: 0 0 12px; padding: 8px 14px; border: 0; border-radius: var(--radius-control); background: var(--brand-soft); color: var(--text); font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; }
+.student-request-hint[hidden] { display: none; }
+.student-request-hint:hover { background: #dce3d0; }
+.student-request-hint:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.student-request-hint-link { flex: none; color: var(--brand); font-weight: 600; }
 #studentRequestAccess { padding: 12px 0; }
 #studentRequestAccess p { margin: 0 0 8px; }
 .student-request-section .student-request-detail, .student-request-section .student-request-master { min-width: 0; }

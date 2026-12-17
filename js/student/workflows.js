@@ -10,7 +10,7 @@ import { findDirectBookingOffer, bookingNoteMaxLength } from './direct-booking-m
 import { openDirectBookingDialog } from './booking-actions.js';
 import { studentCommands } from './remote-actions.js';
 import { openStudentDialog, closeStudentDialog } from './dialogs.js';
-import { activateStudentPanel } from "./navigation.js";
+import { mountStudentRequestNotices, showStudentRequestWorkspace, updateStudentRequestNotices } from "./request-notices.js";
 import { readAppliedStudentFilters, readDraftStudentFilters } from "./filter-controls.js";
 import { getStudentSelectedDate } from './view-state.js';
 import { todayIso } from '../core/utils-data.js';
@@ -37,6 +37,7 @@ export function renderStudentRecords(root = document, { packet = studentProjecti
   const selectedWasInHistory = previousHistory?.querySelector('.is-selected')?.dataset.studentRequestSelect === selectedRequestId;
   root.querySelector('#studentRequests').innerHTML = renderStudentRequestWorkspace({ requests, selectedId: selectedRequestId, data, coachName: id => studentCoach(id).name, instantLabel, drafts: messageDrafts, blocked: commandState.blocked, historyOpen, selectedWasInHistory });
   root.querySelector('#studentRequestFeedback').innerHTML = renderStudentRequestFeedback(commandState);
+  updateStudentRequestNotices(root, { actorId: packet?.actorId, requests });
   followConversation(root.querySelector('.student-request-events'), selectedRequestId);
   if (focused) {
     const form = [...root.querySelectorAll('form[data-student-request-message]')].find((form) => form.dataset.studentRequestMessage === focused);
@@ -59,12 +60,8 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
   const requestEntry = root.querySelector('#studentRequestEntry');
   const requestStart = requestEntry?.querySelector('[data-action="new-student-request"]');
   if (requestStart) { requestStart.hidden = false; scope.add(() => { requestStart.hidden = true; }); }
-  function showRequestResults() {
-    activateStudentPanel('studentBookPanel');
-    const section = root.querySelector('#studentSpecialRequests');
-    section?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    (root.querySelector('[data-student-request-select].is-selected') || section)?.focus({ preventScroll: true });
-  }
+  mountStudentRequestNotices(scope, root);
+  const showRequestResults = () => showStudentRequestWorkspace(root);
   function finishRequestSubmission(snapshot) {
     if (!active || signature($('studentRequestForm')) !== snapshot) return;
     closeStudentDialog($('studentRequestDialog'));
@@ -169,7 +166,6 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
       formBaselines.set('studentChangeForm', signature($('studentChangeForm')));
       openStudentDialog($('studentChangeDialog')); void queryChanges();
     } else if (action === 'new-student-request') openRequest();
-    else if (action === 'student-request-results') showRequestResults();
     else if (action === 'student-negotiate') {
       const booking = data().slots?.find(slot => slot.id === id && slot.booked && slot.student && !['Cancelled', 'Canceled'].includes(slot.status));
       if (booking) openRequest({ booking });

@@ -169,6 +169,13 @@ input::placeholder, textarea::placeholder { color: #8a8274; opacity: 1; }
 :where(input, select, textarea):focus { border-color: var(--brand); box-shadow: 0 0 0 3px #52614916; }
 :where(input, select, textarea)[aria-invalid="true"], :where(input, select, textarea):user-invalid { border-color: var(--red); background-color: #fff9f5; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); width: 16px; height: 16px; min-height: 16px; flex: 0 0 auto; }
+/* Native radios scale a 13px glyph to 16px and snap the dot off-centre; draw ring and dot from one box so they share a centre. */
+input[type="radio"] { --radio-ring: #767676; --radio-dot: transparent; --radio-fill: var(--surface-white); appearance: none; -webkit-appearance: none; padding: 0; border: 1.5px solid var(--radio-ring); border-radius: 50%; background: radial-gradient(circle closest-side, var(--radio-dot) 0 calc(100% - 2.75px), var(--radio-fill) calc(100% - 2.25px)); cursor: pointer; }
+input[type="radio"]:checked { --radio-ring: var(--brand); --radio-dot: var(--brand); }
+input[type="radio"]:hover:not(:disabled) { --radio-ring: #4f4f4f; }
+input[type="radio"]:checked:hover:not(:disabled) { --radio-ring: var(--brand-hover); --radio-dot: var(--brand-hover); }
+input[type="radio"]:disabled { --radio-ring: #c9c3b8; --radio-fill: var(--surface-strong); cursor: not-allowed; }
+input[type="radio"]:checked:disabled { --radio-dot: #a9a397; }
 input[type="file"] { padding: 8px; font-size: 12px; }
 input::file-selector-button { padding: 6px 12px; margin-right: 10px; border: 0; border-radius: var(--radius-pill); background: var(--brand-soft); color: var(--brand-hover); font: inherit; }
 :where(.profile-field, .form-panel > label, .two-column > label, .student-account-grid label, .auth-form label, .student-account-section > label) { display: grid; gap: 8px; min-width: 0; align-content: start; color: var(--text); font-weight: 600; }
@@ -520,7 +527,7 @@ svg [stroke="#fbbf24"], svg [fill="#f6c453"] { stroke: #a17d4f; }
 @media (prefers-reduced-motion: reduce) { .account-control .account-control-trigger { transition: none; } }
 
 /* Role-independent main navigation: the approved coach frame and inset. */
-.primary-page-tabs { position: relative; isolation: isolate; display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: max-content; max-width: calc(100% - 21px); gap: 4px; margin: 0 0 20px 21px; padding: 8px; border: 0; border-radius: var(--radius-pill); background: #eae5da; box-shadow: none; }
+.primary-page-tabs { position: relative; isolation: isolate; display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: max-content; max-width: calc(100% - 21px); gap: 4px; margin: 0 0 20px 21px; padding: 8px; border: 0; border-radius: var(--radius-pill); background: #eae5da; box-shadow: none; }
 .primary-page-tabs > button { position: relative; min-width: 0; min-height: 40px; padding: 9px 16px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: inherit; font-size: 14px; line-height: 1.6; white-space: nowrap; box-shadow: none; transition: color 180ms ease; }
 .primary-page-tabs > button.active { color: #fffdf5; background: var(--brand); }
 .primary-page-tabs > button:hover:not(:disabled) { color: var(--text); background: #ffffff70; }

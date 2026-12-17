@@ -21,6 +21,7 @@ export function refreshProfileFeedback(message = "") {
 }
 
 export function setProfileSaving(isSaving) {
+  for (const button of elements.coachProfileForm.querySelectorAll('[data-section-save]')) button.disabled = isSaving;
   setCoachProfileSaving(isSaving);
   if (isSaving) setProfileSaveStatus("保存中…", "saving");
   else renderCoachHeaderSave();

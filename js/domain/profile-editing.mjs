@@ -6,6 +6,17 @@ export function copyProfileData(value) {
   return value;
 }
 
+// One duration rule for add, inline edit and save: whole 15-minute steps up to a day.
+export const lessonDurationStep = 15;
+export const maxLessonDuration = 1440;
+export function lessonDurationError(value) {
+  if (String(value ?? "").trim() === "") return "请填写课程时长。";
+  const duration = Number(value);
+  if (!Number.isInteger(duration) || duration < lessonDurationStep || duration > maxLessonDuration || duration % lessonDurationStep)
+    return `课程时长需为 ${lessonDurationStep} 的倍数，范围 ${lessonDurationStep}–${maxLessonDuration} 分钟。`;
+  return "";
+}
+
 export function replaceProfileFields(profile, fields) {
   return { ...copyProfileData(profile), ...copyProfileData(fields) };
 }
@@ -35,7 +46,10 @@ export function removeProfileSpecialty(profile, value) {
 
 export function prepareProfileSave(profile, fields, pricing) {
   if (!pricing.isValidBasePrice(fields.rate)) return { ok: false, message: "基础价格必须是大于 0 的整数。" };
-  if (fields.lessonOptions.some((lesson) => !pricing.isValidLessonPrice(lesson.price))) return { ok: false, message: "课程价格最多保留两位小数。" };
+  const badDuration = fields.lessonOptions.map((lesson) => lessonDurationError(lesson.duration)).find(Boolean);
+  if (badDuration) return { ok: false, field: "duration", message: badDuration };
+  if (fields.lessonOptions.some((lesson) => lesson.price === "" || lesson.price === null || lesson.price === undefined)) return { ok: false, field: "price", message: "请填写每个课程的价格。" };
+  if (fields.lessonOptions.some((lesson) => !pricing.isValidLessonPrice(lesson.price))) return { ok: false, field: "price", message: "课程价格最多保留两位小数。" };
   if (!fields.servedRinks.length) return { ok: false, message: "请至少选择一个可授课冰场。" };
   return { ok: true, profile: replaceProfileFields(profile, { ...fields, rate: Number(fields.rate), basePriceUnitMinutes: pricing.basePriceUnitMinutes, homeRink: fields.servedRinks[0], travelConditions: fields.travelConditions.trim() }) };
 }

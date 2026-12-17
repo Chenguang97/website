@@ -1,13 +1,44 @@
-/* Account-only layout; segmented visuals and animation belong to shared controls. */
-.account-section-tabs { display: flex; gap: 0; width: fit-content; max-width: 100%; }
-.account-section-panel { display: grid; gap: 14px; min-width: 0; }
-.account-section-panel[hidden] { display: none !important; }
-.account-section-tab { min-width: 0; }
+/* Account content only: the primary navigation and shared controls are unchanged. */
+.account-profile-card { display: grid; grid-template-columns: minmax(180px, 24%) minmax(0, 1fr); gap: 32px; }
+.account-sidebar { min-width: 0; border-right: 1px solid var(--line, #ddd5c8); padding-right: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.account-sidebar strong { font-size: 1.3rem; overflow-wrap: anywhere; text-align: center; }
+.account-sidebar nav { display: grid; gap: 8px; width: 100%; margin-top: 22px; }
+.account-sidebar nav button { text-align: left; padding: 12px 16px; border: 0; border-radius: var(--radius-control); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.account-sidebar nav button[aria-current="location"], .account-sidebar nav button:hover, .account-sidebar nav button:focus-visible { background: #e8eadb; outline-color: var(--brand, #66734e); }
+.account-student-avatar { width: 116px; aspect-ratio: 1; border-radius: 50%; background: #e4e9da; display: grid; place-items: center; font-size: 2.4rem; color: #546247; }
+.account-profile-card .student-account-save { display: block; width: auto; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.account-profile-card .student-account-save:has(#studentAccountMessage:empty) { display: none; }
+.account-sections-content, .account-section-panel, .account-section-fields { min-width: 0; }
+.account-section-panel { display: grid; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line, #ddd5c8); scroll-margin-top: 24px; }
+.account-section-panel:first-child { padding-top: 0; }
+.account-section-panel:last-child { border-bottom: 0; }
+.account-section-heading { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.account-section-heading h3 { margin: 0; font-size: 1.35rem; }
+.account-section-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; margin: 0; }
+.account-value { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.account-value dt, .account-value > span:first-child { color: var(--muted, #766f63); font-size: .9rem; }
+.account-value dd { margin: 5px 0 0; font-weight: 600; }
+.account-section-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.account-section-panel:not([data-editing="true"]) > .account-section-fields,
+.account-section-panel[data-editing="true"] > .account-section-summary,
+.account-section-panel[data-editing="true"] > .account-section-heading [data-section-edit] { display: none; }
+.account-section-fields .student-account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.account-section-fields :is(input,select,textarea) { max-width: 100%; min-width: 0; }
+#coachProfileForm { background: var(--surface, #fffdf8); border: 1px solid var(--line, #ddd5c8); border-radius: var(--radius-card); padding: 26px; }
+#coachProfileForm .account-coach-identity { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding-bottom: 24px; }
+#coachProfileForm .account-coach-identity .profile-avatar-row { display: block; }
+#coachProfileForm .account-coach-identity .profile-row-label { display: none; }
+#coachProfileForm .account-section-fields > section { box-shadow: none; border: 0; padding: 16px 0; }
+#coachProfileForm .account-private-section { padding-top: 24px; display: grid; gap: 14px; }
+#coachProfileForm .account-private-section .account-value { display: grid; gap: 5px; }
+.account-private-label { font-size: .8rem; color: var(--muted, #766f63); font-weight: normal; }
+html[data-active-coach-panel="profilePanel"] #coachSaveToolbar { display: none; }
 @media (max-width: 640px) {
-  .account-section-tabs { width: 100%; }
-  .account-section-tab { flex: 1 1 0; }
-  /* Give the travel select and its grid label separate, usable rows. */
-  .account-section-panel[data-account-section="preferences"] .profile-field-travel {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .account-profile-card { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .account-sidebar { border-right: 0; border-bottom: 1px solid var(--line, #ddd5c8); padding: 0 0 20px; }
+  .account-sidebar nav { margin-top: 6px; }
+  .account-section-summary, .account-section-fields .student-account-grid { grid-template-columns: minmax(0, 1fr); }
+  #coachProfileForm { padding: 18px; }
+  /* The travel label itself is a grid: give its textarea a full usable row. */
+  .account-section-panel .profile-field-travel { grid-template-columns: minmax(0, 1fr); }
 }

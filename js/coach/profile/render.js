@@ -1,3 +1,5 @@
+import { refreshAccountSections } from '../../ui/account-sections.js';
+import { lessonDisplayName } from '../../domain/lesson-catalog.mjs';
 import { currentCoachId, readServiceSession, readServiceContext } from "../../core/config.js";
 import {
   coachSpecialtyOptions,
@@ -13,24 +15,30 @@ import { getCoach } from "../../core/utils-data.js";
 
 // View-local receipt of the last full form projection. It is not a profile
 // draft: native autofill/IME may update inputs before emitting owner commands.
-let projectedInputs = '';
+let projectedInputs = new WeakMap();
+const inputValue = node => JSON.stringify([node.value, node.checked]);
 export function captureCoachProfileInputs() {
   return JSON.stringify([...elements.coachProfileForm.querySelectorAll('input,textarea,select')].map(node => [node.id, node.value, node.checked]));
 }
-export function hasUnprojectedCoachProfileInputs() { return projectedInputs !== captureCoachProfileInputs(); }
+export function hasUnprojectedCoachProfileInputs() { return [...elements.coachProfileForm.querySelectorAll('input,textarea,select')].some(node => projectedInputs.get(node) !== inputValue(node)); }
 // An acknowledged save can accept the unchanged form without repainting it.
-export function acceptCoachProfileInputCheckpoint() { projectedInputs = captureCoachProfileInputs(); }
-export function renderCoachProfile() {
-  renderProfileFields();
-  renderProfilePhoto();
-  acceptCoachProfileInputCheckpoint();
+export function acceptCoachProfileInputCheckpoint(section) {
+  const root = section ? elements.coachProfileForm.querySelector(`[data-account-section="${section}"]`) : elements.coachProfileForm;
+  for (const node of root.querySelectorAll('input,textarea,select')) projectedInputs.set(node, inputValue(node));
+}
+export function renderCoachProfile({ section } = {}) {
+  renderProfileFields(section);
+  if (!section || section === 'basic') renderProfilePhoto();
+  acceptCoachProfileInputCheckpoint(section);
+  refreshAccountSections(elements.coachProfileForm);
 }
 
-function renderProfileFields() {
+function renderProfileFields(section) {
   const profile = readProfileEdit();
   renderCoachProfileIdentity(profile);
+  if (!section || section === 'basic') elements.coachBio.value = typeof profile.bio === "string" ? profile.bio : "";
+  if (section === 'basic') return;
   elements.coachRate.value = profile.rate;
-  elements.coachBio.value = typeof profile.bio === "string" ? profile.bio : "";
   renderCoachTeachingDisciplines(profile.teachingDisciplines);
   renderCoachSpecialtyOptions(profile.specialties);
   renderCoachCustomSpecialties(profile.customSpecialties, profile.selectedCustomSpecialties);
@@ -47,6 +55,17 @@ export function renderCoachProfileIdentity(profile = readProfileEdit()) {
   const profileName = typeof profile.name === "string" ? profile.name.trim() : "";
   const user = readServiceSession()?.user;
   const accountName = typeof user?.name === "string" ? user.name : "";
+  const context = readServiceContext();
+  const previewCoachId = typeof currentCoachId === "string" && currentCoachId.trim() && !context.reloadRequired
+    && (!context.service || user?.role === "coach" && user.coachId === currentCoachId) ? currentCoachId : "";
+  if (previewCoachId) {
+    elements.previewCoachProfile.setAttribute("href", `profile.html?coach=${encodeURIComponent(previewCoachId)}`);
+    elements.previewCoachProfile.removeAttribute("aria-disabled");
+  } else {
+    elements.previewCoachProfile.removeAttribute("href");
+    elements.previewCoachProfile.setAttribute("aria-disabled", "true");
+  }
+
   const email = elements.coachProfileForm.querySelector('[data-coach-login-email]');
   if (email) { email.textContent = user?.email || ""; email.hidden = !user?.email; }
   elements.coachProfileName.textContent = (readServiceContext().service ? accountName : profileName)
@@ -116,23 +135,22 @@ function renderCoachSpecialtyOptions(selectedValues) {
   }));
 }
 
-function renderLessonOptions() {
+export function renderLessonOptions() {
   const profile = readProfileEdit();
   elements.lessonOptionsList.innerHTML = profile.lessonOptions.map((lesson) => {
-    const displayName = lesson.name
-      .replace("30 min private lesson", "30 分钟私教")
-      .replace("60 min private lesson", "60 分钟私教")
-      .replace("45 min private lesson", "45 分钟私教");
+    const displayName = lessonDisplayName(lesson.name, "");
     return `
       <article class="lesson-option-row" data-lesson-id="${escapeAttribute(lesson.id)}">
         <input class="lesson-name-input" type="text" value="${escapeAttribute(displayName)}" aria-label="课程名称" />
-        <input class="lesson-duration-input" type="number" min="15" step="15" value="${escapeAttribute(lesson.duration)}" aria-label="Lesson duration" />
-        <input class="lesson-price-input" type="number" min="0" step="0.01" value="${escapeAttribute(lesson.price)}" aria-label="Lesson price" />
+        <input class="lesson-duration-input" type="number" min="15" max="1440" step="15" value="${escapeAttribute(lesson.duration)}" aria-label="课程时长（分钟）" />
+        <input class="lesson-price-input" type="number" min="0" step="0.01" value="${escapeAttribute(lesson.price)}" aria-label="课程价格（美元）" />
         <button class="lesson-delete-button" type="button" data-action="remove-lesson" data-tooltip="删除课程" aria-label="删除 ${escapeAttribute(displayName)}">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6l1 2h4v2h-1l-1 14H6L5 7H4V5h4l1-2Zm-1.86 4 .75 12h8.22l.75-12H7.14ZM10 9h2v7h-2V9Zm4 0h2v7h-2V9Z" /></svg>
         </button>
       </article>`;
   }).join("");
+  for (const node of elements.lessonOptionsList.querySelectorAll('input')) projectedInputs.set(node, inputValue(node));
+  refreshAccountSections(elements.coachProfileForm);
 }
 
 function setPhotoPreview(element, photoUrl) {

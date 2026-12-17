@@ -6,11 +6,36 @@ import * as pricing from "../../domain/pricing.mjs";
 import { addCatalogLesson, editCatalogLesson, removeCatalogLesson, defaultLessonPrice } from "../../domain/lesson-catalog.mjs";
 import { readProfileEdit, changeProfileBasePrice, replaceProfileLessons, recordProfileInputEdit } from "./draft.js";
 import { refreshProfileFeedback, showProfileMessage } from "./status.js";
-import { renderCoachProfile } from "./render.js";
+import { renderLessonOptions } from "./render.js";
 let newLessonPriceIsCustom = false;
 function setLessonFieldError(input, errorElement, message = "") {
   errorElement.textContent = message;
-  input.toggleAttribute("aria-invalid", Boolean(message));
+  if (message) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+}
+
+// Saved-lesson rows get the same field-level feedback as the add form: the
+// message sits right under the row and the offending input turns red.
+function clearLessonRowError(row) {
+  row.querySelectorAll('[aria-invalid="true"]').forEach((input) => input.removeAttribute("aria-invalid"));
+  row.querySelectorAll('[aria-describedby^="lessonRowError-"]').forEach((input) => input.removeAttribute("aria-describedby"));
+  const next = row.nextElementSibling;
+  if (next?.matches(".lesson-row-error")) next.remove();
+}
+function showLessonRowError(index, field, message) {
+  const row = elements.lessonOptionsList.querySelectorAll(".lesson-option-row")[index];
+  if (!row) return null;
+  clearLessonRowError(row);
+  const input = row.querySelector(field === "duration" ? ".lesson-duration-input" : ".lesson-price-input");
+  const error = document.createElement("p");
+  error.className = "lesson-field-error lesson-row-error";
+  error.id = `lessonRowError-${index}`;
+  error.setAttribute("role", "alert");
+  error.textContent = message;
+  row.after(error);
+  input.setAttribute("aria-invalid", "true");
+  input.setAttribute("aria-describedby", error.id);
+  return input;
 }
 
 function clearLessonOptionErrors() {
@@ -52,7 +77,7 @@ function addLessonOption() {
   replaceProfileLessons(result.catalog);
   closeLessonOptionEditor();
   refreshProfileFeedback("已添加课程，记得保存更改。");
-  renderCoachProfile();
+  renderLessonOptions();
 }
 
 function updateNewLessonDefaultPrice() {
@@ -79,6 +104,13 @@ function handleNewLessonPriceInput() {
   setLessonFieldError(elements.lessonPrice, elements.lessonPriceError);
   newLessonPriceIsCustom = true;
 }
+// Row errors clear while the coach types, not on blur: the change event fires
+// when focus moves to 「保存」, and removing the message then shifts the button
+// out from under the pointer so the first click is lost.
+function handleLessonOptionInput(event) {
+  const row = event.target.closest(".lesson-option-row");
+  if (row) clearLessonRowError(row);
+}
 function handleLessonOptionChange(event) {
   const row = event.target.closest(".lesson-option-row");
   if (!row) return;
@@ -100,7 +132,7 @@ function handleLessonOptionClick(event) {
   recordCoachProfileUndo(captureCoachProfileUndo(currentCoachId));
   replaceProfileLessons(result.catalog);
   refreshProfileFeedback();
-  renderCoachProfile();
+  renderLessonOptions();
   showProfileMessage("已移除课程，保存后生效", false, true);
 }
 
@@ -121,4 +153,4 @@ function collectLessonCatalogFromForm() {
   return catalog;
 }
 
-export { addLessonOption, closeLessonOptionEditor, handleLessonOptionChange, handleLessonOptionClick, handleBasePriceInput, handleNewLessonDurationInput, handleNewLessonPriceInput, openLessonOptionEditor, collectLessonCatalogFromForm };
+export { showLessonRowError, addLessonOption, closeLessonOptionEditor, handleLessonOptionChange, handleLessonOptionInput, handleLessonOptionClick, handleBasePriceInput, handleNewLessonDurationInput, handleNewLessonPriceInput, openLessonOptionEditor, collectLessonCatalogFromForm };

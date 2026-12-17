@@ -1,15 +1,16 @@
-import { revealAccountField } from '../../ui/account-tabs.js';
+import { profileSectionFields, profileSectionValues } from './section-fields.js';
+import { revealAccountField, finishAccountSection, refreshAccountSections } from '../../ui/account-sections.js';
 import { recordProfileInputEdit } from "./draft.js";
 import { coachUsesService, runCoachServiceOperation } from "../service-controller.js";
 import { saveCoachProfile as saveServiceProfile } from "../../service/operations.js";
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { currentCoachId } from "../../core/config.js";
-import { readProfileState, checkpointCoachProfileDraft, publishCoachProfileDraft } from "../../core/state.js";
+import { readProfileState, checkpointCoachProfileDraft, publishCoachProfileDraft, publishCoachProfileFields } from "../../core/state.js";
 import { isCoachProfileSaving } from "../header-status.js";
 import * as pricing from "../../domain/pricing.mjs";
-import { prepareProfileSave, replaceProfileFields } from "../../domain/profile-editing.mjs";
+import { lessonDurationError, prepareProfileSave, replaceProfileFields } from "../../domain/profile-editing.mjs";
 import { readProfileEdit, discardProfileEdit } from "./draft.js";
-import { collectLessonCatalogFromForm } from "./lesson-controller.js";
+import { collectLessonCatalogFromForm, showLessonRowError } from "./lesson-controller.js";
 import { getSelectedServedRinks, getSelectedTeachingDisciplines } from "./fields-controller.js";
 import { renderCoachProfile, renderCoachProfileIdentity, captureCoachProfileInputs, acceptCoachProfileInputCheckpoint, hasUnprojectedCoachProfileInputs } from "./render.js";
 import { syncLocationOptions } from "../availability/render.js";
@@ -49,20 +50,24 @@ function collectProfileSelections(selector, previous, valueOf) {
 function saveCoachProfile(event) {
   event.preventDefault();
   if (isCoachProfileSaving()) return;
+  const section = event.submitter?.dataset.sectionSave;
+  if (section && !['basic', 'skating'].includes(section)) return;
   renderCoachProfileIdentity();
   // Explicit submit checkpoint, including native/autofill values with no event.
   // Photo and Add-editor candidates keep their existing explicit confirmation.
   const profile = readProfileEdit();
-  const lessons = collectLessonCatalogFromForm();
+  const lessons = section === 'basic' ? profile.lessonOptions : collectLessonCatalogFromForm();
   const checkpoint = checkpointCoachProfileDraft(currentCoachId, replaceProfileFields(profile, {
-    bio: elements.coachBio.value,
-    specialties: collectProfileSelections('input[name="coachSpecialties"]', profile.specialties, input => input.value),
-    selectedCustomSpecialties: collectProfileSelections('input[data-action="toggle-custom-specialty"]', profile.selectedCustomSpecialties, input => input.dataset.specialty),
-    lessonOptions: lessons,
+    ...(!section || section === 'basic' ? { bio: elements.coachBio.value } : {}),
+    ...(!section || section === 'skating' ? {
+      specialties: collectProfileSelections('input[name="coachSpecialties"]', profile.specialties, input => input.value),
+      selectedCustomSpecialties: collectProfileSelections('input[data-action="toggle-custom-specialty"]', profile.selectedCustomSpecialties, input => input.dataset.specialty),
+      lessonOptions: lessons,
+    } : {}),
   }));
   if (!checkpoint.ok) { showProfileMessage(checkpoint.message, true); return; }
   refreshProfileFeedback();
-  const candidate = prepareProfileSave(readProfileEdit(), {
+  const candidate = section === 'basic' ? { ok: true, profile: readProfileEdit() } : prepareProfileSave(readProfileEdit(), {
     coachId: currentCoachId,
     rate: elements.coachRate.value,
     servedRinks: getSelectedServedRinks(),
@@ -73,8 +78,10 @@ function saveCoachProfile(event) {
   }, pricing);
   if (!candidate.ok) {
     const badPrice = lessons.findIndex(lesson => !pricing.isValidLessonPrice(lesson.price));
+    const badDuration = lessons.findIndex(lesson => lessonDurationError(lesson.duration));
     const target = !pricing.isValidBasePrice(elements.coachRate.value) ? elements.coachRate
-      : badPrice >= 0 ? elements.lessonOptionsList.querySelectorAll('.lesson-price-input')[badPrice]
+      : badDuration >= 0 ? showLessonRowError(badDuration, 'duration', lessonDurationError(lessons[badDuration].duration))
+      : badPrice >= 0 ? showLessonRowError(badPrice, 'price', candidate.message)
       : document.getElementById('servedRinks').querySelector('input') || document.getElementById('servedRinks');
     revealAccountField(target, { focus: true });
     showProfileMessage(candidate.message, true); return;
@@ -82,19 +89,38 @@ function saveCoachProfile(event) {
   // Retain all validated form fields in the draft even when durable publication fails.
   const prepared = checkpointCoachProfileDraft(currentCoachId, candidate.profile);
   if (!prepared.ok) { showProfileMessage(prepared.message, true); return; }
+  const sectionProfile = section ? { ...readProfileState(currentCoachId).saved, ...profileSectionValues(candidate.profile, section) } : candidate.profile;
+  const inputRoot = section ? elements.coachProfileForm.querySelector(`[data-account-section="${section}"]`) : elements.coachProfileForm;
+  const submittedNative = [...inputRoot.querySelectorAll('input,textarea,select')].map(node => [node, node.value, node.checked]);
+  const unchanged = () => submittedNative.every(([node, value, checked]) => node.isConnected && node.value === value && node.checked === checked);
+  function accepted() {
+    const changedNative = captureCoachProfileInputs() !== submittedInputs;
+    if (changedNative && !readProfileState(currentCoachId).dirty) recordProfileInputEdit();
+    const current = readProfileState(currentCoachId);
+    // Photo confirmation and catalog commands can change this portion without
+    // changing any original native input. The older receipt cannot finish it.
+    const sectionClean = !section || profileSectionFields[section].every(key => JSON.stringify(current.effective[key]) === JSON.stringify(current.saved[key]));
+    if (unchanged() && sectionClean) {
+      acceptCoachProfileInputCheckpoint(section);
+      if (section) finishAccountSection(elements.coachProfileForm, section);
+    } else refreshAccountSections(elements.coachProfileForm);
+    // Another section's eventless native input is still an edit even if this
+    // receipt cleared the matching owner candidate. Register it explicitly in
+    // this save command, never from ordinary rendering/status projection.
+    if (!readProfileState(currentCoachId).dirty && hasUnprojectedCoachProfileInputs()) recordProfileInputEdit();
+  }
+  const submittedInputs = captureCoachProfileInputs();
   if (coachUsesService()) {
-    const submittedInputs = captureCoachProfileInputs();
     // Registration identity is projected from auth, never collected from DOM or
     // republished through this account form. Keep historical profile values in
     // their owner; omitted values stay on the server unchanged.
-    const editable = Object.fromEntries(Object.entries(candidate.profile).filter(([key]) => !['name', 'email', 'registeredName', 'loginEmail'].includes(key)));
+    const editable = Object.fromEntries(Object.entries(section ? { coachId: currentCoachId, ...profileSectionValues(sectionProfile, section) } : sectionProfile).filter(([key]) => !['name', 'email', 'registeredName', 'loginEmail'].includes(key)));
     return runCoachServiceOperation('profile-save', () => saveServiceProfile(editable), {
       busy: setProfileSaving,
       success() {
-        if (captureCoachProfileInputs() !== submittedInputs && !readProfileState(currentCoachId).dirty) recordProfileInputEdit();
+        accepted();
         refreshProfileFeedback();
-        if (!readProfileState(currentCoachId).dirty) acceptCoachProfileInputCheckpoint();
-        showProfileMessage(readProfileState(currentCoachId).dirty ? '提交的资料已保存，后来编辑仍未保存。' : '资料已保存。');
+        showProfileMessage(hasUnsavedCoachProfileChanges() ? '提交的资料已保存，其他修改仍未保存。' : '资料已保存。');
         // Inputs may include later native/IME/photo edits. The owner rebases them;
         // a server acknowledgement must never rebuild this form over them.
         syncLocationOptions();
@@ -105,13 +131,17 @@ function saveCoachProfile(event) {
   }
   setProfileSaving(true);
   try {
-    const result = publishCoachProfileDraft(currentCoachId, candidate.profile);
+    const result = section
+      ? publishCoachProfileFields(currentCoachId, sectionProfile, profileSectionFields[section])
+      : publishCoachProfileDraft(currentCoachId, sectionProfile);
     if (!result.ok) { showProfileSaveFailure(result.message); return; }
+    accepted();
     elements.photoMessage.textContent = "";
     refreshProfileFeedback();
     setProfileSaveStatus("已保存");
-    showProfileMessage("已保存");
-    refreshProfileViews();
+    showProfileMessage(section && hasUnsavedCoachProfileChanges() ? "提交的资料已保存，其他修改仍未保存。" : "已保存");
+    if (!section) refreshProfileViews();
+    else syncLocationOptions();
   } finally {
     setProfileSaving(false);
   }

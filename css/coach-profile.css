@@ -466,6 +466,13 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
     line-height: 1.35;
   }
 
+  /* Save-time error for an existing lesson row, shown directly under that row. */
+  .lesson-row-error {
+    min-height: 0;
+    margin: 0;
+    padding: 2px 12px 10px;
+  }
+
   .lesson-new-actions {
     display: flex;
     justify-content: flex-end;
@@ -1296,13 +1303,9 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
 .bookings-panel[data-booking-view="list"] .coach-booking-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .bookings-panel[data-booking-view="list"] .coach-booking-filter-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .bookings-panel[data-booking-view="list"] #coachScheduleStudentFilterMount { display: none; }
-.bookings-panel[data-booking-view="list"] .coach-student-picker { display: flex; align-items: center; gap: 8px; }
+.bookings-panel[data-booking-view="list"] .coach-student-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .bookings-panel[data-booking-view="list"] #coachBookingStudentLabel { color: var(--muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
-.bookings-panel[data-booking-view="list"] #coachBookingStudentTrigger { width: 180px; height: 36px; font-weight: 400; }
-.bookings-panel[data-booking-view="list"] #coachBookingStudentSummary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bookings-panel[data-booking-view="list"] .coach-booking-feedback-bar { flex-shrink: 0; }
-.bookings-panel[data-booking-view="list"] #openBlockDialog { height: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); background: var(--surface-white); color: var(--brand-hover); }
-.bookings-panel[data-booking-view="list"] #openBlockDialog:hover { border-color: #b4c0a8; background: var(--brand-soft); }
+.bookings-panel[data-booking-view="list"] #coachBookingStudentTrigger { width: 260px; max-width: 100%; height: auto; min-height: 36px; font-weight: 400; }
 .bookings-panel[data-booking-view="list"] #bookingListSection { gap: 10px; }
 .coach-booking-list-results { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .coach-booking-list-filter { display: flex; align-items: center; gap: 12px; }
@@ -1312,17 +1315,13 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
 .coach-request-scope-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .coach-request-scope-count[hidden] { display: none; }
 .coach-request-scope-heading button { min-height: 32px; }
-.coach-request-scope-heading .coach-request-history-link { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 400; }
-.coach-request-scope-heading .coach-request-history-link:hover { color: var(--brand-hover); text-decoration: underline; }
-.coach-request-history-link svg { width: 15px; height: 15px; flex: 0 0 15px; }
 .coach-request-master .coach-request-record-list { max-height: min(480px, 60dvh); overflow-y: auto; overscroll-behavior-y: contain; }
 .coach-request-master .coach-request-record:focus-visible { outline-offset: -3px; }
-#coachRequestReturnCurrent[hidden], #coachRequestCurrentFilters[hidden], #coachRequestHistoryTrigger[hidden] { display: none; }
+#coachRequestCurrentFilters[hidden] { display: none; }
 .bookings-panel[data-booking-view="requests"] .coach-panel-heading { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title"; min-height: 28px; }
 .coach-request-master .coach-request-student-filter-mount .coach-student-picker { display: flex; align-items: center; gap: 8px; }
 .coach-request-student-filter-mount #coachBookingStudentLabel { flex-shrink: 0; color: var(--muted); font-size: 12px; font-weight: 400; }
-.coach-request-master .coach-request-student-filter-mount .coach-student-picker-input { flex: 1; width: auto; min-width: 0; height: 36px; font-weight: 400; }
-.coach-request-student-filter-mount #coachBookingStudentSummary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coach-request-master .coach-request-student-filter-mount .coach-student-picker-input { flex: 1; width: auto; min-width: 0; height: auto; min-height: 36px; font-weight: 400; }
 .coach-request-master .coach-request-filters { gap: 6px; }
 .coach-request-filters .coach-request-filter { gap: 4px; padding-inline: 12px; font-weight: 500; }
 .coach-request-filter:focus-visible, .coach-request-event-group summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -1395,9 +1394,10 @@ body[data-page="coach"] .coach-app-shell .workspace { padding-bottom: var(--coac
 .availability-panel .coach-availability-unavailable[aria-pressed="true"] { background: var(--danger-soft); border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); color: var(--red); }
 .availability-panel .coach-availability-paint-tools .coach-availability-paint-option:active { box-shadow: inset 0 0 0 2px currentColor; }
 .availability-panel .coach-availability-paint-option:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-.availability-panel :is(.coach-availability-rules, .dropdown-open-panel) { display: grid; gap: 14px; margin-top: 6px; padding: 20px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
+.availability-panel .coach-availability-rules { display: grid; gap: 14px; margin-top: 6px; padding: 20px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
 .availability-panel :is(.coach-availability-rules, #availabilityForm, .dropdown-open-panel) h4 { margin: 0 0 4px; font-size: 16px; line-height: 1.5; }
 
+.availability-panel .dropdown-open-panel { display: grid; gap: 14px; margin-top: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .availability-panel .dropdown-open-panel > .panel-heading { margin: 0; }
 .availability-panel .coach-availability-feedback { margin: 0; font-size: 13px; font-weight: 400; }
 .availability-panel .coach-availability-feedback:empty,
@@ -1532,7 +1532,7 @@ body[data-page="coach"] .coach-welcome-row h2 {
 }
 
 /* Editing scope and viewed week remain independent controls shared by both views. */
-.availability-panel .availability-shared-week { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; margin: 0 0 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.availability-panel .availability-shared-week { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; margin: 0 0 18px; padding-bottom: 18px; border-bottom: 0; }
 .availability-panel .availability-date-region { flex: 1 1 620px; min-width: 0; }
 .availability-panel #openCoachScheduler { flex: 0 0 auto; margin-left: auto; }
 .availability-panel .coach-editing-range { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 8px 20px; min-width: 0; max-width: 100%; }

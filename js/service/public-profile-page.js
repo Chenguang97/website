@@ -1,4 +1,5 @@
 import { createControlScope } from "../ui/control-lifecycle.js";
+import { lessonDisplayName } from "../domain/lesson-catalog.mjs";
 import { coaches, currentCoachId, profileStorageKey, studentHasFullAccess } from "../core/config.js";
 import { initializeLocalProfileData } from "../core/application-bootstrap.js";
 import { createDefaultProfile } from "../core/demo-data.js";
@@ -123,6 +124,12 @@ function renderPublicProfile({ service, coach, profile, isSaved }) {
     chip.textContent = specialty;
     byId("coachSpecialties").append(chip);
   }
+  // Number only the sections that are shown, so an empty bio never leaves "03" first.
+  const sectionLabels = { aboutCoach: "ABOUT", teachingSpecialties: "FOCUS", teachingRinks: "LOCATIONS" };
+  Object.keys(sectionLabels).filter((id) => !byId(id).hidden).forEach((id, index) => {
+    const label = byId(id).querySelector(".section-index");
+    if (label) label.textContent = `${String(index + 1).padStart(2, "0")} / ${sectionLabels[id]}`;
+  });
   const firstVisibleSection = bio ? "aboutCoach" : specialties.length ? "teachingSpecialties" : "teachingRinks";
   byId("profileDetailsLink").href = `#${firstVisibleSection}`;
   const firstVisibleNav = document.querySelector(".section-nav a:not([hidden])");
@@ -144,7 +151,7 @@ function renderPublicProfile({ service, coach, profile, isSaved }) {
     const row = document.createElement("li");
     const detail = document.createElement("div");
     const title = document.createElement("strong");
-    title.textContent = String(lesson.name || "私教课程").replace(/(\d+) min private lesson/, "$1 分钟私教");
+    title.textContent = lessonDisplayName(lesson.name, "私教课程");
     const duration = document.createElement("small");
     duration.textContent = Number(lesson.duration) > 0 ? `${Number(lesson.duration)} 分钟 / 次` : "时长暂未提供";
     detail.append(title, duration);

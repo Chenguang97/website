@@ -103,7 +103,6 @@ h2 { font-size: 19px; font-weight: 600; line-height: 1.4; margin-bottom: 12px; }
   .brand-symbol { width: 34px; height: 38px; font-size: 26px; }
   .site-brand small { font-size: 9px; }
   .site-header nav { gap: 0; }
-  .site-header nav > a:first-child { display: none; }
   .profile-shell { padding: 14px 18px 24px; }
   .page-context { margin-bottom: 14px; gap: 8px; }
   .data-note { width: 100%; margin-left: 0; border: 0; padding: 0; font-size: 10px; }

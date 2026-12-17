@@ -99,7 +99,6 @@ function renderPublicProfile({ service, coach, profile, isSaved }) {
   const loginUrl = new URL("../student/login/index.html", location.href);
   loginUrl.searchParams.set("coach", coach.id);
   byId("bookCoach").href = bookingUrl.href;
-  byId("navBookCoach").href = bookingUrl.href;
   byId("profileLogin").href = loginUrl.href;
   if (studentHasFullAccess) {
     byId("profileLogin").textContent = "进入预约";

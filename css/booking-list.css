@@ -4,7 +4,7 @@
 .booking-list-date-heading h4 { min-width: 0; margin: 0; font-size: 14px; font-weight: 600; }
 .booking-list-date-heading time { color: var(--text); font-size: 14px; font-weight: 600; }
 .booking-list-date-heading > span { color: var(--muted); font-size: 12px; font-weight: 400; }
-.booking-list-card { display: grid; grid-template-columns: 108px minmax(0, 1fr) 132px; align-items: stretch; gap: 20px; min-width: 0; min-height: 118px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--booking-location-accent); border-radius: var(--radius-panel); background: color-mix(in srgb, var(--booking-location-soft) 28%, #fffdf8); color: var(--text); }
+.booking-list-card { display: grid; grid-template-columns: 108px minmax(0, 1fr) 132px; align-items: stretch; gap: 20px; min-width: 0; min-height: 118px; padding: 16px 18px; border: 0; border-left: 3px solid var(--booking-location-accent); border-radius: var(--radius-control); background: color-mix(in srgb, var(--booking-location-soft) 28%, #fffdf8); color: var(--text); }
 .booking-list-card.is-past { background: color-mix(in srgb, var(--booking-location-soft) 14%, #fffdf8); border-left-color: color-mix(in srgb, var(--booking-location-accent) 55%, #8b8478); }
 .booking-list-time { align-self: stretch; padding: 3px 20px 0 0; border-right: 1px solid #dfd8cc; font-variant-numeric: tabular-nums; }
 .booking-list-card .booking-list-start { display: block; color: var(--text); font-size: 19px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
@@ -39,3 +39,32 @@
   .booking-list-actions :is(.ghost-button, .danger-button) { width: auto; }
   .booking-list-card .booking-list-price { margin: 0 6px 0 0; }
 }
+
+/* Booking change log: a quiet disclosure under the booking facts, shared by roles. */
+.booking-change-log { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.booking-change-log > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 2px; color: var(--brand); font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; border-radius: var(--radius-control); }
+.booking-change-log > summary::-webkit-details-marker { display: none; }
+.booking-change-log > summary::after { content: ""; width: 6px; height: 6px; margin-left: 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .18s ease; }
+.booking-change-log[open] > summary::after { transform: rotate(45deg) translate(-1px, -1px); }
+.booking-change-log > summary:focus-visible { outline: 2px solid var(--brand-border); outline-offset: 2px; }
+.booking-change-count { min-width: 18px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--brand-soft); color: var(--brand); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.booking-change-list { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.booking-change-entry { padding: 8px 10px; border-radius: var(--radius-control); background: color-mix(in srgb, var(--surface-strong) 55%, transparent); }
+.booking-change-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin: 0 0 4px; }
+@media (max-width: 640px) { .booking-change-meta { flex-direction: column; align-items: flex-start; } }
+.booking-change-meta strong { color: var(--text); font-size: 12px; font-weight: 600; }
+.booking-change-meta time { font-variant-numeric: tabular-nums; }
+.booking-change-fields { display: grid; gap: 3px; margin: 0; }
+.booking-change-fields > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+.booking-change-fields dt { color: var(--muted); }
+.booking-change-fields dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; margin: 0; color: var(--text); overflow-wrap: anywhere; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+.booking-change-before { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
+.booking-change-arrow { color: var(--muted); }
+/* Card-level span rules make spans bold; keep log values at body weight. */
+.booking-list-card .booking-change-fields dd span, .booking-list-card .booking-change-meta time { font-size: 12px; font-weight: 400; }
+.booking-list-card .booking-change-fields .booking-change-after { color: var(--text); }
+.booking-list-card .booking-change-fields .booking-change-before, .booking-list-card .booking-change-fields .booking-change-arrow, .booking-list-card .booking-change-meta time { color: var(--muted); }
+/* "→ new value" wraps as one unit so the arrow never strands at a line end. */
+.booking-change-next { display: inline-flex; flex-wrap: nowrap; align-items: baseline; gap: 6px; min-width: 0; }
+.booking-change-next .booking-change-after { min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .booking-change-log > summary::after { transition: none; } }

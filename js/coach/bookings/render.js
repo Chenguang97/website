@@ -1,4 +1,5 @@
 import { bookingLocationStyle, renderBookingListTime, renderBookingListLocation, renderBookingListDate } from '../../ui/booking-list.js';
+import { lessonDisplayLabel } from "../../domain/lesson-catalog.mjs";
 import { captureCoachBookingReadModel } from "./read-model.js";
 import { renderCoachBookingStudentPicker } from "./student-picker.js";
 import { coachElements as elements } from "../../dom/coach-elements.js";
@@ -34,14 +35,6 @@ function renderCoachBookingDateGroup(group, model) {
       <div class="coach-booking-date-list">${group.slots.map(slot => renderCoachBookingCard(slot, model)).join("")}</div>
     </section>`;
 }
-function formatCoachBookingLesson(slot, duration) {
-  const lessonName = String(slot.lessonName || "私教课").trim();
-  const normalizedName = lessonName.toLocaleLowerCase();
-  const includesDuration = normalizedName.includes(`${duration} min`)
-    || normalizedName.includes(`${duration}分钟`)
-    || normalizedName.includes(`${duration} 分钟`);
-  return includesDuration ? lessonName : `${lessonName} · ${duration} 分钟`;
-}
 function getBookingChangeRequestLabel(slot, request) {
   const proposal = request?.proposal || {};
   if (proposal.date !== slot.date || proposal.start !== slot.start || proposal.end !== slot.end) return "改期商议中";
@@ -58,7 +51,7 @@ function renderCoachBookingCard(slot, model) {
   const facts = model.booking(slot);
   const status = facts.status;
   const cancellation = facts.cancellation;
-  const lesson = formatCoachBookingLesson(slot, duration);
+  const lesson = lessonDisplayLabel(slot.lessonName, duration);
   const changeRequest = model.activeChange(slot.id);
   const statusTone = facts.cancelled ? "cancelled" : facts.past ? "ended" : "success";
   return `
@@ -69,7 +62,7 @@ function renderCoachBookingCard(slot, model) {
           <h4>${text(student.name || "学生（未填写姓名）")}</h4>
           <span class="coach-booking-status coach-booking-status--${statusTone} booking-list-status" data-status-tone="${statusTone}">${text(status)}</span>
           ${changeRequest ? `<span class="coach-booking-request-status">${text(getBookingChangeRequestLabel(slot, changeRequest))}</span>` : ""}
-          ${changeRequest?.waitingFor === "coach" ? `<span class="coach-booking-request-action">等你回应</span>` : ""}
+          ${changeRequest?.waitingFor === "coach" ? `<span class="coach-booking-request-action">等我回应</span>` : ""}
         </div>
         <p class="coach-booking-location booking-list-location">${renderBookingListLocation(slot.location, 'coach-booking')}</p>
         <p class="coach-booking-course coach-booking-meta booking-list-course"><span>课程</span>${text(lesson)}</p>
@@ -87,7 +80,7 @@ function renderCoachCalendarFilterSummary(model = captureCoachBookingReadModel()
   if (!elements.coachCalendarFilterSummary) return;
   const count = model.weekCount;
   elements.coachCalendarFilterSummary.classList.toggle("is-empty", count === 0);
-  elements.coachCalendarFilterSummary.textContent = `本周 ${count} 条`;
+  elements.coachCalendarFilterSummary.textContent = `本周共 ${count} 条预约`;
 
 }
 export { renderCoachCalendarFilterSummary, renderCoachSlots };

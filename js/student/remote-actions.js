@@ -4,6 +4,12 @@ import { readServiceOwnerState } from '../core/state.js';
 
 // Serialize student mutations and retain one immutable unresolved operation.
 // Never infer that a timeout means the server left the schedule unchanged.
+// A definite rejection of the input itself (validation, policy) changes nothing on
+// the server, so the student may correct it and resubmit without a sync. Conflicts
+// (409 revision/slot changes) and uncertain outcomes still require refresh/retry.
+const policyCodes = new Set(['cancellation-policy', 'booking-lead', 'past', 'invalid']);
+export const isEditableRejection = receipt => !!receipt && !receipt.ok && receipt.committed === false && !receipt.reload
+  && ([400, 403, 422].includes(receipt.status) || policyCodes.has(receipt.code));
 export function createStudentCommands({ execute, retry, refresh, readSession, identityCurrent = () => true }) {
   let busy = false, last = null, confirmed = null, generation = 0, callbackGeneration = 0, message = '', callback = null, onChange = () => {}, onProjection = () => {}, active = false, session = null;
   const tokens = [];
@@ -28,13 +34,21 @@ export function createStudentCommands({ execute, retry, refresh, readSession, id
     if (last.reload || last.code === 'actor' || last.code === 'session-expired') message = `${last.message} 请重新载入页面。`;
     else if (last.ok) message = last.applied ? '已保存。' : '服务器已提交，尚未同步。请刷新；不要重复提交。';
     else if (last.committed === 'unknown') message = '提交状态不确定。保留了原请求，请使用原请求重试；不要再次创建。';
+    else if (isEditableRejection(last)) { last = { ...last, rejected: true }; message = `${last.message || '操作未通过。'} 请修改后重新提交。`; }
     else message = `${last.message || '操作失败。'} 草稿已保留，请同步后检查再提交。`;
     const receipt = last; complete(); emit(); return receipt;
   }
   return {
-    read: () => ({ busy, last, confirmed, identityCurrent: valid(), message, canUndo: tokens.length > 0, blocked: busy || !!last || !valid() }),
+    read: () => ({ busy, last, confirmed, identityCurrent: valid(), message, canUndo: tokens.length > 0, blocked: busy || (!!last && !last.rejected) || !valid() }),
     mount({ changed, projected }) { generation++; const mountedGeneration = generation; active = true; onChange = changed; onProjection = projected; if (!session) session = readSession(); if (!valid()) message = '账号已变化，请重新载入。'; complete(); emit(); return () => { if (generation !== mountedGeneration) return; active = false; generation++; onChange = () => {}; onProjection = () => {}; }; },
+    // A newly opened dialog starts clean: drop a stale input rejection and any
+    // settled notice ("已保存。"). Pending/uncertain operations keep their message.
+    dismissRejection() {
+      if (busy || last && !last.rejected || !message && !last) return;
+      last = null; message = ''; emit();
+    },
     run(type, payload, done) {
+      if (last?.rejected && !busy) last = null;
       if (busy || last || !valid()) { if (!valid()) message = '登录状态已变化，请重新载入。'; emit(); return Promise.resolve({ ok: false, code: 'pending', message: '请先处理上一笔操作或重新载入。' }); }
       busy = true; callback = done; callbackGeneration = generation; message = '正在提交…'; emit();
       return finish(execute(type, payload));

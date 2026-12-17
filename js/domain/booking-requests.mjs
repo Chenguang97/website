@@ -139,3 +139,26 @@ export function endBookingRequest(request, actorRole, actorName, now = new Date(
     }],
   };
 }
+
+// Last time either party moved the negotiation forward (a message or a new
+// proposal); used for "recently updated" ordering and record timestamps.
+export function bookingRequestActivityTime(request) {
+  return (request.events || []).filter(event => event.type === "message" || event.type === "proposal-created").at(-1)?.at || request.createdAt || "";
+}
+
+export function bookingRequestTerminalTime(request) {
+  return request.agreedAt || request.expiredAt || request.endedAt || request.events?.at(-1)?.at || request.createdAt || "";
+}
+
+// Shared list order for both roles. Open requests waiting on `role` come
+// first, then those waiting on the other party; each group is newest first.
+// Finished requests belong to history, ordered by when they finished.
+export function sortOpenBookingRequests(requests, role) {
+  const rank = request => request.waitingFor === role ? 0 : 1;
+  return [...requests].sort((a, b) => rank(a) - rank(b)
+    || String(bookingRequestActivityTime(b)).localeCompare(String(bookingRequestActivityTime(a))));
+}
+
+export function sortBookingRequestHistory(requests) {
+  return [...requests].sort((a, b) => String(bookingRequestTerminalTime(b)).localeCompare(String(bookingRequestTerminalTime(a))));
+}

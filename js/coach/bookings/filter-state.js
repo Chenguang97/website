@@ -1,7 +1,7 @@
 // null is the default/all selection; an explicit [] matches nobody.
 let appliedStudentKeys = null;
 let activeScope = "records";
-const scopeSelections = { records: null, requests: null, requestHistory: null };
+const scopeSelections = { records: null, requests: null };
 
 export function selectCoachBookingFilterScope(scope, { inheritFrom = null } = {}) {
   if (scope === activeScope) return;

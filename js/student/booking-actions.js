@@ -1,3 +1,4 @@
+import { lessonDisplayLabel, lessonDisplayName } from "../domain/lesson-catalog.mjs";
 import { offerSessionsHtml } from "./offer-sessions.js";
 import { isStudentService, studentAvailability, studentCoach, studentProjection } from "./service-data.js";
 import { studentCommands } from "./remote-actions.js";
@@ -23,6 +24,9 @@ import { escapeAttribute, escapeHtml } from "../ui/safe-html.mjs";
 import { formatDate, getCoach, minutesFromTime, timeFromMinutes } from "../core/utils-data.js";
 const elements = studentElements;
 let selectedOffer = null;
+// Return path for direct booking guided from a special request: closing the
+// confirmation without booking reopens the untouched request form.
+let directBookingReturn = null;
 // Stable direct-course entry for day/week views. Opens confirmation only; never books.
 function openBookingDialog(slotId, lessonId = "") {
   const slot = isStudentService() ? studentAvailability.find(slotId) : readScheduleState().publishedSlots.find((item) => item.id === slotId);
@@ -32,24 +36,43 @@ function openBookingDialog(slotId, lessonId = "") {
   const lessons = isStudentService() ? getFittingLessonOptionsForStart(slot, getSelectedStudentLessonDuration()) : getBookingLessonOptions(slot.coachId);
   const lesson = lessons.find((option) => option.id === lessonId) || (isStudentService() ? lessons[0] : getFittingLessonOptionsForStart(slot, getSelectedStudentLessonDuration())[0] || lessons[0]);
   if (!lesson) return;
-  selectedOffer = isStudentService() ? lesson.offer : null;
+  const defaultConcreteLocation = profile.servedRinks && profile.servedRinks[0] || profile.homeRink || rinks[0];
+  showCreateBookingDialog({ slot, coach, lesson, offer: isStudentService() ? lesson.offer : null, locationOptions: bookingLocationOptionsForSlot(slot), location: slot.location === "Any served rink" ? defaultConcreteLocation : slot.location });
+}
+// Direct-booking guidance from a special request: the confirmed open offer and
+// the student's already entered note prefill the same confirmation dialog.
+function openDirectBookingDialog(offer, { note = "", onCancel = null } = {}) {
+  if (!offer) return;
+  const lesson = { id: offer.lessonId, name: offer.lessonName, price: offer.price, offer };
+  const slot = { id: offer.sourceSlotId || offer.id, date: offer.date, start: offer.start };
+  const locationOptions = `<option value="${escapeAttribute(offer.location)}">${escapeHtml(formatLocationLabel(offer.location))}</option>`;
+  showCreateBookingDialog({ slot, coach: studentCoach(offer.coachId), lesson, offer, locationOptions, location: offer.location, note });
+  directBookingReturn = onCancel;
+  studentBookingElements.bookingDialog.addEventListener("close", () => {
+    const back = directBookingReturn;
+    directBookingReturn = null;
+    back?.();
+  }, { once: true });
+}
+function showCreateBookingDialog({ slot, coach, lesson, offer, locationOptions, location, note = "" }) {
+  directBookingReturn = null;
+  selectedOffer = offer;
   renderBookingSessions(selectedOffer);
   document.getElementById("bookingDialogHeading").textContent = "确认预约";
-  const defaultConcreteLocation = profile.servedRinks && profile.servedRinks[0] || profile.homeRink || rinks[0];
   studentBookingElements.bookingSlotId.value = slot.id;
   studentBookingElements.bookingLessonId.value = lesson.id;
   studentBookingElements.bookingDialogMode.value = "create";
-  studentBookingElements.dialogTitle.textContent = `${coach.name} · ${lesson.name || "Private lesson"} · $${lesson.price} · ${formatDate(slot.date)} ${slot.start}`;
+  studentBookingElements.dialogTitle.textContent = `${coach.name} · ${lessonDisplayName(lesson.name)} · $${lesson.price} · ${formatDate(slot.date)} ${slot.start}`;
   studentBookingElements.bookingSubmitButton.textContent = "确认预约";
-  studentBookingElements.bookingLocation.innerHTML = bookingLocationOptionsForSlot(slot);
+  studentBookingElements.bookingLocation.innerHTML = locationOptions;
   studentBookingElements.bookingLocationLabel.classList.remove("is-hidden");
   studentBookingElements.bookingLocation.disabled = false;
-  studentBookingElements.bookingLocation.value = slot.location === "Any served rink" ? defaultConcreteLocation : slot.location;
+  studentBookingElements.bookingLocation.value = location;
   studentBookingElements.bookingForSelf.checked = true;
   studentBookingElements.studentName.value = "";
   studentBookingElements.studentEmail.value = bookingAccountIdentity()?.email || "";
   syncBookingForSelf();
-  studentBookingElements.studentNote.value = "";
+  studentBookingElements.studentNote.value = note;
   if (elements.studentSlotOptionsDialog?.open) {
     elements.studentSlotOptionsDialog.close();
   }
@@ -97,7 +120,7 @@ function openStudentSlotOptions(slotIds) {
         <button class="student-coach-option" type="button" data-action="book" data-id="${escapeAttribute(slot.id)}" data-lesson-id="${escapeAttribute(lesson.id)}">
           <strong>${escapeHtml(coach.name)}</strong>
           <span>${escapeHtml(coach.subject)}</span>
-          <small>${escapeHtml(slot.start)}-${escapeHtml(endTime)} · ${escapeHtml(formatLocationLabel(slot.location))} · ${escapeHtml(lesson.name || `${lesson.duration} min private lesson`)} · $${escapeHtml(lesson.price)}</small>
+          <small>${escapeHtml(slot.start)}-${escapeHtml(endTime)} · ${escapeHtml(formatLocationLabel(slot.location))} · ${escapeHtml(lessonDisplayLabel(lesson.name, lesson.duration))} · $${escapeHtml(lesson.price)}</small>
           ${isStudentService() ? offerSessionsHtml(lesson.offer) : ""}
         </button>
       `;
@@ -121,6 +144,9 @@ export function removeStudentBookingFromDetails() {
 
 function confirmBooking(event) {
   event.preventDefault();
+  // `required` accepts spaces; the server rejects a blank attendee, so stop it here.
+  const nameField = studentBookingElements.studentName;
+  nameField.setCustomValidity(!studentBookingElements.bookingForSelf.checked && !nameField.value.trim() ? "请填写上课学生姓名。" : "");
   if (!studentBookingElements.bookingForm.reportValidity()) return;
   const slotId = studentBookingElements.bookingSlotId.value;
   const isModify = studentBookingElements.bookingDialogMode.value === "modify";
@@ -133,7 +159,7 @@ function confirmBooking(event) {
     const snapshot = bookingFormSignature();
     const payload = { ...(isModify ? { bookingId: slotId } : selectedOffer ? { slotId: selectedOffer.sourceSlotId || selectedOffer.id, start: selectedOffer.start, location: selectedOffer.location, lessonId: selectedOffer.lessonId } : {}), attendeeName: student.name, note: student.note };
     if (!isModify && !selectedOffer) return;
-    return studentCommands.run(isModify ? "modify-booking" : "book", payload, () => { if (bookingFormSignature() === snapshot) closeStudentDialog(studentBookingElements.bookingDialog); });
+    return studentCommands.run(isModify ? "modify-booking" : "book", payload, () => { directBookingReturn = null; if (bookingFormSignature() === snapshot) closeStudentDialog(studentBookingElements.bookingDialog); });
   }
   const result = isModify
     ? updateBookingStudent(slotId, student)
@@ -151,8 +177,11 @@ function bookingSelfName() {
   return (isStudentService() ? studentProjection()?.data.studentProfile?.contact?.name : "") || bookingAccountIdentity()?.name || "本人";
 }
 
-function syncBookingForSelf() {
+function syncBookingForSelf(event) {
   const bookingForSelf = studentBookingElements.bookingForSelf.checked;
+  studentBookingElements.studentName.setCustomValidity("");
+  // Switching to "someone else" must not silently keep the student's own name.
+  if (!bookingForSelf && event?.type === "change" && studentBookingElements.studentName.value === bookingSelfName()) studentBookingElements.studentName.value = "";
   studentBookingElements.studentNameLabel.classList.toggle("is-hidden", bookingForSelf);
   studentBookingElements.studentName.disabled = bookingForSelf;
   studentBookingElements.studentName.required = !bookingForSelf;
@@ -167,6 +196,7 @@ export {
   cancelStudentBooking,
   confirmBooking,
   openBookingDialog,
+  openDirectBookingDialog,
   openModifyBookingDialog,
   openStudentSlotOptions,
   syncBookingForSelf

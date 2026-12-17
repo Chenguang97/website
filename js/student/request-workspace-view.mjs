@@ -1,6 +1,7 @@
-import { canAcceptBookingRequest } from "../domain/booking-requests.mjs";
-import { studentRequestStatus, studentRequestType, studentRequestResult, requestRoleLabel, requestEventLabel } from './workflow-view.mjs';
+import { canAcceptBookingRequest, sortBookingRequestHistory, sortOpenBookingRequests } from "../domain/booking-requests.mjs";
+import { studentRequestStatus, studentRequestStateLabel, studentRequestType, studentRequestResult, requestRoleLabel, requestEventLabel } from './workflow-view.mjs';
 import { escapeHtml as h, escapeAttribute as a } from '../ui/safe-html.mjs';
+import { renderConversationEntries } from '../ui/conversation-view.mjs';
 
 export function renderStudentRequestFeedback(state) {
   if (!state.message || (!state.busy && !state.last)) return '';
@@ -9,23 +10,36 @@ export function renderStudentRequestFeedback(state) {
 
 // Student presentation of the same record → proposal → conversation pattern
 // used by the coach workspace. Commands and request state remain in workflows.
-export function renderStudentRequestWorkspace({ requests, selectedId, data, coachName, instantLabel, drafts, blocked }) {
+export function renderStudentRequestWorkspace({ requests, selectedId, data, coachName, instantLabel, drafts, blocked, historyOpen = false, selectedWasInHistory = false }) {
   if (!requests.length) return '<p class="empty-state">暂无约课请求。</p>';
-  const selected = requests.find(request => request.id === selectedId) || requests[0];
-  const records = requests.map(request => {
+  const { open, history } = orderStudentRequests(requests);
+  const selected = requests.find(request => request.id === selectedId) || open[0] || history[0];
+  const showHistory = historyOpen || (history.includes(selected) && !selectedWasInHistory);
+  const record = request => {
     const status = studentRequestStatus(request), proposal = request.proposal || {};
-    const waiting = status.negotiating ? request.waitingFor === 'student' ? '等我回应' : '等待教练' : status.label;
-    return `<button type="button" class="student-request-record ${request.id === selected.id ? 'is-selected' : ''}"
+    return `<button type="button" class="student-request-record ${request.id === selected.id ? 'is-selected' : ''} ${status.negotiating && request.waitingFor === 'student' ? 'needs-response' : ''}"
       data-student-request-select="${a(request.id)}" data-student-request="${a(request.id)}" aria-pressed="${request.id === selected.id}" aria-controls="studentRequestDetail">
-      <span class="student-request-record-heading"><strong>${h(coachName(request.coachId))}</strong><span>${h(waiting)}</span></span>
+      <span class="student-request-record-heading"><strong>${h(coachName(request.coachId))}</strong><span>${h(studentRequestStateLabel(request, status))}</span></span>
       <span>${h(studentRequestType(request))} · ${h(proposal.date)} · ${h(proposal.start)}–${h(proposal.end)}</span>
-      <span>${h(proposal.location)} · ${h(status.label)}</span>
+      <span>${h(proposal.location)}</span>
     </button>`;
-  }).join('');
-  return `<div class="student-request-workspace"><aside class="student-request-master" aria-label="商议记录">${records}</aside>
+  };
+  const openRecords = open.map(record).join('') || '<p class="empty-state">暂无进行中的商议。</p>';
+  const historySection = history.length ? `<details class="request-history" data-student-request-history ${showHistory ? 'open' : ''}>
+      <summary><span class="request-history-title">历史请求</span><span class="student-request-history-count" aria-label="${history.length} 个历史请求">${history.length}</span><svg class="control-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
+      <div class="request-history-list">${history.map(record).join('')}</div>
+    </details>` : '';
+  return `<div class="student-request-workspace"><aside class="student-request-master" aria-label="商议记录">${openRecords}${historySection}</aside>
     <section id="studentRequestDetail" class="student-request-detail" aria-labelledby="studentRequestDetailTitle" data-student-request-detail="${a(selected.id)}">
       ${renderDetail(selected, { data, coachName, instantLabel, drafts, blocked })}
     </section></div>`;
+}
+
+// Open requests waiting on the student first, then those waiting on the
+// coach (each newest first); finished requests go to the collapsed history.
+export function orderStudentRequests(requests, now = Date.now()) {
+  const isOpen = request => studentRequestStatus(request, now).negotiating;
+  return { open: sortOpenBookingRequests(requests.filter(isOpen), 'student'), history: sortBookingRequestHistory(requests.filter(request => !isOpen(request))) };
 }
 
 function renderDetail(request, { data, coachName, instantLabel, drafts, blocked }) {
@@ -36,19 +50,17 @@ function renderDetail(request, { data, coachName, instantLabel, drafts, blocked 
   const canAccept = canAcceptBookingRequest(request, 'student');
   const messages = [...(request.events || [])];
   if (request.note) messages.unshift({ type: 'message', actorRole: request.proposerRole || 'student', message: request.note, at: request.createdAt });
-  const events = messages.map(event => {
-    const time = event.at ? `<time datetime="${a(event.at)}" title="${a(instantLabel(event.at))}">${h(instantLabel(event.at, true))}</time>` : '';
-    if (event.type !== 'message') return `<p class="student-request-system-event">${time}<span>${h(requestRoleLabel(event.actorRole))} · ${h(requestEventLabel(event.type))}${event.message ? `：${h(event.message)}` : ''}</span></p>`;
+  const events = renderConversationEntries(messages.map(event => {
+    const time = event.at ? { at: event.at, timeLabel: instantLabel(event.at, true), timeTitle: instantLabel(event.at) } : {};
+    if (event.type !== 'message') return { kind: 'system', className: 'student-request-system-event', text: `${requestRoleLabel(event.actorRole)} · ${requestEventLabel(event.type)}${event.message ? `：${event.message}` : ''}`, ...time };
     const own = event.actorRole === 'student';
-    const actor = own ? '我' : event.actorName || (event.actorRole === 'coach' ? coachName(request.coachId) : requestRoleLabel(event.actorRole));
-    return `<div class="student-request-message ${own ? 'is-self' : ''}"><span class="student-request-avatar" aria-hidden="true">${h(actor.slice(0, 1))}</span>
-      <div><p><strong>${h(actor)}</strong>${time}</p><span>${h(event.message || '')}</span></div></div>`;
-  }).join('') || '<p class="empty-state">暂无交流记录。</p>';
-  return `<div class="student-request-detail-heading"><h4 id="studentRequestDetailTitle">${h(studentRequestType(request))} · ${h(coachName(request.coachId))}</h4><span class="student-request-status">${h(status.label)}</span></div>
+    return { kind: 'message', own, name: own ? '我' : event.actorName || (event.actorRole === 'coach' ? coachName(request.coachId) : requestRoleLabel(event.actorRole)), text: event.message || '', ...time };
+  })) || '<p class="empty-state">暂无交流记录。</p>';
+  return `<div class="student-request-detail-heading"><h4 id="studentRequestDetailTitle">${h(studentRequestType(request))} · ${h(coachName(request.coachId))}</h4><span class="student-request-status">${h(studentRequestStateLabel(request, status))}</span></div>
     <p role="status" data-student-request-result>${h(studentRequestResult(request, status))}</p>
     ${status.status === 'agreed' && resultingBooking ? `<p>当前预约：${h(resultingBooking.date)} ${h(resultingBooking.start)}–${h(resultingBooking.end)} · ${h(resultingBooking.location)} · $${h(resultingBooking.lessonPrice)}</p>` : ''}
     <dl class="student-request-summary"><div><dt>时间</dt><dd>${h(proposal.date)}<br>${h(proposal.start)}–${h(proposal.end)}</dd></div><div><dt>地点</dt><dd>${h(proposal.location)}</dd></div>
-      <div><dt>商议价格</dt><dd>$${h(proposal.price)}</dd></div><div><dt>当前方案</dt><dd>版本 ${h(proposal.version)} · ${h(status.negotiating ? `${requestRoleLabel(request.proposerRole)}提出` : status.label)}</dd></div></dl>
+      <div><dt>商议价格</dt><dd>$${h(proposal.price)}</dd></div><div><dt>当前方案</dt><dd>版本 ${h(proposal.version)} · ${h(requestRoleLabel(request.proposerRole))}提出</dd></div></dl>
     ${request.bookingId && status.negotiating ? `<p class="student-request-original">原预约：${original ? `${h(original.date)} ${h(original.start)}–${h(original.end)} · $${h(original.lessonPrice)}` : '请刷新核对原预约记录'}。双方确认前保留。</p>` : ''}
     <section class="student-request-conversation" aria-labelledby="studentRequestConversationTitle"><h5 id="studentRequestConversationTitle">交流记录</h5>
       <div class="student-request-events" role="log" aria-live="polite" aria-label="交流记录">${events}</div>

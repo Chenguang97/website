@@ -1,21 +1,13 @@
 import { addCalendarDays } from "../../domain/calendar-date.mjs";
 import { looseMinuteOf } from "../../domain/calendar-primitives.mjs";
 import { findSlotAt, isCancelledBooking, isPastBooking, rangesOverlap, slotSort } from "../../domain/scheduling.mjs";
-import { getBookingRequestStatus } from "../../domain/booking-requests.mjs";
+import { bookingRequestActivityTime, bookingRequestTerminalTime, getBookingRequestStatus, sortBookingRequestHistory, sortOpenBookingRequests } from "../../domain/booking-requests.mjs";
 import { getCancellationEligibility } from "../../domain/booking-policy.mjs";
 import { getBookingStatusLabel } from "../../ui/booking-status.js";
 import { getCoachBookingStudentKey } from "./student-identity.js";
 
 function matchesCoachBookingStudent(item, studentKeys) {
   return studentKeys === null || studentKeys.includes(getCoachBookingStudentKey(item));
-}
-
-function requestActivityTime(request) {
-  return (request.events || []).filter(event => event.type === "message" || event.type === "proposal-created").at(-1)?.at || request.createdAt || "";
-}
-
-function requestTerminalTime(request) {
-  return request.agreedAt || request.expiredAt || request.endedAt || request.events?.at(-1)?.at || request.createdAt || "";
 }
 
 function appendByDate(index, record) {
@@ -146,7 +138,7 @@ export function buildCoachBookingReadModel({
       }
       conflict = conflictsByDate.get(proposal.date)(request);
     }
-    requestFacts.set(request, Object.freeze({ status, conflict, activityTime: requestActivityTime(request), terminalTime: requestTerminalTime(request) }));
+    requestFacts.set(request, Object.freeze({ status, conflict, activityTime: bookingRequestActivityTime(request), terminalTime: bookingRequestTerminalTime(request) }));
     const matches = matchesCoachBookingStudent(request, requestKeys);
     if (status === "negotiating" && request.waitingFor === "coach") {
       pendingCount++;
@@ -167,17 +159,14 @@ export function buildCoachBookingReadModel({
     if (groups.at(-1)?.date === slot.date) groups.at(-1).slots.push(slot);
     else groups.push({ date: slot.date, slots: [slot] });
   }
-  const requests = scopedRequests.filter(request => {
-    const current = requestFacts.get(request).status === "negotiating";
-    return current === (requestFilter !== "history") && (requestFilter === "all" || requestFilter === "history" || request.waitingFor === requestFilter);
-  }).sort((a, b) => {
-    const field = requestFilter === "history" ? "terminalTime" : "activityTime";
-    return String(requestFacts.get(b)[field]).localeCompare(String(requestFacts.get(a)[field]));
-  });
+  const isOpen = request => requestFacts.get(request).status === "negotiating";
+  const requests = sortOpenBookingRequests(scopedRequests.filter(request => isOpen(request)
+    && (requestFilter === "all" || request.waitingFor === requestFilter)), "coach");
+  const historyRequests = sortBookingRequestHistory(scopedRequests.filter(request => !isOpen(request)));
   for (const records of blocksByDate.values()) Object.freeze(records);
   const noBlocks = Object.freeze([]);
   const requestById = new Map();
-  for (const request of requests) if (!requestById.has(request.id)) requestById.set(request.id, request);
+  for (const request of [...requests, ...historyRequests]) if (!requestById.has(request.id)) requestById.set(request.id, request);
   return Object.freeze({
     coachId, weekStart, period, requestFilter,
     clock: Object.freeze({ service: clock.service, timeZone: clock.timeZone }),
@@ -186,7 +175,7 @@ export function buildCoachBookingReadModel({
     bookings: Object.freeze(visibleBookings),
     groups: Object.freeze(groups.map(group => Object.freeze({ ...group, slots: Object.freeze(group.slots) }))),
     weekBookings: Object.freeze(weekBookings), weekCount,
-    requests: Object.freeze(requests), pendingCount, visiblePendingCount, currentRequestCount, studentWaitingCount,
+    requests: Object.freeze(requests), historyRequests: Object.freeze(historyRequests), pendingCount, visiblePendingCount, currentRequestCount, studentWaitingCount,
     booking: slot => bookingFacts.get(slot),
     activeChange: bookingId => activeChanges.get(bookingId) || null,
     request: request => requestFacts.get(request),

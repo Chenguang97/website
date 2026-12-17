@@ -5,7 +5,7 @@ import { getBookingCancellationLeadMinutes } from "../../core/scheduling-rules.j
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { getAppliedCoachBookingStudentKeys } from "./filter-state.js";
 import { getBookingListPeriod } from "./view-state.js";
-import { getCoachRequestFilter, getCoachRequestStudentScope } from "./request-state.js";
+import { getCoachRequestFilter } from "./request-state.js";
 import { buildCoachBookingReadModel } from "./queries.js";
 
 // UI operation boundary only: capture current owner facts and selections once.
@@ -15,7 +15,7 @@ export function captureCoachBookingReadModel({ weekStart = elements.exceptionCal
     snapshot: readScheduleState(), coachId: currentCoachId,
     weekStart,
     studentKeys: getAppliedCoachBookingStudentKeys(),
-    requestStudentKeys: getAppliedCoachBookingStudentKeys(getCoachRequestStudentScope()),
+    requestStudentKeys: getAppliedCoachBookingStudentKeys("requests"),
     period: getBookingListPeriod(), requestFilter: getCoachRequestFilter(),
     clock: captureProductClock(), cancellationLeadMinutes: getBookingCancellationLeadMinutes({ coachId: currentCoachId }),
   });

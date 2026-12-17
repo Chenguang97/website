@@ -17,6 +17,15 @@ export function resolveCancellationLeadMinutes(value) {
   return parseCancellationLeadMinutes(value) ?? defaultCancellationLeadMinutes;
 }
 
+// Human label for a resolved lead time, e.g. 1440 -> "24 小时", 90 -> "1 小时 30 分钟".
+export function formatCancellationLead(minutes) {
+  const total = Math.max(0, Math.round(Number(minutes) || 0));
+  const days = Math.floor(total / 1440), hours = Math.floor((total % 1440) / 60), rest = total % 60;
+  if (days && !hours && !rest && days > 1) return `${days} 天`;
+  const parts = [hours || days ? `${days * 24 + hours} 小时` : "", rest ? `${rest} 分钟` : ""].filter(Boolean);
+  return parts.join(" ") || "0 分钟";
+}
+
 export function getBookingStart(slot, resolveInstant) {
   if (resolveInstant) return resolveInstant(slot?.date, slot?.start);
   return new Date(`${slot?.date || ""}T${slot?.start || ""}`);

@@ -1,8 +1,9 @@
-const validFilters = new Set(["all", "coach", "student", "history"]);
+// Finished requests are always listed in the collapsed history section below
+// the open requests, so the filter only narrows open requests.
+const validFilters = new Set(["all", "coach", "student"]);
 
 let activeFilter = "all";
-let currentFilter = "all";
-const selectedRequestIds = { current: "", history: "" };
+let selectedRequestId = "";
 
 export function getCoachRequestFilter() {
   return activeFilter;
@@ -10,26 +11,16 @@ export function getCoachRequestFilter() {
 
 export function setCoachRequestFilter(filter) {
   activeFilter = validFilters.has(filter) ? filter : "all";
-  if (activeFilter !== "history") currentFilter = activeFilter;
   return activeFilter;
 }
 
-export function getCoachCurrentRequestFilter() {
-  return currentFilter;
-}
-
-export function getCoachRequestStudentScope() {
-  return activeFilter === "history" ? "requestHistory" : "requests";
-}
-
 export function getSelectedCoachRequestId() {
-  return selectedRequestIds[activeFilter === "history" ? "history" : "current"];
+  return selectedRequestId;
 }
 
 export function setSelectedCoachRequestId(requestId) {
-  const scope = activeFilter === "history" ? "history" : "current";
-  selectedRequestIds[scope] = String(requestId || "");
-  return selectedRequestIds[scope];
+  selectedRequestId = String(requestId || "");
+  return selectedRequestId;
 }
 
 // Selection transitions belong to the workspace receive boundary, never paint.

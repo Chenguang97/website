@@ -14,6 +14,7 @@ import {
 import { readProfileState, readScheduleState } from "../../core/state.js";
 import { canAcceptBookingRequest, getBookingRequestStatus } from "../../domain/booking-requests.mjs";
 import { openBookingDetails } from "../../ui/booking-details.js";
+import { confirmEndNegotiation } from "../../ui/confirm-dialog.js";
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { activateBookingSection, activateCoachPanel } from "../navigation.js";
 import { confirmDiscardProfileChanges } from "../profile/save-controller.js";
@@ -23,17 +24,14 @@ import {
   chooseCoachBookingRequest,
   resetCoachRequestEditor,
 } from "./request-editor.js";
-import { isCoachRequestBusy, setCoachRequestBusy, getCoachCurrentRequestFilter, getCoachRequestFilter, getCoachRequestStudentScope, setCoachRequestFilter, setSelectedCoachRequestId } from "./request-state.js";
-import { selectCoachBookingFilterScope } from "./filter-state.js";
+import { isCoachRequestBusy, setCoachRequestBusy, getCoachRequestFilter, setCoachRequestFilter, setSelectedCoachRequestId } from "./request-state.js";
 import { captureCoachBookingReadModel } from "./read-model.js";
 import { previewCoachScheduledBooking } from "../../core/scheduling-rules.js";
 import { clearCoachBookingStudentFilter, closeCoachBookingFilter, renderAppliedCoachBookingStudentFilter } from "./controls.js";
 
 function selectRequestFilter(filter) {
   closeCoachBookingFilter();
-  const enteringHistory = filter === "history" && getCoachRequestFilter() !== "history";
   setCoachRequestFilter(filter);
-  selectCoachBookingFilterScope(getCoachRequestStudentScope(), { inheritFrom: enteringHistory ? "requests" : null });
 }
 
 // Reveal the same thread after an acknowledged operation. Replies can change
@@ -42,8 +40,7 @@ function selectRequestFilter(filter) {
 function revealRequestOutcome(requestId) {
   const request = getBookingRequest(requestId);
   if (!request || request.coachId !== currentCoachId) return;
-  if (getBookingRequestStatus(request, captureProductClock().at) !== "negotiating") selectRequestFilter("history");
-  else if (!captureCoachBookingReadModel().visibleRequest(requestId)) selectRequestFilter("all");
+  if (!captureCoachBookingReadModel().visibleRequest(requestId)) selectRequestFilter("all");
   setSelectedCoachRequestId(requestId);
 }
 
@@ -56,9 +53,10 @@ function refreshRequests(message = "", { reset = false } = {}) {
 }
 
 export function openCoachRequestWorkspace(requestId = "", { filter = requestId ? "all" : "coach", clearStudentFilter = true } = {}) {
+  if (!coachUsesService()) synchronizeCoachBookingRequests();
   if (!coachCanManage() || !confirmDiscardProfileChanges()) return;
   const request = requestId ? getBookingRequest(requestId) : null;
-  selectRequestFilter(request && getBookingRequestStatus(request) !== "negotiating" ? "history" : filter || getCoachRequestFilter());
+  selectRequestFilter(request && getBookingRequestStatus(request) !== "negotiating" ? "all" : filter || getCoachRequestFilter());
   activateCoachPanel("bookingsPanel");
   activateBookingSection("coachRequestWorkspace");
   const bookingDialog = document.querySelector("#bookingDetailsDialog");
@@ -82,13 +80,6 @@ export function handleCoachRequestRecordClick(event) {
 export function filterCoachRequests(event) {
   selectRequestFilter(event.currentTarget.dataset.requestFilter);
   renderAppliedCoachBookingStudentFilter();
-  if (getCoachRequestFilter() === "history") elements.coachRequestReturnCurrent.focus({ preventScroll: true });
-}
-
-export function returnToCurrentCoachRequests() {
-  selectRequestFilter(getCoachCurrentRequestFilter());
-  renderAppliedCoachBookingStudentFilter();
-  [...elements.coachRequestFilters].find((button) => button.dataset.requestFilter === getCoachRequestFilter())?.focus({ preventScroll: true });
 }
 
 export function openCoachRequestOriginalBooking(event) {
@@ -140,9 +131,12 @@ export function extendCurrentCoachRequest() {
   refreshRequests("商议已从现在起延长；不代表接受，回应方不变。");
 }
 
-export function endCurrentCoachRequest() {
+export async function endCurrentCoachRequest() {
   if (!actionableCoachRequest()) return;
-  if (!window.confirm("确定拒绝这次请求并结束商议吗？原预约不会因拒绝改变，记录会保留。")) return;
+  const requestId = elements.coachRequestId.value;
+  if (!await confirmEndNegotiation({ title: "拒绝并结束这次商议？" })) return;
+  // The thread may have changed or finished while the dialog was open.
+  if (elements.coachRequestId.value !== requestId || !actionableCoachRequest()) return;
   if (coachUsesService()) return requestCommand('end-request', {}, '请求已拒绝，记录已保留。');
   const profileState = readProfileState(currentCoachId);
   const coachName = (profileState.draft || profileState.saved)?.name || "Maya Chen";
@@ -181,6 +175,7 @@ export function counterCurrentCoachRequest() {
 }
 
 export function acceptCurrentCoachRequest() {
+  if (!coachUsesService()) synchronizeCoachBookingRequests();
   const request = getBookingRequest(elements.coachRequestId.value);
   if (!actionableCoachRequest() || !canAcceptBookingRequest(request, "coach", captureProductClock().at)) return;
   if (request) {
@@ -201,10 +196,16 @@ export function acceptCurrentCoachRequest() {
 }
 
 function actionableCoachRequest() {
+  if (!coachUsesService()) synchronizeCoachBookingRequests();
   const request = getBookingRequest(elements.coachRequestId.value);
-  return coachCanManage() && request?.coachId === currentCoachId &&
-    getBookingRequestStatus(request, captureProductClock().at) === "negotiating" &&
-    !isCoachRequestBusy(request.id) ? request : null;
+  if (!coachCanManage() || request?.coachId !== currentCoachId || isCoachRequestBusy(request.id)) return null;
+  if (getBookingRequestStatus(request, captureProductClock().at) !== "negotiating") {
+    // The other party (or expiry) finished it since this view was painted.
+    receiveCoachBookingRequests();
+    elements.coachRequestMessage.textContent = "请求已结束，无法继续操作；记录已保留在历史请求中。";
+    return null;
+  }
+  return request;
 }
 
 function requestCommand(type, fields, message, success) {

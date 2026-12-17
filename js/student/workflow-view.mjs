@@ -14,8 +14,14 @@ export function requestReceiptMessage(receipt) {
 export const requestRoleLabel = role => ({ student: '学生', coach: '教练', admin: '管理员', system: '系统' }[role] || '参与方');
 export const requestEventLabel = type => ({ 'proposal-created': '提出商议方案', 'proposal-accepted': '确认方案', 'request-ended': '结束商议', 'request-extended': '延长商议', 'request-expired': '商议到期', created: '发起商议', proposed: '提出新方案', proposal: '提出新方案', accepted: '确认方案', message: '留言', ended: '结束商议', extended: '延长商议', expired: '商议到期', 'conflict-detected': '方案冲突', 'version-conflict': '方案冲突' }[type] || '状态更新');
 
+// The single status text shown for a request: who must respond while it is
+// open, otherwise its outcome.
+export function studentRequestStateLabel(request, status = studentRequestStatus(request)) {
+  return status.negotiating ? request.waitingFor === 'student' ? '等我回应' : '等待教练' : status.label;
+}
 export const studentRequestType = request => request.type === 'booking-change' ? '预约调整' : '特殊约课';
 export function studentRequestResult(request, status = studentRequestStatus(request)) {
+  if (status.status === 'agreed' && request.demoHistoryExample) return '本地 Demo 历史示例：教练已接受此方案。';
   if (status.status === 'agreed') return request.bookingId ? '调整已达成，请在我的预约查看更新。' : '约课已达成，请在我的预约查看课程。';
   if (status.status === 'ended') return request.endedBy?.role === 'coach' ? '教练已拒绝此请求；未因此变更预约。' : '请求已结束；未因此变更预约。';
   if (status.status === 'expired') return '请求已到期；未因此变更预约。';

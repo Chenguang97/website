@@ -1,6 +1,8 @@
-.coach-service-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px; }
+.coach-service-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0; }
 .coach-service-controls[hidden] { display:none; }
-#coachServiceMessage { flex-basis:100%; margin:0; font-size:13px; }
+/* Sync controls sit in the header toolbar beside 待处理; the status stays a short inline note. */
+#coachServiceMessage { flex:0 1 auto; max-width:16rem; margin:0; color:var(--muted); font-size:13px; }
+#coachServiceMessage:empty { display:none; }
 #coachServiceMessage[data-tone="error"] { color:var(--red); }
 .coach-rink-permission { font-size:12px; color:var(--muted); margin-left:6px; }
 @media (max-width:760px) {
@@ -8,8 +10,6 @@
 
   .coach-schedule-week-range { font-size:14px; }
   .coach-schedule-date-picker { height:auto; min-height:44px; }
-  .coach-booking-feedback-bar { flex-wrap:wrap; }
-  .coach-booking-feedback-bar button { flex-shrink:0; white-space:nowrap; }
 }
 /* Author display rules must not override the conditional HTML hidden state. */
 body[data-page="coach"] #coachServiceControls :is(button,a)[hidden],

@@ -287,11 +287,32 @@ function initializeSchedulingPlanner() {
     const candidate = requestArrangementMode(mode);
     if (!candidate) return;
     const result = changeCoachAvailabilityScope(currentCoachId, candidate, { contextOnly: true });
-    if (!result.ok) { showPlanningScopeError(result.message); return; }
+    // A rejected switch keeps the applied mode: restore the radio before paint.
+    if (!result.ok) { syncPlanningScopeFields(); showPlanningScopeError(result.message || '安排方式未能切换，请重试。'); return; }
     completeArrangementModeChange();
+    scheduleArrangementRender();
+  };
+  // The owner switch and radio/field sync stay synchronous (rejections restore
+  // the radio before paint). The heavy calendar render waits until the
+  // selected dot has been painted, and rapid clicks coalesce into one render
+  // of the then-current owner mode, so no stale frame can redraw an old mode.
+  let arrangementFrame = 0, arrangementTimer = 0;
+  const renderArrangementChange = () => {
+    arrangementFrame = 0; arrangementTimer = 0;
     renderAvailabilityStatus();
     renderAvailabilityData();
   };
+  const scheduleArrangementRender = () => {
+    if (arrangementFrame || arrangementTimer) return;
+    arrangementFrame = requestAnimationFrame(() => {
+      arrangementFrame = 0;
+      arrangementTimer = setTimeout(renderArrangementChange, 0);
+    });
+  };
+  scope.add(() => {
+    cancelAnimationFrame(arrangementFrame); clearTimeout(arrangementTimer);
+    arrangementFrame = 0; arrangementTimer = 0;
+  });
   for (const radio of [coachElements.coachArrangementWeekly, coachElements.coachArrangementFree]) {
     scope.listen(radio, 'change', () => { if (radio.checked) switchArrangementMode(radio.value); });
   }

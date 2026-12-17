@@ -39,7 +39,22 @@ function select(value, target = null) {
   if (target) setOpenPasteTarget(target);
   renderOpenSelection();
 }
+// Native cell titles ("不可预约" etc.) would surface above the open menu while
+// the pointer rests where it was right-clicked. Park them while it is open.
+function muteCalendarTitles() {
+  for (const node of calendar().querySelectorAll('[title]')) {
+    node.dataset.menuTitle = node.getAttribute('title');
+    node.removeAttribute('title');
+  }
+}
+function restoreCalendarTitles() {
+  for (const node of calendar().querySelectorAll('[data-menu-title]')) {
+    if (!node.hasAttribute('title')) node.setAttribute('title', node.dataset.menuTitle);
+    delete node.dataset.menuTitle;
+  }
+}
 function closeMenu(focus = false) {
+  restoreCalendarTitles();
   menuScope?.destroy();
   menuScope = null;
   menu().hidden = true;
@@ -220,6 +235,7 @@ function showMenu(x, y, focusNode) {
   item('重做', 'redo', history.canRedo ? '' : '没有可重做的开放时间修改。', 'Shift+Z', '恢复上一步撤销的操作。');
   menu().querySelector('[data-calendar-action="redo"]').title = '恢复上一步撤销的操作。';
   menu().hidden = false;
+  muteCalendarTitles();
   // Context-menu coordinates are viewport pixels, just like a DOM anchor rect.
   // A zero-size virtual anchor lets the shared owner convert them to CSS insets.
   const pointerAnchor = { getBoundingClientRect: () => ({ left: x, top: y, bottom: y }) };

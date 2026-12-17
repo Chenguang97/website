@@ -18,7 +18,10 @@ try{
  }
  assert.equal(confirmations,0);assert.equal(d.getElementById('coachArrangementGuard'),null);assert.equal(d.getElementById('discardCoachArrangementDraft'),null);
  assert.equal(JSON.stringify(a.owner.readScheduleState().publishedSlots),published);assert.equal(JSON.stringify({...w.localStorage}),storage);
- a.owner.undoAvailabilityDraft();a.renderCoachPage();assert(d.getElementById('coachArrangementWeekly').checked);assert.equal(content(),before);
- a.owner.redoAvailabilityDraft();a.renderCoachPage();assert(d.getElementById('coachArrangementFree').checked);assert.equal(content(),before);
- console.log('Seven scope UI PASS: actual entry/native label-radio dirty switching, no confirmation/discard/hidden owner, exact content preservation, no publication/storage write, synchronized undo/redo. jsdom, NO browser/TCP.');
+ // R-002: arrangement switches are context, not undo steps: undo/redo act on the earlier block edit and keep the mode.
+ assert(a.owner.undoAvailabilityDraft().ok);a.renderCoachPage();assert(d.getElementById('coachArrangementFree').checked);
+ assert.equal(a.owner.readScheduleState().blockedExceptions.some(row=>row.id==='not-discarded'),false);assert.equal(a.owner.readAvailabilityHistory().canUndo,false);
+ assert(a.owner.redoAvailabilityDraft().ok);a.renderCoachPage();assert(d.getElementById('coachArrangementFree').checked);
+ const unordered=json=>JSON.parse(json).map(rows=>rows.map(row=>JSON.stringify(row)).sort());assert.deepEqual(unordered(content()),unordered(before),'Redo restores the same records (restore may re-sort slots)');
+ console.log('Seven scope UI PASS: actual entry/native label-radio dirty switching, no confirmation/discard/hidden owner, exact content preservation, no publication/storage write, mode switches outside undo/redo. jsdom, NO browser/TCP.');
 }finally{dom.window.close();}

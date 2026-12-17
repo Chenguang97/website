@@ -24,8 +24,8 @@ try{
  assert(a.readScheduleState().scheduling.templates.length>0);assert(a.readScheduleState().slots.some(row=>row.date==='2035-01-15'&&!row.booked));
  const savedContent=content(),slots=a.readScheduleState().slots,templates=a.readScheduleState().scheduling.templates;
  const history=a.fixture.inspect().undoStack.length,storage=JSON.stringify({...dom.window.localStorage});
- assert(command(dates).ok);assert.equal(content(),savedContent);assert.strictEqual(a.readScheduleState().slots,slots);assert.strictEqual(a.readScheduleState().scheduling.templates,templates);assert.equal(a.fixture.inspect().undoStack.length,history+1);assert.equal(JSON.stringify({...dom.window.localStorage}),storage);
- assert(a.undoAvailabilityDraft().ok);assert.equal(a.readCoachAvailabilityScope('maya').mode,'weekly');assert.equal(content(),savedContent);assert(a.redoAvailabilityDraft().ok);assert.equal(content(),savedContent);
+ assert(command(dates).ok);assert.equal(content(),savedContent);assert.strictEqual(a.readScheduleState().slots,slots);assert.strictEqual(a.readScheduleState().scheduling.templates,templates);assert.equal(a.fixture.inspect().undoStack.length,history,'R-002: a mode switch is not an undo step');assert.equal(JSON.stringify({...dom.window.localStorage}),storage);
+ assert(a.undoAvailabilityDraft().ok);assert.equal(a.readCoachAvailabilityScope('maya').mode,'dates','Undo reverts the draw and keeps the current mode');assert.equal(a.readScheduleState().scheduling.templates.length,0);assert(a.redoAvailabilityDraft().ok);assert.equal(a.readCoachAvailabilityScope('maya').mode,'dates');assert.equal(content(),savedContent);
  const actualDate={mode:'dates',start:'2035-01-09',end:'2035-01-09'};
  assert(a.editCoachCalendarAvailability('maya',{kind:'draw',ranges:[{date:actualDate.start,start:'15:07',end:'16:13',location:'Zoom'}],scope:actualDate}).ok);
  assert.deepEqual(JSON.parse(JSON.stringify(a.readScheduleState().scheduling.templates)),JSON.parse(JSON.stringify(templates)),'Date edit cannot alter weekly templates');

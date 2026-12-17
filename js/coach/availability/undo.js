@@ -7,6 +7,8 @@ import { renderWorkTimetable, resetSchedulingSettingsEditor } from './planner-re
 function restore(change, label) {
   const previousConfig = JSON.stringify(getSchedulingConfig());
   const result = change();
+  // Nothing to undo/redo is a no-op (the menu explains it); only real failures report.
+  if (!result.ok && result.reason === 'empty') return result;
   if (!result.ok) {
     showCalendarFeedback(result.message || `没有可${label}的修改`, true);
     return result;

@@ -198,11 +198,19 @@ export function renderCalendarAvailability() {
   const cells = elements.dragCalendar.querySelectorAll(".calendar-cell");
   const byDate = new Map();
   ranges.map((range) => ({ ...range, id: range.slotIds[0] })).forEach((slot) => { if (!byDate.has(slot.date)) byDate.set(slot.date, []); byDate.get(slot.date).push(slot); });
+  // Index the visible week's bookings once: scanning every stored slot per
+  // cell blocked the main thread for ~100ms on each repaint (mode switches).
+  const bookingsByDate = new Map();
+  snapshot.slots.forEach((item) => {
+    if (!visible(item) || !isActiveBooking(item)) return;
+    if (!bookingsByDate.has(item.date)) bookingsByDate.set(item.date, []);
+    bookingsByDate.get(item.date).push(item);
+  });
   cells.forEach((cell) => {
     const date = addDaysIso(weekStart, Number(cell.dataset.dayIndex));
     const minutes = Number(cell.dataset.minutes);
     const slot = (byDate.get(date) || []).find((range) => minutesFromTime(range.start) <= minutes && minutesFromTime(range.end) > minutes);
-    const booking = snapshot.slots.find((item) => item.coachId === selectedCoach && item.date === date && isActiveBooking(item) && minutesFromTime(item.start) < minutes + Number(cell.dataset.duration || calendarStep) && minutesFromTime(item.end) > minutes);
+    const booking = (bookingsByDate.get(date) || []).find((item) => minutesFromTime(item.start) < minutes + Number(cell.dataset.duration || calendarStep) && minutesFromTime(item.end) > minutes);
     const isUnsavedOpen = Boolean(slot && changes.addedSlotIds.includes(slot.id));
     const isUnsavedBlock = !slot && changes.blockedCellKeys.includes(cellKey(date, minutes));
     const isRecurringEdit = changes.recurringCellKeys.includes(cellKey(date, minutes));

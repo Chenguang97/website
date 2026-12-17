@@ -159,10 +159,12 @@ try {
  assert.equal(legacyOwner.readCoachAvailabilityScope('maya').mode,'weekly');
  assert.equal(legacyOwner.readCoachAvailabilityScope('maya').end,null,'Explicit entry restores the actual weekly template deadline');
  assert.equal(restoredDates.d.getElementById('coachPlannerLongTerm').checked,true);
- restoredDates.api.undoAvailabilityChange();
- assert.equal(legacyOwner.readCoachAvailabilityScope('maya').mode,'dates');
- assert.equal(restoredDates.d.getElementById('coachArrangementFree').checked,true);
- restoredDates.api.redoAvailabilityChange();
+ // R-002: the mode switch is not an undo step, so a fresh page has nothing to undo/redo.
+ assert.equal(legacyOwner.readAvailabilityHistory().canUndo,false);
+ assert.equal(restoredDates.api.undoAvailabilityChange().ok,false);
+ assert.equal(legacyOwner.readCoachAvailabilityScope('maya').mode,'weekly');
+ assert.equal(restoredDates.d.getElementById('coachArrangementWeekly').checked,true);
+ assert.equal(restoredDates.api.redoAvailabilityChange().ok,false);
  assert.equal(legacyOwner.readCoachAvailabilityScope('maya').mode,'weekly');
  saveAfterReview(restoredDates);
  assert.equal(legacyOwner.readCoachAvailabilityScope('maya','published').end,null);
@@ -198,7 +200,7 @@ try {
  empty.d.getElementById('coachArrangementWeekly').click();
  assert.equal(emptyOwner.readCoachAvailabilityScope('maya').mode,'weekly');
  assert.equal(ambiguousContent(),beforeAmbiguousContent,'Context fallback never chooses/converts/rewrites either real template era');
- assert.equal(emptyOwner.readAvailabilityHistory().canUndo,true);
+ assert.equal(emptyOwner.readAvailabilityHistory().canUndo,false,'R-002: a mode switch is not an undo step');
  assert.equal(empty.d.getElementById('coachArrangementGuard'),null);
  empty.d.getElementById('saveProfileChanges').click();
  assert.equal(ambiguousContent(),beforeAmbiguousContent);

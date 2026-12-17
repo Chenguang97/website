@@ -71,9 +71,10 @@ try {
   assert.equal(api.owner.readScheduleState().blockedExceptions.some(row=>row.id==='keep-unsaved'),true);
   assert.equal(scope().end,null);
   assert.equal(node('coachPlannerFrom').disabled,false);
+  // R-002: mode switches are not undo steps; undo/redo act on the block edit and keep weekly mode.
   api.owner.undoAvailabilityDraft();api.render.renderCoachPage();
-  assert.equal(scope().mode,'dates');assert.equal(contents(),mixed);
-  assert.equal(node('coachArrangementFree').checked,true);
+  assert.equal(scope().mode,'weekly');assert.equal(api.owner.readScheduleState().blockedExceptions.some(row=>row.id==='keep-unsaved'),false);
+  assert.equal(node('coachArrangementWeekly').checked,true);
   api.owner.redoAvailabilityDraft();api.render.renderCoachPage();
   assert.equal(scope().mode,'weekly');assert.equal(contents(),mixed);
   await api.availability.saveAvailabilityChanges();await api.service.refreshCoachService();

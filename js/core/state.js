@@ -167,14 +167,31 @@ export function receivePublishedSchedule(input) {
   acceptAvailabilityModel(nextModel);
   refreshAvailabilityChangeSet();
 }
+// Arrangement-mode switches (weekly/free, contextOnly) are view context, not
+// undo steps. Snapshots record the switch epoch they were taken in; restoring
+// one from an earlier epoch keeps the coach's current mode, taking the weekly
+// editor range from the restored draft (active or remembered) so it matches
+// its templates. Recorded scope edits within one epoch restore normally.
+let arrangementEpoch = 0;
+function keepArrangementModes(restored, current) {
+  let planning = restored;
+  for (const [coachId, value] of Object.entries(current.editingScopes || {})) {
+    const active = normalizeAvailabilityScope(value), restoredScope = normalizeAvailabilityScope(planning.editingScopes?.[coachId]);
+    // No stored scope reads as weekly (derived from the coach's templates).
+    if (!active || (restoredScope?.mode || "weekly") === active.mode) continue;
+    const weekly = (restoredScope?.mode === "weekly" ? restoredScope : readRememberedWeeklyScope(planning, coachId)) || readRememberedWeeklyScope(current, coachId);
+    planning = active.mode === "weekly"
+      ? withAvailabilityEditingScope(planning, coachId, weekly || active)
+      : withAvailabilityEditingScope(planning, coachId, active, weekly ? { weeklyEditingScope: weekly } : {});
+  }
+  return planning;
+}
 function restoreAvailabilityDraft(input) {
   const snapshot = ownership.own(input);
   const candidate = rebaseScheduleReceipt(snapshot,
     { slots: snapshot.publishedSlots, scheduling: snapshot.publishedScheduling, blockedExceptions: snapshot.publishedBlockedExceptions },
     { slots: state.publishedSlots, scheduling: state.publishedScheduling, blockedExceptions: state.publishedBlockedExceptions });
-  // A context-only history step cannot normalize otherwise unchanged supply.
-  // If bookings have advanced, the ordinary authoritative rebase still wins.
-  if (snapshot.scopeContextOnly && snapshot.slots === state.slots && snapshot.publishedSlots === state.publishedSlots) candidate.slots = state.slots;
+  if ((input.arrangementEpoch ?? 0) !== arrangementEpoch) candidate.scheduling = keepArrangementModes(candidate.scheduling, state.scheduling);
   const nextModel = snapshot.availabilityModel ? rebaseAvailabilityModel(snapshot.availabilityModel,
     { slots: snapshot.publishedSlots, planning: snapshot.publishedScheduling, blocked: snapshot.publishedBlockedExceptions },
     { slots: state.publishedSlots, planning: state.publishedScheduling, blocked: state.publishedBlockedExceptions }) : null;
@@ -299,7 +316,7 @@ function captureAvailabilitySnapshot() {
   return ownership.own({ type: "availability", slots: state.slots, scheduling: state.scheduling,
     blockedExceptions: state.blockedExceptions, publishedSlots: state.publishedSlots,
     publishedScheduling: state.publishedScheduling, publishedBlockedExceptions: state.publishedBlockedExceptions,
-    availabilityModel: readAvailabilityModel() });
+    availabilityModel: readAvailabilityModel(), arrangementEpoch });
 }
 let availabilityRedo = [];
 function pushHistory(snapshot) {
@@ -333,7 +350,7 @@ function recordAvailabilityUndo(snapshot = captureAvailabilitySnapshot()) {
 export function undoAvailabilityDraft() {
   const snapshot = takeHistory("availability", { peek: true });
   if (!snapshot) return { ok: false, reason: "empty" };
-  const redo = { ...captureAvailabilitySnapshot(), ...(snapshot.scopeContextOnly ? { scopeContextOnly: true } : {}) };
+  const redo = captureAvailabilitySnapshot();
   restoreAvailabilityDraft(snapshot);
   takeHistory("availability");
   availabilityRedo = [...availabilityRedo, redo].slice(-state.undoStackLimit);
@@ -343,7 +360,7 @@ export function undoAvailabilityDraft() {
 export function redoAvailabilityDraft() {
   const snapshot = availabilityRedo.at(-1);
   if (!snapshot) return { ok: false, reason: "empty" };
-  const undo = { ...captureAvailabilitySnapshot(), ...(snapshot.scopeContextOnly ? { scopeContextOnly: true } : {}) }, remaining = availabilityRedo.slice(0, -1);
+  const undo = captureAvailabilitySnapshot(), remaining = availabilityRedo.slice(0, -1);
   restoreAvailabilityDraft(snapshot);
   pushHistory(undo);
   availabilityRedo = remaining;
@@ -403,7 +420,8 @@ export function setAvailabilityEditingScope(coachId, input, basis, { contextOnly
   // Consecutive scope-only edits form one chain. Returning to the scope the
   // chain started from restores that exact draft and history, so browsing
   // dates never leaves split weekly templates or a phantom unsaved change.
-  // Arrangement-mode switches (contextOnly) stay individual undo steps and end a chain.
+  // Arrangement-mode switches (contextOnly) end a chain but are not undo steps:
+  // calendar undo/redo only covers edits to the draft's content.
   const chain = !contextOnly && scopeEditChain?.coachId === coachId && scopeEditChain.revision === basis
     && scopeEditChain.undoDepth === state.undoStack.length ? scopeEditChain : null;
   scopeEditChain = null;
@@ -414,7 +432,10 @@ export function setAvailabilityEditingScope(coachId, input, basis, { contextOnly
     refreshAvailabilityChangeSet();
     return { ok: true, changed: true, restored: true, basis: readScheduleRevision(), message: "编辑范围已恢复为本次修改前的状态。" };
   }
-  const snapshot = captureAvailabilitySnapshot();
+  // A context-only mode switch keeps slots and records no history, so it must
+  // not force the (cold, ~60ms) availability-model capture a snapshot needs.
+  const snapshot = contextOnly ? null : captureAvailabilitySnapshot();
+  const previousSlots = state.slots;
   const planning = withAvailabilityEditingScope(state.scheduling, coachId, scope);
   const previousScope = readCoachAvailabilityScope(coachId);
   const chainBase = chain || { scope: previousScope, snapshot, baseUndoDepth: state.undoStack.length, redo: availabilityRedo };
@@ -422,10 +443,11 @@ export function setAvailabilityEditingScope(coachId, input, basis, { contextOnly
   const template = week.length ? setWeeklyTemplateLifetime(planning, { createId, addDaysIso }, coachId, week, scope, previousScope) : null;
   const slots = template ? applyWeeklyTemplateLifetime(state.slots, planning, state.blockedExceptions, coachId, scope).slice().sort(slotSort) : state.slots;
   commit({ scheduling: planning, slots });
-  retainAvailabilityProvenance(snapshot.slots, { constructedWeekly: true });
+  retainAvailabilityProvenance(previousSlots, { constructedWeekly: true });
   if (contextOnly) retainAvailabilityModelVersion();
   else acceptAvailabilityModel(null);
-  pushHistory(contextOnly ? { ...snapshot, scopeContextOnly: true } : snapshot);
+  if (contextOnly) arrangementEpoch++;
+  else pushHistory(snapshot);
   refreshAvailabilityChangeSet();
   if (!contextOnly && chainBase.scope && chainBase.baseUndoDepth < state.undoStackLimit) scopeEditChain = { ...chainBase, coachId, revision: readScheduleRevision(), undoDepth: state.undoStack.length };
   return { ok: true, changed: true, basis: readScheduleRevision(), patternApplied: week.length > 0,

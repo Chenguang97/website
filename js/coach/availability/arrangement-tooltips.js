@@ -11,7 +11,10 @@ export function initializeArrangementTooltips(root) {
     label, input: label.querySelector('input[type="radio"]'), tip: label.querySelector('[role="tooltip"]'),
   })).filter(entry => entry.input && entry.tip);
   const original = entries.map(({ tip }) => ({ tip, hidden: tip.hidden, style: tip.getAttribute('style') }));
-  let keyboard = true, destroyed = false;
+  // A pointer press inside the group dismisses explanations until the pointer
+  // leaves the group: re-rendering after a mode switch can shift layout and
+  // fire hover events under a still cursor, which must not revive a tooltip.
+  let keyboard = true, destroyed = false, pressed = false;
   const entryFor = node => entries.find(({ label }) => node && label.contains(node));
   const close = () => { entries.forEach(({ tip }) => { tip.hidden = true; }); };
   const show = entry => {
@@ -24,15 +27,16 @@ export function initializeArrangementTooltips(root) {
     if (event.key === 'Escape') { close(); return; }
     if (!['Shift', 'Alt', 'Control', 'Meta'].includes(event.key)) keyboard = true;
   }, true);
-  scope.listen(document, 'pointerdown', () => { keyboard = false; close(); }, true);
+  scope.listen(document, 'pointerdown', event => { keyboard = false; pressed = root.contains(event.target); close(); }, true);
   scope.listen(document, 'pointerover', event => {
     if (event.pointerType === 'touch') return close();
     keyboard = false;
     const entry = entryFor(event.target);
-    if (!entry) return close();
+    if (!entry || pressed) return close();
     if (!entry.label.contains(event.relatedTarget)) show(entry);
   });
   scope.listen(root, 'pointerout', event => {
+    if (!root.contains(event.relatedTarget)) pressed = false;
     const entry = entryFor(event.target);
     if (entry && !entry.label.contains(event.relatedTarget)) close();
   });

@@ -132,8 +132,11 @@ try {
   assert.equal(api.owner.readScheduleState().blockedExceptions.some(row=>row.id==='discard-mode'),true);
   assert.equal(JSON.stringify([api.owner.readScheduleState().slots,api.owner.readScheduleState().scheduling.templates,api.owner.readScheduleState().scheduling.dateOverrides]),beforeModeSwitch);
   assert.equal(node('coachPlannerLongTerm').checked,true);
-  api.owner.undoAvailabilityDraft();api.render.renderCoachPage();assert.equal(scope().mode,'dates');assert.equal(node('coachArrangementFree').checked,true);
+  // R-002: the mode switch is not an undo step; undo reverts the earlier block edit and keeps the mode.
+  api.owner.undoAvailabilityDraft();api.render.renderCoachPage();assert.equal(scope().mode,'weekly');assert.equal(node('coachArrangementWeekly').checked,true);
+  assert.equal(api.owner.readScheduleState().blockedExceptions.some(row=>row.id==='discard-mode'),false);
   api.owner.redoAvailabilityDraft();api.render.renderCoachPage();assert.equal(scope().mode,'weekly');
+  assert.equal(api.owner.readScheduleState().blockedExceptions.some(row=>row.id==='discard-mode'),true);
   field('coachPlannerLongTerm',false);
   assert.equal(node('coachPlannerTo').value,'','No fabricated finite deadline after a long-term mount');
   assert.equal(scope().end,null);
@@ -210,7 +213,8 @@ try {
   assert.equal(key.defaultPrevented,false,'Native radio keyboard behavior is not intercepted by calendar shortcuts');
   node('coachArrangementWeekly').click();
   assert.equal(scope().mode,'weekly');assert.equal(scope().end,null);assert.equal(node('coachPlannerLongTerm').checked,true);assert.equal(node('coachPlannerTo').value,'2035-01-31');
-  api.owner.undoAvailabilityDraft();api.render.renderCoachPage();assert.equal(scope().mode,'dates');assert.equal(node('coachArrangementFree').checked,true);
+  assert.equal(api.owner.undoAvailabilityDraft().ok,false,'A mode switch after saving leaves nothing to undo');api.render.renderCoachPage();
+  assert.equal(scope().mode,'weekly');assert.equal(node('coachArrangementWeekly').checked,true);
   assert.deepEqual(finite.errors,[]);
   console.log('Free mode roundtrip PASS: finite/null lifetime, raw invalid input retention, save guard, explicit discard, no fake deadline, native radio key isolation and destroy/reinit.');
 } finally {finite.dom.window.close();}

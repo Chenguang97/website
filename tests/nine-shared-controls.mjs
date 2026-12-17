@@ -22,7 +22,7 @@ for(const role of ['student','coach']){
   for(const group of groups){
    const buttons=[...group.querySelectorAll(':scope > button')];assert.equal(buttons.length,3);
    for(const [i,b]of buttons.entries()){
-    assert.equal(b.type,'button');assert.equal(style(b).width,i===1?'76px':'44px');assert.equal(style(b).height,'44px');assert.equal(style(b).borderRadius,i===1?'999px':'10px');
+    assert.equal(b.type,'button');assert.equal(style(b).width,i===1?'76px':'44px');assert.equal(style(b).height,'44px');assert.equal(style(b).borderRadius,'8px');
     b.focus();assert.equal(d.activeElement,b);
     if(i===0||i===2){assert.equal(b.textContent,i===0?'‹':'›');assert(b.getAttribute('aria-label'));}
    }

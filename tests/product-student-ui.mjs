@@ -6,6 +6,7 @@ import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { build } from 'esbuild';
 import { setup, open, profile, date, now } from './product-domain-support/fixture.mjs';
+import { answerConfirmDialog } from './fixtures/confirm-dialog.mjs';
 
 // Real B domain handlers + C client/owner, with an injected in-process fetch.
 // This is jsdom/mock transport, not HTTP/cookie/browser verification.
@@ -115,10 +116,10 @@ const mounted = api.initializeStudentApp(); mounted.destroy(); api.initializeStu
 assert.equal($('#studentAccountPhone').value, '555-2000', 'Destroy/reinit must retain private account draft.');
 submit('#studentAccountForm'); await settled(); assert.equal(store.readWorkspace().data.studentProfiles.s1.contact.phone, '555-2000');
 // A conflict does not replay; explicit refresh leaves draft and enables a new deliberate submit.
-change('#studentAccountPhone', '222'); failMode = '409'; submit('#studentAccountForm'); await settled();
+change('#studentAccountPhone', '480-555-0222'); failMode = '409'; submit('#studentAccountForm'); await settled();
 const attempts = commands.length; assert(api.studentCommands.read().blocked);
-await api.studentCommands.refresh(); assert.equal(commands.length, attempts); assert.equal($('#studentAccountPhone').value, '222');
-submit('#studentAccountForm'); await settled(); assert.equal(store.readWorkspace().data.studentProfiles.s1.contact.phone, '222');
+await api.studentCommands.refresh(); assert.equal(commands.length, attempts); assert.equal($('#studentAccountPhone').value, '480-555-0222');
+submit('#studentAccountForm'); await settled(); assert.equal(store.readWorkspace().data.studentProfiles.s1.contact.phone, '480-555-0222');
 // Actual request state machine, both parties' versions, and original booking protection.
 $(`[data-action="student-negotiate"][data-id="${bookingId}"]`).click();
 change('#studentRequestDate', '2035-01-09'); change('#studentRequestStart', '12:00'); change('#studentRequestEnd', '12:30'); change('#studentRequestPrice', '87');
@@ -132,7 +133,7 @@ $(`[data-action="student-request-accept"][data-id="${request.id}"]`).click(); aw
 booked = store.readWorkspace().data.slots.find(slot => slot.id === bookingId); assert.equal(booked.lessonPrice, 91);
 // Candidate no-hold, waitlist durable subscription/unsubscription, no outgoing delivery.
 $(' [data-student-panel="studentBookPanel"]'.trim()).click();
-$('[data-action="subscribe-opening"]').click(); change('#studentWaitlistDate', '2035-01-10'); change('#studentWaitlistStart', '10:00'); change('#studentWaitlistEnd', '11:00'); $('[data-student-end-day="studentWaitlistEnd"]').click(); assert.equal($('#studentWaitlistEnd').value, '24:00'); $('[data-student-end-day="studentWaitlistEnd"]').click(); change('#studentWaitlistEnd', '11:00'); submit('#studentWaitlistForm'); await settled();
+$('[data-action="subscribe-opening"]').click(); change('#studentWaitlistDate', '2035-01-10'); change('#studentWaitlistStart', '10:00'); change('#studentWaitlistEnd', '11:00'); assert.equal(doc.querySelector('[data-student-end-day]'), null, 'No separate 24:00 toggle remains'); assert.equal($('#studentWaitlistEnd').options[$('#studentWaitlistEnd').options.length - 1].value, '24:00', '24:00 is the last end option'); assert.equal($('#studentWaitlistEnd').options[1].value, '10:15', 'End options start after the chosen start'); change('#studentWaitlistEnd', '24:00'); assert.equal($('#studentWaitlistEnd').value, '24:00'); change('#studentWaitlistEnd', '11:00'); submit('#studentWaitlistForm'); await settled();
 assert.equal(store.readWorkspace().data.waitlist.length, 1);
 $('[data-student-panel="studentBookingsPanel"]').click();
 $('[data-action="student-waitlist-remove"]').click(); await settled(); assert.equal(store.readWorkspace().data.waitlist.length, 0);
@@ -156,7 +157,12 @@ assert.equal(store.readWorkspace().data.bookingRequests.at(-1).proposal.price, 8
 $(`[data-action="student-request-extend"][data-id="${ongoing.id}"]`).click(); await settled();
 assert(commands.some(command => command.type === 'extend-request'));
 $(`[data-action="student-request-end"][data-id="${ongoing.id}"]`).click(); await settled();
+assert.equal(store.readWorkspace().data.bookingRequests.at(-1).status, 'negotiating', 'Ending first asks for confirmation');
+assert.match(answerConfirmDialog(doc, 'cancel'), /已有预约不受影响/); await settled();
+assert.equal(store.readWorkspace().data.bookingRequests.at(-1).status, 'negotiating', '继续商议 keeps the request open');
+$(`[data-action="student-request-end"][data-id="${ongoing.id}"]`).click(); answerConfirmDialog(doc); await settled();
 assert.equal(store.readWorkspace().data.bookingRequests.at(-1).status, 'ended');
+assert($('[data-student-request-history]').open && $(`[data-student-request-history] [data-student-request-select="${ongoing.id}"]`).classList.contains('is-selected'), 'Ended request moves into the opened history section');
 // Batch proposals choose real course/location/price for each coach. A partial
 // failure does not silently resend already successful parties after refresh.
 $('[data-student-panel="studentBookPanel"]').click();

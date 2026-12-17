@@ -39,6 +39,11 @@ for (const role of ['student', 'coach', 'admin']) {
     const register = d.querySelector('[data-auth-register]');
     if (register) {
       register.click(); const name = form.elements.namedItem('name'); assert.equal(name.required, true); name.value = 'Actual account'; assert.equal(password.minLength, 12);
+      // Registration states the length rule; a locally invalid field clears the earlier server error instead of leaving it on screen.
+      assert.equal(password.placeholder, '至少 12 位');
+      const emailField = form.elements.namedItem('email'), kept = emailField.value, sentBefore = requests.length; emailField.value = '';
+      form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => w.setTimeout(resolve, 0));
+      assert.equal(requests.length, sentBefore); assert.equal(d.querySelector('[data-auth-message]').textContent, ''); emailField.value = kept;
     }
     form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => w.setTimeout(resolve, 0));
     assert.equal(password.value, '');

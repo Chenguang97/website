@@ -3,20 +3,21 @@ import { page } from './coach-editor-support/page.mjs';
 const p = await page();
 try {
   const { d, w, api } = p, form = d.getElementById('coachProfileForm');
-  const select = key => form.querySelector(`[data-account-tab="${key}"]`).click();
-  const active = () => form.querySelector('[data-account-tab][aria-selected="true"]').dataset.accountTab;
-  assert.equal(active(), 'basic');
+  const section = key => form.querySelector(`[data-account-section="${key === 'preferences' ? 'skating' : key}"]`);
+  const select = key => { const panel = section(key); if (panel.dataset.editing !== 'true') panel.querySelector('[data-section-edit]').click(); };
+  const save = key => api.profile.saveCoachProfile({ preventDefault() {}, submitter: section(key).querySelector('[data-section-save]') });
+  assert.equal(section('basic').dataset.editing, 'false'); select('basic');
   const before = p.backend.store.readWorkspace(), bio = d.getElementById('coachBio'); bio.value = 'Unsent profile'; // Native/autofill: deliberately no input/change event.
-  for (const key of ['skating', 'preferences', 'basic']) { select(key); assert.equal(bio.value, 'Unsent profile'); assert.equal(form.querySelectorAll('[data-account-section]:not([hidden])').length, 1); }
+  for (const key of ['skating', 'preferences', 'basic']) { select(key); assert.equal(bio.value, 'Unsent profile'); assert.equal(form.querySelectorAll('[data-account-section]:not([hidden])').length, 2); }
   assert.equal(p.commands.length, 0); assert.deepEqual(p.backend.store.readWorkspace(), before);
   const rate = d.getElementById('coachRate'); rate.value = '0';
-  rate.reportValidity(); assert.equal(active(), 'skating', 'Native invalid reveals the owning account section before focus.');
-  await api.profile.saveCoachProfile({ preventDefault() {} }); assert.equal(active(), 'skating'); assert.equal(d.activeElement, rate); assert.equal(p.commands.length, 0);
+  rate.reportValidity(); assert.equal(section('skating').dataset.editing, 'true', 'Native invalid reveals the owning account section before focus.');
+  await save('skating'); assert.equal(section('skating').dataset.editing, 'true'); assert.equal(d.activeElement, rate); assert.equal(p.commands.length, 0);
   rate.value = '60';
   for (const rink of d.querySelectorAll('#servedRinks input')) rink.checked = false;
-  await api.profile.saveCoachProfile({ preventDefault() {} }); assert.equal(active(), 'preferences'); assert.equal(d.activeElement.name, 'servedRinks'); assert.equal(p.commands.length, 0);
+  await save('skating'); assert.equal(section('skating').dataset.editing, 'true'); assert.equal(d.activeElement.name, 'servedRinks'); assert.equal(p.commands.length, 0);
   d.querySelector('#servedRinks input').checked = true;
-  const release = p.hold(); const pending = api.profile.saveCoachProfile({ preventDefault() {} });
+  const release = p.hold(); const pending = save('basic');
   select('basic'); bio.value = 'Later profile input'; // Also no event after the command was frozen.
   release(); await pending;
   assert.equal(bio.value, 'Later profile input'); assert.equal(p.backend.store.readWorkspace().data.coachProfiles.coach1.bio, 'Unsent profile');
@@ -24,11 +25,12 @@ try {
   assert.equal(api.owner.readProfileState('coach1').dirty, true, 'Later native edit stays unsaved after ACK.');
   assert.equal(p.commands.length, 1); assert(!Object.hasOwn(p.commands[0].payload.profile, 'name')); assert(!Object.hasOwn(p.commands[0].payload.profile, 'email'));
   const app = api.app.initializeCoachApp(); app.destroy(); api.app.initializeCoachApp();
-  assert.equal(bio.value, 'Later profile input'); assert.equal(form.querySelectorAll('.account-section-liquid').length, 1);
-  const tab = form.querySelector('[data-account-tab="basic"]'); tab.focus(); tab.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'End', bubbles: true })); assert.equal(active(), 'preferences');
+  assert.equal(bio.value, 'Later profile input'); assert.equal(form.querySelectorAll('[data-section-edit]').length, 2);
+  const button = section('skating').querySelector('[data-section-cancel]'); button.focus(); assert.equal(d.activeElement, button);
+  assert.equal(form.querySelectorAll('[data-account-tab],.account-section-liquid').length, 0);
   assert.equal(p.errors.length, 0, p.errors.join('\n'));
 } finally { p.api.app.initializeCoachApp().destroy(); p.w.close(); }
-console.log('Interaction coach account sections PASS: pure section switching, rate/rink validation focus, shared draft save and later input, readonly identity, destroy/remount and one shared motion owner. Mock transport/jsdom.');
+console.log('Interaction coach account sections PASS: continuous sections, rate/rink validation focus, scoped draft save and later input, readonly identity, destroy/remount and one editor per section. Mock transport/jsdom.');
 
 // Audit every editable native source, rather than relying on a prior event to
 // have updated the one owner. This transport executes the real business API.
@@ -44,7 +46,9 @@ console.log('Interaction coach account sections PASS: pure section switching, ra
   } });
   try {
     const { d, w, api } = p, form = d.getElementById('coachProfileForm'), bio = d.getElementById('coachBio');
-    const selected = key => form.querySelector(`[data-account-tab="${key}"]`).click();
+    const selected = key => { const panel = form.querySelector(`[data-account-section="${key === 'preferences' ? 'skating' : key}"]`); if (panel.dataset.editing !== 'true') panel.querySelector('[data-section-edit]').click(); };
+    const save = key => api.profile.saveCoachProfile({ preventDefault() {}, submitter: form.querySelector(`[data-section-save="${key}"]`) });
+    selected('basic'); selected('skating');
     const before = p.backend.store.readWorkspace(), owner = JSON.stringify(api.owner.readProfileState('coach1'));
     const userBytes = JSON.stringify(p.backend.store.listUsers()), bookingBytes = JSON.stringify(before.data.slots);
     assert.equal(api.owner.readProfileState('coach1').dirty, false);
@@ -77,15 +81,17 @@ console.log('Interaction coach account sections PASS: pure section switching, ra
     d.getElementById('lessonName').value = 'Not explicitly added lesson';
     d.getElementById('lessonDuration').value = '60'; d.getElementById('lessonPrice').value = '123';
     for (const key of ['skating', 'preferences', 'basic', 'preferences']) selected(key);
-    p.reject(); const rejected = await api.profile.saveCoachProfile({ preventDefault() {} });
+    p.reject(); const rejected = await save('basic');
     assert.equal(rejected.status, 409); assert.equal(p.commands[0].payload.profile.bio, 'Raw unified bio');
     assert.equal(api.owner.readProfileState('coach1').effective.bio, 'Raw unified bio');
     assert.equal(api.owner.readProfileState('coach1').saved.bio, 'Saved bio');
     assert.equal(bio.value, 'Raw unified bio'); assert.equal(api.owner.readProfileState('coach1').dirty, true);
     assert.deepEqual(p.backend.store.readWorkspace(), before, 'Definite rejection changes no saved profile or booking.');
-    const release = p.hold(), pending = api.profile.saveCoachProfile({ preventDefault() {} });
+    const release = p.hold(), pending = save('basic');
     bio.value = 'Raw after submit'; release(); const accepted = await pending; assert.equal(accepted.ok, true);
-    const payload = p.commands[1].payload.profile, saved = p.backend.store.readWorkspace().data.coachProfiles.coach1;
+    const teachingReceipt = await save('skating'); assert(teachingReceipt.ok);
+    assert(!Object.hasOwn(p.commands[1].payload.profile, 'rate')); assert(!Object.hasOwn(p.commands[2].payload.profile, 'bio'));
+    const payload = { ...p.commands[1].payload.profile, ...p.commands[2].payload.profile }, saved = p.backend.store.readWorkspace().data.coachProfiles.coach1;
     assert.equal(payload.bio, 'Raw unified bio'); assert.deepEqual([...payload.specialties], [preset.value]); assert.deepEqual([...payload.selectedCustomSpecialties], ['Another custom']);
     assert.equal(payload.rate, 75); assert.equal(payload.lessonOptions[0].name, 'Native lesson'); assert.equal(payload.lessonOptions[0].price, 91.23);
     assert.deepEqual([...payload.teachingDisciplines], [teaching.value]); assert.equal(payload.travelsToOtherRinks, true); assert.equal(payload.travelConditions, 'Native travel conditions');
@@ -93,7 +99,7 @@ console.log('Interaction coach account sections PASS: pure section switching, ra
     assert.equal(saved.bio, payload.bio); assert.deepEqual(saved.specialties, [preset.value]); assert.deepEqual(saved.selectedCustomSpecialties, ['Another custom']);
     assert.deepEqual(saved.unknown, { preserve: [1] }); assert.equal(JSON.stringify(p.backend.store.readWorkspace().data.slots), bookingBytes); assert.equal(JSON.stringify(p.backend.store.listUsers()), userBytes);
     assert.equal(bio.value, 'Raw after submit'); assert.equal(api.owner.readProfileState('coach1').dirty, true);
-    assert.equal(p.commands.length, 2); assert(!Object.hasOwn(payload, 'name')); assert(!Object.hasOwn(payload, 'email'));
+    assert.equal(p.commands.length, 3); assert(!Object.hasOwn(payload, 'name')); assert(!Object.hasOwn(payload, 'email'));
     assert.equal(p.errors.length, 0, p.errors.join('\n'));
   } finally { p.api.app.initializeCoachApp().destroy(); p.w.close(); }
 }

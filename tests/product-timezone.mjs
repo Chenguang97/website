@@ -89,9 +89,12 @@ if (!process.argv.includes('--child')) {
   const { captureProductClock } = await import('../js/core/product-clock.js');
   const localSeed = new Date('2026-03-08T00:30:00Z');
   const oldOffset = new Date(localSeed); oldOffset.setDate(oldOffset.getDate() + 1);
-  assert.equal(utils.todayIso(1, localSeed), oldOffset.toISOString().slice(0, 10));
-  assert.equal(utils.todayIso(0, new Date('2026-11-21T02:00Z')), '2026-11-21');
-  assert.equal(utils.nextWeekdayIso(0, new Date('2026-11-21T02:00Z')), '2026-11-23');
+  // Local mode: "today" is the process-local calendar date (same clock as the current minute).
+  const localDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  assert.equal(utils.todayIso(1, localSeed), localDate(oldOffset));
+  const lateFriday = new Date('2026-11-21T02:00Z');
+  assert.equal(utils.todayIso(0, lateFriday), localDate(lateFriday));
+  assert.equal(utils.nextWeekdayIso(0, lateFriday), localDate(lateFriday) === '2026-11-20' ? '2026-11-20' : '2026-11-23');
   assert.equal(getCancellationEligibility(booking, at).cutoff.toISOString(), new Date(new Date('2026-11-18T09:00').getTime() - 86400000).toISOString());
   assert.equal(calculateRequestExpiry(at, proposal), new Date('2026-11-18T09:00').toISOString());
   assert.equal(isPastBooking({ date: '2026-11-17', end: '09:30' }, at), new Date('2026-11-17T09:30') < at);

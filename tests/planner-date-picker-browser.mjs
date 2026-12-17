@@ -129,6 +129,8 @@ try {
     await ensureRange();
     await to.click();
     const popup = page.locator('#coachPlannerToPopover');
+    // The end date can fall in the next year (late December runs); pick the start's year first.
+    await chooseMenu(popup, 'year', dates.start.slice(0, 4));
     await chooseMenu(popup, 'month', String(Number(dates.start.slice(5, 7)) - 1), { keyboard: true });
     assert.equal(await popup.locator(`[data-date="${dates.earlier}"]`).isDisabled(), true);
     await chooseMenu(popup, 'year', String(Number(dates.start.slice(0, 4)) + 1));
@@ -169,7 +171,12 @@ try {
   assert.equal(await page.locator('#coachPlannerToPopover').isVisible(), false, 'Only one picker opens at a time');
   assert.equal(await page.locator('#coachPlannerFromPopover').isVisible(), true);
   await page.keyboard.press('Escape');
-  assert.equal(await snapshot(), draft);
+  // The range is the weekly rule's validity period (a real draft field), so a
+  // changed range is a draft change; returning to the original range must
+  // restore the exact draft with no leftover template split.
+  await field('coachPlannerFrom', dates.start);
+  await field('coachPlannerTo', dates.end);
+  assert.equal(await snapshot(), draft, 'Returning to the original range restores the exact unsaved draft');
   await page.locator('[data-coach-panel="bookingsPanel"]').click();
   const bookingWeek = await page.locator('#exceptionCalendarWeekStart').inputValue();
   await page.locator('#coachScheduleDateTrigger').click();

@@ -22,7 +22,7 @@ const p = await page({ configure(backend) {
 } });
 try {
   const { d, w, api } = p, form = d.getElementById('coachProfileForm');
-  form.querySelector('[data-account-tab="preferences"]').click();
+  form.querySelector('[data-account-section="skating"] [data-section-edit]').click();
   const field = d.getElementById('travelConditions'), label = field.parentElement, group = label.parentElement;
   assert.equal(label.id, 'travelConditionsLabel'); assert.equal(label.control, field); assert(label.matches('label.profile-field'));
   assert(group.matches('.profile-field-travel')); assert.equal(group.children.length, 2);
@@ -40,12 +40,12 @@ try {
   }
   assert.deepEqual(p.backend.store.readWorkspace(), before); assert.equal(JSON.stringify(api.owner.readProfileState('coach1')), owner); assert.equal(p.commands.length, 0);
   field.value = 'Updated travel conditions'; field.focus(); field.setSelectionRange(2, 8);
-  for (const key of ['basic', 'skating', 'preferences']) form.querySelector(`[data-account-tab="${key}"]`).click();
+  for (const key of ['basic', 'skating']) { const panel = form.querySelector(`[data-account-section="${key}"]`); if (panel.dataset.editing !== 'true') panel.querySelector('[data-section-edit]').click(); }
   assert.strictEqual(d.getElementById('travelConditions'), field); assert.equal(field.value, 'Updated travel conditions'); assert.equal(field.selectionEnd, 8);
-  const receipt = await api.profile.saveCoachProfile({ preventDefault() {} }); assert(receipt.ok);
+  const receipt = await api.profile.saveCoachProfile({ preventDefault() {}, submitter: form.querySelector('[data-section-save="skating"]') }); assert(receipt.ok);
   assert.equal(p.commands[0].payload.profile.travelConditions, 'Updated travel conditions');
   assert.equal(p.backend.store.readWorkspace().data.coachProfiles.coach1.travelConditions, 'Updated travel conditions');
   assert.deepEqual(p.backend.store.readWorkspace().data.slots, before.data.slots);
   assert.equal(p.errors.length, 0, p.errors.join('\n'));
 } finally { p.api.app.initializeCoachApp().destroy(); p.w.close(); }
-console.log('D-003 travel layout contract PASS: actual parent/label grid anatomy,390 single column and unchanged760/1440 rule contract, native editing/tab retention and existing save payload. NO browser geometry/TCP claim.');
+console.log('D-003 travel layout contract PASS: actual parent/label grid anatomy,390 single column and unchanged760/1440 rule contract, native editing/section retention and existing save payload. NO browser geometry/TCP claim.');

@@ -45,13 +45,14 @@ try {
   trigger = show('half'); $('#studentHistoryDetailsBody [data-action="student-negotiate"]').click();
   assert(!$('#studentHistoryDetailsDialog').open); assert($('#studentRequestDialog').open); assert.equal($('#studentRequestBookingId').value, 'half');
   $('[data-student-close="studentRequestDialog"]').click(); assert.equal(doc.activeElement, trigger);
-  show('half'); const count = page.posts.length; w.experienceProjectionActor = 'other-student';
+  show('cancellable'); const count = page.posts.length; w.experienceProjectionActor = 'other-student';
   $('#studentHistoryDetailsBody [data-action="cancel-student-booking"]').click(); assert.equal(page.posts.length, count); assert(!$('#studentHistoryDetailsDialog').open); delete w.experienceProjectionActor;
-  show('half'); $('#studentHistoryDetailsBody [data-action="cancel-student-booking"]').click();
-  await waitFor(() => !api.studentCommands.read().busy, 'Existing cancellation window rejection must settle.');
-  assert.equal(api.studentCommands.read().last?.code, 'cancellation-policy');
-  assert(!$('#studentHistoryDetailsDialog').open); assert.equal(doc.querySelectorAll('dialog[open]').length, 0);
-  assert($('#studentServiceMessage').textContent.includes('取消窗口')); assert.equal($('[data-history-details="half"]').dataset.bookingStatus, 'upcoming');
+  // Inside the coach's cancellation window the student is told why instead of being offered a doomed cancel.
+  show('half'); const blockedPosts = page.posts.length;
+  assert.equal(doc.querySelector('#studentHistoryDetailsBody [data-action="cancel-student-booking"]'), null);
+  assert.match($('#studentHistoryDetailsBody .student-cancel-note').textContent, /不能自助取消/);
+  assert.equal(page.posts.length, blockedPosts); $('#studentHistoryDetailsDialog').dispatchEvent(new w.Event('cancel', { cancelable: true }));
+  assert.equal($('[data-history-details="half"]').dataset.bookingStatus, 'upcoming');
   await api.studentCommands.refresh();
   const beforeCancellation = page.posts.length;
   show('cancellable'); $('#studentHistoryDetailsBody [data-action="cancel-student-booking"]').click();

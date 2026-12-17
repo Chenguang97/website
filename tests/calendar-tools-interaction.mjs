@@ -4,6 +4,10 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { build } from './fixtures/owner-build.mjs';
 import { installStaticServiceTransport } from './fixtures/static-service.mjs';
 
+// The fixed clock below is a Pacific wall time; pin the zone so local-mode
+// "today" and "current minute" never depend on the machine running the test.
+process.env.TZ = 'America/Los_Angeles';
+
 const source = (await build({
   stdin: { resolveDir: process.cwd(), contents: `
     export { ready } from './js/coach-entry.js';

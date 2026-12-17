@@ -45,7 +45,8 @@ try {
   api.editor.chooseCoachBookingRequest(first); assert.equal(reply.value,'');
   api.requests.openCoachRequestProposal(); reply.value='terminal sentinel';
   backend.command('s1','end-request',{requestId:first}); await api.service.refreshCoachService();
-  assert.notEqual(node('coachRequestId').value,first,'receive chooses fallback when selected request leaves current scope');
+  assert.equal(node('coachRequestId').value,first,'an ended request stays selected and moves into history');
+  assert.equal(node('coachRequestHistory').open,true,'history opens so the selected ended request stays visible');
   api.requests.openCoachRequestWorkspace(first);
   assert.equal(reply.disabled,true); assert.equal(node('coachRequestProposalFields').hidden,true);
   assert.equal(node('openCoachRequestProposal').hidden,true);

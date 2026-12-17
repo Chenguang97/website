@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { JSDOM, VirtualConsole } from 'jsdom';
+import { build } from './fixtures/owner-build.mjs';
+import { installStaticServiceTransport } from './fixtures/static-service.mjs';
+const code = (await build({ stdin: { contents: `export {ready} from './js/coach-entry.js'; export async function api(){return {owner:await import('./js/core/state.js'), app:await import('./js/coach/app.js'), profile:await import('./js/coach/profile/save-controller.js'), undo:await import('./js/coach/profile/undo.js')}}`, resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', globalName: 'localSectionsTest' })).outputFiles[0].text;
+const errors = [], vc = new VirtualConsole(); vc.on('jsdomError', error => errors.push(error.message));
+const dom = new JSDOM(fs.readFileSync('coach/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,''), { url:'http://localhost:63342/website/coach/index.html', runScripts:'outside-only', pretendToBeVisual:true, virtualConsole:vc });
+const w=dom.window, d=w.document;
+w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}}); w.HTMLElement.prototype.scrollIntoView=()=>{};
+w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};w.confirm=()=>true;
+installStaticServiceTransport(w);
+let api;
+try {
+ w.eval(code); await w.localSectionsTest.ready; api=await w.localSectionsTest.api();
+ const form=d.getElementById('coachProfileForm'), panel=key=>form.querySelector(`[data-account-section="${key}"]`);
+ assert.equal(d.getElementById('coachProfileName').textContent,'Maya Chen');
+ assert.match(d.getElementById('coachPhotoPreview').style.backgroundImage,/maya-chen\.jpg/);
+ assert.match(panel('skating').querySelector('[data-section-summary]').textContent,/\$60/,'Default display comes from the real demo profile.');
+ const before=api.owner.readScheduleState();let saved=api.owner.readProfileState('maya').saved;
+ for(const key of ['basic','skating'])panel(key).querySelector('[data-section-edit]').click();
+ const bio=d.getElementById('coachBio');bio.value='Keep committed introduction';bio.dispatchEvent(new w.Event('input',{bubbles:true}));
+ const add=(name,duration)=>{d.getElementById('openLessonOptionEditor').click();d.getElementById('lessonName').value=name;d.getElementById('lessonDuration').value=duration;d.getElementById('lessonPrice').value='33.25';d.getElementById('addLessonOption').click();};
+ add('Undo A','15');add('Undo B','75');
+ const rows=()=>[...d.querySelectorAll('.lesson-option-row')];
+ const id=name=>rows().find(row=>row.querySelector('.lesson-name-input').value===name).dataset.lessonId;
+ const a=id('Undo A'), b=id('Undo B');
+ // Establish two genuinely persisted, unbooked courses; add-then-delete alone
+ // would be a no-op against saved data and cannot prove remaining dirty/Undo.
+ panel('skating').querySelector('[data-section-save]').click();
+ saved=api.owner.readProfileState('maya').saved;
+ assert.equal(saved.bio,''); assert.equal(api.owner.readProfileState('maya').effective.bio,'Keep committed introduction');
+ assert(saved.lessonOptions.some(row=>row.id===a));assert(saved.lessonOptions.some(row=>row.id===b));
+ panel('skating').querySelector('[data-section-edit]').click();
+ for(const lesson of [a,b])d.querySelector(`[data-lesson-id="${lesson}"] [data-action="remove-lesson"]`).click();
+ assert(!api.owner.readProfileState('maya').effective.lessonOptions.some(row=>[a,b].includes(row.id)));
+ const originalSet=w.Storage.prototype.setItem;
+ w.Storage.prototype.setItem=()=>{throw new w.DOMException('Storage unavailable','QuotaExceededError');};
+ panel('basic').querySelector('[data-section-save]').click();
+ assert.equal(api.owner.readProfileState('maya').saved.bio,saved.bio); assert.equal(bio.value,'Keep committed introduction');
+ assert.match(d.getElementById('profileMessage').textContent,/存储/);assert(api.owner.readProfileState('maya').dirty);
+ w.Storage.prototype.setItem=originalSet;
+ panel('basic').querySelector('[data-section-save]').click();
+ assert.equal(api.owner.readProfileState('maya').saved.bio,'Keep committed introduction');
+ assert.deepEqual(api.owner.readProfileState('maya').saved.lessonOptions,saved.lessonOptions,'Saving introduction must never persist unsent course edits.');
+ assert(api.owner.readProfileState('maya').dirty);
+ api.undo.undoProfileChange();
+ assert(api.owner.readProfileState('maya').effective.lessonOptions.some(row=>row.id===b));assert(!api.owner.readProfileState('maya').effective.lessonOptions.some(row=>row.id===a));
+ assert.equal(api.owner.readProfileState('maya').effective.bio,'Keep committed introduction');
+ api.undo.undoProfileChange();
+ for(const lesson of [a,b])assert(api.owner.readProfileState('maya').effective.lessonOptions.some(row=>row.id===lesson));
+ assert.equal(api.owner.readProfileState('maya').effective.bio,'Keep committed introduction');
+ // Cancel only teaching; committed introduction and reservation snapshots survive.
+ panel('skating').querySelector('[data-section-cancel]').click();
+ assert.deepEqual(api.owner.readProfileState('maya').effective.lessonOptions,saved.lessonOptions);
+ assert.equal(bio.value,'Keep committed introduction');assert.deepEqual(api.owner.readScheduleState().slots,before.slots);
+ assert.equal(api.owner.readProfileState('maya').dirty,false);assert(!api.profile.hasUnsavedCoachProfileChanges());
+ const stored=JSON.parse(w.localStorage.getItem('ice-skating-coach-profiles-v2'));assert.equal(stored.maya.bio,'Keep committed introduction');assert.deepEqual(stored.maya.lessonOptions,JSON.parse(JSON.stringify(saved.lessonOptions)));
+ assert.deepEqual(errors,[]);
+} finally {api?.app.initializeCoachApp().destroy();w.close();}
+console.log('Followup D local PASS: actual static role entry, profile defaults, field publication, failed storage unchanged, two-step course Undo after separate introduction save, section cancel and unchanged booking snapshots. jsdom; no HTTP/native geometry claim.');

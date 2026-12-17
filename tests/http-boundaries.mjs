@@ -40,8 +40,9 @@ assert.equal((await call({ raw: "x".repeat(4097) })).status, 413);
 for (const body of [{}, [], { ...input, from: "x" }, { ...input, to: "x".repeat(301) }, { ...input, departureTime: "2000-01-01" }]) {
   assert.equal((await call({ body })).status, 400);
 }
-assert.equal((await call({ body: null })).status, 500, "Existing null-input correctness candidate is characterized, not changed");
-assert.equal((await call({ body: input, origin: "invalid-url" })).status, 500);
+assert.equal((await call({ body: null })).status, 400, "Null route input is rejected as invalid input");
+assert.equal((await call({ body: input, origin: "invalid-url" })).status, 403);
+assert.equal((await call({ body: input, origin: "null" })).status, 403, "Opaque Origin is a foreign origin, not a server failure");
 assert.equal((await call({ body: input, origin: "https://elsewhere.test" })).status, 403);
 const disabled = createDevServer({ mapsApiKey: "" });
 assert.equal((await request(disabled, "/api/scheduling/route", { method: "POST", raw: "{" })).status, 503, "Configuration check keeps precedence over input parsing");
@@ -72,9 +73,9 @@ assert.equal(coach.headers["Cache-Control"], "no-cache");
 const head = await request(server, "/coach/", { method: "HEAD" });
 assert.equal(head.status, 200); assert.equal(head.body, "");
 assert.equal((await request(server, "/coach/", { method: "POST" })).status, 405);
-for (const file of ["/.git/config", "/server/dev-server.mjs", "/node_modules/esbuild/package.json", "/%2Ehidden"]) {
+for (const file of ["/.git/config", "/server/dev-server.mjs", "/Server/dev-server.mjs", "/SERVER/product/http.mjs", "/node_modules/esbuild/package.json", "/Node_Modules/esbuild/package.json", "/%2Ehidden"]) {
   assert.equal((await request(server, file)).status, 404);
 }
-assert.equal((await request(server, "/missing-file.html")).status, 500, "Existing missing-file correctness candidate is retained");
-assert.equal((await request(server, "/%ZZ")).status, 500);
+assert.equal((await request(server, "/missing-file.html")).status, 404, "A missing file is not found, not a server failure");
+assert.equal((await request(server, "/%ZZ")).status, 400, "Malformed percent-encoding is a bad request");
 console.log("HTTP provider/error/static contract tests passed without starting a server.");

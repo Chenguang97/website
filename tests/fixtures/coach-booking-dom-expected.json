@@ -4,8 +4,8 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "ab2e0063e71c6f47fc752eb2b080d160738868c35a1fae5ddfa1cbda470bc66f",
-        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 价格商议中 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
+        "htmlHash": "012bb29e1b951fb133808b39019c1b853b0ed2cd8f772640b507a04ecd7a556b",
+        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 价格商议中 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
             "SECTION",
@@ -246,15 +246,15 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "47432f574025281bb285f5656a6ba566c40f0db3d72fa4243619dee772c56d0e",
-        "text": "本周 2 条",
+        "htmlHash": "487f99bcf93eeedc23849c5104f01369f7caf3b60d4c2c9eb7ca569dc835bdfd",
+        "text": "本周共 2 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "44c4cda2fdae063f140ba87d456d497d0754b0722908e9ea3404aac6c823bd5a",
-        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
+        "htmlHash": "aa89ffc74e1de7bacf033958cd32fa2552b5084aadb76262e00ae2d6d361735a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -298,7 +298,7 @@
           ],
           [
             "BUTTON",
-            "coach-request-record   "
+            "coach-request-record  has-conflict needs-response"
           ],
           [
             "SPAN",
@@ -318,7 +318,51 @@
           ],
           [
             "BUTTON",
-            "coach-request-record  has-conflict needs-response"
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ]
+        ],
+        "fields": []
+      },
+      {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "cb1c122c2684928439ae2d882ff28d3cefac1a3647c9491d7c330a74ee90a2ce",
+        "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
           ],
           [
             "SPAN",
@@ -341,8 +385,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "b91658a41b396f0d32f3026efc696f965e38cedd718d0c80cf758b20769e1eb0",
-        "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 A Ada1/1 01:00Discuss A Ada1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "620f574df5b3cb83fbf9f25008786b2d9da19b6f5569bbac3f3a5d3be32f4d98",
+        "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30 分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 AAdaDiscuss1/1 01:00Ada：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -394,19 +438,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -467,6 +539,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [
@@ -545,8 +621,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "392c50689c5112e41961ca3eb077f32d68a5d9d747289a845d2469e939726d6b",
-        "text": "查看学生 Ada、Bea + 另 1 位 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
+        "htmlHash": "2a54172c6d951f81e0386032b0478072cffab9161f957c539185113b640d477f",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -771,8 +847,8 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "902b6a548b8f835e578e11b9bd5cd4f72b9ce60bd5ccb3b29f58a5f326549287",
-        "text": "2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
+        "htmlHash": "7541068bf94bc4d2d49da293d57abd2744fa4f702733101dd63fd5a59c08dc2b",
+        "text": "2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
             "SECTION",
@@ -937,15 +1013,15 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "92b816a2314a66d6b3903dd9d44c42b7ec1a43cab93de6b7222f12c8644a9e49",
-        "text": "本周 1 条",
+        "htmlHash": "9b1e19e21602aac7a9f2c2e7b3f165ee9111e4571753e77312600b7afea378f0",
+        "text": "本周共 1 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "44c4cda2fdae063f140ba87d456d497d0754b0722908e9ea3404aac6c823bd5a",
-        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
+        "htmlHash": "aa89ffc74e1de7bacf033958cd32fa2552b5084aadb76262e00ae2d6d361735a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -989,7 +1065,7 @@
           ],
           [
             "BUTTON",
-            "coach-request-record   "
+            "coach-request-record  has-conflict needs-response"
           ],
           [
             "SPAN",
@@ -1009,7 +1085,51 @@
           ],
           [
             "BUTTON",
-            "coach-request-record  has-conflict needs-response"
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ]
+        ],
+        "fields": []
+      },
+      {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "cb1c122c2684928439ae2d882ff28d3cefac1a3647c9491d7c330a74ee90a2ce",
+        "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
           ],
           [
             "SPAN",
@@ -1032,8 +1152,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "b91658a41b396f0d32f3026efc696f965e38cedd718d0c80cf758b20769e1eb0",
-        "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 A Ada1/1 01:00Discuss A Ada1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "620f574df5b3cb83fbf9f25008786b2d9da19b6f5569bbac3f3a5d3be32f4d98",
+        "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30 分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 AAdaDiscuss1/1 01:00Ada：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -1085,19 +1205,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -1158,6 +1306,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [
@@ -1608,15 +1760,15 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "47432f574025281bb285f5656a6ba566c40f0db3d72fa4243619dee772c56d0e",
-        "text": "本周 2 条",
+        "htmlHash": "487f99bcf93eeedc23849c5104f01369f7caf3b60d4c2c9eb7ca569dc835bdfd",
+        "text": "本周共 2 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "44c4cda2fdae063f140ba87d456d497d0754b0722908e9ea3404aac6c823bd5a",
-        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
+        "htmlHash": "aa89ffc74e1de7bacf033958cd32fa2552b5084aadb76262e00ae2d6d361735a",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -1660,7 +1812,7 @@
           ],
           [
             "BUTTON",
-            "coach-request-record   "
+            "coach-request-record  has-conflict needs-response"
           ],
           [
             "SPAN",
@@ -1680,7 +1832,51 @@
           ],
           [
             "BUTTON",
-            "coach-request-record  has-conflict needs-response"
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ]
+        ],
+        "fields": []
+      },
+      {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "cb1c122c2684928439ae2d882ff28d3cefac1a3647c9491d7c330a74ee90a2ce",
+        "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
           ],
           [
             "SPAN",
@@ -1703,8 +1899,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "b91658a41b396f0d32f3026efc696f965e38cedd718d0c80cf758b20769e1eb0",
-        "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 A Ada1/1 01:00Discuss A Ada1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "620f574df5b3cb83fbf9f25008786b2d9da19b6f5569bbac3f3a5d3be32f4d98",
+        "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30 分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 AAdaDiscuss1/1 01:00Ada：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -1756,19 +1952,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -1829,6 +2053,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [
@@ -1907,8 +2135,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "392c50689c5112e41961ca3eb077f32d68a5d9d747289a845d2469e939726d6b",
-        "text": "查看学生 Ada、Bea + 另 1 位 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
+        "htmlHash": "2a54172c6d951f81e0386032b0478072cffab9161f957c539185113b640d477f",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -2283,16 +2511,120 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "47432f574025281bb285f5656a6ba566c40f0db3d72fa4243619dee772c56d0e",
-        "text": "本周 2 条",
+        "htmlHash": "487f99bcf93eeedc23849c5104f01369f7caf3b60d4c2c9eb7ca569dc835bdfd",
+        "text": "本周共 2 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "bce9ecf3a422d9472600aa9ebf3ebe9bc55983e56a292cfacd4ba999459f9c22",
-        "text": "Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
+        "htmlHash": "7ff1bf2f2ff3be19cd54e00d67e29fe984d74932a8b5b4c7eac5e1bd72255c04",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
+          [
+            "BUTTON",
+            "coach-request-record   needs-response"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   needs-response"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record  has-conflict needs-response"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ]
+        ],
+        "fields": []
+      },
+      {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "7a6db7717bf792c9be62258998ef97163e1c9bfcef7a32316cc491db600bad17",
+        "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ],
           [
             "BUTTON",
             "coach-request-record is-selected  "
@@ -2318,8 +2650,8 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "cc362590ba94e9d12f930d4c1b9a4293711a4a5fe58db7250162d1d349ce5100",
-        "text": "Cancelled 预约调整 商议已到期 商议已到期 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30分钟 参考费用$150 关联预约查看原预约 请求已到期，原预约未因本请求改变。 交流记录 C Cancelled1/1 01:00Discuss C Cancelled1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 12/31 17:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "96942cc45b0c3fbb0b7818bfd203e57fc2df6e75972cc2d9816e6967772b9220",
+        "text": "Cancelled 预约调整 商议已到期 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30 分钟 参考费用$150 关联预约查看原预约 请求已到期，原预约未因本请求改变。 交流记录 CCancelledDiscuss1/1 01:00Cancelled：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 12/31 17:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -2371,19 +2703,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -2444,6 +2804,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [
@@ -2487,7 +2851,7 @@
       },
       {
         "selector": "#coachRequestScopeCount",
-        "htmlHash": "a014ed61483205462785a3737bb8926c60e810e31a63cea5ca2f3edf888d0f3f",
+        "htmlHash": "12ce5b5569c5c184aa0a63a1acd2b7f809c0cbbdd7216d21844a409e09487812",
         "text": "4",
         "classes": [],
         "fields": []
@@ -2522,8 +2886,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "392c50689c5112e41961ca3eb077f32d68a5d9d747289a845d2469e939726d6b",
-        "text": "查看学生 Ada、Bea + 另 1 位 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
+        "htmlHash": "2a54172c6d951f81e0386032b0478072cffab9161f957c539185113b640d477f",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -2774,14 +3138,14 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "92b816a2314a66d6b3903dd9d44c42b7ec1a43cab93de6b7222f12c8644a9e49",
-        "text": "本周 1 条",
+        "htmlHash": "9b1e19e21602aac7a9f2c2e7b3f165ee9111e4571753e77312600b7afea378f0",
+        "text": "本周共 1 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "fd2f7c958626b13004b7e350311cfe7badbae5d25daed36483f1409ef81b9a61",
+        "htmlHash": "63fbb870efe6a026d24de07afdcc8b66b656049adb3384f5476b074f8d5f0adc",
         "text": "Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
         "classes": [
           [
@@ -2808,9 +3172,33 @@
         "fields": []
       },
       {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "1761835d4a019b660bf5a8587ae0b7634fec93ed86080165eb1e52eaa9d15ad9",
+        "text": "历史请求0",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ]
+        ],
+        "fields": []
+      },
+      {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "c59af2e53ade40eecc8657efc1d659f08da15fb1a6cba0112dbbd55ffbeddcb1",
-        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -2862,19 +3250,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -2935,6 +3351,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [
@@ -3235,8 +3655,8 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "93f1e45170782866c0676eb3a8808828624564ebe3e98210893d1dbecb3bbca7",
-        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等你回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
+        "htmlHash": "4aaeee1a92f7889cbcbbf48484ba81f07d5dee3127fa5e9043fd940a07560104",
+        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等我回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
             "SECTION",
@@ -3481,15 +3901,15 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "47432f574025281bb285f5656a6ba566c40f0db3d72fa4243619dee772c56d0e",
-        "text": "本周 2 条",
+        "htmlHash": "487f99bcf93eeedc23849c5104f01369f7caf3b60d4c2c9eb7ca569dc835bdfd",
+        "text": "本周共 2 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "426bf49b8b4159cf75a79ca7b9207cf424782c9e321281f37fb542c29716b73a",
-        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00",
+        "htmlHash": "ecf6df1299664566b081e588a3cab8585541628baa0505b2f73efe30fce93b46",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -3514,26 +3934,6 @@
           [
             "BUTTON",
             "coach-request-record   needs-response"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-heading"
-          ],
-          [
-            "SMALL",
-            "coach-request-record-course"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-preview"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-meta"
-          ],
-          [
-            "BUTTON",
-            "coach-request-record   "
           ],
           [
             "SPAN",
@@ -3590,14 +3990,78 @@
           [
             "SPAN",
             "coach-request-record-meta"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ]
+        ],
+        "fields": []
+      },
+      {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "f7a95c8b188be11b766ff1b3c1d0b2d9f42e27502c947771509ed97bcfa21ba8",
+        "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
           ]
         ],
         "fields": []
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "c59af2e53ade40eecc8657efc1d659f08da15fb1a6cba0112dbbd55ffbeddcb1",
-        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -3649,19 +4113,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -3722,6 +4214,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [
@@ -3800,8 +4296,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "392c50689c5112e41961ca3eb077f32d68a5d9d747289a845d2469e939726d6b",
-        "text": "查看学生 Ada、Bea + 另 1 位 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
+        "htmlHash": "2a54172c6d951f81e0386032b0478072cffab9161f957c539185113b640d477f",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
             "SPAN",
@@ -4026,8 +4522,8 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "93f1e45170782866c0676eb3a8808828624564ebe3e98210893d1dbecb3bbca7",
-        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等你回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
+        "htmlHash": "4aaeee1a92f7889cbcbbf48484ba81f07d5dee3127fa5e9043fd940a07560104",
+        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等我回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
             "SECTION",
@@ -4272,15 +4768,15 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "47432f574025281bb285f5656a6ba566c40f0db3d72fa4243619dee772c56d0e",
-        "text": "本周 2 条",
+        "htmlHash": "487f99bcf93eeedc23849c5104f01369f7caf3b60d4c2c9eb7ca569dc835bdfd",
+        "text": "本周共 2 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "426bf49b8b4159cf75a79ca7b9207cf424782c9e321281f37fb542c29716b73a",
-        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00",
+        "htmlHash": "ecf6df1299664566b081e588a3cab8585541628baa0505b2f73efe30fce93b46",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -4305,26 +4801,6 @@
           [
             "BUTTON",
             "coach-request-record   needs-response"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-heading"
-          ],
-          [
-            "SMALL",
-            "coach-request-record-course"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-preview"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-meta"
-          ],
-          [
-            "BUTTON",
-            "coach-request-record   "
           ],
           [
             "SPAN",
@@ -4381,14 +4857,78 @@
           [
             "SPAN",
             "coach-request-record-meta"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ]
+        ],
+        "fields": []
+      },
+      {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "f7a95c8b188be11b766ff1b3c1d0b2d9f42e27502c947771509ed97bcfa21ba8",
+        "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
           ]
         ],
         "fields": []
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "c59af2e53ade40eecc8657efc1d659f08da15fb1a6cba0112dbbd55ffbeddcb1",
-        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -4440,19 +4980,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -4513,6 +5081,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [
@@ -4591,8 +5163,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "f6629a9e52f90ab1c361993992f7490925435072273df508e69e6fd32fa4f13d",
-        "text": "查看学生 Ada、Bea + 另 1 位 搜索学生 × 全选 清空选择 AdaBeaCancelled 已选 3 位学生 未选择学生 取消 应用筛选 找到 3 位学生",
+        "htmlHash": "001501dcfbedce4ed5855ae8931da097022736c7616984a285a130352fc603cb",
+        "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 AdaBeaCancelled 已选 3 位学生 未选择学生 取消 应用筛选 找到 3 位学生",
         "classes": [
           [
             "SPAN",
@@ -4859,8 +5431,8 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "93f1e45170782866c0676eb3a8808828624564ebe3e98210893d1dbecb3bbca7",
-        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等你回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
+        "htmlHash": "4aaeee1a92f7889cbcbbf48484ba81f07d5dee3127fa5e9043fd940a07560104",
+        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等我回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
             "SECTION",
@@ -5105,15 +5677,15 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "47432f574025281bb285f5656a6ba566c40f0db3d72fa4243619dee772c56d0e",
-        "text": "本周 2 条",
+        "htmlHash": "487f99bcf93eeedc23849c5104f01369f7caf3b60d4c2c9eb7ca569dc835bdfd",
+        "text": "本周共 2 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "426bf49b8b4159cf75a79ca7b9207cf424782c9e321281f37fb542c29716b73a",
-        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00",
+        "htmlHash": "ecf6df1299664566b081e588a3cab8585541628baa0505b2f73efe30fce93b46",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -5138,26 +5710,6 @@
           [
             "BUTTON",
             "coach-request-record   needs-response"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-heading"
-          ],
-          [
-            "SMALL",
-            "coach-request-record-course"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-preview"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-meta"
-          ],
-          [
-            "BUTTON",
-            "coach-request-record   "
           ],
           [
             "SPAN",
@@ -5214,14 +5766,78 @@
           [
             "SPAN",
             "coach-request-record-meta"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ]
+        ],
+        "fields": []
+      },
+      {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "f7a95c8b188be11b766ff1b3c1d0b2d9f42e27502c947771509ed97bcfa21ba8",
+        "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
           ]
         ],
         "fields": []
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "c59af2e53ade40eecc8657efc1d659f08da15fb1a6cba0112dbbd55ffbeddcb1",
-        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -5273,19 +5889,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -5346,6 +5990,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [
@@ -5424,8 +6072,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "1c7a6e1b41dee4b9bfc40749b05c2c5c74d11c25ade5e5bad314293efc20682f",
-        "text": "查看学生 Ada、Bea + 另 1 位 搜索学生 × 全选搜索结果 清空选择 Bea 已选 3 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
+        "htmlHash": "c1e2f893a87aed4ca22ebe1ecff8212db3d39d7763daca915727b3a78fda4bb6",
+        "text": "查看学生 全部学生 搜索学生 × 全选搜索结果 清空选择 Bea 已选 3 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
         "classes": [
           [
             "SPAN",
@@ -5664,8 +6312,8 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "93f1e45170782866c0676eb3a8808828624564ebe3e98210893d1dbecb3bbca7",
-        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等你回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
+        "htmlHash": "4aaeee1a92f7889cbcbbf48484ba81f07d5dee3127fa5e9043fd940a07560104",
+        "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等我回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
             "SECTION",
@@ -5910,15 +6558,15 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "47432f574025281bb285f5656a6ba566c40f0db3d72fa4243619dee772c56d0e",
-        "text": "本周 2 条",
+        "htmlHash": "487f99bcf93eeedc23849c5104f01369f7caf3b60d4c2c9eb7ca569dc835bdfd",
+        "text": "本周共 2 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "426bf49b8b4159cf75a79ca7b9207cf424782c9e321281f37fb542c29716b73a",
-        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00",
+        "htmlHash": "ecf6df1299664566b081e588a3cab8585541628baa0505b2f73efe30fce93b46",
+        "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
             "BUTTON",
@@ -5943,26 +6591,6 @@
           [
             "BUTTON",
             "coach-request-record   needs-response"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-heading"
-          ],
-          [
-            "SMALL",
-            "coach-request-record-course"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-preview"
-          ],
-          [
-            "SPAN",
-            "coach-request-record-meta"
-          ],
-          [
-            "BUTTON",
-            "coach-request-record   "
           ],
           [
             "SPAN",
@@ -6019,14 +6647,78 @@
           [
             "SPAN",
             "coach-request-record-meta"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
+          ]
+        ],
+        "fields": []
+      },
+      {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "f7a95c8b188be11b766ff1b3c1d0b2d9f42e27502c947771509ed97bcfa21ba8",
+        "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ],
+          [
+            "BUTTON",
+            "coach-request-record   "
+          ],
+          [
+            "SPAN",
+            "coach-request-record-heading"
+          ],
+          [
+            "SMALL",
+            "coach-request-record-course"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-preview"
+          ],
+          [
+            "SPAN",
+            "coach-request-record-meta"
           ]
         ],
         "fields": []
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "c59af2e53ade40eecc8657efc1d659f08da15fb1a6cba0112dbbd55ffbeddcb1",
-        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -6078,19 +6770,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -6151,6 +6871,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [
@@ -6229,8 +6953,8 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "e232fec7c13ea251d49c0f20550e335abd9da24cd511719f630e35086b0b18e1",
-        "text": "查看学生 Ada、Bea + 另 1 位 搜索学生 × 全选搜索结果 清空选择 Bea 已选 1 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
+        "htmlHash": "ecda0d8a1519eb595f7bd014e9b749f68e78e5319d2ba1b52a11e757eae332c5",
+        "text": "查看学生 全部学生 搜索学生 × 全选搜索结果 清空选择 Bea 已选 1 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
         "classes": [
           [
             "SPAN",
@@ -6469,8 +7193,8 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "902b6a548b8f835e578e11b9bd5cd4f72b9ce60bd5ccb3b29f58a5f326549287",
-        "text": "2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等你回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
+        "htmlHash": "7541068bf94bc4d2d49da293d57abd2744fa4f702733101dd63fd5a59c08dc2b",
+        "text": "2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
             "SECTION",
@@ -6635,14 +7359,14 @@
       },
       {
         "selector": "#coachCalendarFilterSummary",
-        "htmlHash": "92b816a2314a66d6b3903dd9d44c42b7ec1a43cab93de6b7222f12c8644a9e49",
-        "text": "本周 1 条",
+        "htmlHash": "9b1e19e21602aac7a9f2c2e7b3f165ee9111e4571753e77312600b7afea378f0",
+        "text": "本周共 1 条预约",
         "classes": [],
         "fields": []
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "fd2f7c958626b13004b7e350311cfe7badbae5d25daed36483f1409ef81b9a61",
+        "htmlHash": "63fbb870efe6a026d24de07afdcc8b66b656049adb3384f5476b074f8d5f0adc",
         "text": "Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
         "classes": [
           [
@@ -6669,9 +7393,33 @@
         "fields": []
       },
       {
+        "selector": "#coachRequestHistory",
+        "htmlHash": "1761835d4a019b660bf5a8587ae0b7634fec93ed86080165eb1e52eaa9d15ad9",
+        "text": "历史请求0",
+        "classes": [
+          [
+            "SPAN",
+            "request-history-title"
+          ],
+          [
+            "SPAN",
+            "coach-request-count"
+          ],
+          [
+            "svg",
+            "control-chevron"
+          ],
+          [
+            "DIV",
+            "coach-request-record-list"
+          ]
+        ],
+        "fields": []
+      },
+      {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "c59af2e53ade40eecc8657efc1d659f08da15fb1a6cba0112dbbd55ffbeddcb1",
-        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 B Bea1/1 01:00Discuss B Bea1/2 01:00Hello 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
+        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
             "DIV",
@@ -6723,19 +7471,47 @@
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message is-other"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-avatar"
           ],
           [
             "DIV",
-            "coach-request-message is-student"
+            "conversation-message-body"
           ],
           [
             "SPAN",
-            "coach-request-message-avatar"
+            "conversation-sender"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
+          ],
+          [
+            "DIV",
+            "conversation-message is-other is-continued"
+          ],
+          [
+            "DIV",
+            "conversation-message-body"
+          ],
+          [
+            "SPAN",
+            "visually-hidden"
+          ],
+          [
+            "P",
+            "conversation-bubble"
+          ],
+          [
+            "TIME",
+            "conversation-time"
           ],
           [
             "DIV",
@@ -6796,6 +7572,10 @@
           [
             "BUTTON",
             "ghost-button"
+          ],
+          [
+            "P",
+            "coach-request-accept-hint"
           ]
         ],
         "fields": [

@@ -17,6 +17,14 @@ try {
   month().click(); assert.equal(month().getAttribute('role'), 'combobox');
   assert.equal(list(month()).hidden, false); assert.equal(d.activeElement, month());
   assert.equal(active(month()).dataset.value, '11');
+  assert(!list(month()).classList.contains('is-keyboard'), 'On open the selected month shows only its check, not a highlight');
+  const hovered = list(month()).querySelector('[data-value="3"]'), scrolled = list(month()).scrollTop;
+  hovered.dispatchEvent(new w.PointerEvent('pointermove', { bubbles: true }));
+  assert.equal(active(month()), hovered, 'Pointer moves the single highlight to the hovered month');
+  assert.equal(list(month()).querySelectorAll('.is-active').length, 1); assert.equal(list(month()).scrollTop, scrolled, 'Hover never scrolls the list');
+  key(month(), 'ArrowDown'); assert.equal(active(month()).dataset.value, '4', 'Keyboard resumes from the hovered month');
+  assert(list(month()).classList.contains('is-keyboard'));
+  hovered.dispatchEvent(new w.PointerEvent('pointermove', { bubbles: true })); assert(!list(month()).classList.contains('is-keyboard'));
   key(month(), 'Home'); assert.equal(active(month()).dataset.value, '2', 'skip min-disabled months');
   key(month(), 'PageDown'); assert.equal(active(month()).dataset.value, '8');
   key(month(), 'PageUp'); assert.equal(active(month()).dataset.value, '2');

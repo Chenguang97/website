@@ -63,7 +63,7 @@ export function exerciseBookingDisplays(source) {
     d.getElementById('exceptionCalendarWeekStart').value = '2030-01-07';
     d.getElementById('calendarWeekStart').value = '2030-01-07';
     const result = [];
-    const selectors = ['#coachSlots', '#coachBookingListSummary', '#coachBookingListSort', '#coachCalendarFilterSummary', '#coachRequestRecords', '#coachRequestDetailContent', '#coachRequestScopeCount', '#coachRequestStudentCount', '#coachRequestFilterBadge', '#coachPendingBadge', '#coachRequestNavBadge', '#coachBookingStudentPicker', '#exceptionDragCalendar'];
+    const selectors = ['#coachSlots', '#coachBookingListSummary', '#coachBookingListSort', '#coachCalendarFilterSummary', '#coachRequestRecords', '#coachRequestHistory', '#coachRequestDetailContent', '#coachRequestScopeCount', '#coachRequestStudentCount', '#coachRequestFilterBadge', '#coachPendingBadge', '#coachRequestNavBadge', '#coachBookingStudentPicker', '#exceptionDragCalendar'];
     function capture(label) {
       result.push({ label, nodes: selectors.map(selector => {
         const node = d.querySelector(selector);
@@ -84,11 +84,10 @@ export function exerciseBookingDisplays(source) {
     api.setBookingListPeriod('past');
     api.setAppliedCoachBookingStudentKeys(null);
     render('past-all');
-    api.setCoachRequestFilter('history');
-    api.selectCoachBookingFilterScope('requestHistory');
+    api.selectCoachBookingFilterScope('requests');
+    api.setSelectedCoachRequestId('expired');
     render('request-history');
     api.setCoachRequestFilter('coach');
-    api.selectCoachBookingFilterScope('requests');
     api.setAppliedCoachBookingStudentKeys(['id:b']);
     api.setSelectedCoachRequestId('conflict');
     render('coach-pending-conflict');

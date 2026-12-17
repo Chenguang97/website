@@ -23,7 +23,7 @@ for (const file of ['index.html', 'student/login/index.html', 'coach/login/index
     }
     if (file === 'coach/profile.html') {
       for (const button of d.querySelectorAll('.button')) {
-        assert.equal(style(button).borderRadius, '999px');
+        assert.equal(style(button).borderRadius, '8px');
         assert.equal(style(button).minHeight, '44px');
         const normal = style(button).backgroundColor; button.setAttribute('data-hover', '');
         assert.notEqual(style(button).backgroundColor, normal); button.removeAttribute('data-hover');

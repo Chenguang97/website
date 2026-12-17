@@ -67,12 +67,12 @@ try {
   const opener = doc.querySelector('[data-booking-id="list-0"] [data-action="modify-student-booking"]');
   opener.click(); assert(doc.querySelector('dialog[open]'), 'existing modify action still reaches its dialog');
   c.renderCoachCalendarFilterSummary(makeModel([], {hasStudentFilter:true}));
-  assert.equal(d.getElementById('coachCalendarFilterSummary').textContent, '本周 0 条', 'Explicit-none displays the real zero week count; selected names belong to the picker.');
+  assert.equal(d.getElementById('coachCalendarFilterSummary').textContent, '本周共 0 条预约', 'Explicit-none displays the real zero week count; selected names belong to the picker.');
   assert(d.getElementById('coachCalendarFilterSummary').classList.contains('is-empty'));
   c.renderCoachCalendarFilterSummary(makeModel([]));
-  assert.equal(d.getElementById('coachCalendarFilterSummary').textContent, '本周 0 条');
+  assert.equal(d.getElementById('coachCalendarFilterSummary').textContent, '本周共 0 条预约');
   c.renderCoachCalendarFilterSummary(makeModel(slots, {weekCount: 4}));
-  assert.equal(d.getElementById('coachCalendarFilterSummary').textContent, '本周 4 条');
+  assert.equal(d.getElementById('coachCalendarFilterSummary').textContent, '本周共 4 条预约');
   assert(!d.getElementById('coachCalendarFilterSummary').classList.contains('is-empty'));
   console.log('seven-lists-render PASS: both role lists, all location mappings/fallback vs actual calendar functions, same-day records, textual status/past tone, safe long content, price fallback, action attributes/delegation, empty state and explicit-none summary; render leaves business data unchanged.');
 } finally { await page.close();coach.window.close(); }

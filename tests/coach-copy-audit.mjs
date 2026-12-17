@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { page } from './coach-editor-support/page.mjs';
 import { date } from './product-domain-support/fixture.mjs';
+import { answerConfirmDialog } from './fixtures/confirm-dialog.mjs';
 const html = fs.readFileSync('coach/index.html', 'utf8');
 for (const text of ['仅优化尚未开始的安排，不改变每周基础规则。', '每周开放时间是基础安排。优化仅修改', 'selectedDateMeta', 'coachBookingContentNote']) assert(!html.includes(text), `Retired explanation: ${text}`);
 // Removal is scoped: real field units, decision constraints and feedback mounts survive.
@@ -58,11 +59,10 @@ try {
   api.requests.cancelCoachRequestProposal();
   assert.equal(node('coachRequestProposalFields').hidden, true);
   assert.equal(node('coachRequestLocation').value, 'A');
-  let prompt = '';
-  w.confirm = message => { prompt = message; return false; };
   const requestBefore = JSON.stringify(api.owner.readScheduleState());
-  api.requests.endCurrentCoachRequest();
-  assert(prompt.includes('记录会保留')); assert.equal(JSON.stringify(api.owner.readScheduleState()), requestBefore);
+  const ending = api.requests.endCurrentCoachRequest();
+  const prompt = answerConfirmDialog(d, 'cancel'); await ending;
+  assert(prompt.includes('对话记录会保留') && prompt.includes('已有预约不受影响')); assert.equal(JSON.stringify(api.owner.readScheduleState()), requestBefore);
   d.querySelector('[data-coach-panel="profilePanel"]').click();
   node('coachBio').value = '保留草稿'; node('coachBio').dispatchEvent(new w.Event('input', { bubbles: true }));
   p.reject(); await api.profile.saveCoachProfile({ preventDefault() {} });

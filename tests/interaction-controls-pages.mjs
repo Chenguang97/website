@@ -14,8 +14,16 @@ for(const role of ['student','coach']){
  const dom=new JSDOM(html,{pretendToBeVisual:true,runScripts:'outside-only'}),w=dom.window,d=w.document,owned=[];
  try{
   w.eval(source);w.matchMedia=()=>({matches:true,addEventListener(){},removeEventListener(){}});
-  const account=d.createElement('div');account.className='account-section-tabs';account.setAttribute('role','tablist');account.innerHTML='<button class="account-section-tab" role="tab" aria-selected="true">基本资料</button><button class="account-section-tab" role="tab" aria-selected="false">滑冰资料</button><button class="account-section-tab" role="tab" aria-selected="false">偏好设置</button>';d.body.append(account);
-  const groups=[account,d.querySelector('.primary-page-tabs'),...d.querySelectorAll('.liquid-switch,.student-view-mode-buttons')];
+  // Account Tabs are retired. Check the actual continuous account markup;
+  // shared motion below still exercises every real page/calendar switch.
+  const account=d.querySelector(role==='student'?'#studentAccountForm':'#coachProfileForm');assert(account);
+  assert.equal(account.querySelectorAll('[data-account-tab],[role="tablist"],.account-section-tabs,.account-section-tab').length,0);
+  const panels=[...account.querySelectorAll('[data-account-section]')];
+  assert.equal(panels.length,role==='student'?3:2);
+  assert(panels.every(panel=>!panel.hidden&&panel.querySelector('[data-section-summary]')&&panel.querySelector('[data-section-edit]')&&panel.querySelector('[data-section-save]')&&panel.querySelector('[data-section-cancel]')));
+  if(role==='student')assert.equal(account.querySelectorAll('.account-sidebar [data-account-link]').length,3);
+  else assert(account.querySelector('.account-private-section [data-coach-login-email]'));
+  const groups=[d.querySelector('.primary-page-tabs'),...d.querySelectorAll('.liquid-switch,.student-view-mode-buttons')];
   for(const [i,root]of [...new Set(groups)].entries()){
    const buttons=[...root.children].filter(n=>n.tagName==='BUTTON');if(buttons.length<2)continue;
    const attr=buttons.some(b=>b.hasAttribute('aria-pressed'))?'aria-pressed':'aria-selected';
@@ -26,7 +34,8 @@ for(const role of ['student','coach']){
    assert.equal(root.querySelector('path').parentElement.hasAttribute('filter'),false);
    target.focus();assert.equal(d.activeElement,target);
   }
-  assert.equal(w.getComputedStyle(account.querySelector('button')).fontSize,'13px','D account contract is visually lighter');
+  // Default/read/edit projection is covered by followup-d-layout; no synthetic
+  // retired-account widget or obsolete 13px override is reintroduced here.
   const primary=d.querySelector(role==='student'?'#bookingForm button[type="submit"]':'#saveAvailability');
   assert(primary.classList.contains('primary-button'));assert.notEqual(w.getComputedStyle(primary).backgroundColor,'rgba(0, 0, 0, 0)');
   const apply=d.querySelector(role==='student'?'.student-filter-toggle':'[data-student-action="apply"]');assert(apply.classList.contains('ghost-button'));assert.notEqual(w.getComputedStyle(primary).backgroundColor,w.getComputedStyle(apply).backgroundColor,'apply is secondary');

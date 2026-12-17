@@ -19,8 +19,14 @@ for(const file of [false,true]) for(const publicView of [true,false]){
   assert.equal(w.publicDemoTest.productClient.readContext().mode,'demo');
   assert.equal(w.publicDemoTest.studentHasFullAccess,!publicView,'explicit public static/file view must ignore legacy access=full; ordinary legacy full unchanged');
   if(publicView)assert.equal(w.document.body.textContent.includes('LOCAL-PRIVATE-CANARY'),false,'local private booking fields are not projected in public view');
-  assert.equal(w.localStorage.getItem(key),stored,'old local browser schedule/unknown/price envelope not deleted or migrated');
+  if(publicView) assert.equal(w.localStorage.getItem(key),stored,'public view must not seed or alter the local schedule envelope');
+  else {
+   const seeded=JSON.parse(w.localStorage.getItem(key)),previous=JSON.parse(stored);
+   assert.deepEqual(seeded.slots,previous.slots,'Demo request seeding must preserve exact existing compact slot rows, unknown fields and price');
+   assert.deepEqual(Object.fromEntries(Object.entries(seeded).filter(([name])=>!['bookingRequests','studentRequestDemoVersion'].includes(name))),previous,'Only approved request seed metadata may be appended');
+   assert.equal(seeded.studentRequestDemoVersion,1);assert.equal(seeded.bookingRequests.filter(row=>row.demoStudentScenario).length,4);
+  }
   assert.equal(calls,file?0:1);assert.deepEqual(errors,[]);
  }finally{dom.window.publicDemoTest?.productClient.destroy();dom.window.close();}
 }
-console.log('Public demo guard PASS: actual student entry at static JSON404 and native file URL, explicit public+accessfull remains preview, ordinary local full preserved, private canary absent, saved compact envelope untouched. jsdom, file storage adapter only; no browser/server claim.');
+console.log('Public demo guard PASS: actual student entry at static JSON404 and native file URL, explicit public+accessfull remains preview, ordinary local full preserved, private canary absent, saved compact slot rows untouched with approved request-only metadata. jsdom, file storage adapter only; no browser/server claim.');

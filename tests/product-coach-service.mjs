@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { buildSync } from 'esbuild';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { setup, users, now, date } from './product-domain-support/fixture.mjs';
+import { answerConfirmDialog } from './fixtures/confirm-dialog.mjs';
 
 // Actual role entry, client, owner and backend business commands; transport and
 // transactional memory store are test adapters, not HTTP/SQLite/browser proof.
@@ -250,10 +251,11 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(agreed.lessonPrice,67.25,'accepted negotiated price remains authoritative');
     const second=backend.command('s1','create-request',{coachId:'coach1',proposal:{date,start:'15:00',end:'15:30',location:'A',lessonId:'l30',price:60}}).result.requestId;
     await api.service.refreshCoachService();api.requests.openCoachRequestWorkspace(second);
-    p.reject();await api.requests.endCurrentCoachRequest();
+    const endConfirmed=async()=>{const ending=api.requests.endCurrentCoachRequest();answerConfirmDialog(d);await ending;};
+    p.reject();await endConfirmed();
     assert.equal(backend.store.readWorkspace().data.bookingRequests.find(row=>row.id===second).status,'negotiating');
     assert.equal(d.getElementById('coachRequestMessage').textContent,'conflict');
-    await api.requests.endCurrentCoachRequest();
+    await endConfirmed();
     assert.equal(backend.store.readWorkspace().data.bookingRequests.find(row=>row.id===second).status,'ended');
     assert.deepEqual(p.errors,[]);
   } finally {p.dom.window.close();}

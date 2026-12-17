@@ -40,7 +40,7 @@ try {
   assert.equal($('acceptCoachRequest').hidden,true); assert.equal($('endCoachRequest').hidden,false,'counter proposal retains rejection and messaging');
   for(const status of ['agreed','ended','expired']) {
    const terminal={...row,status,endedBy:status==='ended'?{role:'coach',name:'Coach'}:undefined};
-   api.fixture.installRequests([terminal]); api.setCoachRequestFilter('history'); api.setSelectedCoachRequestId(row.id); api.receiveCoachBookingRequests();
+   api.fixture.installRequests([terminal]); api.setSelectedCoachRequestId(row.id); api.receiveCoachBookingRequests();
    assert.equal($('coachRequestStatus').textContent,coachRequestStatusLabel(terminal,status));
    assert($('coachRequestSummary').textContent.includes(coachRequestResultLabel(terminal,status)));
    assert.equal($('acceptCoachRequest').hidden,true); assert.equal($('endCoachRequest').hidden,true); assert.equal($('sendCoachRequestReply').disabled,true);

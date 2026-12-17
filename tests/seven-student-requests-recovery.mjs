@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { freshStudentExperience, setup, date, waitFor } from './fixtures/student-experience.mjs';
 
 function fill(page) {
- const {$}=page;
+ const {$,w}=page;
  $('#studentRequestEntry [data-action="new-student-request"]').click();
+ assert($('#studentRequestCoach').required && $('#studentRequestCoach').validity.valueMissing);
+ $('#studentRequestCoach').value='coach1'; $('#studentRequestCoach').dispatchEvent(new w.Event('change',{bubbles:true}));
  $('#studentRequestDate').value=date; $('#studentRequestStart').value='12:00';$('#studentRequestEnd').value='12:30';
  $('#studentRequestPrice').value='78.25';$('#studentRequestMessage').value='Keep my request details';
 }

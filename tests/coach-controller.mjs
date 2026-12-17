@@ -11,8 +11,8 @@ const source = (await build({
     import { renderCoachBookingChanges } from './js/coach/bookings/refresh.js';
     import { setCoachHeaderSaveFeedback, renderCoachHeaderSave, setCoachProfileSaving } from './js/coach/header-status.js';
     import { renderAvailabilityStatus } from './js/coach/availability/status.js';
-    import { fixture, readScheduleState, readAvailabilityChanges, readPlanningPreview, readProfileState, replaceCoachProfileDraft } from './js/core/state.js';
-    window.controllerTest = { setCoachHeaderSaveFeedback, renderCoachHeaderSave, setCoachProfileSaving, initializeCoachApp, renderCoachPage, renderCoachBookingChanges, renderAvailabilityStatus, fixture, readScheduleState, readAvailabilityChanges, readPlanningPreview, readProfileState, replaceCoachProfileDraft };
+    import { fixture, publishBookingRequests, readScheduleState, readAvailabilityChanges, readPlanningPreview, readProfileState, replaceCoachProfileDraft } from './js/core/state.js';
+    window.controllerTest = { setCoachHeaderSaveFeedback, renderCoachHeaderSave, setCoachProfileSaving, initializeCoachApp, renderCoachPage, renderCoachBookingChanges, renderAvailabilityStatus, fixture, publishBookingRequests, readScheduleState, readAvailabilityChanges, readPlanningPreview, readProfileState, replaceCoachProfileDraft };
   `, resolveDir: process.cwd() },
   bundle: true, write: false, format: 'iife', platform: 'browser',
 })).outputFiles[0].text;
@@ -47,12 +47,14 @@ try {
   const api = w.controllerTest;
   const first = api.initializeCoachApp();
   assert.equal(api.initializeCoachApp(), first, 'Repeated initialization returns the actual owner');
-  api.fixture.installRequests([{
+  const installedRequests = api.publishBookingRequests([{
     id: 'expired-render-probe', coachId: 'maya', status: 'negotiating', type: 'new-booking',
     student: { name: 'Read-only probe' }, waitingFor: 'coach', createdAt: '2000-01-01T00:00:00Z',
     expiresAt: '2000-01-02T00:00:00Z', events: [],
     proposal: { date: '2099-01-05', start: '10:07', end: '11:13', location: 'Zoom', price: 120 },
   }]);
+  assert.equal(installedRequests.ok, true, 'Install a committed request through its actual persistence owner, not a raw unsaved fixture mutation');
+  assert(Object.values(w.localStorage).some(value => value.includes('expired-render-probe')), 'Lifecycle probe must exist in the committed request snapshot');
   const snapshot = () => JSON.stringify({ schedule: api.readScheduleState(), changes: api.readAvailabilityChanges(), preview: api.readPlanningPreview(), storage: { ...w.localStorage } });
   const profile = api.readProfileState();
   api.replaceCoachProfileDraft('maya', { ...profile.effective, bio: 'Owned unsaved draft' });

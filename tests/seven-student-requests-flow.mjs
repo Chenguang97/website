@@ -2,9 +2,18 @@ import { confirmHistoryDate } from './navigation-support/history-date.mjs';
 import assert from 'node:assert/strict';
 import { freshStudentExperience, setup, date, now, waitFor } from './fixtures/student-experience.mjs';
 
-const send = page => page.$('#studentRequestForm').dispatchEvent(new page.w.Event('submit', { bubbles: true, cancelable: true }));
+// These proposals match an open offer, so the direct-booking prompt appears;
+// the flow under test deliberately keeps the special request.
+const send = page => {
+  page.$('#studentRequestForm').dispatchEvent(new page.w.Event('submit', { bubbles: true, cancelable: true }));
+  if (page.$('#studentDirectBookingDialog').open) page.$('#studentDirectBookingContinue').click();
+};
 function proposal(page, {start='12:00',end='12:30',location='A'}={}) {
-  const {$}=page;
+  const {$,w}=page;
+  if (!$('#studentRequestCoach').value) {
+    assert($('#studentRequestCoach').required && $('#studentRequestCoach').validity.valueMissing);
+    $('#studentRequestCoach').value='coach1'; $('#studentRequestCoach').dispatchEvent(new w.Event('change',{bubbles:true}));
+  }
   $('#studentRequestDate').value=date; $('#studentRequestStart').value=start; $('#studentRequestEnd').value=end;
   $('#studentRequestLocation').value=location; $('#studentRequestMessage').value='Please arrange <private goal>';
 }

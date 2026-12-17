@@ -67,8 +67,8 @@ try {
   assert.equal((await route({ headers: { ...headers, "content-type": "text/plain" } })).status, 415);
   assert.equal(providerCalls, 0, "Product security gates run before route/provider");
   const failed = await route({ body: null });
-  assert.equal(failed.status, 500);
-  assert.deepEqual(failed.json, { error: "请求未完成，请稍后重试。" }, "Route500 must not become product typed-error shape");
+  assert.equal(failed.status, 400, "Null route input is invalid input, not a server failure");
+  assert.deepEqual(failed.json, { error: "请填写准确的冰场地址及未来出发时间。" }, "Route errors keep the legacy route shape, not product typed-error shape");
   assert.equal(failed.headers["x-product-service"], "1");
   assert.equal(failed.headers["cache-control"], "no-store");
   assert.equal((await route({ raw: "{" })).status, 400);

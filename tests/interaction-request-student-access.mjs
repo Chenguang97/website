@@ -18,8 +18,8 @@ for(const origin of ['', 'http://localhost:4441', 'http://localhost:63342', 'jav
  assert.equal(d.querySelector('#studentSpecialRequests').closest('[data-student-content]').id,'studentBookPanel');
  assert(d.querySelector('#studentRequestEntry [data-request-workspace-link]'));
  d.querySelector('[data-request-workspace-link]').click();assert.equal(d.activeElement,d.querySelector('#studentSpecialRequests'),'Native accessible entry moves focus to the noncollapsed workspace');
- assert(d.querySelector('#studentRequestEntry [data-action="new-student-request"]').hidden,'Do not advertise a working submit command on static demo');
- assert(d.querySelector('#studentServiceRecords').hidden);assert(d.querySelector('#studentRequestLogin').hidden);
+ assert(!d.querySelector('#studentRequestEntry [data-action="new-student-request"]').hidden,'Approved local Demo now exposes the shared local-only request form');
+ assert(!d.querySelector('#studentServiceRecords').hidden);assert.equal(d.querySelectorAll('[data-student-request-select]').length,4);assert(d.querySelector('#studentRequestLogin').hidden);
  // This link is produced by the actual entry mounting seam, not a manual test call.
  assert.equal(d.querySelector('#studentRequestServiceOrigin'),null,'No technical server configuration form in the student flow');
  const link=d.querySelector('#studentRequestServiceLink');

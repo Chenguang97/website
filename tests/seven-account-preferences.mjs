@@ -41,9 +41,9 @@ for (const outcome of ['hold', '409']) {
     await waitFor(() => page.posts.length === 1, 'Editable phone must submit normally.');
     assert.deepEqual(JSON.parse(JSON.stringify(page.posts[0].command.payload.patch)), { contact: { phone: '555-1234' } });
     if (outcome === 'hold') {
-      phone.value = '555-later'; phone.dispatchEvent(new w.Event('input', { bubbles: true })); page.release();
+      phone.value = '555-0199'; phone.dispatchEvent(new w.Event('input', { bubbles: true })); page.release();
       await waitFor(() => !api.studentCommands.read().busy, 'Held confirmed save must settle.');
-      assert.equal(phone.value, '555-later'); assert.equal(form.dataset.dirty, 'true');
+      assert.equal(phone.value, '555-0199'); assert.equal(form.dataset.dirty, 'true');
       assert.equal(backend.store.readWorkspace().data.studentProfiles.s1.contact.phone, '555-1234');
     } else {
       await waitFor(() => !api.studentCommands.read().busy, 'Rejected save must settle.');
@@ -55,7 +55,7 @@ for (const outcome of ['hold', '409']) {
     form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
     await waitFor(() => page.posts.length === 2 && !api.studentCommands.read().busy, 'Second explicit save/retry must settle.');
     const saved = backend.store.readWorkspace().data.studentProfiles.s1;
-    assert.equal(saved.contact.phone, outcome === 'hold' ? '555-later' : '555-1234');
+    assert.equal(saved.contact.phone, outcome === 'hold' ? '555-0199' : '555-1234');
     assert.equal(saved.contact.name, 'Legacy private name'); assert.equal(saved.contact.preferredChannel, 'sms');
     assert.deepEqual(saved.notifications, notifications); assert.deepEqual(saved.unknown, { keep: [1] }); assert.deepEqual(saved.contact.unknown, { keep: true });
     assert.equal(saved.safetyNote, 'Private safety note'); assert.equal(saved.skating.longTermNote, 'Existing note');

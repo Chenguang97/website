@@ -34,7 +34,9 @@ if (!childMode) {
     const primitives = await import('../js/domain/calendar-primitives.mjs');
     if (childMode === '--weekend') {
       assert.equal(core.nextWeekdayIso(), '2026-03-09');
-      assert.equal(core.nextWeekdayIso(-1), '2026-03-09');
+      // The fixed instant is local Saturday 2026-03-07 in the Americas and Sunday 03-08 elsewhere.
+      const localSaturday = ['America/Phoenix', 'America/New_York'].includes(process.env.TZ);
+      assert.equal(core.nextWeekdayIso(-1), localSaturday ? '2026-03-06' : '2026-03-09');
       assert.equal(core.nextWeekdayIso(1), '2026-03-09');
     } else {
       for (const date of ['0000-02-29', '9999-12-31']) assert.equal(core.addDaysIso(date, 0), date);
@@ -88,7 +90,7 @@ if (!childMode) {
       assert.equal(primitives.timeOf(547), '09:07');
 
       const compatibility = JSON.parse(readFileSync(new URL('./fixtures/calendar-date-compatibility.json', import.meta.url), 'utf8'))[process.env.TZ];
-      assert.deepEqual([-1, 0, 1, 2].map(offset => core.todayIso(offset)), compatibility.today, 'today retains its existing local-offset/UTC-serialization policy');
+      assert.deepEqual([-1, 0, 1, 2].map(offset => core.todayIso(offset)), compatibility.today, 'today is the device-local calendar date (same wall clock as the current minute)');
       const invalid = {
         stringOffset: () => core.addDaysIso('2035-01-15', '1'),
         zeroStringOffset: () => core.addDaysIso('2035-01-15', '0'),

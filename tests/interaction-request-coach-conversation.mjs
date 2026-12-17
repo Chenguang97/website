@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { page, tick } from './coach-editor-support/page.mjs';
+import { answerConfirmDialog } from './fixtures/confirm-dialog.mjs';
 import { date, now } from './product-domain-support/fixture.mjs';
 const proposal={date,start:'12:00',end:'12:30',location:'A',lessonId:'l30',price:77.35};
 const plain=value=>JSON.parse(JSON.stringify(value));
@@ -54,10 +55,12 @@ for(const adjustment of [false,true]) {
   assert(!p.backend.store.readWorkspace().data.bookingRequests.find(r=>r.id===requestId).events.some(e=>e.message==='失败时应保留输入'));
   assert.equal(facts(),original);
   // End uses existing service and exposes same request/result in history.
-  $('endCoachRequest').click(); await settle(p);
+  $('endCoachRequest').click(); await tick(); answerConfirmDialog(p.dom.window.document, 'cancel'); await tick(); await settle(p);
+  assert.equal($('coachRequestStatus').hidden,true,'继续商议 keeps the request open');
+  $('endCoachRequest').click(); await tick(); answerConfirmDialog(p.dom.window.document); await tick(); await settle(p);
   assert.equal($('coachRequestId').value,requestId);
   assert.equal($('coachRequestStatus').textContent,'已拒绝');
-  assert.equal($('coachRequestScopeTitle').textContent,'请求历史');
+  assert.equal($('coachRequestHistory').open,true);
   assert.equal($('coachRequestReply').disabled,true);
   assert.equal($('acceptCoachRequest').hidden,true);
   const result=p.backend.service.bootstrap(p.backend.store.findUserById('s1'),now).data.bookingRequests.find(row=>row.id===requestId);

@@ -91,6 +91,10 @@ export async function freshStudentExperience({ fixture = setup(), outcomes = [] 
     } else {
       $('[data-student-panel="studentBookingsPanel"]').click();
       $('[data-action="new-student-request"]').click();
+      if (!$('#studentRequestCoach').value) {
+        assert($('#studentRequestCoach').required && $('#studentRequestCoach').validity.valueMissing, 'Unfiltered request starts with the approved empty required target');
+        $('#studentRequestCoach').value = 'coach1'; $('#studentRequestCoach').dispatchEvent(new w.Event('change', { bubbles: true }));
+      }
     }
     $('#studentRequestDate').value = date;
     $('#studentRequestStart').value = '12:00'; $('#studentRequestEnd').value = '12:30';

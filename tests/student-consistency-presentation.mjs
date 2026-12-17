@@ -51,7 +51,16 @@ try {
     tab.click(); assert.equal(tab.getAttribute('aria-selected'), 'true');
     assert.equal(doc.querySelectorAll('[data-student-content]:not([hidden])').length, 1);
     const panel = $(`#${tab.getAttribute('aria-controls')}`); assert(frame.contains(panel));
-    assert(panel.querySelector('.student-panel-heading h3'));
+    if (panel.id === 'studentAccountPanel') {
+      assert.equal(panel.querySelector('.student-panel-heading'), null, 'Account uses the approved single profile card, without the duplicate heading.');
+      assert.equal(panel.querySelectorAll('form.account-profile-card').length, 1);
+      assert(panel.querySelector('.account-sidebar [data-account-identity-name]'));
+      assert.equal(panel.querySelectorAll('.account-sidebar [data-account-link]').length, 3);
+      const sections = [...panel.querySelectorAll('.account-sections-content > [data-account-section]')];
+      assert.deepEqual(sections.map(section => section.dataset.accountSection), ['basic', 'skating', 'preferences']);
+      assert(sections.every(section => !section.hidden && section.querySelector('[data-section-summary]') && section.querySelector('.account-section-heading h3')));
+      for (const link of panel.querySelectorAll('[data-account-link]')) assert(sections.some(section => section.dataset.accountSection === link.dataset.accountLink));
+    } else assert(panel.querySelector('.student-panel-heading h3'));
   }
   api.renderStudentPage(); api.renderStudentPage();
   assert.equal($('#studentHeading').textContent, title, 'Unsubmitted contact edits must not replace session identity');

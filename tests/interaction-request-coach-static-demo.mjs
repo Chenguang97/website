@@ -27,6 +27,19 @@ try {
  assert.equal(JSON.stringify(api.owner.readScheduleState().slots),slots);
  const saved=JSON.parse(w.localStorage.getItem(api.config.slotsStorageKey));
  assert(saved.bookingRequests.find(r=>r.id===request.id).events.some(e=>e.message==='demo reply'),'Demo local persistence remains real browser storage, not a fake server receipt');
+ // The student page writes the same storage: the coach view follows without focus changes.
+ const studentWrites=change=>{const data=JSON.parse(w.localStorage.getItem(api.config.slotsStorageKey));data.bookingRequests=data.bookingRequests.map(r=>r.id===request.id?change(r):r);w.localStorage.setItem(api.config.slotsStorageKey,JSON.stringify(data));};
+ const at=new Date().toISOString();
+ studentWrites(r=>({...r,waitingFor:'coach',events:[...r.events,{type:'message',actorRole:'student',actorName:'Demo student',message:'student live reply',at}]}));
+ w.dispatchEvent(new w.StorageEvent('storage',{key:api.config.slotsStorageKey}));
+ assert(d.getElementById('coachRequestConversation').textContent.includes('student live reply'),'Student reply appears on the coach page immediately');
+ studentWrites(r=>({...r,status:'ended',waitingFor:null,endedBy:{role:'student',name:'Demo student'},endedAt:at,events:[...r.events,{type:'request-ended',actorRole:'student',actorName:'Demo student',at}]}));
+ d.getElementById('endCoachRequest').click();
+ assert.equal(d.querySelector('[data-confirm-dialog]'),null,'An already ended request never asks to end again');
+ assert.equal(d.getElementById('coachRequestMessage').textContent,'请求已结束，无法继续操作；记录已保留在历史请求中。');
+ assert.equal(d.getElementById('coachRequestStatus').textContent,'商议已结束');
+ assert(d.getElementById('coachRequestConversation').textContent.includes('Demo student 结束了商议'),'System event names who ended it');
+ assert(d.getElementById('coachRequestHistory').open&&d.querySelector('#coachRequestHistoryRecords [data-request-id="synthetic-demo-request"] time').title==='结束时间');
  assert.equal(calls.filter(c=>c.method==='POST').length,0,'Static mode does not send requests to an invented backend');
  assert.equal(d.querySelectorAll('[data-coach-request-mode-note] a').length,0,'No guessed live service/token URL');
  assert.deepEqual(errors,[]);api.app.initializeCoachApp().destroy();

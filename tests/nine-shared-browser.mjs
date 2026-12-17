@@ -47,7 +47,7 @@ try {
     await page.locator('[data-history-view="calendar"]').click();await page.waitForTimeout(650);
     roles[role].dateGroups.push(await read('#studentHistoryCalendarNavigation .date-navigation-actions > button'));
    }
-   for(const buttons of roles[role].dateGroups){assert.equal(buttons.length,4);for(const [i,b]of buttons.entries()){assert(Math.abs(b.height-44*zoom)<.1);assert(Math.abs(b.width-(i===1?76:44)*zoom)<.1);assert.equal(b.radius,i===1?'999px':'10px');}assert(buttons[3].svg.endsWith('#calendar-grid'));}
+   for(const buttons of roles[role].dateGroups){assert.equal(buttons.length,4);for(const [i,b]of buttons.entries()){assert(Math.abs(b.height-44*zoom)<.1);assert(Math.abs(b.width-(i===1?76:44)*zoom)<.1);assert.equal(b.radius,'8px');}assert(buttons[3].svg.endsWith('#calendar-grid'));}
    await page.screenshot({path:path.join(out,`${role}-${viewport.width}-zoom-${zoom}.png`),fullPage:true});
    await context.close();
   }

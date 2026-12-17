@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { page } from './coach-editor-support/page.mjs';
+import { calendarUI } from './fixtures/calendar-ui.mjs';
+export async function verifySpecificDateClose(){
+ const p=await page({configure(b){b.store.transaction(()=>{const x=b.store.readWorkspace();x.data.scheduling.editingScopes={coach1:{mode:'weekly',start:'2035-01-08',end:'2035-01-22'}};x.data.scheduling.templates=[{id:'known-week',coachId:'coach1',effectiveFrom:'2035-01-08',effectiveUntil:'2035-01-22',workWeek:[{weekday:0,start:'09:00',end:'17:00',location:'A'}]}];x.data.freestyleSessions.push({id:'explicit-future-admission',rinkId:'rink-a',date:'2035-01-15',start:'08:00',end:'20:00',active:true,name:'Synthetic practice',price:15});b.store.writeWorkspace({expectedRevision:x.revision,data:x.data});});b.command('s1','book',{slotId:'open1',start:'09:00',lessonId:'l30',location:'A'});}});
+ try{
+  const {d,w,api,backend}=p,node=id=>{const n=d.getElementById(id);assert(n,id);return n},ui=calendarUI(w),plain=v=>JSON.parse(JSON.stringify(v));
+  const booking=plain(backend.store.readWorkspace().data.slots.find(s=>s.booked));const templates=JSON.stringify(api.owner.readScheduleState().scheduling.templates);
+  d.querySelector('[data-coach-panel="availabilityPanel"]').click();node('calendarWeekStart').value='2035-01-08';node('calendarWeekStart').dispatchEvent(new w.Event('change',{bubbles:true}));node('coachArrangementFree').click();ui.selectTool();
+  const cell=minute=>node('dragCalendar').querySelector(`.calendar-cell[data-day-index="0"][data-minutes="${minute}"]`);let hit=cell(660);assert(hit);d.elementsFromPoint=()=>hit?[hit]:[];
+  const pointer=(type,target)=>target.dispatchEvent(new w.MouseEvent(type,{bubbles:true,cancelable:true,button:0,clientX:100,clientY:type==='pointerdown'?100:150}));pointer('pointerdown',hit);hit=cell(675);assert(hit);pointer('pointermove',ui.calendar);pointer('pointerup',ui.calendar);ui.calendar.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+  const before=JSON.stringify(api.owner.readScheduleState().scheduling);ui.context(cell(660));assert.equal(ui.action('delete').getAttribute('aria-disabled'),'false');ui.action('delete').click();assert(node('coachCalendarDeleteDialog').open);assert.match(node('coachCalendarDeleteImpact').textContent,/仅调整所选具体日期/);assert.equal(JSON.stringify(api.owner.readScheduleState().scheduling),before,'Opening confirmation changes no draft');node('cancelCoachCalendarDelete').click();assert.equal(JSON.stringify(api.owner.readScheduleState().scheduling),before,'Cancel preserves scope/data');
+  ui.context(cell(660));ui.action('delete').click();ui.confirmDelete();const closure=api.owner.readScheduleState().scheduling.dateOverrides.find(row=>row.kind==='availability-closure'&&row.recurrence==='once');assert(closure);assert.equal(closure.date,'2035-01-08');assert.equal(closure.start,'11:00');assert.equal(closure.end,'11:30');assert.equal(JSON.stringify(api.owner.readScheduleState().scheduling.templates),templates);assert.equal(api.owner.readAvailabilityChanges().dirty,true);
+  await api.availability.saveAvailabilityChanges();assert.equal(api.owner.readAvailabilityChanges().dirty,false);await api.service.refreshCoachService();assert.deepEqual(plain(backend.store.readWorkspace().data.slots.find(s=>s.id===booking.id)),booking,'Date closure never alters established booking identity/price/student/unknown');assert.equal(JSON.stringify(api.owner.readScheduleState().scheduling.templates),templates);
+  const query=date=>backend.service.availability(backend.store.findUserById('s1'),{coachId:'coach1',date},new Date('2035-01-01T15:00:00Z')).slots;
+  assert(!query('2035-01-08').some(s=>s.start<'11:30'&&s.end>'11:00'),'Selected date closes the real supply');assert(query('2035-01-15').some(s=>s.start==='11:00'),'Next weekly date remains available');assert.deepEqual(p.errors,[]);
+ }finally{p.dom.window.close()}
+ console.log('Followup F single-date closure PASS: actual availability select→context Delete→cancel/confirm in Free mode, exact once 11:00–11:30 draft/save/refresh; weekly template/next date/existing booking preserved. In-process client/backend transport, not HTTP/SQLite/browser.');
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await verifySpecificDateClose();

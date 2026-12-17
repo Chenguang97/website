@@ -140,7 +140,9 @@ try {
   const privilegeAttempt = await request(server, "/api/auth/change-password", { method: "POST", body: { currentPassword: "ChangedPassword2026!", newPassword: password, userId: coach.json.user.id }, cookie: cookieOf(current), csrf: current.json.csrfToken });
   assert.equal(privilegeAttempt.status, 400);
   const invalidCurrent = await request(server, "/api/auth/change-password", { method: "POST", body: { currentPassword: "wrong", newPassword: password }, cookie: cookieOf(current), csrf: current.json.csrfToken });
-  assert.equal(invalidCurrent.status, 401);
+  // A wrong current password must not look like an expired session (401) to the client.
+  assert.equal(invalidCurrent.status, 403); assert.equal(invalidCurrent.json.code, "invalid-current-password");
+  assert.equal((await request(server, "/api/auth/session", { cookie: cookieOf(current) })).json.user?.id, current.json.user.id);
   const loggedOut = await request(server, "/api/auth/logout", { method: "POST", body: {}, cookie: cookieOf(current), csrf: current.json.csrfToken });
   assert.equal(loggedOut.json.user, null); assert(loggedOut.headers["set-cookie"][0].includes("Max-Age=0"));
   assert.equal((await request(server, "/api/auth/session", { cookie: cookieOf(current) })).json.user, null);

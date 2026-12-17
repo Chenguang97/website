@@ -23,7 +23,7 @@ for(const adjustment of [false,true]) {
   release();await settle(p);
   const accepted=data().bookingRequests.find(r=>r.id===requestId);
   assert.equal(accepted.status,'agreed');assert.equal($('coachRequestId').value,requestId);
-  assert.equal($('coachRequestScopeTitle').textContent,'请求历史');assert.equal($('coachRequestStatus').textContent,'已达成');
+  assert.equal($('coachRequestHistory').open,true);assert($('coachRequestHistoryRecords').querySelector(`[data-request-id="${requestId}"]`).classList.contains('is-selected'));assert.equal($('coachRequestStatus').textContent,'已达成');
   assert($('coachRequestSummary').textContent.includes(adjustment?'调整已生效':'已形成预约'));
   const bookings=data().slots.filter(r=>adjustment?r.id===bookingId:r.specialRequestId===requestId);
   assert.equal(bookings.length,1);assert.equal(bookings[0].start,'12:00');assert.equal(bookings[0].lessonPrice,77.35);

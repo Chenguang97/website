@@ -1,5 +1,5 @@
 import { readRememberedWeeklyScope } from "../../js/domain/availability-scope.mjs";
-import { userDto } from "./user-identity.mjs";
+import { servesAsCoach, userDto } from "./user-identity.mjs";
 import { matchingFreestyleSessions } from "../../js/domain/freestyle-sessions.mjs";
 import { sessionOfferDetails } from "./session-details.mjs";
 import { privateStudentProfile } from "./student-profile.mjs";
@@ -26,7 +26,7 @@ function createProjections({ time, secret = randomBytes(32) }) {
   const opaque = (id) => `busy-${createHmac("sha256", secret).update(String(id)).digest("hex").slice(0, 32)}`;
   function project(source, user, users = [], now = /* @__PURE__ */ new Date()) {
     const data = workspace(source);
-    const approved = new Set(users.filter((u) => u.role === "coach" && u.status === "active").map((u) => u.coachId));
+    const approved = new Set(users.filter((u) => servesAsCoach(u)).map((u) => u.coachId));
     const profiles = Object.fromEntries(Object.entries(data.coachProfiles).filter(([id, profile]) => approved.has(id) && profileIsPublished(profile)).map(([id, value]) => [id, publicProfile(value, id, data)]));
     const requestDto = (row) => ({ ...select(row, ["id", "coachId", "studentUserId", "student", "type", "bookingId", "proposal", "proposerRole", "acceptedBy", "waitingFor", "createdAt", "expiresAt", "agreedAt", "endedAt", "endedBy"]), proposal: select(row.proposal || {}, ["date", "start", "end", "location", "lessonId", "lessonName", "duration", "price", "version"]), student: select(row.student || {}, ["name", "email", "note"]), status: getBookingRequestStatus(row, now), events: (row.events || []).map((event) => select(event, ["type", "actorRole", "actorName", "at", "message", "proposalVersion"])) });
     const common = { schemaVersion: 1, coachProfiles: profiles, slots: [], scheduling: { configs: {}, generatedConfigFingerprints: {}, locks: [], blocks: [], templates: [], dateOverrides: [], suggestions: [] }, blockedExceptions: [], bookingRequests: [], rinks: data.rinks.map((rink) => select(rink, ["id", "name", "address", "active", "closures"])), rinkPermissions: [], freestyleSessions: data.freestyleSessions.map((row) => select(row, ["id", "rinkId", "date", "start", "end", "name", "title", "price", "capacity", "active"])) };
@@ -37,7 +37,7 @@ function createProjections({ time, secret = randomBytes(32) }) {
     if (!user || user.role === "student") {
       const end = user ? addCalendarDays(today, 30) : time.wall(new Date(now.getTime() + 3 * 36e5)).date;
       const queryData = { ...data, slots: data.slots.filter((row) => row.booked || approved.has(row.coachId)), scheduling: { ...data.scheduling, templates: data.scheduling.templates.filter(row => approved.has(row.coachId)) } };
-      offers = queryAvailability({ data: queryData, actor: user || { role: "student" }, input: { start: today, end }, now, time });
+      offers = queryAvailability({ data: queryData, actor: user || { role: "student" }, input: { start: today, end }, now, time, users });
       common.availabilityWindow = { start: today, end };
     }
     if (!user) {
@@ -72,7 +72,7 @@ function createProjections({ time, secret = randomBytes(32) }) {
       return common;
     }
     common.slots = data.slots.filter((row) => approved.has(row.coachId) && Object.hasOwn(profiles, row.coachId) || row.studentUserId === user.id).flatMap((row) => {
-      if (row.studentUserId === user.id && row.booked) return [{ ...select(row, ["id", "coachId", "date", "start", "end", "location", "availabilityLocation", "booked", "status", "lessonId", "lessonName", "lessonDuration", "lessonPrice", "student", "version", "bookedAt", "modifiedAt", "cancelledAt", "cancelledBy", "cancellation", "specialRequestId"]), ...sessionOfferDetails(matchingFreestyleSessions(row, data.freestyleSessions, data.rinks), row.location) }];
+      if (row.studentUserId === user.id && row.booked) return [{ ...select(row, ["id", "coachId", "date", "start", "end", "location", "availabilityLocation", "booked", "status", "lessonId", "lessonName", "lessonDuration", "lessonPrice", "student", "version", "bookedAt", "modifiedAt", "cancelledAt", "cancelledBy", "cancellation", "specialRequestId", "changeLog"]), ...sessionOfferDetails(matchingFreestyleSessions(row, data.freestyleSessions, data.rinks), row.location) }];
       if (!row.booked && row.location !== "Zoom" && (row.location === "Any served rink" ? !profiles[row.coachId]?.servedRinks?.length : !allowedRinkNames(data, row.coachId).includes(row.location))) return [];
       if (!row.booked) return [];
       if (!active(row) || row.date < today || row.date > common.availabilityWindow.end || time.instant(row.date,row.end) <= now) return [];

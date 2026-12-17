@@ -1,3 +1,4 @@
+import { servesAsCoach } from "./user-identity.mjs";
 import { freestyleEligibility } from "../../js/domain/freestyle-sessions.mjs";
 import { active, copy, fail, keys, overlaps, range, text } from "./business-values.mjs";
 function admin(ctx) {
@@ -29,7 +30,8 @@ function managementCommand(ctx, type, payload) {
   if (type === "admin-update-rink") {
     keys(payload, ["rink"]);
     keys(payload.rink, ["id", "name", "address", "active", "closures"]);
-    const candidate = payload.rink, id = candidate.id || ctx.idFactory(), name = text(candidate.name, "冰场名", 200);
+    const candidate = payload.rink, id = candidate.id === void 0 || candidate.id === "" ? ctx.idFactory() : text(candidate.id, "冰场ID", 180), name = text(candidate.name, "冰场名", 200);
+    if (candidate.address !== void 0 && (typeof candidate.address !== "string" || candidate.address.length > 500)) fail("invalid", "冰场地址须为最多500字符的文字。");
     if (candidate.active !== void 0 && typeof candidate.active !== "boolean") fail("invalid", "冰场状态无效。");
     if (candidate.closures !== void 0 && !Array.isArray(candidate.closures)) fail("invalid", "停场列表无效。");
     for (const closure of candidate.closures || []) range(closure);
@@ -49,7 +51,9 @@ function managementCommand(ctx, type, payload) {
     range(input);
     if (!ctx.data.rinks.some((row) => row.id === input.rinkId)) fail("rink-missing", "场次冰场不存在。");
     if (input.active !== undefined && typeof input.active !== "boolean") fail("invalid", "场次状态无效。");
-    if (input.price !== void 0 && (!Number.isFinite(Number(input.price)) || Number(input.price) < 0)) fail("invalid", "场次价格无效。");
+    if (input.price !== void 0 && (!["number", "string"].includes(typeof input.price) || input.price === "" || !Number.isFinite(Number(input.price)) || Number(input.price) < 0)) fail("invalid", "场次价格无效。");
+    for (const key of ["name", "title"]) if (input[key] !== void 0 && (typeof input[key] !== "string" || input[key].length > 200)) fail("invalid", "场次名称须为最多200字符的文字。");
+    if (input.id !== void 0 && input.id !== "") text(input.id, "场次ID", 180);
     if (input.capacity !== void 0 && (!Number.isInteger(input.capacity) || input.capacity < 0)) fail("invalid", "场次容量无效。");
     const id = input.id || ctx.idFactory();
     if (seen.has(id)) fail("duplicate", "场次ID重复。");
@@ -72,8 +76,9 @@ function waitlistCommand(ctx, type, payload) {
   }
   keys(payload, ["coachId", "date", "start", "end", "location"]);
   range(payload);
+  if (payload.location !== void 0 && payload.location !== null) text(payload.location, "候补地点", 200);
   if (ctx.time.instant(payload.date, payload.start) <= ctx.now) fail("past", "候补时间必须在未来。");
-  const coach = ctx.store.listUsers().find((user) => user.coachId === payload.coachId && user.role === "coach" && user.status === "active");
+  const coach = ctx.store.listUsers().find((user) => servesAsCoach(user, payload.coachId));
   if (!coach || !ctx.data.coachProfiles[payload.coachId]) fail("coach-unavailable", "教练不可用。");
   const existing = ctx.data.waitlist.find((row2) => row2.studentUserId === ctx.actor.id && row2.coachId === payload.coachId && row2.date === payload.date && row2.start === payload.start && row2.end === payload.end && row2.location === (payload.location || null));
   if (existing) return { id: existing.id, externalNotification: false };

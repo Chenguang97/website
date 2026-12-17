@@ -67,6 +67,9 @@ export function createProductServer({ databasePath = defaultDatabasePath(), cloc
     res.setHeader("X-Product-Service", "1");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "same-origin");
+    // No page of this product is meant to be framed (clickjacking defence).
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
     try {
       const origin = requestOrigin(req, publicOrigin, server);
       const url = new URL(req.url, origin);

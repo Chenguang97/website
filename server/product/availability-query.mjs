@@ -8,7 +8,7 @@ import { bookingAllowed, configFor } from "./schedule-authority.mjs";
 import { boundedDates, fail, keys } from "./business-values.mjs";
 // Explicit authoritative student query. Filter date/coach before evaluating the
 // same kernel used by book; no client-supplied snapshot or fake demo estimate.
-function queryAvailability({ data, actor, input, now, time }) {
+function queryAvailability({ data, actor, input, now, time, users }) {
   if (actor.role !== "student") fail("forbidden", "请使用学生身份查询可预约课程。", 403);
   keys(input, ["coachId", "date", "start", "end", "lessonId", "duration", "location"]);
   const start = input.date || input.start, end = input.date || input.end;
@@ -56,7 +56,7 @@ function queryAvailability({ data, actor, input, now, time }) {
       if (time.instant(source.date, candidate.start).getTime() - now.getTime() < 120 * 6e4) continue;
       let accepted;
       try {
-        accepted = bookingAllowed(dayData.get(source.date), candidate, { requireOpen: true, config: configs.get(source.coachId), now, time });
+        accepted = bookingAllowed(dayData.get(source.date), candidate, { requireOpen: true, config: configs.get(source.coachId), now, time, users });
       } catch (error) {
         if (error.status >= 400 && error.status < 500) continue;
         throw error;

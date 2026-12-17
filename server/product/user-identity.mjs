@@ -13,3 +13,11 @@ export function userDto(user) {
     .filter(key => Object.hasOwn(user, key))
     .map(key => [key, JSON.parse(JSON.stringify(key === "coachId" ? user.coachId : identity[key]))]));
 }
+
+// Product decision (Hazel, 2026-12-17): a coach demoted to student keeps the
+// coach identity and still takes bookings, so "an approved coach" is any active
+// account that holds a coachId, whatever its current login role.
+export function servesAsCoach(user, coachId) {
+  return Boolean(user && user.status === "active" && typeof user.coachId === "string" && user.coachId
+    && ["coach", "student"].includes(user.role) && (coachId === undefined || user.coachId === coachId));
+}

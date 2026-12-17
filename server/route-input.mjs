@@ -1,6 +1,8 @@
 // Origin filtering is a browser access restriction, not authentication.
 export function allowsOrigin(headers) {
-  return !headers.origin || new URL(headers.origin).host === headers.host;
+  if (!headers.origin) return true;
+  try { return new URL(headers.origin).host === headers.host; }
+  catch { return false; } // e.g. "null" from sandboxed or file:// documents
 }
 export async function readRouteInput(req) {
   let raw = "";
@@ -10,7 +12,7 @@ export async function readRouteInput(req) {
 }
 export function parseRouteInput(input) {
   const address = (value) => typeof value === "string" && value.trim().length > 3 && value.length <= 300;
-  // Null input retains the existing throw/outer 500 contract pending correctness review.
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const departure = new Date(input.departureTime);
   if (!address(input.from) || !address(input.to) || !Number.isFinite(departure.getTime()) || departure < new Date(Date.now() - 60_000)) return null;
   const waypoint = (value) => value.startsWith("place_id:") ? { placeId: value.slice(9).trim() } : { address: value.trim() };

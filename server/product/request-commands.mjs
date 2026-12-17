@@ -1,8 +1,11 @@
+import { personConflict } from "./schedule-authority.mjs";
+import { servesAsCoach } from "./user-identity.mjs";
 import { addBookingRequestMessage, proposeBookingRequestVersion, acceptBookingRequest, canAcceptBookingRequest, endBookingRequest, extendBookingRequest, getBookingRequestStatus, calculateRequestExpiry } from "../../js/domain/booking-requests.mjs";
 import { isValidLessonPrice } from "../../js/domain/pricing.mjs";
 import { minuteOf } from "../../js/domain/calendar-primitives.mjs";
 import { fail, keys, object, range, signature, text } from "./business-values.mjs";
 import { negotiatedBooking, ownedBooking } from "./booking-commands.mjs";
+const maxOpenRequests = 20;
 function proposalFor(ctx, input, coachId, original) {
   keys(input, ["date", "start", "end", "location", "lessonId", "price"]);
   range(input);
@@ -28,12 +31,17 @@ function requestCommand(ctx, type, payload) {
   if (type === "create-request") {
     keys(payload, ["coachId", "bookingId", "proposal", "message"]);
     if (ctx.actor.role !== "student") fail("forbidden", "学生方创建商议，教练方可回复和提出新版本。", 403);
-    const coach = ctx.store.listUsers().find((row) => row.role === "coach" && row.coachId === payload.coachId && row.status === "active");
+    const coach = ctx.store.listUsers().find((row) => servesAsCoach(row, payload.coachId));
     if (!coach || !ctx.data.coachProfiles[payload.coachId]) fail("coach-unavailable", "教练尚不能接收商议。", 409);
+    if (coach.id === ctx.actor.id) fail("self-booking", "不能向自己的教练身份发起商议。", 409);
     const original = payload.bookingId ? ownedBooking(ctx, payload.bookingId) : null;
     if (original && original.coachId !== payload.coachId) fail("forbidden", "原预约教练不匹配。", 403);
     if (original && ctx.time.instant(original.date, original.start) <= ctx.now) fail("started", "已开始课程不能商议改期。", 409);
     const proposal = { ...proposalFor(ctx, payload.proposal, payload.coachId, original), version: 1 };
+    personConflict(ctx.data, { ...proposal, coachId: payload.coachId, studentUserId: ctx.actor.id, replacesBookingId: original?.id }, ctx.store.listUsers());
+    // Bound open negotiations per student; each one is stored in the workspace.
+    const open = ctx.data.bookingRequests.filter((row) => row.studentUserId === ctx.actor.id && getBookingRequestStatus(row, ctx.now) === "negotiating");
+    if (open.length >= maxOpenRequests) fail("request-limit", `进行中的商议最多 ${maxOpenRequests} 条，请先结束或等待已有商议。`, 409);
     const request2 = { id: ctx.idFactory(), coachId: payload.coachId, studentUserId: ctx.actor.id, student: { name: ctx.actor.name, email: ctx.actor.email }, type: original ? "booking-change" : "special-booking", bookingId: original?.id || null, originalBookingSignature: original ? signature(original) : null, proposal, status: "negotiating", proposerRole: "student", acceptedBy: ["student"], waitingFor: "coach", createdAt: ctx.now.toISOString(), expiresAt: calculateRequestExpiry(ctx.now, proposal, ctx.time.instant), events: [{ type: "proposal-created", actorRole: "student", at: ctx.now.toISOString(), proposalVersion: 1 }] };
     if (payload.message) request2.events.push({ type: "message", actorRole: "student", actorName: ctx.actor.name, message: text(payload.message, "消息", 4e3), at: ctx.now.toISOString() });
     ctx.data.bookingRequests.push(request2);
@@ -48,7 +56,9 @@ function requestCommand(ctx, type, payload) {
     const original = request.bookingId ? ctx.data.slots.find((row) => row.id === request.bookingId) : null;
     object(payload.proposal,"提案");
     const prior = Object.fromEntries(["date","start","end","location","lessonId","price"].filter(key=>Object.hasOwn(request.proposal,key)).map(key=>[key,request.proposal[key]]));
-    next = proposeBookingRequestVersion(request, proposalFor(ctx, {...prior,...payload.proposal}, request.coachId, original), ctx.actor.role, ctx.now, ctx.time.instant);
+    const proposed = proposalFor(ctx, {...prior,...payload.proposal}, request.coachId, original);
+    personConflict(ctx.data, { ...proposed, coachId: request.coachId, studentUserId: request.studentUserId, replacesBookingId: original?.id }, ctx.store.listUsers());
+    next = proposeBookingRequestVersion(request, proposed, ctx.actor.role, ctx.now, ctx.time.instant);
   }
   if (type === "accept-request") {
     if (payload.proposalVersion !== request.proposal.version) fail("proposal-version", "提案版本已变化，请检查后重新接受。", 409);

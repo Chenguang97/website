@@ -65,6 +65,15 @@ function saveProfile(ctx, payload, adminMode = false) {
   }
   for (const key of ["bio", "city", "subject", "travelConditions"]) if (profile[key] !== void 0 && (typeof profile[key] !== "string" || profile[key].length > 1e4)) fail("profile", `${key} 无效。`);
   if (profile.travelsToOtherRinks !== void 0 && typeof profile.travelsToOtherRinks !== "boolean") fail("profile", "跨场授课选项须为布尔值。");
+  // Validate only fields this command changes so unchanged legacy values survive.
+  const changed = (key) => Object.hasOwn(payload.profile, key) && (!Object.hasOwn(previous, key) || signature(previous[key]) !== signature(payload.profile[key]));
+  for (const key of ["teachingDisciplines", "specialties", "customSpecialties", "selectedCustomSpecialties"]) {
+    if (changed(key) && (!Array.isArray(profile[key]) || profile[key].length > 50 || profile[key].some((value) => typeof value !== "string" || value.length > 200))) fail("profile", `${key} 须为最多50项的文字列表。`);
+  }
+  for (const key of ["skatingStartYear", "coachingStartYear"]) {
+    const value = profile[key];
+    if (changed(key) && value !== null && value !== "" && !(["number", "string"].includes(typeof value) && Number.isInteger(Number(value)) && Number(value) >= 1900 && Number(value) <= ctx.now.getUTCFullYear() + 1)) fail("profile", `${key} 须为有效年份。`);
+  }
   const assetPhoto = (value) => {
     try {
       const path = decodeURIComponent(value.split(/[?#]/)[0]);
@@ -260,7 +269,8 @@ function coachCommand(ctx, type, payload) {
     const coachId = ownCoach(ctx, payload.coachId);
     range(payload);
     if (ctx.time.instant(payload.date, payload.end) <= ctx.now) fail("past", "不可预约时间已经结束。");
-    const block2 = { id: ctx.idFactory(), coachId, date: payload.date, start: payload.start, end: payload.end, note: String(payload.note || ""), location: "Unavailable" };
+    if (payload.note !== void 0 && (typeof payload.note !== "string" || payload.note.length > 2000)) fail("invalid", "不可预约备注须为最多2000字符的文字。");
+    const block2 = { id: ctx.idFactory(), coachId, date: payload.date, start: payload.start, end: payload.end, note: payload.note || "", location: "Unavailable" };
     if (ctx.data.slots.some((row) => active(row) && row.coachId === coachId && overlaps(row, block2))) fail("booking-protected", "不能将已有预约标为不可预约。", 409);
     ctx.data.blockedExceptions.push(block2);
     return { id: block2.id };

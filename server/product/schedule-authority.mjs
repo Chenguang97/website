@@ -58,8 +58,18 @@ function ruleContext(data, coachId, config, now, time) {
     now: { getTime: () => now.getTime(), getHours: () => Number(wall.time.slice(0, 2)), getMinutes: () => Number(wall.time.slice(3)), getSeconds: () => wall.second }
   };
 }
-function bookingAllowed(data, candidate, { requireOpen = false, now, time, config = configFor(data, candidate.coachId) } = {}) {
+// One person may hold both a coach and a student identity (Hazel, 2026-12-17).
+// A lesson occupies both people, so check each person's other role as well.
+function personConflict(data, candidate, users) {
+  const busy = (row) => active(row) && row.id !== candidate.replacesBookingId && overlaps(row, candidate);
+  const coachUser = users.find((user) => user.coachId && user.coachId === candidate.coachId);
+  if (coachUser && data.slots.some((row) => busy(row) && row.studentUserId === coachUser.id)) fail("coach-conflict", "教练在此时段以学生身份另有课程。", 409);
+  const studentUser = candidate.studentUserId ? users.find((user) => user.id === candidate.studentUserId) : null;
+  if (studentUser?.coachId && data.slots.some((row) => busy(row) && row.coachId === studentUser.coachId)) fail("student-conflict", "你在此时段有自己的授课预约。", 409);
+}
+function bookingAllowed(data, candidate, { requireOpen = false, now, time, users, config = configFor(data, candidate.coachId) } = {}) {
   range(candidate);
+  if (users) personConflict(data, candidate, users);
   if (requireOpen && closedAvailabilityOverlaps(data.scheduling, candidate)) fail("not-open", "所选时段已被明确关闭。", 409);
   config = configForDay(data, candidate.coachId, candidate.date, config);
   if (!config.enabled) config = availabilityRules(config);
@@ -137,6 +147,7 @@ function clipOpenAroundBookings(open, bookings, idFactory) {
 }
 export {
   bookingAllowed,
+  personConflict,
   clipOpenAroundBookings,
   configFor,
   previewSchedule,

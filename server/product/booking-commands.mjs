@@ -1,3 +1,4 @@
+import { servesAsCoach } from "./user-identity.mjs";
 import { resolveWeeklySupply, weeklySourceDate } from '../../js/domain/weekly-supply.mjs';
 import { profileIsPublished } from "./profile-values.mjs";
 import { reserveBooking, cancelBookingInSchedule, changeBookingInSchedule } from "../../js/domain/bookings.mjs";
@@ -48,8 +49,9 @@ function pickedBooking(ctx, payload, original = null) {
   // The undo 'before' snapshot was captured before this expansion.
   ctx.data.slots = resolved;
   if (original && source.coachId !== original.coachId) fail("forbidden", "不能通过改期更换教练。", 403);
-  const coach = ctx.store.listUsers().find((user) => user.role === "coach" && user.coachId === source.coachId && user.status === "active");
+  const coach = ctx.store.listUsers().find((user) => servesAsCoach(user, source.coachId));
   if (!coach) fail("coach-unavailable", "教练当前不能接受新预约。", 409);
+  if (coach.id === (original ? original.studentUserId : ctx.actor.id)) fail("self-booking", "不能预约自己的教练课程。", 409);
   const profile = ctx.data.coachProfiles[source.coachId];
   if (!profileIsPublished(profile)) fail("coach-unavailable", "教练尚未完成有效课程资料。", 409);
   const lesson = profile?.lessonOptions?.find((row) => row.id === (payload.lessonId || original?.lessonId));
@@ -58,6 +60,10 @@ function pickedBooking(ctx, payload, original = null) {
   const duration = sameLesson ? minuteOf(original.end) - minuteOf(original.start) : Number(lesson.duration);
   const start = payload.start || source.start, end = timeOf(minuteOf(start) + duration);
   if (minuteOf(start) < minuteOf(source.start) || minuteOf(start) >= minuteOf(source.end)) fail("not-open", "所选开始时间不在开放时段内。", 409);
+  // Offers start at the open range's own start, a Freestyle Session's start
+  // (availability-query intersects both) or on the 15-minute grid.
+  const sessionStart = ctx.data.freestyleSessions.some(row => row.date === source.date && row.start === start);
+  if (start !== source.start && !sessionStart && minuteOf(start) % 15 !== 0) fail("start-grid", "开始时间须为开放时段起点或整 15 分钟。", 422);
   const location = source.location === "Any served rink" ? payload.location : source.location;
   if (payload.location && source.location !== "Any served rink" && payload.location !== source.location) fail("location", "不能更改此开放时段的地点。");
   return {
@@ -108,7 +114,7 @@ function negotiatedBooking(ctx, request) {
     version: Number(original?.version || 0) + 1,
     bookedAt: original?.bookedAt || ctx.now.toISOString()
   };
-  bookingAllowed(ctx.data, { ...candidate, replacesBookingId: original?.id }, { now: ctx.now, time: ctx.time });
+  bookingAllowed(ctx.data, { ...candidate, replacesBookingId: original?.id }, { now: ctx.now, time: ctx.time, users: ctx.store.listUsers() });
   const result = original ? changeBookingInSchedule(ctx.data.slots, original.id, { ...candidate, modifiedAt: ctx.now.toISOString() }, { createId: ctx.idFactory, calendarStep: 30 }) : reserveBooking(ctx.data.slots, candidate);
   ctx.data.slots = result.slots;
   for (const date of new Set([original?.date, candidate.date].filter(Boolean))) settleBookingDay(ctx.data, candidate.coachId, date, ctx.now, ctx.time, ctx.idFactory);
@@ -132,6 +138,21 @@ function restoreRows(current, changes) {
   const ids = new Set(changes.map((change) => change.id));
   return [...current.filter((row) => !ids.has(row.id)), ...changes.flatMap((change) => change.before ? [copy(change.before)] : [])];
 }
+// Product decision (Hazel, 2026-12-17): a coach may change the attendee, note
+// and time without the student's consent, but every change is logged. The log
+// lives on the booking (visible to both parties) and in the append-only audit
+// table, which survives an undo of the booking itself.
+const changedFacts = (row) => ({ date: row.date, start: row.start, end: row.end, location: row.location, attendeeName: row.student?.name ?? null, note: row.student?.note ?? null });
+function recordBookingChange(ctx, original, result) {
+  const before = changedFacts(original), after = changedFacts(result.booking);
+  const fields = Object.keys(before).filter((key) => before[key] !== after[key]);
+  if (!fields.length) return;
+  const entry = { at: ctx.now.toISOString(), actorId: ctx.actor.id, actorRole: ctx.actor.role, actorName: ctx.actor.name, fields, before: Object.fromEntries(fields.map((key) => [key, before[key]])), after: Object.fromEntries(fields.map((key) => [key, after[key]])) };
+  const booking = { ...result.booking, changeLog: [...(original.changeLog || []), entry] };
+  result.booking = booking;
+  result.slots = result.slots.map((row) => row.id === booking.id ? booking : row);
+  ctx.auditDetails = { bookingId: booking.id, change: entry };
+}
 function bookingCommand(ctx, type, payload) {
   if (type === "undo-booking") {
     keys(payload, ["token"]);
@@ -145,7 +166,7 @@ function bookingCommand(ctx, type, payload) {
     ctx.data.scheduling.suggestions = restoreRows(ctx.data.scheduling.suggestions, operation.suggestions || []);
     for (const change of operation.slots.filter((change2) => active(change2.before || {}))) {
       if (ctx.time.instant(change.before.date, change.before.start) <= ctx.now) fail("undo-past", "不能撤销已开始的预约安排。", 409);
-      bookingAllowed(ctx.data, { ...change.before, replacesBookingId: change.id }, { now: ctx.now, time: ctx.time });
+      bookingAllowed(ctx.data, { ...change.before, replacesBookingId: change.id }, { now: ctx.now, time: ctx.time, users: ctx.store.listUsers() });
     }
     ctx.data.bookingUndo = ctx.data.bookingUndo.filter((row) => row.token !== operation.token);
     return { undone: true };
@@ -159,7 +180,7 @@ function bookingCommand(ctx, type, payload) {
     if (ctx.actor.role !== "student") fail("forbidden", "请使用学生身份预约。", 403);
     const candidate = pickedBooking(ctx, payload);
     advanceAllowed(ctx, candidate);
-    bookingAllowed(ctx.data, candidate, { requireOpen: true, now: ctx.now, time: ctx.time });
+    bookingAllowed(ctx.data, candidate, { requireOpen: true, now: ctx.now, time: ctx.time, users: ctx.store.listUsers() });
     result = reserveBooking(ctx.data.slots, candidate);
   } else {
     original = ownedBooking(ctx, payload.bookingId);
@@ -176,10 +197,11 @@ function bookingCommand(ctx, type, payload) {
       const candidate = pickedBooking(ctx, payload, original);
       if (ctx.time.instant(original.date, original.start) <= ctx.now) fail("started", "已开始课程不能改期。", 409);
       advanceAllowed(ctx, candidate);
-      bookingAllowed(ctx.data, { ...candidate, replacesBookingId: original.id }, { requireOpen: true, now: ctx.now, time: ctx.time });
+      bookingAllowed(ctx.data, { ...candidate, replacesBookingId: original.id }, { requireOpen: true, now: ctx.now, time: ctx.time, users: ctx.store.listUsers() });
       result = changeBookingInSchedule(ctx.data.slots, original.id, { ...candidate, modifiedAt: ctx.now.toISOString() }, { createId: ctx.idFactory, calendarStep: 30 });
     }
   }
+  if (type === "modify-booking") recordBookingChange(ctx, original, result);
   ctx.data.slots = result.slots;
   if (type !== "modify-booking" || payload.slotId) for (const date of new Set([original?.date, result.booking.date].filter(Boolean))) settleBookingDay(ctx.data, result.booking.coachId, date, ctx.now, ctx.time, ctx.idFactory);
   return { bookingId: result.booking.id, undoToken: recordBookingUndo(ctx, before), externalNotification: false };

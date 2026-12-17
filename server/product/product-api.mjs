@@ -14,7 +14,11 @@ function createProductApi({ timeZone = process.env.WEBSITE_TIME_ZONE || "America
       let result;
       if (path === "/api/availability" && req.method === "GET") result = service.availability(user, Object.fromEntries(url.searchParams), now);
       else if (path === "/api/bootstrap" && req.method === "GET") result = service.bootstrap(user, now);
-      else if (/^\/api\/coaches\/[^/]+\/public$/.test(path) && req.method === "GET") result = service.publicCoach(decodeURIComponent(path.split("/")[3]));
+      else if (/^\/api\/coaches\/[^/]+\/public$/.test(path) && req.method === "GET") {
+        let coachId;
+        try { coachId = decodeURIComponent(path.split("/")[3]); } catch { fail("invalid-url", "请求地址编码无效。", 400); }
+        result = service.publicCoach(coachId);
+      }
       else if (req.method === "POST" && path === "/api/schedule/preview") result = service.preview(user, object(req.productBody), now);
       else if (req.method === "POST" && path === "/api/commands") {
         const command = object(req.productBody);

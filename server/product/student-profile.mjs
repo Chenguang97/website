@@ -1,3 +1,4 @@
+import { servesAsCoach } from "./user-identity.mjs";
 import { copy, fail, keys, signature } from './business-values.mjs';
 
 // Private account data, separate from auth identity and booking contact snapshots.
@@ -57,7 +58,7 @@ export function saveStudentProfile(ctx, payload) {
   }
   const preferences = next.preferences || {};
   if (preferences.rinkId && preferences.rinkId !== current.preferences?.rinkId && !ctx.data.rinks.some((rink) => rink.id === preferences.rinkId && rink.active !== false)) fail('student-profile-invalid', '常用冰场不可用，请重新选择。');
-  if (preferences.coachId && preferences.coachId !== current.preferences?.coachId && !ctx.store.listUsers().some((user) => user.coachId === preferences.coachId && user.role === 'coach' && user.status === 'active')) fail('student-profile-invalid', '常约教练不可用，请重新选择。');
+  if (preferences.coachId && preferences.coachId !== current.preferences?.coachId && !ctx.store.listUsers().some((user) => servesAsCoach(user, preferences.coachId))) fail('student-profile-invalid', '常约教练不可用，请重新选择。');
   if (next.participantKind === 'minor' && (!next.guardian?.name || !next.guardian?.phone)) fail('student-profile-invalid', '选择未成年人时请填写监护人姓名与电话。');
   next.version = current.version + 1;
   next.updatedAt = ctx.now.toISOString();

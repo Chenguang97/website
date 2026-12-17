@@ -7,12 +7,15 @@ const mime = {
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
   ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon",
 };
-const isPrivateSegment = part => part.startsWith(".") || ["server", "node_modules"].includes(part);
+import { classifyStaticFile, hasInvalidPathByte, isPrivateSegment } from "../static-protection.mjs";
 
 export async function serveProductStatic(req, res, url, { user = null } = {}) {
   if (!["GET", "HEAD"].includes(req.method)) { res.writeHead(405); res.end(); return; }
-  const decoded = decodeURIComponent(url.pathname);
   const deny = () => { res.writeHead(404); res.end(); };
+  let decoded;
+  try { decoded = decodeURIComponent(url.pathname); }
+  catch { res.writeHead(400); res.end(); return; }
+  if (hasInvalidPathByte(decoded)) { res.writeHead(400); res.end(); return; }
   if (decoded.split("/").some(isPrivateSegment)) return deny();
   // Root resolution/validation is configuration, not a missing request resource.
   const root = await fs.realpath(staticRoot);
@@ -31,7 +34,9 @@ export async function serveProductStatic(req, res, url, { user = null } = {}) {
     const relativeParts = path.relative(root, real).split(path.sep);
     if (!within(real) || relativeParts.some(isPrivateSegment)
       || !mime[path.extname(real)] || !(await fs.stat(real)).isFile()) return deny();
-    adminHtml = relativeParts[0] === "admin" && relativeParts[1] !== "login" && path.extname(real) === ".html";
+    const protection = await classifyStaticFile(root, real);
+    if (protection.hidden) return deny();
+    adminHtml = protection.adminPage && path.extname(real).toLowerCase() === ".html";
     if (adminHtml && !(user?.role === "admin" && user.status === "active")) {
       res.writeHead(user ? 403 : 401, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
       res.end(req.method === "HEAD" ? undefined : "无法访问此页面。");

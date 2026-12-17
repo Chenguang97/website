@@ -129,6 +129,11 @@ export function openProductStore({ databasePath }) {
       statement("INSERT INTO receipts(actor_id,key,fingerprint,response) VALUES(?,?,?,?)").run(actorId, key, fingerprint, json(response));
       return { fingerprint, response: JSON.parse(json(response)) };
     },
+    compactReceipts(actorId, keep) {
+      writable();
+      requireCondition(Number.isSafeInteger(keep) && keep >= 0, 500, "invalid-receipt", "回执保留数量无效。");
+      statement("UPDATE receipts SET response=json_remove(response,'$.data') WHERE actor_id=? AND json_type(response,'$.data') IS NOT NULL AND rowid NOT IN (SELECT rowid FROM receipts WHERE actor_id=? ORDER BY rowid DESC LIMIT ?)").run(actorId, actorId, keep);
+    },
     appendAudit({ actorId = null, action, details = {}, at = new Date().toISOString() }) {
       writable();
       requireCondition(typeof action === "string" && action.length > 0 && action.length <= 100, 400, "invalid-audit", "审计操作无效。");

@@ -1,3 +1,4 @@
+import { servesAsCoach } from "./user-identity.mjs";
 import { decodeSchedule } from "../../js/domain/schedule-codec.mjs";
 import { active, copy, fail, keys, object, overlaps, range, signature, text } from "./business-values.mjs";
 // Keep unknown envelope fields quarantined with the import receipt. They never
@@ -32,7 +33,7 @@ function legacyImport(ctx, payload) {
   const users = ctx.store.listUsers(), issues = [];
   const mapCoach = (id) => {
     const target = Object.hasOwn(coachMapping, id) ? coachMapping[id] : null;
-    if (!target || ["__proto__", "constructor", "prototype"].includes(target) || !users.some((user) => user.role === "coach" && user.status === "active" && user.coachId === target)) {
+    if (!target || ["__proto__", "constructor", "prototype"].includes(target) || !users.some((user) => servesAsCoach(user, target))) {
       issues.push({ code: "coach-mapping", legacyId: id });
       return null;
     }

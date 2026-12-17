@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { datesInRange } from "../../js/domain/calendar-date.mjs";
 import { BusinessError, boundedDates, copy, fail, keys, object, productTime, signature, text, workspace } from "./business-values.mjs";
 import { capabilities, createProjections } from "./projections.mjs";
-import { userDto } from "./user-identity.mjs";
+import { servesAsCoach, userDto } from "./user-identity.mjs";
 import { configFor, previewSchedule } from "./schedule-authority.mjs";
 import { bookingCommand } from "./booking-commands.mjs";
 import { coachCommand, ownCoach } from "./coach-commands.mjs";
@@ -17,6 +17,7 @@ const coachTypes = ["save-profile", "admin-save-coach-profile", "publish-availab
 const requestTypes = ["create-request", "message-request", "propose-request", "accept-request", "end-request", "extend-request"];
 const managementTypes = ["admin-update-user", "admin-update-rink", "admin-import-sessions", "admin-set-rink-permission"];
 const commandTypes = [...bookingTypes, ...coachTypes, ...requestTypes, ...managementTypes, "waitlist-subscribe", "waitlist-unsubscribe", "legacy-import", "save-student-profile"];
+const exactReceiptReplays = 3;
 function createDomainService({ store, timeZone = "America/Phoenix", idFactory = randomUUID }) {
   const time = productTime(timeZone), projections = createProjections({ time });
   function actorFor(user, required = true) {
@@ -35,13 +36,13 @@ function createDomainService({ store, timeZone = "America/Phoenix", idFactory = 
   }
   function availability(user, input, now = /* @__PURE__ */ new Date()) {
     const actor = actorFor(user), snapshot = store.readWorkspace(), data = workspace(snapshot.data);
-    const activeCoaches = new Set(store.listUsers().filter((user2) => user2.role === "coach" && user2.status === "active").map((user2) => user2.coachId));
+    const activeCoaches = new Set(store.listUsers().filter((user2) => servesAsCoach(user2)).map((user2) => user2.coachId));
     data.slots = data.slots.filter((row) => row.booked || activeCoaches.has(row.coachId));
     data.scheduling.templates = data.scheduling.templates.filter(row => activeCoaches.has(row.coachId));
-    return { ok: true, revision: snapshot.revision, slots: queryAvailability({ data, actor, input, now, time }) };
+    return { ok: true, revision: snapshot.revision, slots: queryAvailability({ data, actor, input, now, time, users: store.listUsers() }) };
   }
   function publicCoach(coachId) {
-    const approved = store.listUsers().some((user) => user.role === "coach" && user.coachId === coachId && user.status === "active");
+    const approved = store.listUsers().some((user) => servesAsCoach(user, coachId));
     const data = store.readWorkspace().data;
     const profile = approved && Object.hasOwn(data.coachProfiles, coachId) ? projections.publicProfile(data.coachProfiles[coachId], coachId, data) : null;
     if (!profile) fail("not-found", "公开教练资料不存在。", 404);
@@ -73,7 +74,12 @@ function createDomainService({ store, timeZone = "America/Phoenix", idFactory = 
       const receipt = store.getReceipt(actor.id, key);
       if (receipt) {
         if (receipt.fingerprint !== fingerprint) fail("idempotency-conflict", "此命令ID已用于不同内容或权限上下文。", 409);
-        return copy(receipt.response);
+        // Recent receipts replay the exact committed response. Older compacted
+        // receipts keep only the outcome and replay with the current projection.
+        if (Object.hasOwn(receipt.response, "data")) return copy(receipt.response);
+        const outcome = receipt.response;
+        const current = store.readWorkspace();
+        return copy({ ...outcome, ...(current.revision !== outcome.revision ? { revision: current.revision, committedRevision: outcome.revision } : {}), data: projections.project(current.data, actor, store.listUsers(), now) });
       }
       const snapshot = store.readWorkspace();
       if (snapshot.revision !== command.expectedRevision) fail("revision-conflict", "服务器资料已更新，草稿未被覆盖，请同步后重试。", 409, { revision: snapshot.revision });
@@ -97,7 +103,10 @@ function createDomainService({ store, timeZone = "America/Phoenix", idFactory = 
       const fresh = store.findUserById(actor.id);
       const response = { ok: true, revision, result, data: projections.project(written.data, fresh, store.listUsers(), now) };
       store.putReceipt({ actorId: actor.id, key, fingerprint, response });
-      store.appendAudit({ actorId: actor.id, action: command.type, details: { commandId: key, revision, dryRun }, at: now.toISOString() });
+      // A full projection per receipt grew the database with commands x workspace
+      // size; only each actor's latest receipts keep it for exact retry replay.
+      store.compactReceipts?.(actor.id, exactReceiptReplays);
+      store.appendAudit({ actorId: actor.id, action: command.type, details: { commandId: key, revision, dryRun, ...ctx.auditDetails }, at: now.toISOString() });
       return copy(response);
     });
   }

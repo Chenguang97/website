@@ -36,7 +36,9 @@ function cookieToken(req) {
   return /^[A-Za-z0-9_-]{43}$/.test(value) ? value : null;
 }
 export function createAuthService({ store, clock = () => new Date(), sessionHours = 12, rememberDays = 30, rateLimits = {} }) {
-  const limits = { loginIp: 30, loginAccount: 10, registerIp: 6, changePassword: 10, ...rateLimits };
+  // loginAccount applies per (IP, account) so a stranger cannot lock a real user
+  // out; loginAccountGlobal is a much higher cap against distributed guessing.
+  const limits = { loginIp: 30, loginAccount: 10, loginAccountGlobal: 100, registerIp: 6, changePassword: 10, ...rateLimits };
   // A real dummy scrypt record equalizes credential checking for unknown accounts.
   let dummy;
   const dummyHash = () => dummy ||= hashPassword(randomBytes(32).toString("base64url"));
@@ -73,7 +75,7 @@ export function createAuthService({ store, clock = () => new Date(), sessionHour
     const ip = req.socket?.remoteAddress || "unknown";
     const now = clock();
     const entries = kind === "login"
-      ? [[`login-ip:${hash(ip)}`, limits.loginIp, 900_000], [`login-account:${hash(account)}`, limits.loginAccount, 900_000]]
+      ? [[`login-ip:${hash(ip)}`, limits.loginIp, 900_000], [`login-account:${hash(`${ip}\n${account}`)}`, limits.loginAccount, 900_000], [`login-account-all:${hash(account)}`, limits.loginAccountGlobal, 900_000]]
       : kind === "register" ? [[`register:${hash(ip)}`, limits.registerIp, 3600_000]]
         : [[`password:${hash(account)}`, limits.changePassword, 900_000]];
     for (const [key, limit, windowMs] of entries) {
@@ -132,7 +134,8 @@ export function createAuthService({ store, clock = () => new Date(), sessionHour
       fields(body, ["currentPassword", "newPassword"]);
       requireCondition(context.user, 401, "authentication-required", "请先登录。");
       throttle(req, "password", context.user.id);
-      requireCondition(await verifyPassword(body.currentPassword, context.user.passwordHash), 401, "invalid-credentials", "当前密码不正确。");
+      // Wrong current password is a field error, not a lost session: 401 would make clients drop the live session.
+      requireCondition(await verifyPassword(body.currentPassword, context.user.passwordHash), 403, "invalid-current-password", "当前密码不正确。");
       const passwordHash = await hashPassword(body.newPassword);
       return store.transaction(() => {
         const current = resolve(req);

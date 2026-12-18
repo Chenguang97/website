@@ -4,12 +4,6 @@ export function allowsOrigin(headers) {
   try { return new URL(headers.origin).host === headers.host; }
   catch { return false; } // e.g. "null" from sandboxed or file:// documents
 }
-export async function readRouteInput(req) {
-  let raw = "";
-  for await (const chunk of req) { raw += chunk; if (raw.length > 4096) return { status: 413, data: { error: "请求内容过大。" } }; }
-  try { return { input: JSON.parse(raw) }; }
-  catch { return { status: 400, data: { error: "请求格式无效。" } }; }
-}
 export function parseRouteInput(input) {
   const address = (value) => typeof value === "string" && value.trim().length > 3 && value.length <= 300;
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;

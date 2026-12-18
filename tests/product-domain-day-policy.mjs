@@ -3,7 +3,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {openProductStore} from '../server/product/store.mjs';
 import {hashPassword} from '../server/product/auth.mjs';
 import {createDomainService} from '../server/product/domain-service.mjs';
-import {createProductApi} from '../server/product/product-api.mjs';
+import {createProductApi} from './fixtures/native-http.mjs';
 import {setup,config,open,users,date,now} from './product-domain-support/fixture.mjs';
 import {checkScheduledBooking} from '../js/domain/booking-feasibility.mjs';
 import {daySchedulingConfig} from '../js/domain/schedule-review.mjs';

@@ -1,3 +1,5 @@
+import { renderAdminView, releaseAdminViews } from './react-view.js';
+import { h, unmountFrom } from '../ui/react.js';
 import { initializeTimePickers } from "../ui/time-picker.js";
 import { decodeSchedule } from "../domain/schedule-codec.mjs";
 const hooks = new WeakMap();
@@ -24,13 +26,27 @@ export function installAdminEditors({ root, scope, readProjection, onImportReadS
   const value = (node, name) => node.querySelector(`[data-field="${name}"]`);
   const models = new WeakMap(); let alive = true, fileEpoch = 0;
   const readers = new Set();
-  function node(tag, text = "", props = {}) { const el = doc.createElement(tag); el.textContent = text; Object.assign(el, props); return el; }
+  const roots = new Set(), rowViews = new Map();
+  function paint(host, element) { roots.add(host); renderAdminView(host, element); }
   function input(label, field, type, val = "", attrs = {}) {
-    const element = node("input", "", { type, ...attrs }); element.dataset.field = field;
-    if (type === "checkbox") element.checked = Boolean(val); else element.value = val ?? "";
-    const host = node("label", label); host.append(element); return host;
+    return h('label', { key: field }, label, h('input', { type, ...attrs, 'data-field': field,
+      ...(type === 'checkbox' ? { defaultChecked: Boolean(val) } : { defaultValue: val ?? '' }) }));
   }
-  function removeButton(row, label) { const button = node("button", label, { type: "button" }); button.dataset.removeEditorRow = ""; row.append(button); }
+  function appendRow(host, kind, original, fields, label) {
+    const model = clone(original), key = win.crypto.randomUUID();
+    const entry = { key, model, fields, kind, label };
+    if (!rowViews.has(host)) rowViews.set(host, []);
+    rowViews.get(host).push(entry); paintRows(host);
+  }
+  function paintRows(host) {
+    paint(host, rowViews.get(host).map(entry => h('div', { key: entry.key, className: 'admin-editor-row',
+      'data-list-row': entry.kind, ref: el => { if (el) models.set(el, entry.model); } }, ...entry.fields,
+      h('button', { type: 'button', 'data-remove-editor-row': '', onClick: () => {
+        rowViews.set(host, rowViews.get(host).filter(row => row !== entry)); paintRows(host);
+        if (entry.kind === 'lesson') syncCatalog(); else syncClosures();
+      } }, entry.label))));
+  }
+  function clearRows(host) { rowViews.set(host, []); paintRows(host); }
   function canonical(target, name, val, notify = true) {
     const field = target.elements.namedItem(name);
     field.value = typeof val === "string" && name === "servedRinks" ? val : JSON.stringify(val);
@@ -40,20 +56,18 @@ export function installAdminEditors({ root, scope, readProjection, onImportReadS
   function list(host) { return [...host.querySelectorAll(":scope > [data-list-row]")]; }
   const catalogForm = form("profile"), catalogHost = catalogForm.querySelector('[data-editor="lessonOptions"]');
   hook(catalogForm, "basePriceUnitMinutes", minutes => {
-    catalogForm.querySelector("[data-rate-label]").textContent = `每 ${minutes} 分钟基础价格`;
+    renderAdminView(catalogForm.querySelector("[data-rate-label]"), `每 ${minutes} 分钟基础价格`);
   });
   function catalogRow(original = {}) {
-    const row = node("div", "", { className: "admin-editor-row" }); row.dataset.listRow = "lesson";
-    models.set(row, clone(original));
-    row.append(input("课程名称", "name", "text", original.name || "", { required: true }), input("时长（分钟）", "duration", "number", original.duration ?? 30, { required: true, min: "1", max: "1440", step: "1" }), input("课程价格", "price", "number", original.price ?? "", { required: true, min: "0", step: "0.01" }));
-    if (!original.id) models.set(row, { ...models.get(row), id: `lesson-${win.crypto.randomUUID()}`, custom: true });
-    removeButton(row, "移除此课程"); catalogHost.append(row);
+    const model = original.id ? original : { ...original, id: `lesson-${win.crypto.randomUUID()}`, custom: true };
+    appendRow(catalogHost, 'lesson', model, [input("课程名称", "name", "text", original.name || "", { required: true }), input("时长（分钟）", "duration", "number", original.duration ?? 30, { required: true, min: "1", max: "1440", step: "1" }), input("课程价格", "price", "number", original.price ?? "", { required: true, min: "0", step: "0.01" })], '移除此课程');
   }
+
   function syncCatalog() {
     canonical(catalogForm, "lessonOptions", list(catalogHost).map(row => ({ ...models.get(row), name: value(row,"name").value, duration: Number(value(row,"duration").value), price: Number(value(row,"price").value) })));
   }
   hook(catalogForm, "lessonOptions", encoded => {
-    const rows = JSON.parse(encoded || "[]"); catalogHost.replaceChildren();
+    const rows = JSON.parse(encoded || "[]"); clearRows(catalogHost);
     for (const row of rows) catalogRow(row);
   });
   scope.listen(catalogForm.querySelector("[data-add-lesson]"), "click", () => { catalogRow(); syncCatalog(); catalogHost.lastElementChild.querySelector("input").focus(); });
@@ -65,10 +79,10 @@ export function installAdminEditors({ root, scope, readProjection, onImportReadS
     const signature = JSON.stringify([options, selected]);
     if (host.dataset.signature !== signature) {
       host.dataset.signature = signature;
-      host.replaceChildren(...options.map(name => { const label = input(name + (rinks.some(rink => rink.name === name) ? "" : "（已保存的其它地点）"), "served", "checkbox", selected.includes(name)); label.querySelector("input").value = name; return label; }));
+      paint(host, options.map(name => h('label', { key: name }, name + (rinks.some(rink => rink.name === name) ? '' : '（已保存的其它地点）'), h('input', { type: 'checkbox', 'data-field': 'served', value: name, defaultChecked: selected.includes(name), key: `${name}:${selected.includes(name)}` }))));
     }
     const home = catalogForm.elements.homeRink, chosen = wantedHome || home.value || selected[0] || "";
-    home.replaceChildren(...selected.map(name => node("option", name, { value: name })));
+    paint(home, selected.map(name => h('option', { key: name, value: name }, name)));
     home.value = selected.includes(chosen) ? chosen : selected[0] || ""; wantedHome = home.value;
   }
   hook(catalogForm, "servedRinks", physicalChoices);
@@ -81,23 +95,21 @@ export function installAdminEditors({ root, scope, readProjection, onImportReadS
   scope.listen(catalogForm.elements.homeRink, "change", () => { wantedHome = catalogForm.elements.homeRink.value; syncPhysical(); });
   const rinkForm = form("rink"), closuresHost = rinkForm.querySelector('[data-editor="closures"]');
   function closureRow(original = {}) {
-    const row = node("div", "", { className: "admin-editor-row" }); row.dataset.listRow = "closure"; models.set(row, clone(original));
-    row.append(input("停场日期", "date", "date", original.date, { required: true }), input("开始", "start", "time", original.start, { required: true, step: "60" }), input("结束", "end", "time", original.end === "24:00" ? "" : original.end, { required: true, step: "60" }), input("至当日结束（24:00）", "dayEnd", "checkbox", original.end === "24:00"));
-    value(row,"end").disabled = value(row,"dayEnd").checked;
-    removeButton(row, "移除此停场"); closuresHost.append(row);
+    appendRow(closuresHost, 'closure', original, [input("停场日期", "date", "date", original.date, { required: true }), input("开始", "start", "time", original.start, { required: true, step: "60" }), input("结束", "end", "time", original.end === "24:00" ? "" : original.end, { required: true, step: "60", disabled: original.end === "24:00" }), input("至当日结束（24:00）", "dayEnd", "checkbox", original.end === "24:00")], '移除此停场');
   }
+
   function syncClosures() {
     canonical(rinkForm, "closures", list(closuresHost).map(row => {
       value(row,"end").disabled = value(row,"dayEnd").checked;
       return { ...models.get(row), date: value(row,"date").value, start: value(row,"start").value, end: value(row,"dayEnd").checked ? "24:00" : value(row,"end").value };
     }));
   }
-  hook(rinkForm, "closures", encoded => { closuresHost.replaceChildren(); for (const row of JSON.parse(encoded || "[]")) closureRow(row); });
+  hook(rinkForm, "closures", encoded => { clearRows(closuresHost); for (const row of JSON.parse(encoded || "[]")) closureRow(row); });
   scope.listen(rinkForm.querySelector("[data-add-closure]"), "click", () => { closureRow(); syncClosures(); closuresHost.lastElementChild.querySelector("input").focus(); });
   const sessions = form("sessions");
   function sessionOptions() {
     const select = sessions.elements.sessionRinkId, previous = select.value;
-    select.replaceChildren(...readProjection().data.rinks.map(rink => node("option", rink.name, { value: rink.id })));
+    paint(select, readProjection().data.rinks.map(rink => h('option', { key: rink.id, value: rink.id }, rink.name)));
     if (previous) select.value = previous;
   }
   function syncSession() {
@@ -126,20 +138,20 @@ export function installAdminEditors({ root, scope, readProjection, onImportReadS
       for (const key of ["configs","generatedConfigFingerprints"]) for (const id of Object.keys(old.scheduling?.[key] || {})) coaches.add(id);
       for (const rows of Object.values(old.scheduling || {})) if (Array.isArray(rows)) for (const row of rows) if (row?.coachId) coaches.add(row.coachId);
       const records = [...(old.slots || []).filter(row => row.booked).map(row => ({ ...row, kind: "预约" })), ...(old.bookingRequests || []).map(row => ({ ...row, kind: "请求", date: row.proposal?.date, start: row.proposal?.start }))];
-      summary.textContent = `已读取 ${coaches.size} 位旧教练、${(old.slots || []).length} 条时段／预约、${records.length} 条历史预约与请求。请逐项选择对应关系。`;
+      renderAdminView(summary, `已读取 ${coaches.size} 位旧教练、${(old.slots || []).length} 条时段／预约、${records.length} 条历史预约与请求。请逐项选择对应关系。`);
       const data = readProjection().data;
       const existingCoach = JSON.parse(legacy.elements.coachMapping.value || "{}"), existingStudent = JSON.parse(legacy.elements.studentMapping.value || "{}");
       function mapping(hostName, rows, options, prior, label, empty) {
-        const host = legacy.querySelector(`[data-editor="${hostName}"]`); host.replaceChildren();
-        rows.forEach((row,index) => {
-          const wrapper = node("label", label(row,index)), select = node("select"); select.dataset.mapping = hostName; select.dataset.sourceKey = row.id;
-          select.append(node("option", empty, { value: "" }), ...options.map(user => node("option", `${user.name}（${user.email}）`, { value: hostName === "coachMapping" ? user.coachId : user.id })));
-          const previous = Object.hasOwn(prior,row.id) ? prior[row.id] : "";
-          select.value = previous;
-          if (previous && !select.value) select.append(node("option", "原选择已不可用，请重新选择", { value: previous, selected: true }));
-          wrapper.append(select); host.append(wrapper);
-        });
+        const host = legacy.querySelector(`[data-editor="${hostName}"]`);
+        paint(host, rows.map((row,index) => {
+          const previous = Object.hasOwn(prior,row.id) ? prior[row.id] : '';
+          const choices = options.map(user => [hostName === 'coachMapping' ? user.coachId : user.id, `${user.name}（${user.email}）`]);
+          if (previous && !choices.some(([id]) => id === previous)) choices.push([previous, '原选择已不可用，请重新选择']);
+          return h('label', { key: row.id }, label(row,index), h('select', { 'data-mapping': hostName, 'data-source-key': row.id, defaultValue: previous, key: `${row.id}:${previous}` },
+            h('option', { value: '' }, empty), ...choices.map(([id,text]) => h('option', { key: id, value: id }, text))));
+        }));
       }
+
       mapping("coachMapping", [...coaches].map(id => ({ id })), data.users.filter(user => user.role === "coach" && user.status === "active"), existingCoach,
         (row,index) => {
           const profile = Object.hasOwn(old.coachProfiles || {},row.id) ? old.coachProfiles[row.id] : null;
@@ -150,8 +162,8 @@ export function installAdminEditors({ root, scope, readProjection, onImportReadS
         row => `${row.kind} · ${row.student?.name || "历史联系人"} ${row.student?.email || ""} · ${row.date || ""} ${row.start || ""}`, "不关联（保留历史联系人）");
       for (const name of ["coachMapping","studentMapping"]) canonical(legacy,name,Object.fromEntries([...legacy.querySelectorAll(`[data-mapping="${name}"]`)].filter(select=>select.value).map(select=>[select.dataset.sourceKey,select.value])),false);
     } catch (error) {
-      summary.textContent = error.message;
-      for (const name of ["coachMapping","studentMapping"]) legacy.querySelector(`[data-editor="${name}"]`).replaceChildren();
+      renderAdminView(summary, error.message);
+      for (const name of ["coachMapping","studentMapping"]) paint(legacy.querySelector(`[data-editor="${name}"]`), null);
     }
   }
   hook(legacy,"source", () => { fileEpoch++; onImportReadState(false); renderMappings(); });
@@ -175,21 +187,14 @@ export function installAdminEditors({ root, scope, readProjection, onImportReadS
     else if (target.dataset.field === "dayEnd") syncClosures();
     else if (target.form === sessions && target.name !== "sessionId") syncSession();
   });
-  scope.listen(root,"click",event => {
-    if (!alive) return;
-    const button = event.target.closest("[data-remove-editor-row]");
-    if (!button) return;
-    const row = button.closest("[data-list-row]"), kind = row.dataset.listRow; row.remove();
-    if (kind === "lesson") syncCatalog(); else syncClosures();
-  });
   scope.listen(root.querySelector("#adminLegacyFile"),"change",async event => {
     if (!alive) return;
     const file = event.target.files?.[0], status = root.querySelector("#adminLegacyFileStatus");
     if (!file) return;
     const epoch = ++fileEpoch;
     onImportReadState(true);
-    if (file.size > 20 * 1024 * 1024) { status.textContent = "文件超过 20 MB，请先保管原备份，勿重复上传。"; onImportReadState(false); return; }
-    status.textContent = "正在读取所选文件…";
+    if (file.size > 20 * 1024 * 1024) { renderAdminView(status, "文件超过 20 MB，请先保管原备份，勿重复上传。"); onImportReadState(false); return; }
+    renderAdminView(status, "正在读取所选文件…");
     try {
       const text = typeof file.text === "function" ? await file.text() : await new Promise((resolve,reject) => {
         const reader = new win.FileReader(); readers.add(reader);
@@ -198,9 +203,9 @@ export function installAdminEditors({ root, scope, readProjection, onImportReadS
       });
       if (!alive || epoch !== fileEpoch) return;
       source.value = text; source.dispatchEvent(new win.Event("input",{bubbles:true}));
-      status.textContent = `已读取 ${file.name}。检查前请核对对应关系；尚未发送或追加资料。`;
+      renderAdminView(status, `已读取 ${file.name}。检查前请核对对应关系；尚未发送或追加资料。`);
     } catch {
-      if (alive && epoch === fileEpoch) { status.textContent = "文件读取失败，原输入保留；请重新选择，未发送资料。"; onImportReadState(false); }
+      if (alive && epoch === fileEpoch) { renderAdminView(status, "文件读取失败，原输入保留；请重新选择，未发送资料。"); onImportReadState(false); }
     }
   });
   const picker = initializeTimePickers(doc);
@@ -209,6 +214,8 @@ export function installAdminEditors({ root, scope, readProjection, onImportReadS
     alive = false; fileEpoch++;
     for (const reader of readers) reader.abort();
     picker.destroy();
+    for (const host of roots) unmountFrom(host);
+    roots.clear(); rowViews.clear(); releaseAdminViews(root);
     for (const target of root.querySelectorAll("[data-admin-form]")) hooks.delete(target);
   }
   scope.add(disable);

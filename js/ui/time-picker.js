@@ -1,3 +1,4 @@
+import { h, renderInto, unmountFrom } from './react.js';
 import { createControlScope } from './control-lifecycle.js';
 import { createTimePickerPanel } from './time-picker-panel.js';
 
@@ -16,6 +17,7 @@ export function initializeTimePickers(root = document) {
   const usable = record => !record.failed && desktop.matches && record.input.type === 'time' && !record.input.matches(':disabled') && !record.input.readOnly;
   function unmount(record) {
     record.picker.destroy();
+    unmountFrom(record.button);
     for (const [name, value] of record.attributes) {
       // Release attributes owned by this enhancement; preserve external changes.
       const current = record.input.getAttribute(name);
@@ -36,7 +38,7 @@ export function initializeTimePickers(root = document) {
     button.setAttribute('aria-label', `${input.labels?.[0]?.textContent.trim() || input.getAttribute('aria-label') || '时间'}：选择时间`);
     button.setAttribute('aria-haspopup', 'dialog'); button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', `time-picker-${++sequence}`);
-    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>';
+    renderInto(button, h('svg', { viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true' }, h('circle', { cx: 12, cy: 12, r: 8 }), h('path', { d: 'M12 7v5l3 2' })));
     const attributes = ['aria-haspopup', 'aria-controls', 'aria-expanded'].map(name => [name, input.getAttribute(name)]);
     input.setAttribute('aria-haspopup', 'dialog'); input.setAttribute('aria-controls', button.getAttribute('aria-controls'));
     input.before(wrapper); wrapper.append(input, button);

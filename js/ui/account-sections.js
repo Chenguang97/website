@@ -1,3 +1,4 @@
+import { h, renderInto, unmountFrom } from './react.js';
 import { createControlScope } from './control-lifecycle.js';
 
 const views = new WeakMap();
@@ -22,12 +23,8 @@ export function initializeAccountSections(form, { values, cancel } = {}) {
         const value = field.tagName === 'SELECT' ? field.value ? field.selectedOptions[0]?.textContent : '' : field.type === 'checkbox' ? field.checked ? '是' : '否' : field.value;
         return [[title, value]];
       });
-      summary.replaceChildren(...entries.map(([label, value]) => {
-        const item = doc.createElement('div'); item.className = 'account-value';
-        const term = doc.createElement('dt'); term.textContent = label;
-        const description = doc.createElement('dd'); description.textContent = value === '' || value == null ? '未设置' : String(value);
-        item.append(term, description); return item;
-      }));
+      renderInto(summary, entries.map(([label, value], index) => h('div', { key: index, className: 'account-value' },
+        h('dt', null, label), h('dd', null, value === '' || value == null ? '未设置' : String(value)))));
     }
     const source = form.querySelector('#studentAccountName');
     const name = form.querySelector('[data-account-identity-name]');
@@ -83,7 +80,7 @@ export function initializeAccountSections(form, { values, cancel } = {}) {
   scope.listen(form, 'invalid', event => revealAccountField(event.target), true);
   const links = [...form.querySelectorAll('[data-account-link]')];
   if (links.length && !links.some(link => link.hasAttribute('aria-current'))) links[0].setAttribute('aria-current', 'location');
-  const view = { edit, finish, refresh, destroy() { scope.destroy(); views.delete(form); } };
+  const view = { edit, finish, refresh, destroy() { for (const panel of panels) unmountFrom(panel.querySelector('[data-section-summary]')); scope.destroy(); views.delete(form); } };
   views.set(form, view); refresh(); return view;
 }
 export function refreshAccountSections(form) { views.get(form)?.refresh(); }

@@ -1,15 +1,24 @@
+import { h, Fragment, renderInto, unmountFrom } from '../ui/react.js';
 import { createControlScope } from '../ui/control-lifecycle.js';
 import { createNonModalLayer } from '../ui/non-modal-layer.js';
 import { positionAnchoredLayer } from '../ui/anchored-position.js';
 import { roleLabel } from './navigation.js';
 
-export function createAccountIdentity(documentRoot, user) {
-  const fragment = documentRoot.createDocumentFragment();
-  for (const [key, value] of [['name', user.name || ''], ['email', user.email || ''], ['role', roleLabel(user.role)]]) {
-    const line = documentRoot.createElement('p'); line.dataset.authIdentityField = key;
-    line.textContent = value; line.style.margin = '0'; fragment.append(line);
-  }
-  return fragment;
+export function AccountIdentity({ user }) {
+  return h(Fragment, null, ...[['name', user.name || ''], ['email', user.email || ''], ['role', roleLabel(user.role)]].map(([key, value]) =>
+    h('p', { key, 'data-auth-identity-field': key, style: { margin: 0 } }, value)));
+}
+function AccountControlView({ user, panelId, open, busy, feedback, tone }) {
+  return h(Fragment, null,
+    h('button', { type: 'button', className: 'account-control-trigger', 'data-account-trigger': '', 'aria-expanded': String(open), 'aria-controls': panelId,
+      'aria-label': `当前账号：${user.name || user.email || '账号'}，${roleLabel(user.role)}，查看账号操作` },
+      h('span', {className:'account-control-name'}, user.name || user.email || '当前账号'),
+      h('span', {className:'account-control-role'}, roleLabel(user.role)), h('span', {className:'account-control-chevron', 'aria-hidden':true})),
+    h('section', {id:panelId,className:'account-control-panel','data-account-panel':'',hidden:!open,'aria-label':'当前账号和登录操作'},
+      h('div',{className:'account-control-identity','data-auth-identity':''},h(AccountIdentity,{user})),
+      h('button',{type:'button',className:'account-control-action','data-auth-logout':'',disabled:busy},'退出登录'),
+      h('button',{type:'button',className:'account-control-action','data-auth-switch':'',disabled:busy},'切换账号（重新登录）'),
+      h('p',{className:'account-control-feedback','data-auth-switch-message':'',hidden:!feedback,role:'status','aria-live':'polite','data-tone':tone}, feedback)));
 }
 let sequence = 0;
 const mounted = new WeakMap();
@@ -19,28 +28,21 @@ const mounted = new WeakMap();
 export function mountAccountControl({ host, user, endSession }) {
   if (mounted.has(host)) return mounted.get(host);
   const document = host.ownerDocument, scope = createControlScope();
-  let active = true, busy = false;
+  let active = true, busy = false, open = false, feedbackText = '', tone;
   const root = document.createElement('div'); root.className = 'account-control'; root.dataset.accountControl = ''; root.setAttribute('aria-busy', 'false');
-  const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'account-control-trigger'; trigger.dataset.accountTrigger = '';
-  trigger.setAttribute('aria-expanded', 'false');
-  trigger.setAttribute('aria-label', `当前账号：${user.name || user.email || '账号'}，${roleLabel(user.role)}，查看账号操作`);
-  const name = document.createElement('span'); name.className = 'account-control-name'; name.textContent = user.name || user.email || '当前账号';
-  const role = document.createElement('span'); role.className = 'account-control-role'; role.textContent = roleLabel(user.role);
-  const chevron = document.createElement('span'); chevron.className = 'account-control-chevron'; chevron.setAttribute('aria-hidden', 'true');
-  trigger.append(name, role, chevron);
-  const panel = document.createElement('section'); panel.className = 'account-control-panel'; panel.dataset.accountPanel = ''; panel.hidden = true;
-  panel.id = `account-control-panel-${++sequence}`; panel.setAttribute('aria-label', '当前账号和登录操作');
-  trigger.setAttribute('aria-controls', panel.id);
-  const identity = document.createElement('div'); identity.className = 'account-control-identity'; identity.dataset.authIdentity = '';
-  identity.append(createAccountIdentity(document, user));
-  const logout = document.createElement('button'); logout.type = 'button'; logout.className = 'account-control-action'; logout.dataset.authLogout = ''; logout.textContent = '退出登录';
-  const switchAccount = document.createElement('button'); switchAccount.type = 'button'; switchAccount.className = 'account-control-action'; switchAccount.dataset.authSwitch = ''; switchAccount.textContent = '切换账号（重新登录）';
-  const feedback = document.createElement('p'); feedback.className = 'account-control-feedback'; feedback.dataset.authSwitchMessage = ''; feedback.hidden = true; feedback.setAttribute('role', 'status'); feedback.setAttribute('aria-live', 'polite');
-  panel.append(identity, logout, switchAccount, feedback); root.append(trigger, panel); host.append(root);
+  const panelId = `account-control-panel-${++sequence}`;
+  function paint() {
+    root.setAttribute('aria-busy', String(busy));
+    renderInto(root, h(AccountControlView, { user, panelId, open, busy, feedback: feedbackText, tone }));
+  }
+  paint();
+  host.append(root);
+  const trigger = root.querySelector('[data-account-trigger]'), panel = root.querySelector('[data-account-panel]');
+  const logout = root.querySelector('[data-auth-logout]'), switchAccount = root.querySelector('[data-auth-switch]');
   const layer = createNonModalLayer({ element: panel, anchors: [trigger], group: 'account',
     position: () => positionAnchoredLayer({ anchor: trigger, panel }),
-    onOpen() { panel.hidden = false; trigger.setAttribute('aria-expanded', 'true'); },
-    onClose() { panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); },
+    onOpen() { open = true; paint(); },
+    onClose() { open = false; paint(); },
   });
   scope.add(() => layer.destroy());
   scope.listen(trigger, 'click', () => { if (layer.isOpen) layer.close(); else layer.open(); });
@@ -57,23 +59,22 @@ export function mountAccountControl({ host, user, endSession }) {
   });
   async function run(action) {
     if (!active || busy) return;
-    busy = true; logout.disabled = true; switchAccount.disabled = true; root.setAttribute('aria-busy', 'true');
-    feedback.hidden = false; feedback.dataset.tone = 'pending'; feedback.textContent = action === 'switch' ? '正在退出当前账号…' : '正在退出登录…';
+    busy = true; tone = 'pending'; feedbackText = action === 'switch' ? '正在退出当前账号…' : '正在退出登录…'; paint();
     try {
       const receipt = await endSession(action);
       if (!active) return;
-      if (receipt?.cancelled) { feedback.textContent = ''; feedback.hidden = true; }
-      else if (!receipt?.ok) { feedback.dataset.tone = 'error'; feedback.textContent = receipt?.message || '退出未完成，请重试。'; layer.open(); }
+      if (receipt?.cancelled) { feedbackText = ''; paint(); }
+      else if (!receipt?.ok) { tone = 'error'; feedbackText = receipt?.message || '退出未完成，请重试。'; paint(); layer.open(); }
     } catch (error) {
-      if (active) { feedback.dataset.tone = 'error'; feedback.textContent = error.message || '退出未完成，请重试。'; layer.open(); }
+      if (active) { tone = 'error'; feedbackText = error.message || '退出未完成，请重试。'; paint(); layer.open(); }
     } finally {
-      if (active) { busy = false; logout.disabled = false; switchAccount.disabled = false; root.setAttribute('aria-busy', 'false'); }
+      if (active) { busy = false; paint(); }
     }
   }
   scope.listen(logout, 'click', () => { void run('logout'); });
   scope.listen(switchAccount, 'click', () => { void run('switch'); });
   const controller = { destroy() {
-    if (!active) return; active = false; scope.destroy(); root.remove(); mounted.delete(host);
+    if (!active) return; active = false; scope.destroy(); unmountFrom(root); root.remove(); mounted.delete(host);
   } };
   mounted.set(host, controller); return controller;
 }

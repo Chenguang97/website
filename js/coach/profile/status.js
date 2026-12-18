@@ -1,11 +1,12 @@
-import { showFormMessage } from "../../ui/form-message.js";
+import { renderCoachView } from '../react-view.js';
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { currentCoachId } from "../../core/config.js";
 import { readProfileState } from "../../core/state.js";
 import { renderCoachHeaderSave, setCoachHeaderSaveFeedback, setCoachProfileSaving } from "../header-status.js";
 
 export function showProfileMessage(message, isError = false, showUndo = false) {
-  showFormMessage(elements.profileMessage, message, isError, "var(--brand)");
+  renderCoachView(elements.profileMessage, message);
+  elements.profileMessage.style.color = isError ? "var(--red)" : "var(--brand)";
   elements.undoProfileChange.hidden = !showUndo;
 }
 

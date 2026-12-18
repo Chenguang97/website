@@ -1,3 +1,4 @@
+import { renderInto, unmountFrom } from './react-view-lifecycle.js';
 import { studentElements as elements } from '../dom/student-elements.js';
 import { readStudentHistoryState } from './history-state.js';
 import { readStudentHistoryModel } from './history-query.js';
@@ -11,6 +12,7 @@ import { studentCommands } from './remote-actions.js';
 // One transient detail view. Business actions still use the existing controllers.
 export function mountStudentHistoryDetails(scope) {
   const dialog = elements.studentHistoryDetailsDialog;
+  scope.add(() => unmountFrom(elements.studentHistoryDetailsBody));
   let opened = null, opener = null;
   const rowFor = id => readStudentHistoryModel(readStudentHistoryState()).rows.find(row => row.slot.id === id);
   const identity = () => !isStudentService() || (opened?.session === productClient.readSession() && opened?.actor === studentProjection()?.actorId && studentCommands.read().identityCurrent);
@@ -20,7 +22,7 @@ export function mountStudentHistoryDetails(scope) {
     const row = rowFor(button.dataset.historyDetails); if (!row) return;
     opened = { id: row.slot.id, session: productClient.readSession(), actor: studentProjection()?.actorId };
     opener = button;
-    elements.studentHistoryDetailsBody.innerHTML = renderStudentHistoryCard(row);
+    renderInto(elements.studentHistoryDetailsBody, renderStudentHistoryCard(row));
     openStudentDialog(dialog);
   });
   scope.listen(dialog, 'click', event => {
@@ -37,7 +39,7 @@ export function mountStudentHistoryDetails(scope) {
   scope.listen(dialog, 'cancel', event => { event.preventDefault(); closeStudentDialog(dialog); });
   scope.listen(dialog, 'close', () => {
     opened = null;
-    elements.studentHistoryDetailsBody.replaceChildren();
+    renderInto(elements.studentHistoryDetailsBody, null);
     // Service dialogs already bind the same opener restoration through bindStudentDialogs.
     if (!isStudentService()) {
       if (opener?.isConnected) opener.focus();

@@ -1,3 +1,4 @@
+import { h, renderInto, unmountFrom } from '../../ui/react.js';
 import { positionViewportLayer } from '../../ui/anchored-position.js';
 import { createControlScope } from '../../ui/control-lifecycle.js';
 import { coachElements as elements } from '../../dom/coach-elements.js';
@@ -163,13 +164,14 @@ function showMenu(x, y, focusNode) {
   closeMenu();
   menuReturnFocus = focusNode;
   menuScope = createControlScope();
-  menu().replaceChildren();
+  unmountFrom(menu());
+  const items = [];
   const tooltip = document.createElement('div');
   tooltip.id = 'coachCalendarActionTooltip';
   tooltip.className = 'coach-calendar-action-tooltip';
   tooltip.setAttribute('role', 'tooltip'); tooltip.hidden = true;
   document.body.append(tooltip);
-  menuScope.add(() => tooltip.remove());
+  menuScope.add(() => { unmountFrom(tooltip); tooltip.remove(); });
   let hoveredReason = null, focusedReason = null;
   function updateExplanation() {
     const current = hoveredReason || focusedReason;
@@ -177,27 +179,17 @@ function showMenu(x, y, focusNode) {
     explain(current.button, current.reason);
   }
   function explain(button, reason) {
-    tooltip.textContent = reason; tooltip.hidden = false;
+    renderInto(tooltip, reason); tooltip.hidden = false;
     positionViewportLayer({ anchor: button, panel: tooltip, gap: 4 });
   }
   const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent);
   function item(label, action, reason = '', shortcut = '', hint = '') {
-    const button = document.createElement('button');
-    button.type = 'button'; button.setAttribute('role', 'menuitem');
-    button.dataset.calendarAction = action;
-    const caption = document.createElement('span');
-    caption.className = 'coach-open-menu-label'; caption.textContent = label; button.append(caption);
-    if (shortcut) {
-      const hint = document.createElement('kbd'); hint.className = 'coach-open-menu-shortcut';
-      // macOS orders modifier glyphs ⌃⌥⇧⌘ before the key: Shift+Z reads ⇧⌘Z.
-      const macShortcut = shortcut.startsWith('Shift+') ? `⇧⌘${shortcut.slice(6)}` : `⌘${shortcut}`;
-      hint.textContent = shortcut === 'Delete' ? (mac ? '⌫' : 'Delete') : mac ? macShortcut : `Ctrl+${shortcut}`;
-      hint.setAttribute('aria-hidden', 'true'); button.append(hint);
-      button.setAttribute('aria-keyshortcuts', shortcut === 'Delete' ? 'Delete Backspace' : `${mac ? 'Meta' : 'Control'}+${shortcut}`);
-    }
-    button.tabIndex = -1;
-    button.setAttribute('aria-disabled', String(Boolean(reason)));
-    const explanation = hint ? `${hint}${reason ? ` ${reason}` : ''}` : reason;
+    const macShortcut = shortcut.startsWith('Shift+') ? `⇧⌘${shortcut.slice(6)}` : `⌘${shortcut}`;
+    items.push(h('button', { key: action, type: 'button', role: 'menuitem', 'data-calendar-action': action,
+      tabIndex: -1, 'aria-disabled': Boolean(reason),
+      'aria-keyshortcuts': shortcut ? shortcut === 'Delete' ? 'Delete Backspace' : `${mac ? 'Meta' : 'Control'}+${shortcut}` : undefined,
+      ref: button => { if (!button) return;
+    const explanation = reason || hint;
     if (explanation) {
       button.setAttribute('aria-describedby', tooltip.id);
       menuScope.listen(button, 'mouseenter', () => { hoveredReason = { button, reason: explanation }; updateExplanation(); });
@@ -219,7 +211,8 @@ function showMenu(x, y, focusNode) {
         else button.click();
       }
     });
-    menu().append(button);
+      } }, h('span', { className: 'coach-open-menu-label' }, label), shortcut ? h('kbd', { className: 'coach-open-menu-shortcut', 'aria-hidden': true },
+        shortcut === 'Delete' ? (mac ? '⌫' : 'Delete') : mac ? macShortcut : `Ctrl+${shortcut}`) : null));
   }
   const selected = getOpenSelection(), selections = openSelectionRanges(selected);
   const copying = copyCoachAvailabilitySelection(currentCoachId, selections);
@@ -233,7 +226,7 @@ function showMenu(x, y, focusNode) {
   item('删除', 'delete', deleting.ok ? '' : deleting.message, 'Delete');
   item('撤销', 'undo', history.canUndo ? '' : '没有可撤销的开放时间修改。', 'Z');
   item('重做', 'redo', history.canRedo ? '' : '没有可重做的开放时间修改。', 'Shift+Z', '恢复上一步撤销的操作。');
-  menu().querySelector('[data-calendar-action="redo"]').title = '恢复上一步撤销的操作。';
+  renderInto(menu(), items);
   menu().hidden = false;
   muteCalendarTitles();
   // Context-menu coordinates are viewport pixels, just like a DOM anchor rect.
@@ -369,7 +362,7 @@ export function initializeOpenCalendarOperations() {
       if (destroyed) return;
       destroyed = true; cancelOpenCalendarInteraction(); scope.destroy();
       cancelledGestureClick = false; suppressClick = false;
-      menu().replaceChildren(); controller = null;
+      unmountFrom(menu()); controller = null;
     },
   };
   return controller;

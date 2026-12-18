@@ -30,29 +30,57 @@ try {
    await page.evaluate(z=>document.documentElement.style.zoom=String(z),zoom);
    await page.waitForTimeout(850);
    const read=selector=>page.locator(selector).evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect(),s=getComputedStyle(n);return{x:b.x,y:b.y,width:b.width,height:b.height,font:s.fontSize,padding:s.padding,gap:s.gap,radius:s.borderRadius,color:s.color,background:s.backgroundColor,svg:n.querySelector('use')?.getAttribute('href')||null};}));
+   // The fourth control moved from the action strip to the clickable date title.
+   async function dateControls(scope) {
+    const title = scope+' .date-navigation-heading > button.date-navigation-title';
+    const trigger = page.locator(title);
+    assert.equal(await trigger.count(),1);
+    assert(await trigger.isVisible());
+    assert.equal(await trigger.getAttribute('aria-haspopup'),'dialog');
+    assert.equal(await trigger.locator('.date-navigation-chevron').count(),1);
+    const buttons = await read(scope+' .date-navigation-actions > button');
+    assert.equal(buttons.length,3);
+    return [...buttons,...await read(title)];
+   }
    roles[role]={tabs:(await read('.primary-page-tabs'))[0],items:await read('.primary-page-tabs > button'),dateGroups:[],viewSwitches:[]};
    // Visit all navigation owners using the actual existing app events.
    if(role==='coach'){
     await page.locator('[data-coach-panel="availabilityPanel"]').click();await page.waitForTimeout(650);
-    roles[role].dateGroups.push(await read('.availability-week-row .date-navigation-actions > button'));
+    roles[role].dateGroups.push(await dateControls('.availability-week-row'));
     roles[role].viewSwitches.push(await read('.availability-method-switch > button'));
     await page.locator('[data-coach-panel="bookingsPanel"]').click();await page.waitForTimeout(650);
-    roles[role].dateGroups.push(await read('.booking-week-navigation .date-navigation-actions > button'));
+    roles[role].dateGroups.push(await dateControls('.booking-week-navigation'));
     roles[role].viewSwitches.push(await read('.booking-view-switch:not(.availability-method-switch) > button'));
    }else{
-    roles[role].dateGroups.push(await read('.student-date-navigation .date-navigation-actions > button'));
+    roles[role].dateGroups.push(await dateControls('.student-date-navigation'));
     await page.locator('[data-student-panel="studentBookingsPanel"]').click();await page.waitForTimeout(650);
     assert.equal(await page.locator('[data-history-view="list"]').getAttribute('aria-pressed'),'true','default stays list');
     roles[role].viewSwitches.push(await read('.student-history-view-switch > button'));
     await page.locator('[data-history-view="calendar"]').click();await page.waitForTimeout(650);
-    roles[role].dateGroups.push(await read('#studentHistoryCalendarNavigation .date-navigation-actions > button'));
+    roles[role].dateGroups.push(await dateControls('#studentHistoryCalendarNavigation'));
    }
-   for(const buttons of roles[role].dateGroups){assert.equal(buttons.length,4);for(const [i,b]of buttons.entries()){assert(Math.abs(b.height-44*zoom)<.1);assert(Math.abs(b.width-(i===1?76:44)*zoom)<.1);assert.equal(b.radius,'8px');}assert(buttons[3].svg.endsWith('#calendar-grid'));}
+   for (const buttons of roles[role].dateGroups) {
+    assert.equal(buttons.length,4);
+    for (const [i,b] of buttons.slice(0,3).entries()) {
+     assert(Math.abs(b.height-44*zoom)<.1);
+     assert(Math.abs(b.width-(i===1?76:44)*zoom)<.1);
+     assert.equal(b.radius,'8px');
+    }
+    const title = buttons[3];
+    assert(title.svg.endsWith('#calendar-grid'));
+    assert(title.width>44*zoom && title.height>=44*zoom);
+    if(viewport.width>640) assert(Math.abs(title.height-44*zoom)<.1);
+   }
    await page.screenshot({path:path.join(out,`${role}-${viewport.width}-zoom-${zoom}.png`),fullPage:true});
    await context.close();
   }
   const a=roles.coach.tabs,b=roles.student.tabs;
-  assert(Math.abs(a.width-b.width)<.15,`same viewport ${viewport.width}/${zoom}: tab widths ${a.width}/${b.width}`);
+  // Three coach tabs vs four student tabs including the reserved request badge.
+  assert.equal(roles.coach.items.length,3);
+  assert.equal(roles.student.items.length,4);
+  const narrow = viewport.width <= 640;
+  assert(Math.abs(a.width-(narrow ? viewport.width-53 : 288*zoom))<.15);
+  assert(Math.abs(b.width-(narrow ? viewport.width-53 : 516*zoom))<.15);
   assert(Math.abs(a.height-b.height)<.15,`same viewport: tab heights ${a.height}/${b.height}`);
   assert(Math.abs(a.x-b.x)<.15,`same viewport: tab x ${a.x}/${b.x}`);
   if(viewport.width===1440&&zoom===1){assert(Math.abs(a.x-189)<.1);assert(Math.abs(a.width-288)<.1);assert(Math.abs(a.height-56.390625)<.1);}

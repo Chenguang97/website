@@ -4,7 +4,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "012bb29e1b951fb133808b39019c1b853b0ed2cd8f772640b507a04ecd7a556b",
+        "htmlHash": "e67e236a88d77dc2c5d7baa94448c0cd060ddf5b08a67dd36680f91f41770527",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 价格商议中 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -253,7 +253,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "aa89ffc74e1de7bacf033958cd32fa2552b5084aadb76262e00ae2d6d361735a",
+        "htmlHash": "c39cea527ee47ffff2fcddc718374dcc76840777cb3ead0d00be87f560da5fb7",
         "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -341,7 +341,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "cb1c122c2684928439ae2d882ff28d3cefac1a3647c9491d7c330a74ee90a2ce",
+        "htmlHash": "e618d2fd67289bbf594b464bdf21508da7a31ebb93b86a1b68a33043fed8a903",
         "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -385,7 +385,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "620f574df5b3cb83fbf9f25008786b2d9da19b6f5569bbac3f3a5d3be32f4d98",
+        "htmlHash": "c92c54c3de7f473a0353f85b20419d585dda61735c2dbdb004f254d2530685d2",
         "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30 分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 AAdaDiscuss1/1 01:00Ada：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -621,7 +621,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "2a54172c6d951f81e0386032b0478072cffab9161f957c539185113b640d477f",
+        "htmlHash": "246655f7916ccbbd69da06a765d35c19b71aada77ba123eda536a1fd765db7b3",
         "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
@@ -710,7 +710,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "c2c66094ac4602b7d390e1f8ed85f96a3f143f811908c1c22b9e5b176d5adb7f",
+        "htmlHash": "1e6ba3377a4c9653f15c8ee5b3efd08faefe91d7302d2126c62e524a7905b289",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOMAda09:00–09:30Zoom",
         "classes": [
           [
@@ -847,7 +847,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "7541068bf94bc4d2d49da293d57abd2744fa4f702733101dd63fd5a59c08dc2b",
+        "htmlHash": "a4ecb38580d2a96cbc59f3218006aae50d82ef597addc3d564170d1dbe7b0072",
         "text": "2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -1020,7 +1020,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "aa89ffc74e1de7bacf033958cd32fa2552b5084aadb76262e00ae2d6d361735a",
+        "htmlHash": "c39cea527ee47ffff2fcddc718374dcc76840777cb3ead0d00be87f560da5fb7",
         "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -1108,7 +1108,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "cb1c122c2684928439ae2d882ff28d3cefac1a3647c9491d7c330a74ee90a2ce",
+        "htmlHash": "e618d2fd67289bbf594b464bdf21508da7a31ebb93b86a1b68a33043fed8a903",
         "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -1152,7 +1152,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "620f574df5b3cb83fbf9f25008786b2d9da19b6f5569bbac3f3a5d3be32f4d98",
+        "htmlHash": "c92c54c3de7f473a0353f85b20419d585dda61735c2dbdb004f254d2530685d2",
         "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30 分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 AAdaDiscuss1/1 01:00Ada：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -1388,7 +1388,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "0f6172e76d3b48c6f216f2474bffbb6bb066aa306b844082c098dbb4ec74b832",
+        "htmlHash": "df383653af4d7458265402d5b6cd7f4f53e311cabae9be318c10f249b288272b",
         "text": "查看学生 Bea 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
@@ -1477,7 +1477,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "f187adac62d946f30a3f1590740dc907b8bc518fe3f156a40bdbb992373bf4f1",
+        "htmlHash": "96af817a8d72744413f27089f78a2ef5f5dc22ab7587955c62fc5f925a4a01c2",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOM已占用09:00–09:30",
         "classes": [
           [
@@ -1610,7 +1610,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "4dd789499efd9f4bfe1e45f209e2adba0ea25cfc324820a5a097bb25af3f2aad",
+        "htmlHash": "a147669a6b98d25cda4c5e427b9b7cfe2a20d35a8a2ed62b0a4ba273b847bb21",
         "text": "2030年1月9日 · 周三1 节 09:00 至 09:30 Cancelled 已取消 Zoom 课程Private · 30 分钟 $125.25 查看详情 2030年1月6日 · 周日1 节 09:00 至 09:30 Ada 已结束 Zoom 课程Private · 30 分钟 $125.25 查看详情",
         "classes": [
           [
@@ -1767,7 +1767,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "aa89ffc74e1de7bacf033958cd32fa2552b5084aadb76262e00ae2d6d361735a",
+        "htmlHash": "c39cea527ee47ffff2fcddc718374dcc76840777cb3ead0d00be87f560da5fb7",
         "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -1855,7 +1855,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "cb1c122c2684928439ae2d882ff28d3cefac1a3647c9491d7c330a74ee90a2ce",
+        "htmlHash": "e618d2fd67289bbf594b464bdf21508da7a31ebb93b86a1b68a33043fed8a903",
         "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -1899,7 +1899,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "620f574df5b3cb83fbf9f25008786b2d9da19b6f5569bbac3f3a5d3be32f4d98",
+        "htmlHash": "c92c54c3de7f473a0353f85b20419d585dda61735c2dbdb004f254d2530685d2",
         "text": "Ada 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30 分钟 参考费用$150 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 交流记录 AAdaDiscuss1/1 01:00Ada：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -2135,7 +2135,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "2a54172c6d951f81e0386032b0478072cffab9161f957c539185113b640d477f",
+        "htmlHash": "246655f7916ccbbd69da06a765d35c19b71aada77ba123eda536a1fd765db7b3",
         "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
@@ -2224,7 +2224,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "c2c66094ac4602b7d390e1f8ed85f96a3f143f811908c1c22b9e5b176d5adb7f",
+        "htmlHash": "1e6ba3377a4c9653f15c8ee5b3efd08faefe91d7302d2126c62e524a7905b289",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOMAda09:00–09:30Zoom",
         "classes": [
           [
@@ -2361,7 +2361,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "4dd789499efd9f4bfe1e45f209e2adba0ea25cfc324820a5a097bb25af3f2aad",
+        "htmlHash": "a147669a6b98d25cda4c5e427b9b7cfe2a20d35a8a2ed62b0a4ba273b847bb21",
         "text": "2030年1月9日 · 周三1 节 09:00 至 09:30 Cancelled 已取消 Zoom 课程Private · 30 分钟 $125.25 查看详情 2030年1月6日 · 周日1 节 09:00 至 09:30 Ada 已结束 Zoom 课程Private · 30 分钟 $125.25 查看详情",
         "classes": [
           [
@@ -2518,7 +2518,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "7ff1bf2f2ff3be19cd54e00d67e29fe984d74932a8b5b4c7eac5e1bd72255c04",
+        "htmlHash": "487272935053b8b3317a74873689f1f9b2d62633879371432847e7efc813636a",
         "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -2606,7 +2606,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "7a6db7717bf792c9be62258998ef97163e1c9bfcef7a32316cc491db600bad17",
+        "htmlHash": "4d5ca7e85a6f9501a888c6caa26a73aa87f29bdf43e8ee610d8dd46a0d047758",
         "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -2650,7 +2650,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "96942cc45b0c3fbb0b7818bfd203e57fc2df6e75972cc2d9816e6967772b9220",
+        "htmlHash": "26aabf331915f3979a61d4498643d32e820cd3276d1cfae1de6046ded528e078",
         "text": "Cancelled 预约调整 商议已到期 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程Private · 30 分钟 参考费用$150 关联预约查看原预约 请求已到期，原预约未因本请求改变。 交流记录 CCancelledDiscuss1/1 01:00Cancelled：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 12/31 17:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -2886,7 +2886,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "2a54172c6d951f81e0386032b0478072cffab9161f957c539185113b640d477f",
+        "htmlHash": "246655f7916ccbbd69da06a765d35c19b71aada77ba123eda536a1fd765db7b3",
         "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
@@ -2975,7 +2975,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "c2c66094ac4602b7d390e1f8ed85f96a3f143f811908c1c22b9e5b176d5adb7f",
+        "htmlHash": "1e6ba3377a4c9653f15c8ee5b3efd08faefe91d7302d2126c62e524a7905b289",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOMAda09:00–09:30Zoom",
         "classes": [
           [
@@ -3145,7 +3145,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "63fbb870efe6a026d24de07afdcc8b66b656049adb3384f5476b074f8d5f0adc",
+        "htmlHash": "d6824e0d9ed9d9addb6185e64a32e4d1b5cb3fd42aed6c46b0d65492c61371d7",
         "text": "Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
         "classes": [
           [
@@ -3173,7 +3173,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "1761835d4a019b660bf5a8587ae0b7634fec93ed86080165eb1e52eaa9d15ad9",
+        "htmlHash": "4ff86a926ab069bb73a17ce48beecc7668f74561543b96ffc04b15795aa1f27a",
         "text": "历史请求0",
         "classes": [
           [
@@ -3197,7 +3197,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "htmlHash": "d4aba3c03aeb80957b7a8dda4d5288d9536dfb8ba26a3e2ef381478ecca96c96",
         "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -3433,7 +3433,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "0f6172e76d3b48c6f216f2474bffbb6bb066aa306b844082c098dbb4ec74b832",
+        "htmlHash": "df383653af4d7458265402d5b6cd7f4f53e311cabae9be318c10f249b288272b",
         "text": "查看学生 Bea 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
@@ -3522,7 +3522,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "f187adac62d946f30a3f1590740dc907b8bc518fe3f156a40bdbb992373bf4f1",
+        "htmlHash": "96af817a8d72744413f27089f78a2ef5f5dc22ab7587955c62fc5f925a4a01c2",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOM已占用09:00–09:30",
         "classes": [
           [
@@ -3655,7 +3655,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "4aaeee1a92f7889cbcbbf48484ba81f07d5dee3127fa5e9043fd940a07560104",
+        "htmlHash": "6ee058ea6f112a575863a5f1ee7b3adbde05d65f25e897381a4f1c98bde59205",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等我回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -3908,7 +3908,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "ecf6df1299664566b081e588a3cab8585541628baa0505b2f73efe30fce93b46",
+        "htmlHash": "d384e4e0657922690292e266b8b6668fb52d8a5465cd862a10e8f30d95b54a4c",
         "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -4016,7 +4016,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "f7a95c8b188be11b766ff1b3c1d0b2d9f42e27502c947771509ed97bcfa21ba8",
+        "htmlHash": "4c0e6282bec044a72665812065dfa793810416941bdfab21c71f5057c6cb6e23",
         "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -4060,7 +4060,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "htmlHash": "d4aba3c03aeb80957b7a8dda4d5288d9536dfb8ba26a3e2ef381478ecca96c96",
         "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -4296,7 +4296,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "2a54172c6d951f81e0386032b0478072cffab9161f957c539185113b640d477f",
+        "htmlHash": "246655f7916ccbbd69da06a765d35c19b71aada77ba123eda536a1fd765db7b3",
         "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 已选 0 位学生 未选择学生 取消 应用筛选",
         "classes": [
           [
@@ -4385,7 +4385,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "c2c66094ac4602b7d390e1f8ed85f96a3f143f811908c1c22b9e5b176d5adb7f",
+        "htmlHash": "1e6ba3377a4c9653f15c8ee5b3efd08faefe91d7302d2126c62e524a7905b289",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOMAda09:00–09:30Zoom",
         "classes": [
           [
@@ -4522,7 +4522,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "4aaeee1a92f7889cbcbbf48484ba81f07d5dee3127fa5e9043fd940a07560104",
+        "htmlHash": "6ee058ea6f112a575863a5f1ee7b3adbde05d65f25e897381a4f1c98bde59205",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等我回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -4775,7 +4775,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "ecf6df1299664566b081e588a3cab8585541628baa0505b2f73efe30fce93b46",
+        "htmlHash": "d384e4e0657922690292e266b8b6668fb52d8a5465cd862a10e8f30d95b54a4c",
         "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -4883,7 +4883,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "f7a95c8b188be11b766ff1b3c1d0b2d9f42e27502c947771509ed97bcfa21ba8",
+        "htmlHash": "4c0e6282bec044a72665812065dfa793810416941bdfab21c71f5057c6cb6e23",
         "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -4927,7 +4927,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "htmlHash": "d4aba3c03aeb80957b7a8dda4d5288d9536dfb8ba26a3e2ef381478ecca96c96",
         "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -5163,7 +5163,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "001501dcfbedce4ed5855ae8931da097022736c7616984a285a130352fc603cb",
+        "htmlHash": "83070e5033a6a0d06db0363cb4a1975c8beeac2ed84a22feeb213decd0c62c60",
         "text": "查看学生 全部学生 搜索学生 × 全选 清空选择 AdaBeaCancelled 已选 3 位学生 未选择学生 取消 应用筛选 找到 3 位学生",
         "classes": [
           [
@@ -5294,7 +5294,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "c2c66094ac4602b7d390e1f8ed85f96a3f143f811908c1c22b9e5b176d5adb7f",
+        "htmlHash": "1e6ba3377a4c9653f15c8ee5b3efd08faefe91d7302d2126c62e524a7905b289",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOMAda09:00–09:30Zoom",
         "classes": [
           [
@@ -5431,7 +5431,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "4aaeee1a92f7889cbcbbf48484ba81f07d5dee3127fa5e9043fd940a07560104",
+        "htmlHash": "6ee058ea6f112a575863a5f1ee7b3adbde05d65f25e897381a4f1c98bde59205",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等我回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -5684,7 +5684,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "ecf6df1299664566b081e588a3cab8585541628baa0505b2f73efe30fce93b46",
+        "htmlHash": "d384e4e0657922690292e266b8b6668fb52d8a5465cd862a10e8f30d95b54a4c",
         "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -5792,7 +5792,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "f7a95c8b188be11b766ff1b3c1d0b2d9f42e27502c947771509ed97bcfa21ba8",
+        "htmlHash": "4c0e6282bec044a72665812065dfa793810416941bdfab21c71f5057c6cb6e23",
         "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -5836,7 +5836,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "htmlHash": "d4aba3c03aeb80957b7a8dda4d5288d9536dfb8ba26a3e2ef381478ecca96c96",
         "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -6072,7 +6072,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "c1e2f893a87aed4ca22ebe1ecff8212db3d39d7763daca915727b3a78fda4bb6",
+        "htmlHash": "3aa1a1b04bee59c882cdcf811d3d3abe77dc7e62bf865d7fd0ab6424d585a236",
         "text": "查看学生 全部学生 搜索学生 × 全选搜索结果 清空选择 Bea 已选 3 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
         "classes": [
           [
@@ -6175,7 +6175,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "c2c66094ac4602b7d390e1f8ed85f96a3f143f811908c1c22b9e5b176d5adb7f",
+        "htmlHash": "1e6ba3377a4c9653f15c8ee5b3efd08faefe91d7302d2126c62e524a7905b289",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOMAda09:00–09:30Zoom",
         "classes": [
           [
@@ -6312,7 +6312,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "4aaeee1a92f7889cbcbbf48484ba81f07d5dee3127fa5e9043fd940a07560104",
+        "htmlHash": "6ee058ea6f112a575863a5f1ee7b3adbde05d65f25e897381a4f1c98bde59205",
         "text": "2030年1月7日 · 周一1 节 09:00 至 09:30 Ada 预约成功 改期商议中 等我回应 Zoom 课程Private · 30 分钟 学生备注：Keep <text> $125.25 查看详情 取消请联系对方 2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -6565,7 +6565,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "ecf6df1299664566b081e588a3cab8585541628baa0505b2f73efe30fce93b46",
+        "htmlHash": "d384e4e0657922690292e266b8b6668fb52d8a5465cd862a10e8f30d95b54a4c",
         "text": "Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00 Ada等我回应 预约调整 · Private Discuss 1/2 01:00 Ada等待学生回应 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -6673,7 +6673,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "f7a95c8b188be11b766ff1b3c1d0b2d9f42e27502c947771509ed97bcfa21ba8",
+        "htmlHash": "4c0e6282bec044a72665812065dfa793810416941bdfab21c71f5057c6cb6e23",
         "text": "历史请求1 Cancelled商议已到期 预约调整 · Private Discuss 1/2 01:00",
         "classes": [
           [
@@ -6717,7 +6717,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "htmlHash": "d4aba3c03aeb80957b7a8dda4d5288d9536dfb8ba26a3e2ef381478ecca96c96",
         "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -6953,7 +6953,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "ecda0d8a1519eb595f7bd014e9b749f68e78e5319d2ba1b52a11e757eae332c5",
+        "htmlHash": "656fcc50eb555efcb96588a9ac2aee207136081b1ab37c3acf98b31c85425d07",
         "text": "查看学生 全部学生 搜索学生 × 全选搜索结果 清空选择 Bea 已选 1 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
         "classes": [
           [
@@ -7056,7 +7056,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "c2c66094ac4602b7d390e1f8ed85f96a3f143f811908c1c22b9e5b176d5adb7f",
+        "htmlHash": "1e6ba3377a4c9653f15c8ee5b3efd08faefe91d7302d2126c62e524a7905b289",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOMAda09:00–09:30Zoom",
         "classes": [
           [
@@ -7193,7 +7193,7 @@
     "nodes": [
       {
         "selector": "#coachSlots",
-        "htmlHash": "7541068bf94bc4d2d49da293d57abd2744fa4f702733101dd63fd5a59c08dc2b",
+        "htmlHash": "a4ecb38580d2a96cbc59f3218006aae50d82ef597addc3d564170d1dbe7b0072",
         "text": "2030年1月8日 · 周二1 节 09:00 至 09:30 Bea 预约成功 改期商议中 等我回应 Polar Ice Rink 课程Private · 30 分钟 $125.25 查看详情 取消预约 2030年1月14日 · 周一1 节 09:00 至 09:30 Bea 预约成功 Zoom 课程Private · 30 分钟 $125.25 查看详情 取消预约",
         "classes": [
           [
@@ -7366,7 +7366,7 @@
       },
       {
         "selector": "#coachRequestRecords",
-        "htmlHash": "63fbb870efe6a026d24de07afdcc8b66b656049adb3384f5476b074f8d5f0adc",
+        "htmlHash": "d6824e0d9ed9d9addb6185e64a32e4d1b5cb3fd42aed6c46b0d65492c61371d7",
         "text": "Bea等我回应 预约调整 · 课程待定 Discuss 时段冲突1/2 01:00",
         "classes": [
           [
@@ -7394,7 +7394,7 @@
       },
       {
         "selector": "#coachRequestHistory",
-        "htmlHash": "1761835d4a019b660bf5a8587ae0b7634fec93ed86080165eb1e52eaa9d15ad9",
+        "htmlHash": "4ff86a926ab069bb73a17ce48beecc7668f74561543b96ffc04b15795aa1f27a",
         "text": "历史请求0",
         "classes": [
           [
@@ -7418,7 +7418,7 @@
       },
       {
         "selector": "#coachRequestDetailContent",
-        "htmlHash": "8638760ccd612eeed95a621ab0ff05d348e9dac8842177adb1ca046ccfd7d22e",
+        "htmlHash": "d4aba3c03aeb80957b7a8dda4d5288d9536dfb8ba26a3e2ef381478ecca96c96",
         "text": "Bea 预约调整 商议中 等我回应 希望时间2030-01-07 09:00–09:30 希望地点Zoom 课程课程待定 · 30 分钟 参考费用$100 关联预约查看原预约 原预约继续保留；新方案尚未生效，拟调整的时段不保留。 当前方案时段已有预约，暂时不能接受；请调整方案后继续商议。 交流记录 BBeaDiscuss1/1 01:00Bea：Hello1/2 01:00 输入回复 发送回复 提出具体方案 日期 开始时间 结束时间 地点 价格 取消 提交新方案 拒绝请求 有效至 2/1 01:00 延长商议 接受当前方案 提出具体方案",
         "classes": [
           [
@@ -7654,7 +7654,7 @@
       },
       {
         "selector": "#coachBookingStudentPicker",
-        "htmlHash": "78f2d8b2a6d2ec109c4de5b5ae6182c43fdf28943c959f319f2c06ec19be7169",
+        "htmlHash": "a65ad1d1b0f6e7b475bc64ff2480609068145bc0cf021615601106e1984646f5",
         "text": "查看学生 Bea 搜索学生 × 全选搜索结果 清空选择 Bea 已选 1 位学生 未选择学生 取消 应用筛选 找到 1 位学生",
         "classes": [
           [
@@ -7757,7 +7757,7 @@
       },
       {
         "selector": "#exceptionDragCalendar",
-        "htmlHash": "f187adac62d946f30a3f1590740dc907b8bc518fe3f156a40bdbb992373bf4f1",
+        "htmlHash": "96af817a8d72744413f27089f78a2ef5f5dc22ab7587955c62fc5f925a4a01c2",
         "text": "周一1/7 · 今天周二1/8周三1/9周四1/10周五1/11周六1/12周日1/1309:0009:30ZOOM已占用09:00–09:30",
         "classes": [
           [

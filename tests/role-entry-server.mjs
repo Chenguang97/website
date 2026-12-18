@@ -1,3 +1,4 @@
+import { dispatchRequest } from './fixtures/native-http.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -7,7 +8,7 @@ import { Readable } from "node:stream";
 import { DatabaseSync } from "node:sqlite";
 import { build } from "esbuild";
 import { hashPassword } from "../server/product/auth.mjs";
-import { createProductApi } from "../server/product/product-api.mjs";
+import { createProductApi } from "./fixtures/native-http.mjs";
 
 const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "role-entry-server-"));
 const root = path.join(temporary, ".operator-parent", "site");
@@ -54,7 +55,7 @@ function request(route, { method = "GET", body, cookie, csrf, headers = {} } = {
         resolve({ status: this.status, headers: responseHeaders, text, json });
       },
     };
-    server.emit("request", req, res);
+    dispatchRequest(server, req, res);
   });
   return new Promise((resolve, reject) => {
     const req = http.request({ host: "127.0.0.1", port, path: route, method, headers: values }, res => {

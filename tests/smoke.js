@@ -607,11 +607,23 @@ async function testFullStudentPage() {
   assertHistoryCount([], "all");
   assert(JSON.stringify(dom.window.slots) === historyFacts, "Week navigation and status/view filters must not discard or rewrite historical facts.");
   document.querySelector('[data-student-panel="studentAccountPanel"]').click();
-  const accountText = document.querySelector('[data-student-content="studentAccountPanel"]')?.textContent || "";
-  assert(accountText.includes("联系方式"), "Student account should include contact information.");
-  assert(accountText.includes("滑冰资料"), "Student account should include skating profile information.");
-  assert(accountText.includes("预约默认偏好"), "Student account should include booking preferences.");
-  assert(accountText.includes("监护人与安全"), "Student account should include guardian and safety information.");
+  const account = document.querySelector('#studentAccountForm');
+  const contracts = [
+    ['basic', ['基本信息', '监护与紧急联系', '健康和安全 · 仅自己可见'], ['studentAccountPhone', 'studentGuardianName', 'studentSafetyNote']],
+    ['skating', ['水平', '目标与备注'], ['studentParticipantKind', 'studentSkatingGoal']],
+    ['preferences', ['课程', '教练'], ['studentDefaultDuration', 'studentDefaultCoach']]
+  ];
+  for (const [key, groups, fields] of contracts) {
+    account.querySelector(`[data-account-link="${key}"]`).click();
+    const panel = account.querySelector(`[data-account-section="${key}"]`);
+    assert(!panel.hidden, `Selected ${key} account section must be visible.`);
+    assert(account.querySelectorAll('[data-account-section]:not([hidden])').length === 1, 'Only the selected student account section is visible.');
+    for (const title of groups) assert([...panel.querySelectorAll('.account-read-group h4')].some(node => node.textContent === title), `Actual account group ${title} must be present.`);
+    for (const id of fields) assert(panel.querySelector(`#${id}`), `${id} must remain in its actual editable section.`);
+    assert(panel.dataset.editing !== 'true', 'Navigation alone never opens or submits an editor.');
+  }
+  account.querySelector('[data-account-link="basic"]').click();
+  assert(account.querySelector('[data-account-section="basic"] #studentPasswordOpen'), 'Personal information retains account security.');
 }
 
 async function testDesktopPageContracts() {

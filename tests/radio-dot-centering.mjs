@@ -19,8 +19,23 @@ assert.equal(base.appearance, 'none', 'radio is self-drawn, not the native glyph
 assert.equal(base['-webkit-appearance'], 'none');
 assert.equal(base['border-radius'], '50%');
 assert.match(base.border, /^\S+ solid var\(--radio-ring\)$/, 'ring width is uniform on every side');
-assert.match(base.background, /^radial-gradient\(circle closest-side, var\(--radio-dot\)/, 'dot is a gradient centred in the same box as the ring (no "at" offset)');
-assert.doesNotMatch(base.background, /\bat\b/);
+assert.equal(base.background, 'var(--radio-fill)', 'no separately rasterized gradient');
+assert.equal(base.display, 'inline-grid');
+assert.equal(base['place-items'], 'center');
+assert.equal(base['box-sizing'], 'border-box');
+assert.equal(base.border, '2px solid var(--radio-ring)');
+const dot = rule('input[type="radio"]::before');
+assert.equal(dot.content, '\"\"');
+assert.equal(dot.width, '6px'); assert.equal(dot.height, '6px');
+assert.equal(dot['border-radius'], '50%');
+assert.equal(dot.background, 'var(--radio-dot)');
+assert.equal(dot['box-shadow'], '0 0 1px var(--radio-dot)', 'one CSS pixel blur gives a soft edge at 2x, without moving the solid dot');
+assert.equal(dot['pointer-events'], 'none');
+// 16px outer box - 2px borders - 6px dot = symmetric 3px gaps.
+assert.equal((16 - 2 * 2 - 6) / 2, 3);
+for (const declarations of [base, dot]) {
+  assert.doesNotMatch(Object.values(declarations).join(';'), /\d+\.\d+px|gradient|translate|top:|left:/, 'integer geometry without offset transforms');
+}
 assert.equal(base['--radio-dot'], 'transparent', 'unchecked radios show no dot');
 assert.equal(rule('input[type="radio"]:checked')['--radio-dot'], 'var(--brand)', 'checked dot keeps the brand colour');
 assert.equal(rule('input[type="radio"]:checked')['--radio-ring'], 'var(--brand)');
@@ -54,5 +69,16 @@ try {
     assert.equal(style.getPropertyValue('appearance') || style.getPropertyValue('-webkit-appearance'), 'none', `${radio.name} radio is self-drawn`);
     assert.equal(style.borderRadius, '50%');
   }
+  const weekly = dom.window.document.getElementById('coachArrangementWeekly');
+  const free = dom.window.document.getElementById('coachArrangementFree');
+  assert.equal(weekly.checked, true);
+  free.click(); assert.equal(free.checked, true); assert.equal(weekly.checked, false, 'native radio group remains exclusive');
+  free.focus(); assert.equal(dom.window.document.activeElement, free, 'native keyboard focus retained');
+  free.disabled = true; weekly.click(); free.click();
+  assert.equal(weekly.checked, true); assert.equal(free.checked, false, 'disabled radio cannot change the native group');
 } finally { dom.window.close(); }
-console.log('radio dot centering: ok');
+// Do not fabricate a student radio to satisfy a screenshot checklist.
+const student = new JSDOM(fs.readFileSync('student/index.html', 'utf8'));
+try { assert.equal(student.window.document.querySelectorAll('input[type="radio"]').length, 0, 'student has no native radio today'); }
+finally { student.window.close(); }
+console.log('radio dot centering: integer grid/dot and soft edge, state colours, coach real controls and student absence PASS; physical Retina centering requires independent screenshots');

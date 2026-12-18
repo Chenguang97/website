@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { hashPassword } from '../server/product/auth.mjs';
 import { openProductStore } from '../server/product/store.mjs';
 import { createDomainService } from '../server/product/domain-service.mjs';
-import { createProductApi } from '../server/product/product-api.mjs';
+import { createProductApi } from './fixtures/native-http.mjs';
 import { freestyleEligibility, intersectFreestyleAvailability } from '../js/domain/freestyle-sessions.mjs';
 import { setup, users, date, now, open } from './product-domain-support/fixture.mjs';
 

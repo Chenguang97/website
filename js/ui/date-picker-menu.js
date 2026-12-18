@@ -1,3 +1,4 @@
+import { h, renderInto, unmountFrom } from './react.js';
 import { createControlScope } from './control-lifecycle.js';
 import { createNonModalLayer } from './non-modal-layer.js';
 
@@ -80,15 +81,13 @@ export function createDatePickerMenu({ trigger, onSelect }) {
       items = nextItems; selected = value;
       trigger.textContent = items.find(item => item.value === value)?.label ?? '';
       trigger.disabled = !enabled().length;
-      list.replaceChildren(...items.map((item, index) => {
-        const option = document.createElement('div'); option.id = `${list.id}-${index}`;
-        option.setAttribute('role', 'option'); option.setAttribute('aria-selected', String(item.value === selected));
-        option.setAttribute('aria-disabled', String(Boolean(item.disabled)));
-        option.dataset.value = String(item.value); option.dataset.index = String(index);
-        option.textContent = item.label; return option;
-      }));
+      renderInto(list, items.map((item, index) => h('div', {
+        key: index, id: `${list.id}-${index}`, role: 'option',
+        'aria-selected': String(item.value === selected), 'aria-disabled': String(Boolean(item.disabled)),
+        'data-value': String(item.value), 'data-index': String(index),
+      }, item.label)));
     },
     close() { layer.close({ restoreFocus: false }); },
-    destroy() { layer.destroy(); scope.destroy(); wrapper.replaceWith(trigger); },
+    destroy() { unmountFrom(list); layer.destroy(); scope.destroy(); wrapper.replaceWith(trigger); },
   };
 }

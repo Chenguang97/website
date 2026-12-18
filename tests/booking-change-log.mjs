@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
-import { bookingChangeLogView, renderBookingChangeLog } from '../js/ui/booking-change-log.mjs';
+import { bookingChangeLogView, BookingChangeLog } from '../js/ui/booking-change-log.mjs';
 import { freshStudentExperience, setup } from './fixtures/student-experience.mjs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+
+const renderBookingChangeLog = (log, options = {}) => renderToStaticMarkup(createElement(BookingChangeLog, { log, ...options }));
 
 const log = [
   { at: '2035-01-01T16:05:00.000Z', actorId: 'c1', actorRole: 'coach', actorName: 'Real Coach', fields: ['attendeeName', 'note'], before: { attendeeName: 'One', note: '' }, after: { attendeeName: 'Kid <b>', note: 'Bring skates' } },

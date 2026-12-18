@@ -1,3 +1,6 @@
+import { renderFeedbackText } from './feedback-view.js';
+import { unmountFrom } from '../../ui/react.js';
+import { disposeCalendarLayers } from './calendar-layer.js';
 import { initializeArrangementTooltips } from './arrangement-tooltips.js';
 import { reviewOptimizationInput } from "../../domain/scheduling-context.mjs";
 import { coachUsesService, coachCanManage, refreshCoachService } from "../service-controller.js";
@@ -44,13 +47,14 @@ function renderPlannerProjections() {
 let preparationValidationFeedback = null;
 function feedback(message, error = false) {
   if (preparationValidationFeedback?.message !== message) preparationValidationFeedback = null;
-  coachElements.coachSchedulerMessage.textContent = message;
+  renderFeedbackText(coachElements.coachSchedulerMessage, message);
   coachElements.coachSchedulerMessage.style.color = error ? "var(--red)" : "var(--brand-hover)";
 }
 function rememberSettings(event) {
   const result = setSchedulingConfig(currentCoachId, readSchedulingSettings());
   if (result?.ok === false) {
-    const previous = preparationValidationFeedback?.previous || {
+    const previous = preparationValidationFeedback && coachElements.coachSchedulerMessage.textContent === preparationValidationFeedback.message
+      ? preparationValidationFeedback.previous : {
       message: coachElements.coachSchedulerMessage.textContent,
       color: coachElements.coachSchedulerMessage.style.color,
     };
@@ -62,20 +66,11 @@ function rememberSettings(event) {
     const validation = preparationValidationFeedback;
     preparationValidationFeedback = null;
     if (coachElements.coachSchedulerMessage.textContent === validation.message) {
-      coachElements.coachSchedulerMessage.textContent = validation.previous.message;
+      renderFeedbackText(coachElements.coachSchedulerMessage, validation.previous.message);
       coachElements.coachSchedulerMessage.style.color = validation.previous.color;
     }
   }
   if (event?.target?.matches('[data-lunch="mode"]')) renderLunchFields();
-  const row = event?.target?.closest('[data-travel-direction]');
-  if (row) {
-    const current = plannerTravelRows(getSchedulingConfig()).find((item) => item.from === row.dataset.from && item.to === row.dataset.to);
-    row.querySelector('.planner-travel-source').textContent = current.adjusted ? current.minutes === null ? '已有分时调整' : '个人调整' : '系统预设';
-    if (!current.adjusted) row.querySelector('[data-planner-action="reset-travel"]')?.remove();
-    else if (!row.querySelector('[data-planner-action="reset-travel"]')) {
-      const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'text-button'; reset.dataset.plannerAction = 'reset-travel'; reset.textContent = '恢复预设'; row.lastElementChild.append(reset);
-    }
-  }
   renderAvailabilityStatus();
   renderPlannerProjections();
 }
@@ -331,6 +326,12 @@ function initializeSchedulingPlanner() {
       scope.destroy();
       datePickerController.destroy();
       editorController.destroy();
+      // Controller disposal only detaches subscriptions. Settings roots are
+      // document-owned native editors: unmounting here loses IME/badInput and
+      // unsubmitted values before a rebind. Explicit reset replaces them; the
+      // React root registry is weak and releases detached page containers.
+      for (const root of [coachElements.coachSchedulePreview, coachElements.dropdownOpenSlots, coachElements.calendarRinkOptions, coachElements.scheduleLegend, coachElements.calendarLocationType, coachElements.blockDialogStart, coachElements.blockDialogEnd, coachElements.coachOpenSelectionStatus, coachElements.coachOpenOperationMessage, coachElements.availabilitySaveMessage, coachElements.coachSchedulerMessage]) unmountFrom(root);
+      disposeCalendarLayers();
       controller = null;
     },
   };

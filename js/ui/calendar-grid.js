@@ -1,3 +1,4 @@
+import { h, Fragment, renderInto, unmountFrom } from './react.js';
 import { calendarStep, dayLabels } from "../core/config.js";
 import { addDaysIso, minutesFromTime, timeFromMinutes, todayIso } from "../core/utils-data.js";
 import { formatLocationShortLabel } from "./display.js";
@@ -9,24 +10,27 @@ export function renderWeekCalendarGrid(calendar, weekStart, displayStart, displa
   calendar.dataset.rangeStep = String(cellStep);
   const currentDate = todayIso();
   const displayStartMinutes = minutesFromTime(displayStart);
-  const header = [
-    '<div class="calendar-corner" style="grid-column:1;grid-row:1"></div>',
+  const header = [h('div', { key: 'corner', className: 'calendar-corner', style: { gridColumn: 1, gridRow: 1 } }),
     ...dayLabels.map((label, index) => {
       const date = addDaysIso(weekStart, index);
-      const [, month, day] = date.split("-").map(Number);
-      return `<div class="calendar-day${date === currentDate ? " is-today" : ""}" style="grid-column:${index + 2};grid-row:1" data-date="${date}"${date === currentDate ? ' aria-current="date"' : ""}><strong>周${"一二三四五六日"[index]}</strong><span>${month}/${day}${date === currentDate ? " · 今天" : ""}</span></div>`;
-    }),
-  ].join("");
-
+      const [, month, day] = date.split('-').map(Number);
+      return h('div', { key: date, className: `calendar-day${date === currentDate ? ' is-today' : ''}`, style: { gridColumn: index + 2, gridRow: 1 }, 'data-date': date, 'aria-current': date === currentDate ? 'date' : undefined },
+        h('strong', null, `周${'一二三四五六日'[index]}`), h('span', null, `${month}/${day}${date === currentDate ? ' · 今天' : ''}`));
+    })];
   const rows = [];
   for (let minutes = minutesFromTime(displayStart); minutes < minutesFromTime(displayEnd); minutes += cellStep) {
     const gridRow = 2 + minutes - displayStartMinutes;
-    if ((minutes - displayStartMinutes) % calendarStep === 0) rows.push(`<div class="calendar-time" style="grid-column:1;grid-row:${gridRow} / span ${calendarStep}">${timeFromMinutes(minutes)}</div>`);
+    if ((minutes - displayStartMinutes) % calendarStep === 0) rows.push(h('div', { key: `time-${minutes}`, className: 'calendar-time', style: { gridColumn: 1, gridRow: `${gridRow} / span ${calendarStep}` } }, timeFromMinutes(minutes)));
     for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
-      rows.push(`<button class="calendar-cell" type="button" style="grid-column:${dayIndex + 2};grid-row:${gridRow} / span ${cellStep}" data-day-index="${dayIndex}" data-minutes="${minutes}" data-duration="${cellStep}" aria-label="${dayLabels[dayIndex]} ${timeFromMinutes(minutes)}"></button>`);
+      rows.push(h('button', { key: `${dayIndex}-${minutes}`, className: 'calendar-cell', type: 'button', style: { gridColumn: dayIndex + 2, gridRow: `${gridRow} / span ${cellStep}` }, 'data-day-index': dayIndex, 'data-minutes': minutes, 'data-duration': cellStep, 'aria-label': `${dayLabels[dayIndex]} ${timeFromMinutes(minutes)}` }));
     }
   }
-  calendar.innerHTML = header + rows.join("");
+  // The caller owns cell decorations and appended overlays. A new projection
+  // deliberately resets those just as the previous complete grid replacement did.
+  calendar.querySelectorAll('.calendar-location-watermark').forEach(unmountFrom);
+  unmountFrom(calendar);
+  calendar.replaceChildren();
+  renderInto(calendar, h(Fragment, null, ...header, ...rows));
 }
 
 export function setCalendarCellLocation(cell, location) {
@@ -52,20 +56,15 @@ function createLocationWatermark(calendar, dayIndex, cells, location) {
 
   const text = formatLocationShortLabel(location).toLocaleUpperCase("en-US");
   const repeatCount = Math.max(1, Math.ceil(duration / 210));
-  for (let index = 0; index < repeatCount; index += 1) {
-    const stamp = document.createElement("span");
-    stamp.className = "calendar-location-watermark-text";
-    stamp.textContent = text;
-    stamp.style.setProperty("--watermark-top", `${((index + 0.5) / repeatCount) * 100}%`);
+  renderInto(watermark, Array.from({ length: repeatCount }, (_, index) => {
     const stagger = (dayIndex + Math.floor(startMinutes / calendarStep) + index) % 2 === 0 ? 42 : 62;
-    stamp.style.setProperty("--watermark-left", `${stagger}%`);
-    watermark.append(stamp);
-  }
+    return h('span', { key: index, className: 'calendar-location-watermark-text', style: { '--watermark-top': `${((index + 0.5) / repeatCount) * 100}%`, '--watermark-left': `${stagger}%` } }, text);
+  }));
   calendar.append(watermark);
 }
 
 export function renderCalendarLocationWatermarks(calendar) {
-  calendar.querySelectorAll(".calendar-location-watermark").forEach((watermark) => watermark.remove());
+  calendar.querySelectorAll(".calendar-location-watermark").forEach((watermark) => { unmountFrom(watermark); watermark.remove(); });
   for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
     const cells = [...calendar.querySelectorAll(`.calendar-cell[data-day-index="${dayIndex}"]`)]
       .sort((left, right) => Number(left.dataset.minutes) - Number(right.dataset.minutes));

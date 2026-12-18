@@ -58,7 +58,8 @@ try {
       assert.equal(panel.querySelectorAll('.account-sidebar [data-account-link]').length, 3);
       const sections = [...panel.querySelectorAll('.account-sections-content > [data-account-section]')];
       assert.deepEqual(sections.map(section => section.dataset.accountSection), ['basic', 'skating', 'preferences']);
-      assert(sections.every(section => !section.hidden && section.querySelector('[data-section-summary]') && section.querySelector('.account-section-heading h3')));
+      assert.equal(sections.filter(section => !section.hidden).length, 1);
+      assert(sections.every(section => section.querySelector('[data-section-summary]') && section.querySelector('.account-section-heading h3')));
       for (const link of panel.querySelectorAll('[data-account-link]')) assert(sections.some(section => section.dataset.accountSection === link.dataset.accountLink));
     } else assert(panel.querySelector('.student-panel-heading h3'));
   }

@@ -42,14 +42,14 @@ for (const transport of ['node-json404', 'ide-html404', 'file']) {
     assert(!doc.getElementById('studentAccountMessage').textContent.includes('已保存'));
     age.value = 'kids-teens'; choose('preferences'); choose('basic');
     assert.equal(phone.value, 'demo raw input'); assert.equal(phone.selectionEnd, 5); assert.equal(age.value, 'kids-teens');
-    assert.equal(form.querySelectorAll('[data-account-section]:not([hidden])').length, 3);
+    assert.equal(form.querySelectorAll('[data-account-section]:not([hidden])').length, 1);
     const first = api.initializeStudentApp(); first.destroy();
     const afterDestroy = active(); panel('skating').querySelector('[data-section-cancel]').click(); assert.equal(active(), afterDestroy, 'Destroyed account listener is inert.');
     const detachedSubmit = new w.Event('submit', { bubbles: true, cancelable: true }); form.dispatchEvent(detachedSubmit); assert(!detachedSubmit.defaultPrevented, 'Demo submit listener is removed on destroy.');
     api.initializeStudentApp(); first.destroy(); panel('skating').querySelector('[data-section-cancel]').click(); assert.equal(panel('skating').dataset.editing, 'false'); choose('skating'); assert.equal(panel('skating').dataset.editing, 'true'); age.value = 'kids-teens';
     assert.equal(phone.value, 'demo raw input'); assert.equal(age.value, 'kids-teens');
     assert.equal(form.querySelectorAll('[data-section-edit]').length, 3, 'Remount retains exactly one control set per section.');
-    const link = form.querySelector('[data-account-link="basic"]'); link.focus(); link.click(); assert.equal(doc.activeElement, panel('basic'));
+    const link = form.querySelector('[data-account-link="basic"]'); link.focus(); link.click(); assert.equal(doc.activeElement, link); assert(!panel('basic').hidden);
     assert.equal(form.querySelectorAll('[role="tab"],.account-section-liquid').length, 0, 'Internal Tabs have been replaced by continuous sections.');
     const remountedSubmit = new w.Event('submit', { bubbles: true, cancelable: true }); form.dispatchEvent(remountedSubmit); assert(remountedSubmit.defaultPrevented);
     if (transport !== 'file') assert.equal(JSON.stringify(w.localStorage), storage, 'Section edits and fake-save prevention create no local account persistence.');

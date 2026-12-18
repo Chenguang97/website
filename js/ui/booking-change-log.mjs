@@ -1,4 +1,4 @@
-import { escapeHtml as h, escapeAttribute as a } from './safe-html.mjs';
+import { h as element } from './react.js';
 
 // Pure presenter for the server's per-booking change log (who, when, what).
 // Shared by roles; it reads no state and never renders raw values as HTML.
@@ -38,12 +38,21 @@ export function bookingChangeLogView(log, { viewerId = null, timeZone } = {}) {
   })).filter(entry => entry.changes.length).sort((x, y) => String(y.at).localeCompare(String(x.at)) || y.index - x.index).map(({ index, ...entry }) => entry);
 }
 
-export function renderBookingChangeLog(log, options = {}) {
+function ChangeFields({ changes: rows }) {
+  return rows.map((change, index) => element('div', { key: index },
+    element('dt', null, fieldLabels[change.field] || change.field),
+    element('dd', null, element('span', { className: 'booking-change-before' }, change.before),
+      element('span', { className: 'booking-change-next' },
+        element('span', { className: 'booking-change-arrow', 'aria-label': '改为' }, '→'),
+        element('span', { className: 'booking-change-after' }, change.after)))));
+}
+export function BookingChangeLog({ log, ...options }) {
   const entries = bookingChangeLogView(log, options);
-  if (!entries.length) return '';
-  const items = entries.map(entry => `<li class="booking-change-entry">
-      <p class="booking-change-meta"><strong>${h(entry.who)}</strong><time datetime="${a(entry.at)}">${h(entry.when)}</time></p>
-      <dl class="booking-change-fields">${entry.changes.map(change => `<div><dt>${h(fieldLabels[change.field] || change.field)}</dt><dd><span class="booking-change-before">${h(change.before)}</span><span class="booking-change-next"><span class="booking-change-arrow" aria-label="改为">→</span><span class="booking-change-after">${h(change.after)}</span></span></dd></div>`).join('')}</dl>
-    </li>`).join('');
-  return `<details class="booking-change-log"><summary>修改记录 <span class="booking-change-count">${entries.length}</span></summary><ol class="booking-change-list">${items}</ol></details>`;
+  if (!entries.length) return null;
+  const items = entries.map((entry, index) => element('li', { key: index, className: 'booking-change-entry' },
+    element('p', { className: 'booking-change-meta' }, element('strong', null, entry.who), element('time', { dateTime: entry.at }, entry.when)),
+    element('dl', { className: 'booking-change-fields' }, element(ChangeFields, { changes: entry.changes }))));
+  return element('details', { className: 'booking-change-log' },
+    element('summary', null, '修改记录 ', element('span', { className: 'booking-change-count' }, entries.length)),
+    element('ol', { className: 'booking-change-list' }, ...items));
 }

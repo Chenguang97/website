@@ -4,9 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import http from "node:http";
 import { Readable } from "node:stream";
-import { createProductServer } from "../server/product/http.mjs";
-import { createDevServer } from "../server/dev-server.mjs";
-import { createSchedulingRouteHandler } from "../server/scheduling-routes.mjs";
+import { createProductServer } from "./fixtures/native-http.mjs";
+import { createDevServer } from "./fixtures/native-http.mjs";
+import { createSchedulingRouteHandler } from "./fixtures/native-http.mjs";
 import { hashPassword } from "../server/product/auth.mjs";
 import { publicUser, userDto } from "../server/product/user-identity.mjs";
 

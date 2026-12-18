@@ -1,3 +1,4 @@
+import { renderInto } from './react-view-lifecycle.js';
 import { formatLocalWelcome } from '../ui/local-welcome.js';
 import { studentAccountIdentity } from './identity.mjs';
 
@@ -11,7 +12,7 @@ export function studentWelcomeView({ user, service, fullAccess, hour = new Date(
   };
 }
 export function renderStudentWelcome(elements, model) {
-  elements.studentHeading.textContent = model.title;
-  elements.studentWelcomeMode.textContent = model.mode;
+  renderInto(elements.studentHeading, model.title);
+  renderInto(elements.studentWelcomeMode, model.mode);
   elements.studentWelcomeMode.hidden = !model.mode;
 }

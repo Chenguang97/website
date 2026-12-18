@@ -1,3 +1,5 @@
+import { h, Fragment } from '../ui/react.js';
+import { renderInto, unmountFrom } from './react-view-lifecycle.js';
 import { refreshLocalScheduleFacts } from "../core/scheduling-transactions.js";
 import { readServiceContext, studentHasFullAccess, coaches } from '../core/config.js';
 import { demoStudentIdentity } from '../core/demo-data.js';
@@ -66,6 +68,7 @@ export function createDemoRequestTransport() {
 }
 
 export function mountStudentDemoRequests(scope, root = document) {
+  scope.add(() => { const node = root.querySelector('#studentRequestFeedback'); if (node) unmountFrom(node); });
   if (!isStudentRequestDemo()) return;
   const localView = {}, execute = createDemoRequestTransport();
   const commands = createStudentCommands({ execute, readSession: () => localView, identityCurrent: isStudentRequestDemo, retry: async () => ({ ok: false, message: '本地操作请刷新后重试。' }), refresh: async () => { receiveLocalFacts(); return { ok: true, applied: true }; } });
@@ -75,12 +78,12 @@ export function mountStudentDemoRequests(scope, root = document) {
   let workflows;
   function changed() {
     const state = commands.read();
-    root.querySelector('#studentRequestFeedback').innerHTML = renderStudentRequestFeedback(state);
+    renderInto(root.querySelector('#studentRequestFeedback'), renderStudentRequestFeedback(state));
     for (const button of root.querySelectorAll('#studentRequests button[data-action], #studentRequests form button[type="submit"], #studentRequestForm button[type="submit"]')) button.disabled = state.blocked || button.dataset.versionAccepted === 'true' || button.dataset.requestIneligible === 'true';
     let feedback = root.querySelector('#studentRequestForm [data-demo-operation-feedback]');
-    if (!feedback) { feedback = root.createElement('p'); feedback.dataset.demoOperationFeedback = ''; feedback.setAttribute('role', 'status'); root.querySelector('#studentRequestForm .dialog-heading').after(feedback); }
-    feedback.textContent = state.message; feedback.hidden = !state.busy && !state.last;
-    if (state.last && !state.busy) { const button = root.createElement('button'); button.type = 'button'; button.dataset.studentService = 'refresh'; button.textContent = '刷新并保留输入'; feedback.append(button); }
+    if (!feedback) { feedback = root.createElement('p'); feedback.dataset.demoOperationFeedback = ''; feedback.setAttribute('role', 'status'); root.querySelector('#studentRequestForm .dialog-heading').after(feedback); scope.add(() => { if (unmountFrom(feedback) !== false) feedback.remove(); }); }
+    feedback.hidden = !state.busy && !state.last;
+    renderInto(feedback, h(Fragment, null, state.message, state.last && !state.busy && h('button', { type: 'button', 'data-student-service': 'refresh' }, '刷新并保留输入')));
   }
   scope.add(commands.mount({ changed, projected() { workflows?.captureDrafts(); workflows?.render(); } }));
   workflows = mountStudentWorkflows(scope, root, { commands, projection, demo: true });

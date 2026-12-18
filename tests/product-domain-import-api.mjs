@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { setup, now, date, open } from './product-domain-support/fixture.mjs';
 import { serializeSlots } from '../js/domain/schedule-codec.mjs';
-import { createProductApi } from '../server/product/product-api.mjs';
+import { createProductApi } from './fixtures/native-http.mjs';
 import { signature } from '../server/product/business-values.mjs';
 const error=(fn,code)=>assert.throws(fn,e=>e.code===code,code);
 for(const format of ['array','compact','json']) {

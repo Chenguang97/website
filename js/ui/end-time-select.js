@@ -1,3 +1,4 @@
+import { h, Fragment, renderInto } from './react.js';
 import { minuteOf, timeOf } from '../domain/calendar-primitives.mjs';
 import { fullDayEnd } from '../core/config.js';
 
@@ -23,10 +24,9 @@ export function endTimeOptions(start, value = '') {
 }
 
 export function renderEndTimeSelect(select, start, value = select.value) {
-  const doc = select.ownerDocument;
-  const placeholder = new doc.defaultView.Option('请选择结束时间', '');
-  placeholder.disabled = true;
-  select.replaceChildren(placeholder, ...endTimeOptions(start, value).map(option => new doc.defaultView.Option(option.label, option.value)));
+  renderInto(select, h(Fragment, null,
+    h('option', { value: '', disabled: true }, '请选择结束时间'),
+    ...endTimeOptions(start, value).map(option => h('option', { key: option.value, value: option.value }, option.label))));
   select.value = value;
   if (select.value !== value) select.value = '';
 }

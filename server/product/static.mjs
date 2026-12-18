@@ -9,13 +9,13 @@ const mime = {
 };
 import { classifyStaticFile, hasInvalidPathByte, isPrivateSegment } from "../static-protection.mjs";
 
-export async function serveProductStatic(req, res, url, { user = null } = {}) {
-  if (!["GET", "HEAD"].includes(req.method)) { res.writeHead(405); res.end(); return; }
-  const deny = () => { res.writeHead(404); res.end(); };
+export async function readProductStatic(req, url, { user = null } = {}) {
+  if (!["GET", "HEAD"].includes(req.method)) { return { status: 405 }; }
+  const deny = () => { return { status: 404 }; };
   let decoded;
   try { decoded = decodeURIComponent(url.pathname); }
-  catch { res.writeHead(400); res.end(); return; }
-  if (hasInvalidPathByte(decoded)) { res.writeHead(400); res.end(); return; }
+  catch { return { status: 400 }; }
+  if (hasInvalidPathByte(decoded)) { return { status: 400 }; }
   if (decoded.split("/").some(isPrivateSegment)) return deny();
   // Root resolution/validation is configuration, not a missing request resource.
   const root = await fs.realpath(staticRoot);
@@ -38,9 +38,7 @@ export async function serveProductStatic(req, res, url, { user = null } = {}) {
     if (protection.hidden) return deny();
     adminHtml = protection.adminPage && path.extname(real).toLowerCase() === ".html";
     if (adminHtml && !(user?.role === "admin" && user.status === "active")) {
-      res.writeHead(user ? 403 : 401, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
-      res.end(req.method === "HEAD" ? undefined : "无法访问此页面。");
-      return;
+      return { status: user ? 403 : 401, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, body: req.method === "HEAD" ? undefined : "无法访问此页面。" };
     }
     data = await fs.readFile(real);
     contentType = mime[path.extname(real)];
@@ -48,6 +46,11 @@ export async function serveProductStatic(req, res, url, { user = null } = {}) {
     if (error?.code === "ENOENT" || error?.code === "ENOTDIR") return deny();
     throw error;
   }
-  res.writeHead(200, { "Content-Type": contentType, "Cache-Control": adminHtml ? "no-store" : "no-cache", "X-Content-Type-Options": "nosniff" });
-  res.end(req.method === "HEAD" ? undefined : data);
+  return { status: 200, headers: { "Content-Type": contentType, "Cache-Control": adminHtml ? "no-store" : "no-cache", "X-Content-Type-Options": "nosniff" }, body: req.method === "HEAD" ? undefined : data };
+}
+
+export async function serveProductStatic(req, res, url, { user = null } = {}) {
+  const result = await readProductStatic(req, url, { user });
+  res.writeHead(result.status, result.headers);
+  res.end(result.body);
 }

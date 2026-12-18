@@ -1,3 +1,5 @@
+import { renderAdminView, releaseAdminViews } from './react-view.js';
+import { unmountFrom } from '../ui/react.js';
 import { createControlScope } from "../ui/control-lifecycle.js";
 import { commandForForm, formResource, loadResource, readControl, replaceOptions, targetFields, writeControl } from "./forms.js";
 import { installAdminEditors } from "./editors.js";
@@ -12,12 +14,12 @@ export function createAdminProductController({ root, port }) {
   const filters = { users: "", records: "" };
   function notice(message, error = false) {
     if (!active) return;
-    byId("adminNotice").textContent = message; byId("adminNotice").dataset.error = String(error);
+    renderAdminView(byId("adminNotice"), message); byId("adminNotice").dataset.error = String(error);
   }
   function feedback(meta, message, error = false, focus = false) {
     if (!active) return;
     const node = meta.form.querySelector("[data-feedback]");
-    node.textContent = message; node.dataset.error = String(error); meta.form.setAttribute("aria-invalid", String(error));
+    renderAdminView(node, message); node.dataset.error = String(error); meta.form.setAttribute("aria-invalid", String(error));
     const focused = meta.form.ownerDocument.activeElement;
     if (focus && (meta.form.contains(focused) || focused === meta.form.ownerDocument.body)
       && (!meta.pending || meta.version === meta.submissionVersion)) node.focus();
@@ -34,16 +36,16 @@ export function createAdminProductController({ root, port }) {
         if (node.tagName === "FORM") {
           node.reset();
           for (const field of node.elements) {
-            if (field.tagName === "SELECT") field.replaceChildren();
+            if (field.tagName === "SELECT") { unmountFrom(field); field.replaceChildren(); }
             else if (["INPUT", "TEXTAREA"].includes(field.tagName)) { field.value = ""; if (field.type === "checkbox") field.checked = false; }
           }
-          node.querySelector("[data-result]").textContent = "";
-          node.querySelector("[data-feedback]").textContent = "";
+          renderAdminView(node.querySelector("[data-result]"), "");
+          renderAdminView(node.querySelector("[data-feedback]"), "");
           node.querySelectorAll("[data-editor]").forEach(host => host.replaceChildren());
         }
       });
-      for (const id of ["adminSessionPreviewResult", "adminLegacySummary", "adminLegacyFileStatus"]) byId(id).textContent = "";
-      for (const id of ["adminUserList", "adminPermissionList", "adminRinkList", "adminSessionList", "adminRecordList"]) byId(id).replaceChildren();
+      for (const id of ["adminSessionPreviewResult", "adminLegacySummary", "adminLegacyFileStatus"]) renderAdminView(byId(id), "");
+      for (const id of ["adminUserList", "adminPermissionList", "adminRinkList", "adminSessionList", "adminRecordList"]) { unmountFrom(byId(id)); byId(id).replaceChildren(); }
       root.querySelectorAll("#adminProduct input, #adminProduct select, #adminProduct textarea, #adminProduct button").forEach(field => { field.disabled = field.id !== "adminReload"; });
       notice("身份或登录状态已改变，旧页面已停用。请重新登录或重新载入；未确认操作不能当作失败后重发。", true);
       return false;
@@ -117,7 +119,7 @@ export function createAdminProductController({ root, port }) {
   function details(meta, receipt) {
     const result = receipt.data?.result ?? receipt.details ?? receipt.ownerResult;
     const node = meta.form.querySelector("[data-result]"); node.hidden = result === undefined;
-    node.textContent = result === undefined ? "" : JSON.stringify(result, null, 2);
+    renderAdminView(node, result === undefined ? "" : JSON.stringify(result, null, 2));
   }
   async function run(meta, { retry = false, apply = false } = {}) {
     if (!current() || meta.pending) return;
@@ -255,8 +257,8 @@ export function createAdminProductController({ root, port }) {
   scope.listen(byId("adminSessionPreview"), "click", () => {
     if (!current()) return;
     const node = byId("adminSessionPreviewResult");
-    try { const command = commandForForm("sessionBatch", forms.get("sessionBatch").form, projection()); node.textContent = JSON.stringify({ count: command.payload.sessions.length, sessions: command.payload.sessions }, null, 2); }
-    catch (error) { node.textContent = error.message; }
+    try { const command = commandForForm("sessionBatch", forms.get("sessionBatch").form, projection()); renderAdminView(node, JSON.stringify({ count: command.payload.sessions.length, sessions: command.payload.sessions }, null, 2)); }
+    catch (error) { renderAdminView(node, error.message); }
   });
   scope.listen(byId("adminReload"), "click", () => { if (active) port.reload?.(); });
   for (const [id, key] of [["adminUserFilter", "users"], ["adminRecordFilter", "records"]]) scope.listen(byId(id), "input", event => { if (current()) { filters[key] = event.target.value; renderProductFacts(root, projection(), filters); } });
@@ -271,5 +273,7 @@ export function createAdminProductController({ root, port }) {
   byId("adminLocalNotice").hidden = true;
   byId("resetDemo").hidden = true; byId("resetDemo").disabled = true;
   if (current()) { showFacts({ initial: true }); notice("已载入管理员资料。保存结果会在各表单下方显示。"); }
-  return Object.freeze({ refresh, destroy() { if (!active) return; active = false; scope.destroy(); } });
+  return Object.freeze({ refresh, destroy() { if (!active) return; active = false; scope.destroy(); releaseAdminViews(root);
+    for (const node of root.querySelectorAll('select, [data-editor], #adminUserList, #adminPermissionList, #adminRinkList, #adminSessionList, #adminRecordList')) unmountFrom(node);
+  } });
 }

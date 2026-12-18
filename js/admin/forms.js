@@ -1,3 +1,5 @@
+import { renderAdminView } from './react-view.js';
+import { h } from '../ui/react.js';
 import { applyEditorValue, parseImport } from "./editors.js";
 const clone = value => JSON.parse(JSON.stringify(value));
 export const targetFields = { user: "userId", permission: "coachId", profile: "coachId", rink: "id", sessions: "sessionId" };
@@ -88,11 +90,10 @@ export function commandForForm(key, form, projection, { apply = false } = {}) {
   throw new Error("未知管理表单。");
 }
 export function replaceOptions(select, options, { empty = false, emptyLabel = "新建冰场" } = {}) {
-  const doc = select.ownerDocument, selected = select.value;
-  const nodes = options.map(([value, label]) => { const option = doc.createElement("option"); option.value = value; option.textContent = label; return option; });
-  if (empty) { const option = doc.createElement("option"); option.value = ""; option.textContent = emptyLabel; nodes.unshift(option); }
-  if (selected && !nodes.some(option => option.value === selected)) { const missing = doc.createElement("option"); missing.value = selected; missing.textContent = "原选择已不可用，请重新选择"; nodes.push(missing); }
-  if (select.options.length === nodes.length && nodes.every((node, index) => select.options[index].value === node.value && select.options[index].textContent === node.textContent)) return;
-  select.replaceChildren(...nodes);
+  const selected = select.value;
+  const choices = [...options];
+  if (empty) choices.unshift(['', emptyLabel]);
+  if (selected && !choices.some(([value]) => value === selected)) choices.push([selected, '原选择已不可用，请重新选择']);
+  renderAdminView(select, choices.map(([value, label]) => h('option', { key: value, value }, label)));
   if (selected) select.value = selected;
 }

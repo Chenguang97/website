@@ -17,7 +17,7 @@ function walk(directory, extensions) {
   });
 }
 
-const modules = walk(jsRoot, new Set([".js", ".mjs"]));
+const modules = walk(jsRoot, new Set([".js", ".mjs", ".jsx"]));
 const moduleSet = new Set(modules);
 const graph = new Map();
 const importPattern = /(?:import|export)\s+(?:[^"']*?\s+from\s+)?["']([^"']+)["']/g;

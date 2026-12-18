@@ -1,3 +1,5 @@
+import { renderCoachView } from '../react-view.js';
+import { h, Fragment, renderInto, unmountFrom } from '../../ui/react.js';
 import { refreshAccountSections } from '../../ui/account-sections.js';
 import { lessonDisplayName } from '../../domain/lesson-catalog.mjs';
 import { currentCoachId, readServiceSession, readServiceContext } from "../../core/config.js";
@@ -10,7 +12,6 @@ import {
 } from "../../domain/coach-profile.mjs";
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { readProfileEdit } from "./draft.js";
-import { escapeAttribute } from "../../ui/safe-html.mjs";
 import { getCoach } from "../../core/utils-data.js";
 
 // View-local receipt of the last full form projection. It is not a profile
@@ -67,25 +68,15 @@ export function renderCoachProfileIdentity(profile = readProfileEdit()) {
   }
 
   const email = elements.coachProfileForm.querySelector('[data-coach-login-email]');
-  if (email) { email.textContent = user?.email || ""; email.hidden = !user?.email; }
-  elements.coachProfileName.textContent = (readServiceContext().service ? accountName : profileName)
+  if (email) { renderCoachView(email, user?.email || ""); email.hidden = !user?.email; }
+  renderCoachView(elements.coachProfileName, (readServiceContext().service ? accountName : profileName)
     || (!readServiceContext().service ? getCoach(currentCoachId)?.name : "")
-    || "教练";
+    || "教练");
 }
 
 function renderCoachTeachingDisciplines(selectedValues) {
   const selected = new Set(normalizeCoachTeachingDisciplines(selectedValues));
-  elements.coachTeachingDisciplines.replaceChildren(...coachTeachingDisciplineOptions.map((option) => {
-    const label = document.createElement("label");
-    label.className = "coach-specialty-checkbox coach-discipline-checkbox";
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.name = "coachTeachingDisciplines";
-    input.value = option.id;
-    input.checked = selected.has(option.id);
-    label.append(input, document.createTextNode(option.label));
-    return label;
-  }));
+  renderInto(elements.coachTeachingDisciplines, h(Fragment, null, ...coachTeachingDisciplineOptions.map(option => h('label', { key: option.id, className: 'coach-specialty-checkbox coach-discipline-checkbox' }, h('input', { type: 'checkbox', name: 'coachTeachingDisciplines', value: option.id, ref: node => { if (node) node.checked = selected.has(option.id); } }), option.label))));
 }
 
 export function renderCoachCustomSpecialties(
@@ -94,61 +85,21 @@ export function renderCoachCustomSpecialties(
 ) {
   const specialties = normalizeCustomCoachSpecialties(values);
   const selected = new Set(normalizeCustomCoachSpecialties(selectedValues));
-  elements.coachCustomSpecialties.replaceChildren(...specialties.map((specialty) => {
-    const item = document.createElement("span");
-    item.className = "coach-custom-specialty-item";
-    const label = document.createElement("label");
-    label.className = "coach-specialty-checkbox coach-custom-specialty";
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.checked = selected.has(specialty);
-    input.dataset.action = "toggle-custom-specialty";
-    input.dataset.specialty = specialty;
-    input.setAttribute("aria-label", `选择专长 ${specialty}`);
-    label.append(input, document.createTextNode(specialty));
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "custom-specialty-delete";
-    remove.dataset.action = "delete-custom-specialty";
-    remove.dataset.specialty = specialty;
-    remove.setAttribute("aria-label", `删除自定义专长 ${specialty}`);
-    remove.title = "删除自定义专长";
-    remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6l1 2h4v2h-1l-1 14H6L5 7H4V5h4l1-2Zm-1.86 4 .75 12h8.22l.75-12H7.14ZM10 9h2v7h-2V9Zm4 0h2v7h-2V9Z" /></svg>';
-    item.append(label, remove);
-    return item;
-  }));
+  renderInto(elements.coachCustomSpecialties, h(Fragment, null, ...specialties.map(specialty => h('span', { key: specialty, className: 'coach-custom-specialty-item' },
+    h('label', { className: 'coach-specialty-checkbox coach-custom-specialty' }, h('input', { type: 'checkbox', 'data-action': 'toggle-custom-specialty', 'data-specialty': specialty, 'aria-label': `选择专长 ${specialty}`, ref: node => { if (node) node.checked = selected.has(specialty); } }), specialty),
+    h('button', { type: 'button', className: 'custom-specialty-delete', 'data-action': 'delete-custom-specialty', 'data-specialty': specialty, 'aria-label': `删除自定义专长 ${specialty}`, title: '删除自定义专长' }, h(DeleteIcon))))));
   elements.coachCustomSpecialties.hidden = !specialties.length;
 }
 
 function renderCoachSpecialtyOptions(selectedValues) {
   const selected = new Set(normalizeCoachSpecialties(selectedValues));
-  elements.coachSpecialtyOptions.replaceChildren(...coachSpecialtyOptions.map((option) => {
-    const label = document.createElement("label");
-    label.className = "coach-specialty-checkbox coach-specialty-preset";
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.name = "coachSpecialties";
-    input.value = option.id;
-    input.checked = selected.has(option.id);
-    label.append(input, document.createTextNode(option.label));
-    return label;
-  }));
+  renderInto(elements.coachSpecialtyOptions, h(Fragment, null, ...coachSpecialtyOptions.map(option => h('label', { key: option.id, className: 'coach-specialty-checkbox coach-specialty-preset' }, h('input', { type: 'checkbox', name: 'coachSpecialties', value: option.id, ref: node => { if (node) node.checked = selected.has(option.id); } }), option.label))));
 }
 
 export function renderLessonOptions() {
   const profile = readProfileEdit();
-  elements.lessonOptionsList.innerHTML = profile.lessonOptions.map((lesson) => {
-    const displayName = lessonDisplayName(lesson.name, "");
-    return `
-      <article class="lesson-option-row" data-lesson-id="${escapeAttribute(lesson.id)}">
-        <input class="lesson-name-input" type="text" value="${escapeAttribute(displayName)}" aria-label="课程名称" />
-        <input class="lesson-duration-input" type="number" min="15" max="1440" step="15" value="${escapeAttribute(lesson.duration)}" aria-label="课程时长（分钟）" />
-        <input class="lesson-price-input" type="number" min="0" step="0.01" value="${escapeAttribute(lesson.price)}" aria-label="课程价格（美元）" />
-        <button class="lesson-delete-button" type="button" data-action="remove-lesson" data-tooltip="删除课程" aria-label="删除 ${escapeAttribute(displayName)}">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6l1 2h4v2h-1l-1 14H6L5 7H4V5h4l1-2Zm-1.86 4 .75 12h8.22l.75-12H7.14ZM10 9h2v7h-2V9Zm4 0h2v7h-2V9Z" /></svg>
-        </button>
-      </article>`;
-  }).join("");
+  for (const error of elements.lessonOptionsList.querySelectorAll('.lesson-row-error')) { unmountFrom(error); error.remove(); }
+  renderInto(elements.lessonOptionsList, h(Fragment, null, ...profile.lessonOptions.map(lesson => h(LessonRow, { key: lesson.id, lesson }))));
   for (const node of elements.lessonOptionsList.querySelectorAll('input')) projectedInputs.set(node, inputValue(node));
   refreshAccountSections(elements.coachProfileForm);
 }
@@ -156,12 +107,12 @@ export function renderLessonOptions() {
 function setPhotoPreview(element, photoUrl) {
   const coach = getCoach(currentCoachId);
   if (photoUrl) {
-    element.textContent = "";
+    renderInto(element, null);
     element.style.backgroundImage = `url("${photoUrl}")`;
     return;
   }
   element.style.backgroundImage = "";
-  element.textContent = coach.name.split(" ").map((part) => part[0]).join("").slice(0, 2);
+  renderInto(element, coach.name.split(" ").map((part) => part[0]).join("").slice(0, 2));
 }
 
 export function setCoachPhotoPreview(photoUrl) {
@@ -174,4 +125,57 @@ export function setCoachPhotoDialogPreview(photoUrl) {
 
 function renderProfilePhoto() {
   setCoachPhotoPreview(readProfileEdit().photoUrl || "");
+}
+
+function DeleteIcon() {
+  return h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: 'M9 3h6l1 2h4v2h-1l-1 14H6L5 7H4V5h4l1-2Zm-1.86 4 .75 12h8.22l.75-12H7.14ZM10 9h2v7h-2V9Zm4 0h2v7h-2V9Z' }));
+}
+function LessonRow({ lesson }) {
+  const name = lessonDisplayName(lesson.name, '');
+  const field = (className, type, value, label, constraints = {}) => h('input', { className, type, ...constraints, 'aria-label': label, defaultValue: value, ref: node => { if (node && node.value !== String(value)) node.value = value; } });
+  return h('article', { className: 'lesson-option-row', 'data-lesson-id': lesson.id },
+    field('lesson-name-input', 'text', name, '课程名称'),
+    field('lesson-duration-input', 'number', lesson.duration, '课程时长（分钟）', { min: '15', max: '1440', step: '15' }),
+    field('lesson-price-input', 'number', lesson.price, '课程价格（美元）', { min: '0', step: '0.01' }),
+    h('button', { className: 'lesson-delete-button', type: 'button', 'data-action': 'remove-lesson', 'data-tooltip': '删除课程', 'aria-label': `删除 ${name}` }, h(DeleteIcon)));
+}
+export function disposeCoachProfileViews() {
+  for (const node of [elements.coachTeachingDisciplines, elements.coachSpecialtyOptions, elements.coachCustomSpecialties, elements.lessonOptionsList, elements.coachPhotoPreview, elements.coachPhotoDialogPreview]) if (node) unmountFrom(node);
+}
+
+// A teardown receipt of raw native editor values, never saved business state.
+// React unmount removes owned dynamic controls; recreate those roots before
+// ordinary dirty-preserving service refresh decides whether it may repaint.
+let suspendedInputs = null;
+let suspendedActor = null;
+const inputActor = () => JSON.stringify([currentCoachId, readServiceSession()?.user?.id || null]);
+const editorKey = node => node.id ? `id:${node.id}`
+  : node.closest('[data-lesson-id]') ? `lesson:${node.closest('[data-lesson-id]').dataset.lessonId}:${node.className}`
+  : node.dataset.specialty ? `specialty:${node.dataset.specialty}`
+  : `choice:${node.name}:${node.type}:${node.value}`;
+export function suspendCoachProfileViews() {
+  suspendedActor = inputActor();
+  const nodes = [...elements.coachProfileForm.querySelectorAll('input,textarea,select')];
+  suspendedInputs = nodes.map(node => ({
+    key: editorKey(node), value: node.value, checked: node.checked, focused: node === node.ownerDocument.activeElement,
+    start: node.selectionStart, end: node.selectionEnd, direction: node.selectionDirection,
+  }));
+}
+export function resumeCoachProfileViews() {
+  if (!suspendedInputs) return;
+  const receipt = suspendedActor === inputActor() ? suspendedInputs : []; suspendedInputs = null; suspendedActor = null;
+  const profile = readProfileEdit();
+  renderCoachTeachingDisciplines(profile.teachingDisciplines);
+  renderCoachSpecialtyOptions(profile.specialties);
+  renderCoachCustomSpecialties(profile.customSpecialties, profile.selectedCustomSpecialties);
+  renderLessonOptions(); renderProfilePhoto(); renderCoachProfileIdentity(profile);
+  const nodes = new Map([...elements.coachProfileForm.querySelectorAll('input,textarea,select')].map(node => [editorKey(node), node]));
+  for (const item of receipt) {
+    const node = nodes.get(item.key); if (!node) continue;
+    node.value = item.value; node.checked = item.checked;
+    if (item.focused) {
+      node.focus({ preventScroll: true });
+      if (typeof item.start === 'number') node.setSelectionRange(item.start, item.end, item.direction);
+    }
+  }
 }

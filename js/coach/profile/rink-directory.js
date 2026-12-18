@@ -1,3 +1,4 @@
+import { h, Fragment, renderInto, unmountFrom } from '../../ui/react.js';
 import { currentCoachId, readServiceContext, readServiceBootstrap } from '../../core/config.js';
 import { readProfileState } from '../../core/state.js';
 
@@ -12,18 +13,13 @@ export function renderCoachRinkDirectory({ preserveInputs = false } = {}) {
   const focused = root.contains(document.activeElement) ? document.activeElement.value : null;
   const directory = new Map((data.rinks || []).map(row => [row.name, row]));
   for (const name of selected) if (!directory.has(name)) directory.set(name, { name, active: false });
-  root.replaceChildren(...[...directory.values()].map(rink => {
-    const label = document.createElement('label'), input = document.createElement('input');
-    input.type = 'checkbox'; input.name = 'servedRinks'; input.value = rink.name;
-    input.checked = selected.has(rink.name);
+  renderInto(root, directory.size ? h(Fragment, null, ...[...directory.values()].map(rink => {
     const permission = data.rinkPermissions?.find(row => row.coachId === currentCoachId && row.rinkId === rink.id);
-    const status = document.createElement('span'); status.className = 'coach-rink-permission';
-    status.textContent = rink.active === false ? '场馆停用' : permission?.status === 'approved' ? '已授权' : '尚未获得授课授权';
-    label.append(input, document.createTextNode(rink.name), status);
-    return label;
-  }));
+    const status = rink.active === false ? '场馆停用' : permission?.status === 'approved' ? '已授权' : '尚未获得授课授权';
+    return h('label', { key: rink.name }, h('input', { type: 'checkbox', name: 'servedRinks', value: rink.name, ref: node => { if (node) node.checked = selected.has(rink.name); } }), rink.name, h('span', { className: 'coach-rink-permission' }, status));
+  })) : '尚无可选择的场馆，请联系管理员维护场馆目录。');
   if (focused !== null) [...root.querySelectorAll('input')].find(node => node.value === focused)?.focus({ preventScroll: true });
-  if (!directory.size) root.textContent = '尚无可选择的场馆，请联系管理员维护场馆目录。';
+
 }
 
 export function coachAuthorizedRinks(servedRinks) {
@@ -34,3 +30,5 @@ export function coachAuthorizedRinks(servedRinks) {
     return rink && data.rinkPermissions?.some(row => row.coachId === currentCoachId && row.rinkId === rink.id && row.status === 'approved');
   });
 }
+
+export function disposeCoachRinkDirectory() { const root = document.getElementById('servedRinks'); if (root) unmountFrom(root); }

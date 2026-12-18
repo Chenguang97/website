@@ -1,3 +1,4 @@
+import { renderCoachView } from './react-view.js';
 import { readServiceContext, readServiceSession } from '../core/config.js';
 import { refreshServiceState, retryServiceOperation } from '../service/operations.js';
 import { loginDestination } from '../service/navigation.js';
@@ -17,7 +18,7 @@ function currentView(item) { return item.view?.owner === owner && owner?.active 
 function message(text, error = false) {
   const node = document.getElementById('coachServiceMessage');
   if (!node) return;
-  node.textContent = text;
+  renderCoachView(node, text);
   node.dataset.tone = error ? 'error' : 'status';
 }
 function identityFailure(receipt) {
@@ -27,7 +28,7 @@ function identityFailure(receipt) {
   if (link) {
     link.hidden = false;
     link.href = receipt.requiresAuth ? loginDestination('coach', location) : location.href;
-    link.textContent = receipt.requiresAuth ? '重新登录' : '重新载入';
+    renderCoachView(link, receipt.requiresAuth ? '重新登录' : '重新载入');
   }
   return true;
 }

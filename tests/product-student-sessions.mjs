@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { JSDOM, VirtualConsole } from 'jsdom';
-import { offerSessionsHtml } from '../js/student/offer-sessions.js';
+import { offerSessionsView } from '../js/student/offer-sessions.js';
+import { renderToStaticMarkup } from 'react-dom/server';
+const offerSessionsHtml = offer => renderToStaticMarkup(offerSessionsView(offer));
 
 // DTO-only injected transport. B owns session matching/eligibility and tests it
 // separately; this test must neither copy those rules nor change shared fixtures.

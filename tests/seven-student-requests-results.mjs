@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { renderStudentRequestWorkspace } from '../js/student/request-workspace-view.mjs';
@@ -12,7 +13,7 @@ const cases = [
 for(const item of cases) for(const draft of ['', '<img src=x> saved unsent draft']) {
  const request={id:'result',coachId:'coach1',type:item.bookingId?'booking-change':'special-booking',expiresAt:'2000-01-01T00:00:00Z',acceptedBy:['student','coach'],waitingFor:null,events:[],proposal:{date:'2035-01-08',start:'12:00',end:'12:30',location:'A',price:60,version:2},...item};
  const slot={id:item.bookingId||'created',specialRequestId:'result',booked:true,status:'Booked',date:'2035-01-08',start:'12:00',end:'12:30',location:'A',lessonPrice:60};
- const dom=new JSDOM(renderStudentRequestWorkspace({requests:[request],selectedId:'result',data:{slots:[slot]},coachName:()=> 'Coach',instantLabel:()=> '2000',drafts:new Map([['result',draft]]),blocked:false}));
+ const dom=new JSDOM(renderToStaticMarkup(renderStudentRequestWorkspace({requests:[request],selectedId:'result',data:{slots:[slot]},coachName:()=> 'Coach',instantLabel:()=> '2000',drafts:new Map([['result',draft]]),blocked:false})));
  try {
   const d=dom.window.document, detail=d.querySelector('#studentRequestDetail');
   assert.equal(detail.querySelectorAll('[data-student-request-result]').length,1,'Exactly one explanatory outcome');

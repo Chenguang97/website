@@ -263,7 +263,7 @@ body[data-page="student"] [data-batch-coach] label { display: grid; gap: 8px; }
 body[data-page="student"] .student-request-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; }
 .student-demo-tag { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.6; cursor: help; }
 /* Unread count beside the tab label. */
-.student-tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: var(--radius-pill); background: var(--brand); color: #fffdf8; font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; vertical-align: 1px; }
+.student-tab-badge { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); width: 34px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: var(--radius-pill); background: var(--brand); color: #fffdf8; font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; vertical-align: 1px; }
 .student-tab-badge[hidden] { display: none; }
 /* Thin notice above the booking calendar while negotiations are open. */
 .student-request-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin: 0 0 12px; padding: 8px 14px; border: 0; border-radius: var(--radius-control); background: var(--brand-soft); color: var(--text); font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; }
@@ -283,3 +283,14 @@ body[data-page="student"] .student-request-title { display: flex; align-items: c
 .student-request-icon { width: 18px; height: 18px; flex: none; }
 /* Shown instead of a cancel button when the coach's cancellation window has passed. */
 .student-cancel-note { align-self: center; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+/* Desktop tab geometry stays fixed when unread counts appear or clear. */
+@media (min-width: 761px) {
+  /* A per-tab floor keeps the four tabs equal (122px) without a total that must track the tab count. */
+  body[data-page="student"] .primary-page-tabs > button { min-width: 122px; }
+  .primary-page-tabs > #studentRequestsPanelTab { text-align: center; }
+  #studentRequestsPanelTab .student-tab-badge { top: 2px; right: 2px; transform: none; width: 26px; min-width: 26px; margin-left: 0; padding: 0 1px; }
+}
+@media (max-width: 760px) {
+  .primary-page-tabs > #studentRequestsPanelTab { padding-right: 50px; }
+}

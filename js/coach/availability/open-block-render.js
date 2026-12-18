@@ -1,3 +1,5 @@
+import { h, renderInto } from '../../ui/react.js';
+import { renderCalendarLayer } from './calendar-layer.js';
 import { renderedCalendarTimeRange } from '../../ui/calendar-time-range.mjs';
 import { calendarContours, calendarChangedRegions } from '../../ui/calendar-contours.mjs';
 import { coachElements as elements } from '../../dom/coach-elements.js';
@@ -13,41 +15,38 @@ export function visibleOpenRanges() {
   const week = elements.calendarWeekStart.value;
   return getCoachUnderlyingAvailability(currentCoachId, week, addDaysIso(week, 6));
 }
-export function placeOpenBlock(node, range) {
+function blockStyle(range) {
   const { start, end } = renderedCalendarTimeRange(elements.dragCalendar);
   const day = Math.round((new Date(`${range.date}T12:00:00Z`) - new Date(`${elements.calendarWeekStart.value}T12:00:00Z`)) / 86400000);
   const from = Math.max(start, minuteOf(range.start)), until = Math.min(end, minuteOf(range.end));
-  if (day < 0 || day > 6 || until <= from) return false;
-  node.style.gridColumn = String(day + 2);
-  node.style.gridRow = `${2 + from - start} / span ${until - from}`;
-  node.style.setProperty('--rink-color', getRinkColor(range.location));
+  if (day < 0 || day > 6 || until <= from) return null;
+  return { gridColumn: String(day + 2), gridRow: `${2 + from - start} / span ${until - from}`, '--rink-color': getRinkColor(range.location) };
+}
+export function placeOpenBlock(node, range) {
+  const style = blockStyle(range);
+  if (!style) return false;
+  node.style.gridColumn = style.gridColumn; node.style.gridRow = style.gridRow;
+  node.style.setProperty('--rink-color', style['--rink-color']);
   return true;
 }
 export function renderOpenAvailabilityBlocks() {
   const calendar = elements.dragCalendar;
   calendar.classList.add('has-open-blocks');
-  calendar.querySelectorAll('.calendar-open-block').forEach((node) => node.remove());
+
   const ranges = visibleOpenRanges();
   let selected = getOpenSelection();
   if (selected?.kind === 'range') {
     selected = { ...selected, ranges: openSelectionRanges(selected).flatMap((range) => selectOpenRange(ranges, range.date, minuteOf(range.start), minuteOf(range.end)).ranges) };
     setOpenSelection(selected);
   }
-  for (const [index, range] of ranges.entries()) {
-    const node = document.createElement('div');
-    node.className = 'calendar-open-block';
-    if (!placeOpenBlock(node, range)) continue;
-    node.dataset.openRange = String(index);
-    node.tabIndex = 0;
-    node.setAttribute('role', 'button');
+  renderCalendarLayer(calendar, 'open', ranges.map((range, index) => {
+    const style = blockStyle(range); if (!style) return null;
     const active = selected?.kind === 'day' && selected.date === range.date;
-    node.classList.toggle('is-open-selected', Boolean(active));
-    node.setAttribute('aria-pressed', String(Boolean(active)));
     const label = `${range.date} ${range.start}–${range.end} · ${formatLocationShortLabel(range.location)}`;
-    node.setAttribute('aria-label', `${label}；右键或 Shift+F10 查看编辑、复制与删除操作`);
-    node.title = label;
-    calendar.append(node);
-  }
+    return h('div', { key: index, className: `calendar-open-block${active ? ' is-open-selected' : ''}`, style,
+      'data-open-range': index, tabIndex: 0, role: 'button', 'aria-pressed': Boolean(active),
+      'aria-label': `${label}；右键或 Shift+F10 查看编辑、复制与删除操作`, title: label });
+  }));
   calendar.querySelectorAll('.calendar-day').forEach((header) => {
     header.tabIndex = 0; header.setAttribute('role', 'button');
     const active = selected?.kind === 'day' && selected.date === header.dataset.date;
@@ -81,16 +80,10 @@ export function renderOpenSelection() {
     header.classList.toggle('is-open-day-selected', Boolean(active)); header.setAttribute('aria-pressed', String(Boolean(active)));
   });
   renderRangeSelection(selected);
-  elements.dragCalendar.querySelectorAll('.calendar-paste-target').forEach((node) => node.remove());
   const target = getOpenPasteTarget();
-  if (target && !elements.calendarLocationType.value) {
-    const marker = document.createElement('div');
-    marker.className = 'calendar-paste-target';
-    const label = `粘贴目标 ${target.date} ${timeOf(target.minutes)}`;
-    marker.setAttribute('role', 'img');
-    marker.setAttribute('aria-label', label);
-    if (placeOpenBlock(marker, { date: target.date, start: timeOf(target.minutes), end: timeOf(Math.min(1440, target.minutes + target.duration)) })) elements.dragCalendar.append(marker);
-  }
+  const style = target && !elements.calendarLocationType.value ? blockStyle({ date: target.date, start: timeOf(target.minutes), end: timeOf(Math.min(1440, target.minutes + target.duration)) }) : null;
+  renderCalendarLayer(elements.dragCalendar, 'paste', style ? h('div', { className: 'calendar-paste-target', role: 'img', 'aria-label': `粘贴目标 ${target.date} ${timeOf(target.minutes)}`, style }) : null);
+
 }
 
 function renderOpenActions(selected) {
@@ -101,7 +94,7 @@ function renderOpenActions(selected) {
     : ranges.map((range) => `${range.date} ${range.start}–${range.end}`).join('');
   const copied = clipboard ? `已复制 ${clipboard.ranges.length} 段` : '';
   const destination = target ? `目标 ${target.date} ${timeOf(target.minutes)}` : '';
-  elements.coachOpenSelectionStatus.textContent = [label, copied, destination].filter(Boolean).join(' · ');
+  renderInto(elements.coachOpenSelectionStatus, [label, copied, destination].filter(Boolean).join(' · '));
   elements.coachOpenSelectionStatus.hidden = !selected && !clipboard && !target;
 }
 
@@ -119,21 +112,16 @@ function drawContours(regions, className, exclusions = []) {
   }).filter((rect) => rect.x1 >= 0 && rect.x2 <= 7);
   const components = calendarContours(rectanglesFor(regions), rectanglesFor(exclusions));
   if (!components.length) return;
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', `calendar-contours ${className}`); svg.setAttribute('viewBox', `0 0 7 ${end - start}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-  svg.style.gridColumn = '2 / 9'; svg.style.gridRow = `2 / span ${end - start}`;
-  for (const loops of components) {
-    const path = document.createElementNS(svg.namespaceURI, 'path');
-    path.setAttribute('d', loops.map((points) => points.map(([x, y], index) => `${index ? 'L' : 'M'}${x} ${y}`).join(' ') + ' Z').join(' '));
-    path.setAttribute('vector-effect', 'non-scaling-stroke'); svg.append(path);
-  }
-  calendar.append(svg);
+  return h('svg', { className: `calendar-contours ${className}`, viewBox: `0 0 7 ${end - start}`, preserveAspectRatio: 'none', 'aria-hidden': true,
+    style: { gridColumn: '2 / 9', gridRow: `2 / span ${end - start}` } }, components.map((loops, index) =>
+    h('path', { key: index, d: loops.map(points => points.map(([x, y], at) => `${at ? 'L' : 'M'}${x} ${y}`).join(' ') + ' Z').join(' '), vectorEffect: 'non-scaling-stroke' })));
+
 }
 function renderRangeSelection(selected) {
   const calendar = elements.dragCalendar, ranges = visibleOpenRanges(), regions = selectionRegions(selected, ranges);
   const bounds = regions.length ? { date: regions[0].date, start: regions.map((range) => range.start).sort()[0], end: regions.map((range) => range.end).sort().at(-1) } : null;
-  calendar.querySelectorAll('.calendar-contours').forEach((node) => node.remove());
-  calendar.querySelectorAll('.calendar-open-selection').forEach((node) => node.remove());
+
+
   calendar.classList.toggle('has-open-selection', Boolean(bounds));
   calendar.querySelectorAll('.calendar-cell, .calendar-open-block').forEach((node) => {
     const range = node.classList.contains('calendar-cell') ? { date: addDaysIso(elements.calendarWeekStart.value, Number(node.dataset.dayIndex)), start: Number(node.dataset.minutes), end: Number(node.dataset.minutes) + Number(node.dataset.duration || 30) } : ranges[Number(node.dataset.openRange)];
@@ -143,12 +131,7 @@ function renderRangeSelection(selected) {
   const week = elements.calendarWeekStart.value;
   const saved = getCoachUnderlyingAvailability(currentCoachId, week, addDaysIso(week, 6), "published");
   const edits = calendarChangedRegions(saved, ranges);
-  drawContours(edits, 'calendar-edit-contours', regions);
-  drawContours(regions, 'calendar-selection-contours');
-  if (!bounds) return;
-  const node = document.createElement('div'); node.className = 'calendar-open-selection';
-  if (!placeOpenBlock(node, bounds)) return;
-  node.setAttribute('aria-label', `选区 ${bounds.date} ${bounds.start}–${bounds.end}`);
-
-  calendar.append(node);
+  const style = bounds ? blockStyle(bounds) : null;
+  renderCalendarLayer(calendar, 'selection', [drawContours(edits, 'calendar-edit-contours', regions), drawContours(regions, 'calendar-selection-contours'),
+    style ? h('div', { key: 'handle', className: 'calendar-open-selection', style, 'aria-label': `选区 ${bounds.date} ${bounds.start}–${bounds.end}` }) : null]);
 }

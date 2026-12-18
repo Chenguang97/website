@@ -1,3 +1,4 @@
+import { renderCoachView } from '../react-view.js';
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { rinks, readServiceContext, currentCoachId } from "../../core/config.js";
 import { normalizeCoachTeachingDisciplines } from "../../domain/coach-profile.mjs";
@@ -51,7 +52,7 @@ function handleCoachSpecialtiesChange() {
 }
 
 function showCustomSpecialtyMessage(message, isError = false) {
-  elements.customSpecialtyMessage.textContent = message;
+  renderCoachView(elements.customSpecialtyMessage, message);
   elements.customSpecialtyMessage.classList.toggle("error", isError);
 }
 

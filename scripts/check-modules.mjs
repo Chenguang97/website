@@ -1,15 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 
 const root = path.resolve(import.meta.dirname, "..");
 const walk = (directory) => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
   const file = path.join(directory, entry.name);
-  return entry.isDirectory() ? walk(file) : /\.(?:js|mjs)$/.test(file) ? [file] : [];
+  return entry.isDirectory() ? walk(file) : /\.(?:js|mjs|jsx)$/.test(file) ? [file] : [];
 });
 const files = ["js", "server", "tests", "scripts"].flatMap((directory) => walk(path.join(root, directory)));
-for (const file of files) execFileSync(process.execPath, ["--check", file], { stdio: "pipe" });
+for (const file of files) {
+  if (file.endsWith(".jsx")) await transform(fs.readFileSync(file, "utf8"), { loader: "jsx" });
+  else execFileSync(process.execPath, ["--check", file], { stdio: "pipe" });
+}
 // Bundle the actual module entries referenced by every role/auth document.
 // A fixed role list misses newly added login pages and their browser imports.
 const htmlFiles = (directory) => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {

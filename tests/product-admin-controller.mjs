@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { JSDOM } from "jsdom";
-import { createAdminProductController } from "../js/admin/product-controller.js";
 const copy = value => JSON.parse(JSON.stringify(value));
 const freeze = value => { if (value && typeof value === "object") { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
 const tick = () => new Promise(resolve => setImmediate(resolve));
@@ -15,8 +14,13 @@ const fixture = () => ({ users: [
     { id: "paid", coachId: "coach", date: "2035-01-08", start: "09:00", end: "09:30", location: "Rink", booked: true, student: { name: "Student", email: "student@test" }, lessonPrice: 73 },
     { id: "cancelled", coachId: "coach", date: "2035-01-09", start: "09:00", end: "09:30", booked: true, status: "Cancelled", lessonPrice: 60 },
   ], blockedExceptions: [{ id: "rest", coachId: "coach", date: "2035-01-09", start: "11:00", end: "12:00", note: "Rest" }], scheduling: { blocks: [] }, bookingRequests: [] });
-function setup() {
+let createAdminProductController;
+async function setup() {
   const dom = new JSDOM(fs.readFileSync("admin/index.html", "utf8"), { url: "https://test.local/admin/", pretendToBeVisual: true });
+  // React DOM resolves focus and input state in the active browser realm.
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  ({ createAdminProductController } = await import("../js/admin/product-controller.js"));
   let facts = freeze({ actorId: "admin", revision: 1, sequence: 1, data: fixture() });
   let identity = { actorId: "admin", role: "admin", identityCurrent: true };
   const calls = []; let next = null, serial = 0;
@@ -36,11 +40,11 @@ function setup() {
     next: callback => { next = callback; }, identity: nextIdentity => { identity = nextIdentity; },
     facts: () => facts, update: callback => { const data = copy(facts.data); callback(data); facts = freeze({ actorId: identity.actorId, revision: facts.revision + 1, sequence: facts.sequence + 1, data }); },
     success(operation, result = {}, extra = {}) { return { ok: true, applied: true, committed: true, status: 200, data: { revision: facts.revision, result }, operation, ...extra }; },
-    cleanup() { controller.destroy(); dom.window.close(); },
+    cleanup() { controller.destroy(); dom.window.close(); delete globalThis.window; delete globalThis.document; },
   };
 }
 {
-  const ui = setup();
+  const ui = await setup();
   try {
     assert.equal(ui.root.querySelector("#resetDemo").hidden, true);
     assert.equal(ui.root.querySelector("#adminBookedCount").textContent, "1");
@@ -64,7 +68,7 @@ function setup() {
   } finally { ui.cleanup(); }
 }
 {
-  const ui = setup(); let resolve;
+  const ui = await setup(); let resolve;
   try {
     ui.edit("rink", "name", "Unrelated unsaved rink");
     ui.edit("profile", "name", "Submitted");
@@ -81,7 +85,7 @@ function setup() {
   } finally { ui.cleanup(); }
 }
 {
-  const ui = setup();
+  const ui = await setup();
   try {
     ui.edit("profile", "name", "Keep draft");
     ui.next(operation => Promise.resolve({ ok: false, status: 502, committed: "unknown", code: "network", retryable: true, message: "Disconnected", operation }));
@@ -99,7 +103,7 @@ function setup() {
   } finally { ui.cleanup(); }
 }
 {
-  const ui = setup();
+  const ui = await setup();
   try {
     ui.edit("profile", "name", "My edit");
     ui.next(operation => Promise.resolve({ ok: false, status: 409, committed: false, code: "revision-conflict", message: "Refresh", operation }));
@@ -117,7 +121,7 @@ function setup() {
   } finally { ui.cleanup(); }
 }
 {
-  const ui = setup();
+  const ui = await setup();
   try {
     ui.edit("sessionBatch", "sessionsBatch", "not json"); ui.submit("sessionBatch"); await tick();
     assert.equal(ui.calls.length, 0); assert(ui.form("sessionBatch").querySelector("[data-feedback]").textContent.includes("JSON"));
@@ -136,7 +140,7 @@ function setup() {
   } finally { ui.cleanup(); }
 }
 {
-  const ui = setup(); let resolve;
+  const ui = await setup(); let resolve;
   try {
     ui.next(operation => new Promise(done => { resolve = () => done(ui.success(operation)); }));
     ui.submit("user"); ui.controller.destroy();
@@ -145,7 +149,7 @@ function setup() {
   } finally { ui.cleanup(); }
 }
 {
-  const ui = setup(); let resolve;
+  const ui = await setup(); let resolve;
   try {
     ui.next(operation => new Promise(done => { resolve = () => done(ui.success(operation)); }));
     ui.submit("user");
@@ -158,7 +162,7 @@ function setup() {
   } finally { ui.cleanup(); }
 }
 {
-  const ui = setup();
+  const ui = await setup();
   try {
     ui.next(operation => Promise.resolve(ui.success(operation, {}, { applied: false })));
     ui.submit("user"); await tick();
@@ -178,7 +182,7 @@ function setup() {
 
 // Exercise ordinary row controls, not their hidden serialization fields.
 {
-  const ui = setup(); let resolve;
+  const ui = await setup(); let resolve;
   const change = (node, value, type = "input") => {
     if (node.type === "checkbox") node.checked = value; else node.value = value;
     node.dispatchEvent(new ui.dom.window.Event(type, { bubbles: true }));
@@ -221,7 +225,7 @@ function setup() {
   } finally { ui.cleanup(); }
 }
 {
-  const ui=setup();
+  const ui=await setup();
   try {
     ui.update(data => { data.freestyleSessions.push({id:"existing-session",rinkId:"rink",date:"2035-01-08",start:"22:00",end:"24:00",name:"Evening",price:0,capacity:12,active:true}); });
     await ui.controller.refresh();
@@ -242,7 +246,7 @@ function setup() {
 }
 
 {
-  const ui=setup(); let release;
+  const ui=await setup(); let release;
   try {
     ui.update(data => { data.users.find(user => user.coachId === "coach").status="active"; });
     await ui.controller.refresh();

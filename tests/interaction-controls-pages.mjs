@@ -8,7 +8,7 @@ const theme=fs.readFileSync('css/design-system.css','utf8');
 const tokens=Object.fromEntries([...theme.split('}')[0].matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([,k,v])=>[k,v]));
 const resolve=css=>{for(let i=0;i<12;i++)css=css.replace(/var\((--[\w-]+)(?:\s*,\s*([^()]*))?\)/g,(m,k,f)=>tokens[k]||f||m);return css;};
 const sheet=file=>fs.readFileSync(file,'utf8').replace(/@import\s+url\("([^"]+)"\);/g,(_,ref)=>sheet(path.resolve(path.dirname(file),ref)));
-const source=(await build({stdin:{resolveDir:process.cwd(),contents:`export {createLiquidSwitchMotion} from './js/ui/liquid-switch-motion.js';export {initializeCoachTabMotion} from './js/coach/tab-motion.js';`},bundle:true,write:false,format:'iife',globalName:'controls'})).outputFiles[0].text;
+const source=(await build({stdin:{resolveDir:process.cwd(),contents:`export {initializeStudentAccountSections} from './js/student/account-view.generated.js';export {createLiquidSwitchMotion} from './js/ui/liquid-switch-motion.js';export {initializeCoachTabMotion} from './js/coach/tab-motion.js';`},bundle:true,write:false,format:'iife',globalName:'controls'})).outputFiles[0].text;
 for(const role of ['student','coach']){
  const html=fs.readFileSync(`${role}/index.html`,'utf8').replace(/<link\b[^>]*href="([^"?]+\.css)(?:\?[^"]*)?"[^>]*>/g,(_,ref)=>`<style>${resolve(sheet(path.resolve(role,ref)))}</style>`);
  const dom=new JSDOM(html,{pretendToBeVisual:true,runScripts:'outside-only'}),w=dom.window,d=w.document,owned=[];
@@ -18,9 +18,11 @@ for(const role of ['student','coach']){
   // shared motion below still exercises every real page/calendar switch.
   const account=d.querySelector(role==='student'?'#studentAccountForm':'#coachProfileForm');assert(account);
   assert.equal(account.querySelectorAll('[data-account-tab],[role="tablist"],.account-section-tabs,.account-section-tab').length,0);
+  if(role==='student')owned.push(w.controls.initializeStudentAccountSections(account));
   const panels=[...account.querySelectorAll('[data-account-section]')];
   assert.equal(panels.length,role==='student'?3:2);
-  assert(panels.every(panel=>!panel.hidden&&panel.querySelector('[data-section-summary]')&&panel.querySelector('[data-section-edit]')&&panel.querySelector('[data-section-save]')&&panel.querySelector('[data-section-cancel]')));
+  assert.equal(panels.filter(panel=>!panel.hidden).length,role==='student'?1:2);
+  assert(panels.every(panel=>panel.querySelector('[data-section-summary]')&&panel.querySelector('[data-section-edit]')&&panel.querySelector('[data-section-save]')&&panel.querySelector('[data-section-cancel]')));
   if(role==='student')assert.equal(account.querySelectorAll('.account-sidebar [data-account-link]').length,3);
   else assert(account.querySelector('.account-private-section [data-coach-login-email]'));
   const groups=[d.querySelector('.primary-page-tabs'),...d.querySelectorAll('.liquid-switch,.student-view-mode-buttons')];

@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { freshStudentExperience, setup, waitFor } from './fixtures/student-experience.mjs';
+import { execFileSync } from 'node:child_process';
+execFileSync(process.execPath, ['scripts/build-site.mjs', '--check']);
+const p = await freshStudentExperience({ fixture: setup({ studentProfiles: { s1: { version: 1, participantKind: 'adult', contact: { phone: '4805550100' }, unknown: { keep: true } } } }) });
+try {
+ p.$('[data-student-panel="studentAccountPanel"]').click();
+ const form=p.$('#studentAccountForm');
+ const panel=key=>form.querySelector(`[data-account-section="${key}"]`);
+ const nav=key=>form.querySelector(`[data-account-link="${key}"]`);
+ const select=key=>{nav(key).click();assert.equal([...form.querySelectorAll('[data-account-section]')].filter(x=>!x.hidden).length,1);assert(!panel(key).hidden);};
+ assert.equal(form.querySelectorAll('[data-account-link]').length,3);
+ select('skating');
+ panel('skating').querySelector('[aria-label="添加学习目标"]').click();
+ assert.equal(p.w.document.activeElement.id,'studentSkatingGoal');
+ p.$('#studentParticipantKind').value='kids-teens';
+ select('basic');panel('basic').querySelector('[data-section-edit]').click();
+ const phone=p.$('#studentAccountPhone');phone.value='invalid';
+ panel('basic').querySelector('[data-section-save]').click();
+ assert.equal(p.posts.length,0);assert.equal(phone.value,'invalid');assert.equal(p.w.document.activeElement,phone);
+ phone.value='';select('preferences');
+ assert(panel('preferences').querySelector('.account-unset'));assert(!panel('preferences').querySelector('#studentPasswordOpen'));
+ select('skating');assert.equal(p.$('#studentParticipantKind').value,'kids-teens');assert.equal(panel('skating').dataset.editing,'true');
+ panel('skating').querySelector('[data-section-save]').click();await waitFor(()=>!p.api.studentCommands.read().busy,'Skating save');
+ assert.equal(phone.value,'');assert.equal(form.dataset.dirty,'true');
+ select('basic');assert(!p.$('#studentPasswordOpen').closest('[hidden]'));assert(p.$('[aria-describedby="studentDeletionNote"]').disabled);
+ panel('basic').querySelector('[data-section-cancel]').click();assert.equal(phone.value,'4805550100');
+ assert.equal(p.store.readWorkspace().data.studentProfiles.s1.unknown.keep,true);
+ assert.equal(form.querySelectorAll('#studentAccountName').length,1);
+ console.log('R008 React view PASS: sole nav/panel, Add focus, invalid raw/blank, cross-section draft/save/cancel, security and unknown protection. Actual controller + mock transport/jsdom; no HTTP/Chrome claim.');
+} finally {p.close();}

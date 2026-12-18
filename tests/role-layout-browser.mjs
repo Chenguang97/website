@@ -8,7 +8,7 @@ import {createRequire} from 'node:module';
 import {seedProductDatabase} from '../scripts/product-db.mjs';
 import {openProductStore} from '../server/product/store.mjs';
 import {createProductServer} from '../server/product/http.mjs';
-import {createProductApi} from '../server/product/product-api.mjs';
+import {createProductApi} from './fixtures/native-http.mjs';
 
 const out=process.env.ROLE_LAYOUT_EVIDENCE || await fs.mkdtemp(path.join(os.tmpdir(),'website-role-layout-'));
 await fs.mkdir(out,{recursive:true});

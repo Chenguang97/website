@@ -1,3 +1,8 @@
+import { suspendStudentViews, resumeStudentViews } from './react-view-lifecycle.js';
+import { disposeStudentHistoryView } from './history-render.js';
+import { disposeStudentBookingViews } from './booking-actions.js';
+import { disposeStudentCalendarViews } from './calendar-render.js';
+import { disposeStudentFilterViews, remountStudentFilterViews } from './filter-controls.js';
 import { createLiquidSwitchMotion } from '../ui/liquid-switch-motion.js';
 import { mountDemoStudentAccount } from './account.js';
 import { initializeStudentWelcome } from "./welcome-controller.js";
@@ -69,12 +74,19 @@ let initialized = false;
 // Rebuilding subscriptions must not refresh/apply filters or discard date drafts.
 export function initializeStudentApp() {
   if (mounted) return mounted;
+  resumeStudentViews();
   const scope = createControlScope();
   let service = null;
   const controller = {
     beforeLogout() { return service?.beforeLogout?.() ?? true; },
     destroy() {
+      if (mounted !== controller) return;
+      suspendStudentViews();
       scope.destroy();
+      disposeStudentCalendarViews();
+      disposeStudentHistoryView();
+      disposeStudentBookingViews();
+      disposeStudentFilterViews();
       if (mounted === controller) mounted = null;
     },
   };
@@ -91,6 +103,7 @@ export function initializeStudentApp() {
   mountStudentRequestAccess(scope);
   if (isStudentService()) service = mountStudentService(scope, { renderPage: renderStudentPage, renderSlots: renderStudentSlots });
   else mountDemoStudentAccount(scope);
+  if (initialized) { remountStudentFilterViews(); if (!isStudentService()) renderStudentPage(); }
   if (initialized && isStudentService()) { void loadStudentCalendarWindow(); renderStudentPage(); }
   if (!initialized) {
     renderStudentFilterControls();

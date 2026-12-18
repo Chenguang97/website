@@ -1,3 +1,4 @@
+import { unmountFrom } from './react-view-lifecycle.js';
 import { studentWelcomeView, renderStudentWelcome } from './welcome.js';
 import { mountLocalWelcome } from '../ui/local-welcome.js';
 import { productClient } from '../service/runtime.js';
@@ -10,5 +11,6 @@ export function refreshStudentWelcome(hour = new elements.studentHeading.ownerDo
     service: isStudentService(), fullAccess: studentHasFullAccess, hour }));
 }
 export function initializeStudentWelcome() {
-  return mountLocalWelcome(elements.studentHeading, refreshStudentWelcome);
+  const controller = mountLocalWelcome(elements.studentHeading, refreshStudentWelcome);
+  return { destroy() { controller.destroy(); unmountFrom(elements.studentHeading); unmountFrom(elements.studentWelcomeMode); } };
 }

@@ -1,3 +1,4 @@
+import { renderCoachView } from './react-view.js';
 import { coachCanManage } from "./service-controller.js";
 import { animateBookingView } from "./bookings/view-motion.js";
 import { animateAvailabilityMethod } from "./availability/method-motion.js";
@@ -80,7 +81,7 @@ export function activateBookingSection(sectionId, { animate = false } = {}) {
   selectCoachBookingFilterScope(showsRequests ? "requests" : "records");
   if (!showsRequests) recordSection = targetSectionId;
   elements.coachBookingPanel.dataset.bookingView = showsRequests ? "requests" : showsList ? "list" : "calendar";
-  elements.coachBookingContentTitle.textContent = showsRequests ? "特殊请求" : "预约记录";
+  renderCoachView(elements.coachBookingContentTitle, showsRequests ? "特殊请求" : "预约记录");
   elements.coachBookingRecordsTrigger.classList.toggle("active", !showsRequests);
   elements.coachBookingRecordsTrigger.setAttribute("aria-pressed", String(!showsRequests));
   elements.coachRequestSectionTrigger.classList.toggle("active", showsRequests);
@@ -93,7 +94,7 @@ export function activateBookingSection(sectionId, { animate = false } = {}) {
   elements.bookingSections.forEach((section) => section.classList.toggle("active", !showsRequests && section.dataset.bookingContent === targetSectionId));
   elements.coachRequestWorkspace.hidden = !showsRequests;
   const studentFilterMount = showsRequests ? elements.coachRequestStudentFilterMount : showsList ? elements.coachListStudentFilterMount : elements.coachScheduleStudentFilterMount;
-  elements.coachBookingStudentLabel.textContent = showsRequests ? "学生" : showsList ? "学生：" : "查看学生";
+  renderCoachView(elements.coachBookingStudentLabel, showsRequests ? "学生" : showsList ? "学生：" : "查看学生");
   if (elements.coachBookingStudentPicker.parentElement !== studentFilterMount) studentFilterMount.append(elements.coachBookingStudentPicker);
   if (scope !== previousScope) {
     renderAppliedCoachBookingStudentFilter();

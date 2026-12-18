@@ -1,0 +1,746 @@
+[
+  {
+    "path": "/api/bootstrap",
+    "method": "GET",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"service\":true,\"user\":null,\"revision\":0,\"data\":{\"schemaVersion\":1,\"coachProfiles\":{},\"slots\":[],\"scheduling\":{\"configs\":{},\"generatedConfigFingerprints\":{},\"locks\":[],\"blocks\":[],\"templates\":[],\"dateOverrides\":[],\"suggestions\":[]},\"blockedExceptions\":[],\"bookingRequests\":[],\"rinks\":[],\"rinkPermissions\":[],\"freestyleSessions\":[],\"availabilityWindow\":{\"start\":\"2035-01-01\",\"end\":\"2035-01-01\"},\"availability\":[]},\"capabilities\":{\"timeZone\":\"America/Phoenix\",\"durableService\":true,\"notifications\":false,\"emailDelivery\":false,\"passwordRecovery\":false,\"externalMaps\":false,\"payments\":false,\"waitlist\":true,\"legacyImport\":\"explicit-admin-mapping\"}}"
+      }
+    }
+  },
+  {
+    "path": "/api/bootstrap",
+    "method": "POST",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/bootstrap",
+    "method": "HEAD",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/bootstrap",
+    "method": "OPTIONS",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/bootstrap",
+    "method": "TRACE",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/bootstrap",
+    "method": "PROPFIND",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/availability",
+    "method": "GET",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 401,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"unauthenticated\",\"message\":\"请先登录。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/availability",
+    "method": "POST",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/availability",
+    "method": "HEAD",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/availability",
+    "method": "OPTIONS",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/availability",
+    "method": "TRACE",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/availability",
+    "method": "PROPFIND",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/coach1/public",
+    "method": "GET",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"service\":true,\"profile\":{\"name\":\"Real Coach\",\"servedRinks\":[\"A\",\"B\"],\"rate\":60,\"basePriceUnitMinutes\":30,\"lessonOptions\":[{\"id\":\"l30\",\"name\":\"Lesson30\",\"duration\":30,\"price\":60},{\"id\":\"l45\",\"name\":\"Lesson45\",\"duration\":45,\"price\":90}],\"id\":\"coach1\",\"homeRink\":\"A\"}}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/coach1/public",
+    "method": "POST",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/coach1/public",
+    "method": "HEAD",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/coach1/public",
+    "method": "OPTIONS",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/coach1/public",
+    "method": "TRACE",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/coach1/public",
+    "method": "PROPFIND",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/%ZZ/public",
+    "method": "GET",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 400,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"invalid-url\",\"message\":\"请求地址编码无效。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/%ZZ/public",
+    "method": "POST",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/%ZZ/public",
+    "method": "HEAD",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/%ZZ/public",
+    "method": "OPTIONS",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/%ZZ/public",
+    "method": "TRACE",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/coaches/%ZZ/public",
+    "method": "PROPFIND",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/commands",
+    "method": "GET",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/commands",
+    "method": "POST",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 400,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"idempotency-required\",\"message\":\"Idempotency-Key 须与命令ID相同。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/commands",
+    "method": "HEAD",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/commands",
+    "method": "OPTIONS",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/commands",
+    "method": "TRACE",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/commands",
+    "method": "PROPFIND",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/schedule/preview",
+    "method": "GET",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/schedule/preview",
+    "method": "POST",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 401,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"unauthenticated\",\"message\":\"请先登录。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/schedule/preview",
+    "method": "HEAD",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/schedule/preview",
+    "method": "OPTIONS",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/schedule/preview",
+    "method": "TRACE",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api/schedule/preview",
+    "method": "PROPFIND",
+    "result": {
+      "handled": true,
+      "output": {
+        "status": 405,
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "body": "{\"ok\":false,\"code\":\"method-not-allowed\",\"message\":\"此资源不支持该方法。\"}"
+      }
+    }
+  },
+  {
+    "path": "/api",
+    "method": "GET",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api",
+    "method": "POST",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api",
+    "method": "HEAD",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api",
+    "method": "OPTIONS",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api",
+    "method": "TRACE",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api",
+    "method": "PROPFIND",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/coaches//public",
+    "method": "GET",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/coaches//public",
+    "method": "POST",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/coaches//public",
+    "method": "HEAD",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/coaches//public",
+    "method": "OPTIONS",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/coaches//public",
+    "method": "TRACE",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/coaches//public",
+    "method": "PROPFIND",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/bootstrap/",
+    "method": "GET",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/bootstrap/",
+    "method": "POST",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/bootstrap/",
+    "method": "HEAD",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/bootstrap/",
+    "method": "OPTIONS",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/bootstrap/",
+    "method": "TRACE",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/api/bootstrap/",
+    "method": "PROPFIND",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/missing",
+    "method": "GET",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/missing",
+    "method": "POST",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/missing",
+    "method": "HEAD",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/missing",
+    "method": "OPTIONS",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/missing",
+    "method": "TRACE",
+    "result": {
+      "handled": false
+    }
+  },
+  {
+    "path": "/missing",
+    "method": "PROPFIND",
+    "result": {
+      "handled": false
+    }
+  }
+]

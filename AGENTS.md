@@ -35,3 +35,11 @@
 - Match verification to the change. For structural changes, run `npm test`, syntax checks, entry bundling, cycle detection, and `git diff --check`.
 - Add or update behavior-focused tests for changed rules and important regression risks; avoid tests that merely mirror implementation.
 - Verify affected desktop UI and primary interactions in a real browser. Report any verification limits.
+
+## React pages and Hono routes
+
+- Maintain the eight static React page entries in `scripts/pages/`. They must remain usable at the existing URLs on static hosts. Keep page-only templates out of the public asset path.
+- Use React components for dynamic views. Import the shared React runtime from `js/ui/react.js` and keep clear ownership of root containers. Prefer a single keyed collection over a root per item. Keep focus, animation and measurement effects scoped to the component lifecycle.
+- Existing named owners retain business drafts, validation, commands and receipts. Do not duplicate business state in components. Preserve native editors, autofill and IME composition across refreshes.
+- Run `npm run build` after editing template JSX, account JSX or the React runtime. Ship the deterministic HTML and generated modules. Use `node scripts/build-site.mjs --check` to detect stale outputs. Never edit generated files manually.
+- Register HTTP handlers through Hono. Keep the shared domain rules independent of the transport. Preserve URLs, method handling, access checks, response contracts, cookies and existing sessions.

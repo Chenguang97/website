@@ -35,14 +35,14 @@ await call('Page.reload'); await new Promise(resolve => setTimeout(resolve, 500)
 const result = await run(`(async () => {
   const q = s => document.querySelector(s), check = (ok, message) => { if (!ok) throw Error(message); };
   const field = (id, value) => { const input = q('#' + id); input.value = value; input.dispatchEvent(new Event('change', { bubbles: true })); };
-  const { readScheduleState, receivePublishedSchedule, readAvailabilityChanges } = await import('/js/core/state.js');
+  const { readScheduleState, readAvailabilityChanges } = await import('/js/core/state.js');
   const u = await import('/js/core/utils-data.js');
   const start = u.startOfWeekIso(u.addDaysIso(u.todayIso(), 7));
   q('[data-coach-panel="availabilityPanel"]').click();
   field('calendarWeekStart', start); field('coachPlannerFrom', start); field('coachPlannerTo', u.addDaysIso(start, 13));
   const booking = {id:'day-slot-booking',coachId:'maya',date:u.addDaysIso(start,6),start:'09:00',end:'09:30',location:'Zoom',booked:true,status:'Booked'};
-  const initial = readScheduleState();
-  receivePublishedSchedule({ slots: [booking], scheduling: initial.publishedScheduling, blockedExceptions: initial.publishedBlockedExceptions });
+  const {persistBookingSchedule} = await import('/js/core/scheduling-transactions.js');
+  check(persistBookingSchedule({slots:[booking]}).ok,'Seed the same booking in local storage and memory');
   (await import('/js/coach/availability/render.js')).renderAvailabilityData();
   const published = JSON.stringify(readScheduleState().publishedSlots);
   const days = () => [...document.querySelectorAll('#dropdownOpenSlots .availability-week-day')];
@@ -60,7 +60,13 @@ const result = await run(`(async () => {
   q('[data-method="calendarPanel"]').click();
   const block = () => [...document.querySelectorAll('.calendar-open-block')].find(node => node.getAttribute('aria-label').includes('14:07–15:21'));
   check(block(),'Overview edit missing from calendar');
-  block().dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+  function editBlock(node) {
+    node.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2}));
+    check(!q('#coachOpenContextMenu').hidden,'Context menu not opened');
+    q('#coachOpenContextMenu [data-calendar-action="edit"]').click();
+    check(q('#coachWorkTimeDialog').open,'Calendar editor not opened');
+  }
+  editBlock(block());
   field('coachWorkTimeLocation','Polar Ice Rink'); field('coachWorkTimeMemo','日历修改备注'); q('#coachWorkTimeForm').requestSubmit();
   q('[data-method="dropdownPanel"]').click(); card().click();
   check(q('#coachWorkTimeLocation').value === 'Polar Ice Rink' && q('#coachWorkTimeMemo').value === '日历修改备注', 'Calendar location/note edit missing from overview');
@@ -69,17 +75,20 @@ const result = await run(`(async () => {
   check(JSON.stringify(scope) === JSON.stringify(['coachPlannerFrom','coachPlannerTo'].map(id => q('#'+id).value)),'Switch reset scope');
   check(JSON.stringify(readScheduleState().slots.find(slot => slot.id === booking.id)) === JSON.stringify(booking),'Booking changed');
   q('[data-method="calendarPanel"]').click();
+  if (!q('#dragCalendar .calendar-cell[data-day-index="5"][data-minutes="960"]')) q('#toggleCalendarHours').click();
   q('#calendarRinkOptions [data-rink="Zoom"]').click();
-  q('.calendar-cell[data-day-index="5"][data-minutes="960"]').click();
-  q('#calendarRinkOptions [data-rink="Zoom"]').click();
+  q('#dragCalendar .calendar-cell[data-day-index="5"][data-minutes="960"]').click();
+  q('#calendarRinkOptions [data-rink=""]').click();
   q('[data-method="dropdownPanel"]').click();
   const saturdayCard = () => [...days()[5].querySelectorAll('.availability-range-card')].find(node=>node.textContent.includes('16:00'));
   check(saturdayCard(),'Calendar add missing from Saturday overview');
   saturdayCard().click(); field('coachWorkTimeMemo','Saturday calendar add'); q('#coachWorkTimeForm').requestSubmit();
   q('[data-method="calendarPanel"]').click();
-  [...document.querySelectorAll('.calendar-open-block')].find(node=>node.getAttribute('aria-label').includes('16:00–16:30')).dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+  editBlock([...document.querySelectorAll('.calendar-open-block')].find(node=>node.getAttribute('aria-label').includes('16:00–16:30')));
   check(q('#coachWorkTimeMemo').value === 'Saturday calendar add','Overview note missing from calendar');
-  q('#deleteCoachWorkTime').click(); q('[data-method="dropdownPanel"]').click();
+  q('#deleteCoachWorkTime').click();
+  check(q('#coachCalendarDeleteDialog').open,'Delete confirmation missing');
+  q('#coachCalendarDeleteForm').requestSubmit(); q('[data-method="dropdownPanel"]').click();
   check(!saturdayCard(),'Calendar deletion missing from overview');
   q('#saveAvailability').click();
   check(!readAvailabilityChanges().dirty,'Save remained dirty');
@@ -99,7 +108,9 @@ await run(`(async () => {
   const card=()=>[...day().querySelectorAll('.availability-range-card')].find(node=>node.textContent.includes('14:07–15:21'));
   check(card(),'Saved minute range missing on reload');card().click();
   check(q('#coachWorkTimeLocation').value==='Polar Ice Rink' && q('#coachWorkTimeMemo').value==='日历修改备注','Saved location/note missing');
-  q('#deleteCoachWorkTime').click(); check(!card(),'Overview delete failed');
+  q('#deleteCoachWorkTime').click();
+  check(q('#coachCalendarDeleteDialog').open,'Delete confirmation missing');
+  q('#coachCalendarDeleteForm').requestSubmit(); check(!card(),'Overview delete failed');
   q('[data-method="calendarPanel"]').click();
   check(![...document.querySelectorAll('.calendar-open-block')].some(node=>node.getAttribute('aria-label').includes('14:07')),'Calendar delete did not sync');
   const {readScheduleState}=await import('/js/core/state.js');

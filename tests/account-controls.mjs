@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { mountAccountControl } from '../js/service/account-control.js';
 const tick=()=>new Promise(done=>setTimeout(done,0));
 for(const role of ['student','coach','admin']) {
  const dom=new JSDOM('<nav class="role-page-nav account-page-nav"><a href="/">角色入口</a></nav><input id="other">',{pretendToBeVisual:true});const d=dom.window.document,w=dom.window;
+ globalThis.window=w;globalThis.document=d;
+ const { mountAccountControl }=await import('../js/service/account-control.js');
  const style=d.createElement('style');style.textContent=fs.readFileSync('css/design-system.css','utf8');d.head.append(style);
  const resources=[];
  for(const [target,types]of [[d,['click','focusin','keydown','scroll']],[w,['resize']]]){
@@ -29,6 +30,6 @@ for(const role of ['student','coach','admin']) {
   logout.click();finish({ok:false,cancelled:true});await tick();assert.equal(feedback.hidden,true);assert.equal(logout.disabled,false);
   switcher.click();const count=calls.length;control.destroy();finish({ok:false,message:'stale'});await tick();assert.equal(d.querySelector('[data-account-control]'),null);trigger.click();logout.click();assert.equal(calls.length,count,'destroyed nodes cannot run commands or stale callbacks');for(const map of resources)for(const listeners of map.values())assert.equal(listeners.size,0,'document/window dismissal resources released');
   control.destroy();const next=mountAccountControl({host,user:{name:'New',email:'new@test',role},endSession:async()=>({ok:false,cancelled:true})});assert.equal(d.querySelectorAll('[data-account-control]').length,1);next.destroy();for(const map of resources)for(const listeners of map.values())assert.equal(listeners.size,0,'remount cleanup symmetry');
- }finally{control.destroy();w.close();}
+ }finally{control.destroy();w.close();delete globalThis.window;delete globalThis.document;}
 }
 console.log('Account controls PASS: identical student/coach/admin disclosure, safe real identity, native-button/ARIA/44px, Arrow/Escape/outside/focus dismissal, no command on open/close, pending lock/error/cancel, dispose/remount and stale callbacks. jsdom/CSS only, physical pointer/layout remain parent QA.');

@@ -1,3 +1,4 @@
+import { h, renderInto } from '../../ui/react.js';
 import { calendarTimeRange, renderedCalendarTimeRange } from '../../ui/calendar-time-range.mjs';
 import { syncPlanningScopeFields } from './editing-range.js';
 import { coachAuthorizedRinks } from "../profile/rink-directory.js";
@@ -32,21 +33,9 @@ import { getAvailabilityLocation, isCancelledBooking, isActiveBooking } from "..
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { renderCalendarLocationWatermarks, renderWeekCalendarGrid, setCalendarCellLocation } from "../../ui/calendar-grid.js";
 import { formatLocationLabel } from "../../ui/display.js";
-import { escapeHtml } from "../../ui/safe-html.mjs";
 import { renderCoachBookingBlocks } from "../calendar-bookings.js";
 import { getBookedRinkColor, getRinkColor } from "../calendar-colors.js";
 import { renderWorkTimetable, renderPlanningCalendarBlocks, planningCalendarRangeRows } from "./planner-render.js";
-
-function rinkOptionsForCoach(coachId) {
-  const profileState = readProfileState(coachId);
-  const profile = profileState.draft || profileState.saved;
-  const servedRinks = profile.servedRinks && profile.servedRinks.length ? profile.servedRinks : [profile.homeRink || rinks[0]];
-  return [
-    `<option value="Any served rink">${formatLocationLabel("Any served rink")}</option>`,
-    ...servedRinks.map((rink) => `<option value="${rink}">${formatLocationLabel(rink)}</option>`),
-    `<option value="Zoom">Zoom</option>`,
-  ].join("");
-}
 
 export function renderAvailabilityStats() {
   const snapshot = readScheduleState();
@@ -66,11 +55,11 @@ export function populateTimeSelects() {
   const startOptions = [];
 
   for (let minutes = startMinutes; minutes < endMinutes; minutes += calendarStep) {
-    startOptions.push(`<option value="${timeFromMinutes(minutes)}">${timeFromMinutes(minutes)}</option>`);
+    startOptions.push(h('option', { key: minutes, value: timeFromMinutes(minutes) }, timeFromMinutes(minutes)));
   }
 
 
-  elements.blockDialogStart.innerHTML = startOptions.join("");
+  renderInto(elements.blockDialogStart, startOptions);
   elements.blockDialogStart.value = defaultStart;
   syncEndTimeOptions(elements.blockDialogStart, elements.blockDialogEnd, "12:00");
 }
@@ -81,16 +70,18 @@ export function syncEndTimeOptions(startSelect, endSelect, preferredEnd = endSel
   const options = [];
 
   for (let minutes = minimumEnd; minutes <= minutesFromTime(fullDayEnd); minutes += step) {
-    options.push(`<option value="${timeFromMinutes(minutes)}">${timeFromMinutes(minutes)}</option>`);
+    options.push(h('option', { key: minutes, value: timeFromMinutes(minutes) }, timeFromMinutes(minutes)));
   }
 
-  endSelect.innerHTML = options.join("");
+  renderInto(endSelect, options);
   endSelect.value = minutesFromTime(preferredEnd) >= minimumEnd ? preferredEnd : timeFromMinutes(minimumEnd);
 }
 
 export function syncLocationOptions() {
   const calendarLocation = elements.calendarLocationType.value;
-  elements.calendarLocationType.innerHTML = `<option value="">选择时间范围</option>${rinkOptionsForCoach(currentCoachId)}`;
+  const profile = readProfileState(currentCoachId).effective;
+  const places = profile.servedRinks?.length ? profile.servedRinks : [profile.homeRink || rinks[0]];
+  renderInto(elements.calendarLocationType, [['', '选择时间范围'], ['Any served rink', formatLocationLabel('Any served rink')], ...places.map(place => [place, formatLocationLabel(place)]), ['Zoom', 'Zoom']].map(([value, label]) => h('option', { key: value, value }, label)));
   elements.calendarLocationType.value = calendarLocation;
   renderCalendarRinkOptions();
   renderScheduleLegend();
@@ -108,18 +99,12 @@ export function renderCalendarRinkOptions() {
     ["Zoom", "Zoom"],
   ];
 
-  elements.calendarRinkOptions.innerHTML = options
-    .map(([value, label]) => {
-      const isActive = elements.calendarLocationType.value === value;
-      return `
-        <button class="rink-option coach-availability-paint-option ${isActive ? "active" : ""}" type="button" data-rink="${escapeHtml(value)}" aria-pressed="${isActive}" style="--rink-option-color:${getRinkColor(value)}">
-          ${value ? '<i class="legend-dot" aria-hidden="true"></i>' : '<span aria-hidden="true">↖</span>'}
-          <span class="coach-calendar-tool-check" aria-hidden="true">✓</span>
-          <span>${escapeHtml(label)}</span>
-        </button>
-      `;
-    })
-    .join("");
+  renderInto(elements.calendarRinkOptions, options.map(([value, label]) => {
+    const active = elements.calendarLocationType.value === value;
+    return h('button', { key: value, className: `rink-option coach-availability-paint-option ${active ? 'active' : ''}`, type: 'button', 'data-rink': value, 'aria-pressed': active, style: { '--rink-option-color': getRinkColor(value) } },
+      value ? h('i', { className: 'legend-dot', 'aria-hidden': true }) : h('span', { 'aria-hidden': true }, '↖'),
+      h('span', { className: 'coach-calendar-tool-check', 'aria-hidden': true }, '✓'), h('span', null, label));
+  }));
   elements.calendarPaintHint.textContent = '';
   elements.calendarPaintHint.hidden = true;
 }
@@ -136,22 +121,13 @@ function getScheduleLegendItems() {
 }
 
 function renderScheduleLegend() {
-  const markup = [
-    ...getScheduleLegendItems().map(([value, label]) => {
-      return `
-        <div class="schedule-legend-row">
-          <strong>${escapeHtml(label)}</strong>
-          <div class="schedule-legend-states">
-            <span><i class="legend-dot" style="background:${getRinkColor(value)}"></i>可预约</span>
-            <span><i class="legend-dot" style="background:${getBookedRinkColor(value)}"></i>已预约</span>
-          </div>
-        </div>
-      `;
-    }),
-    `<div class="schedule-legend-row compact"><strong>不可预约</strong><div class="schedule-legend-states"><span><i class="legend-dot blocked"></i>不可预约</span></div></div>`,
-    `<p class="schedule-request-note">商议中的请求不会占用或锁定日历时段。</p>`,
-  ].join("");
-  elements.scheduleLegend.innerHTML = markup;
+  renderInto(elements.scheduleLegend, [
+    ...getScheduleLegendItems().map(([value, label]) => h('div', { key: value, className: 'schedule-legend-row' }, h('strong', null, label),
+      h('div', { className: 'schedule-legend-states' },
+        h('span', null, h('i', { className: 'legend-dot', style: { background: getRinkColor(value) } }), '可预约'),
+        h('span', null, h('i', { className: 'legend-dot', style: { background: getBookedRinkColor(value) } }), '已预约')))),
+    h('div', { key: 'blocked', className: 'schedule-legend-row compact' }, h('strong', null, '不可预约'), h('div', { className: 'schedule-legend-states' }, h('span', null, h('i', { className: 'legend-dot blocked' }), '不可预约'))),
+    h('p', { key: 'note', className: 'schedule-request-note' }, '商议中的请求不会占用或锁定日历时段。')]);
 }
 
 

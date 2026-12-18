@@ -1,3 +1,4 @@
+import { renderInto } from './react-view-lifecycle.js';
 import { refreshStudentWelcome } from "./welcome-controller.js";
 import { rememberStudentCalendarViewport, restoreStudentCalendarViewport } from "./calendar-viewport.js";
 import { studentHasFullAccess } from "../core/config.js";
@@ -32,12 +33,12 @@ export function renderStudentSlots() {
   renderStudentViewDateRange(selectedDate, weekStart);
   renderStudentDayAvailability(day, selectedDate, { unloaded: loaded === false });
   if (getStudentViewMode() === "day") {
-    elements.studentSlots.innerHTML = "";
+    renderInto(elements.studentSlots, null);
     restoreStudentCalendarViewport(`day:${selectedDate}`, { loaded: loaded !== false });
     return;
   }
   if (elements.studentDayAvailability) {
-    elements.studentDayAvailability.innerHTML = "";
+    renderInto(elements.studentDayAvailability, null);
     elements.studentDayAvailability.classList.add("is-hidden");
   }
   renderFullStudentCalendar(weekStart, week, { unloaded: loaded === false });

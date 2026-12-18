@@ -21,8 +21,15 @@ try {
 } finally { isolated.window.close(); }
 const bundle = await build({ stdin: { contents: `export { showFormMessage as showAvailabilityMessage, showCalendarFeedback, clearCalendarFeedback, renderAvailabilityStatus } from './js/coach/availability/status.js'; export { showProfileMessage, showProfileSaveFailure, setProfileSaving } from './js/coach/profile/status.js';`, resolveDir: path.resolve('.') }, bundle: true, write: false, format: 'iife', globalName: 'feedbackTest' });
 const dom = new JSDOM(fs.readFileSync('coach/index.html', 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, ''), { url: 'https://booking.test/coach/index.html', runScripts: 'outside-only' });
+const channels = [];
 try {
   const w = dom.window, d = w.document, timers = new Map(); let serial = 0;
+  // jsdom lacks the browser message queue. Give React its normal scheduler
+  // transport so the timer spy still observes every application timeout.
+
+  w.MessageChannel = class extends MessageChannel {
+    constructor() { super(); channels.push(this); }
+  };
   w.setTimeout = (callback, delay) => { timers.set(++serial, { callback, delay }); return serial; };
   w.clearTimeout = id => timers.delete(id);
   w.eval(bundle.outputFiles[0].text); const api = w.feedbackTest;
@@ -43,5 +50,5 @@ try {
   api.clearCalendarFeedback(); assert(calendar.hidden); assert.equal(calendar.textContent, '');
   api.showProfileSaveFailure('storage failure'); assert.equal(profile.textContent, 'storage failure'); assert.equal(profile.style.color, 'var(--red)'); assert(undo.hidden);
   api.renderAvailabilityStatus('same status'); assert.equal(d.getElementById('availabilitySaveMessage').textContent, 'same status');
-} finally { dom.window.close(); }
+} finally { for (const {port1, port2} of channels) { port1.close(); port2.close(); } dom.window.close(); }
 console.log('Booking feedback PASS: explicit node, literal/empty/null text and null node, red/green plus original profile brand, no implicit global id, unchanged hidden/aria/tone/undo and 2000ms success-only calendar timer.');

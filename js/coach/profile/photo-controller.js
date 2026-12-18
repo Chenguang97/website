@@ -1,3 +1,4 @@
+import { renderCoachView } from '../react-view.js';
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { readProfileEdit, selectProfilePhoto } from "./draft.js";
 import { loadProfilePhoto } from "./image.js";
@@ -27,14 +28,14 @@ export function initializeCoachPhotoController() {
     focusTimers.clear();
   }
   function showMessage(message, isError = false) {
-    elements.photoMessage.textContent = message;
+    renderCoachView(elements.photoMessage, message);
     elements.photoMessage.style.color = isError ? "var(--red)" : "var(--green)";
   }
   function reset() {
     candidateUrl = "";
     elements.coachPhotoFile.value = "";
     elements.chooseCoachPhoto.disabled = false;
-    elements.chooseCoachPhoto.textContent = "选择照片";
+    renderCoachView(elements.chooseCoachPhoto, "选择照片");
     elements.confirmCoachPhoto.disabled = true;
     showMessage("");
     setCoachPhotoDialogPreview(readProfileEdit().photoUrl || "");
@@ -75,7 +76,7 @@ export function initializeCoachPhotoController() {
       candidateUrl = "";
       elements.confirmCoachPhoto.disabled = true;
       elements.chooseCoachPhoto.disabled = true;
-      elements.chooseCoachPhoto.textContent = "处理中…";
+      renderCoachView(elements.chooseCoachPhoto, "处理中…");
       showMessage("");
       const request = { generation, cancellation: new browser.AbortController() };
       currentRequest = request;
@@ -89,11 +90,11 @@ export function initializeCoachPhotoController() {
       if (result.clearFile) elements.coachPhotoFile.value = "";
       elements.chooseCoachPhoto.disabled = false;
       if (!result.ok) {
-        elements.chooseCoachPhoto.textContent = "选择照片";
+        renderCoachView(elements.chooseCoachPhoto, "选择照片");
         setCoachPhotoDialogPreview(readProfileEdit().photoUrl || "");
         return;
       }
-      elements.chooseCoachPhoto.textContent = "重新选择";
+      renderCoachView(elements.chooseCoachPhoto, "重新选择");
       candidateUrl = result.photoUrl;
       setCoachPhotoDialogPreview(candidateUrl || readProfileEdit().photoUrl || "");
       elements.confirmCoachPhoto.disabled = !candidateUrl;

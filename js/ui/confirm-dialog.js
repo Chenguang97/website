@@ -1,3 +1,4 @@
+import { h, renderInto, unmountFrom } from './react.js';
 // Shared modal confirmation for irreversible actions (both roles). Built on
 // demand so each page needs no extra markup; resolves true only when the
 // person explicitly presses the confirm button. Escape, the cancel button and
@@ -12,29 +13,13 @@ export function openConfirmDialog({ title, message, cancelLabel = "取消", conf
   const id = `confirmDialog${Date.now().toString(36)}`;
   dialog.setAttribute("aria-labelledby", `${id}Title`);
   dialog.setAttribute("aria-describedby", `${id}Message`);
-  const form = doc.createElement("form");
-  form.method = "dialog";
-  const heading = doc.createElement("h3");
-  heading.id = `${id}Title`;
-  heading.textContent = title;
-  const body = doc.createElement("p");
-  body.id = `${id}Message`;
-  body.textContent = message;
-  const actions = doc.createElement("div");
-  actions.className = "dialog-actions";
-  const cancel = doc.createElement("button");
-  cancel.type = "button";
-  cancel.className = "ghost-button";
-  cancel.dataset.confirmAction = "cancel";
-  cancel.textContent = cancelLabel;
-  const confirm = doc.createElement("button");
-  confirm.type = "button";
-  confirm.className = danger ? "danger-button" : "primary-button";
-  confirm.dataset.confirmAction = "confirm";
-  confirm.textContent = confirmLabel;
-  actions.append(cancel, confirm);
-  form.append(heading, body, actions);
-  dialog.append(form);
+  renderInto(dialog, h('form', { method: 'dialog' },
+    h('h3', { id: `${id}Title` }, title), h('p', { id: `${id}Message` }, message),
+    h('div', { className: 'dialog-actions' },
+      h('button', { type: 'button', className: 'ghost-button', 'data-confirm-action': 'cancel' }, cancelLabel),
+      h('button', { type: 'button', className: danger ? 'danger-button' : 'primary-button', 'data-confirm-action': 'confirm' }, confirmLabel))));
+  const cancel = dialog.querySelector('[data-confirm-action="cancel"]');
+  const confirm = dialog.querySelector('[data-confirm-action="confirm"]');
 
   const returnFocus = doc.activeElement;
   return new Promise((resolve) => {
@@ -44,6 +29,7 @@ export function openConfirmDialog({ title, message, cancelLabel = "取消", conf
       settled = true;
       if (active?.dialog === dialog) active = null;
       if (dialog.open) dialog.close();
+      unmountFrom(dialog);
       dialog.remove();
       if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
       resolve(result);

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
-import { renderConversationEntries } from "../js/ui/conversation-view.mjs";
+import { ConversationEntries } from "../js/ui/conversation-view.mjs";
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+
+const renderConversationEntries = (entries) => renderToStaticMarkup(createElement(ConversationEntries, { entries }));
 
 const message = (own, name, text) => ({ kind: "message", own, name, text, at: "2026-12-17T05:00:00Z", timeLabel: "12月17日 13:00" });
 const { document } = new JSDOM("<div></div>").window;

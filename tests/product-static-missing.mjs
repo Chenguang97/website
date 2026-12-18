@@ -1,3 +1,4 @@
+import { dispatchRequest } from './fixtures/native-http.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -73,7 +74,7 @@ function request(route, { method = "GET", cookie } = {}) {
         resolve({ status: this.status, headers: responseHeaders, text, json, payloadBytes: Buffer.byteLength(payload) });
       },
     };
-    server.emit("request", req, res);
+    dispatchRequest(server, req, res);
   });
   return new Promise((resolve, reject) => {
     const req = http.request({ host: "127.0.0.1", port, path: route, method, headers }, res => {

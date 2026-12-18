@@ -1,3 +1,4 @@
+import { renderCoachView } from './react-view.js';
 import { readProfileState } from "../core/state.js";
 import { coaches, currentCoachId } from "../core/config.js";
 import { coachElements } from "../dom/coach-elements.js";
@@ -11,6 +12,6 @@ export function initializeCoachWelcome() {
   return mountLocalWelcome(coachElements.coachHeading, hour => {
     const profile = readProfileState(currentCoachId).saved;
     const name = profile.name?.trim() || coaches.find((coach) => coach.id === currentCoachId)?.name || "Coach";
-    coachElements.coachHeading.textContent = formatCoachWelcome(name, hour);
+    renderCoachView(coachElements.coachHeading, formatCoachWelcome(name, hour));
   });
 }

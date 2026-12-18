@@ -1,3 +1,5 @@
+import { renderCoachView } from '../react-view.js';
+import { h, renderInto, unmountFrom } from '../../ui/react.js';
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { currentCoachId } from "../../core/config.js";
 import { readScheduleState, captureCoachProfileUndo, recordCoachProfileUndo } from "../../core/state.js";
@@ -8,8 +10,10 @@ import { readProfileEdit, changeProfileBasePrice, replaceProfileLessons, recordP
 import { refreshProfileFeedback, showProfileMessage } from "./status.js";
 import { renderLessonOptions } from "./render.js";
 let newLessonPriceIsCustom = false;
+const errorRoots = new Set();
+export function disposeLessonErrors() { for (const node of errorRoots) { unmountFrom(node); node.remove(); } errorRoots.clear(); }
 function setLessonFieldError(input, errorElement, message = "") {
-  errorElement.textContent = message;
+  renderCoachView(errorElement, message);
   if (message) input.setAttribute("aria-invalid", "true");
   else input.removeAttribute("aria-invalid");
 }
@@ -20,7 +24,7 @@ function clearLessonRowError(row) {
   row.querySelectorAll('[aria-invalid="true"]').forEach((input) => input.removeAttribute("aria-invalid"));
   row.querySelectorAll('[aria-describedby^="lessonRowError-"]').forEach((input) => input.removeAttribute("aria-describedby"));
   const next = row.nextElementSibling;
-  if (next?.matches(".lesson-row-error")) next.remove();
+  if (next?.matches(".lesson-row-error")) { unmountFrom(next); errorRoots.delete(next); next.remove(); }
 }
 function showLessonRowError(index, field, message) {
   const row = elements.lessonOptionsList.querySelectorAll(".lesson-option-row")[index];
@@ -31,7 +35,8 @@ function showLessonRowError(index, field, message) {
   error.className = "lesson-field-error lesson-row-error";
   error.id = `lessonRowError-${index}`;
   error.setAttribute("role", "alert");
-  error.textContent = message;
+  renderInto(error, h('span', null, message));
+  errorRoots.add(error);
   row.after(error);
   input.setAttribute("aria-invalid", "true");
   input.setAttribute("aria-describedby", error.id);

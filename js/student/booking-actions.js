@@ -1,5 +1,5 @@
 import { lessonDisplayLabel, lessonDisplayName } from "../domain/lesson-catalog.mjs";
-import { offerSessionsHtml } from "./offer-sessions.js";
+import { offerSessionsView } from "./offer-sessions.js";
 import { isStudentService, studentAvailability, studentCoach, studentProjection } from "./service-data.js";
 import { studentCommands } from "./remote-actions.js";
 import { productClient } from "../service/runtime.js";
@@ -20,7 +20,7 @@ import {
 import { formatLocationLabel } from "../ui/display.js";
 import { showFormMessage } from "../ui/form-message.js";
 import { closeBookingDetails, getBookingDetailsSlotId } from "../ui/booking-details.js";
-import { escapeAttribute, escapeHtml } from "../ui/safe-html.mjs";
+import { h, renderInto, unmountFrom } from "../ui/react.js";
 import { formatDate, getCoach, minutesFromTime, timeFromMinutes } from "../core/utils-data.js";
 const elements = studentElements;
 let selectedOffer = null;
@@ -45,7 +45,7 @@ function openDirectBookingDialog(offer, { note = "", onCancel = null } = {}) {
   if (!offer) return;
   const lesson = { id: offer.lessonId, name: offer.lessonName, price: offer.price, offer };
   const slot = { id: offer.sourceSlotId || offer.id, date: offer.date, start: offer.start };
-  const locationOptions = `<option value="${escapeAttribute(offer.location)}">${escapeHtml(formatLocationLabel(offer.location))}</option>`;
+  const locationOptions = h('option', { value: offer.location }, formatLocationLabel(offer.location));
   showCreateBookingDialog({ slot, coach: studentCoach(offer.coachId), lesson, offer, locationOptions, location: offer.location, note });
   directBookingReturn = onCancel;
   studentBookingElements.bookingDialog.addEventListener("close", () => {
@@ -64,7 +64,7 @@ function showCreateBookingDialog({ slot, coach, lesson, offer, locationOptions, 
   studentBookingElements.bookingDialogMode.value = "create";
   studentBookingElements.dialogTitle.textContent = `${coach.name} · ${lessonDisplayName(lesson.name)} · $${lesson.price} · ${formatDate(slot.date)} ${slot.start}`;
   studentBookingElements.bookingSubmitButton.textContent = "确认预约";
-  studentBookingElements.bookingLocation.innerHTML = locationOptions;
+  renderInto(studentBookingElements.bookingLocation, locationOptions);
   studentBookingElements.bookingLocationLabel.classList.remove("is-hidden");
   studentBookingElements.bookingLocation.disabled = false;
   studentBookingElements.bookingLocation.value = location;
@@ -101,10 +101,7 @@ function openModifyBookingDialog(slotId) {
   if (isStudentService()) openStudentDialog(studentBookingElements.bookingDialog); else studentBookingElements.bookingDialog.showModal();
 }
 function bookingLocationOptionsForSlot(slot) {
-  if (slot.location === "Any served rink") {
-    return getConcreteLocationsForCoach(slot.coachId).map((location) => `<option value="${escapeAttribute(location)}">${escapeHtml(formatLocationLabel(location))}</option>`).join("");
-  }
-  return `<option value="${escapeAttribute(slot.location)}">${escapeHtml(formatLocationLabel(slot.location))}</option>`;
+  return (slot.location === 'Any served rink' ? getConcreteLocationsForCoach(slot.coachId) : [slot.location]).map(location => h('option', { key: location, value: location }, formatLocationLabel(location)));
 }
 function openStudentSlotOptions(slotIds) {
   if (!elements.studentSlotOptionsDialog || !elements.studentSlotOptionsList) return;
@@ -113,18 +110,13 @@ function openStudentSlotOptions(slotIds) {
   if (!options.length) return;
   const first = options[0].slot;
   elements.studentSlotOptionsTitle.textContent = `${formatDate(first.date)} ${first.start}`;
-  elements.studentSlotOptionsList.innerHTML = options.map(({ slot, lesson }) => {
+  renderInto(elements.studentSlotOptionsList, options.map(({ slot, lesson }) => {
     const coach = isStudentService() ? studentCoach(slot.coachId) : getCoach(slot.coachId);
     const endTime = timeFromMinutes(minutesFromTime(slot.start) + Number(lesson.duration));
-    return `
-        <button class="student-coach-option" type="button" data-action="book" data-id="${escapeAttribute(slot.id)}" data-lesson-id="${escapeAttribute(lesson.id)}">
-          <strong>${escapeHtml(coach.name)}</strong>
-          <span>${escapeHtml(coach.subject)}</span>
-          <small>${escapeHtml(slot.start)}-${escapeHtml(endTime)} · ${escapeHtml(formatLocationLabel(slot.location))} · ${escapeHtml(lessonDisplayLabel(lesson.name, lesson.duration))} · $${escapeHtml(lesson.price)}</small>
-          ${isStudentService() ? offerSessionsHtml(lesson.offer) : ""}
-        </button>
-      `;
-  }).join("");
+    return h('button', { key: `${slot.id}|${lesson.id}`, className: 'student-coach-option', type: 'button', 'data-action': 'book', 'data-id': slot.id, 'data-lesson-id': lesson.id },
+      h('strong', null, coach.name), h('span', null, coach.subject), h('small', null, `${slot.start}-${endTime} · ${formatLocationLabel(slot.location)} · ${lessonDisplayLabel(lesson.name, lesson.duration)} · $${lesson.price}`),
+      isStudentService() ? offerSessionsView(lesson.offer) : null);
+  }));
   if (isStudentService()) openStudentDialog(elements.studentSlotOptionsDialog); else elements.studentSlotOptionsDialog.showModal();
 }
 function cancelStudentBooking(slotId, { fromDetails = false } = {}) {
@@ -208,7 +200,9 @@ function bookingFormSignature() {
 
 function renderBookingSessions(offer) {
   if (!elements.studentBookingSessions) return;
-  const summary = offerSessionsHtml(offer);
-  elements.studentBookingSessions.innerHTML = summary;
+  const summary = offerSessionsView(offer);
+  renderInto(elements.studentBookingSessions, summary);
   elements.studentBookingSessions.hidden = !summary;
 }
+
+export function disposeStudentBookingViews() { for (const node of [studentBookingElements.bookingLocation, elements.studentSlotOptionsList, elements.studentBookingSessions]) if (node) unmountFrom(node); }

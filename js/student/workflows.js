@@ -1,3 +1,5 @@
+import { h as element } from '../ui/react.js';
+import { renderInto, unmountFrom } from './react-view-lifecycle.js';
 import { lessonDisplayLabel, lessonDisplayName } from '../domain/lesson-catalog.mjs';
 import { canAcceptBookingRequest } from "../domain/booking-requests.mjs";
 import { requestReceiptMessage } from "./workflow-view.mjs";
@@ -14,7 +16,6 @@ import { mountStudentRequestNotices, showStudentRequestWorkspace, updateStudentR
 import { readAppliedStudentFilters, readDraftStudentFilters } from "./filter-controls.js";
 import { getStudentSelectedDate } from './view-state.js';
 import { todayIso } from '../core/utils-data.js';
-import { escapeHtml as h, escapeAttribute as a } from '../ui/safe-html.mjs';
 import { renderEndTimeSelect } from '../ui/end-time-select.js';
 import { followConversation, releaseConversationEnd } from '../ui/conversation-scroll.js';
 
@@ -35,15 +36,15 @@ export function renderStudentRecords(root = document, { packet = studentProjecti
   const previousHistory = root.querySelector('[data-student-request-history]');
   const historyOpen = Boolean(previousHistory?.open);
   const selectedWasInHistory = previousHistory?.querySelector('.is-selected')?.dataset.studentRequestSelect === selectedRequestId;
-  root.querySelector('#studentRequests').innerHTML = renderStudentRequestWorkspace({ requests, selectedId: selectedRequestId, data, coachName: id => studentCoach(id).name, instantLabel, drafts: messageDrafts, blocked: commandState.blocked, historyOpen, selectedWasInHistory });
-  root.querySelector('#studentRequestFeedback').innerHTML = renderStudentRequestFeedback(commandState);
+  renderInto(root.querySelector('#studentRequests'), renderStudentRequestWorkspace({ requests, selectedId: selectedRequestId, data, coachName: id => studentCoach(id).name, instantLabel, drafts: messageDrafts, blocked: commandState.blocked, historyOpen, selectedWasInHistory }));
+  renderInto(root.querySelector('#studentRequestFeedback'), renderStudentRequestFeedback(commandState));
   updateStudentRequestNotices(root, { actorId: packet?.actorId, requests });
   followConversation(root.querySelector('.student-request-events'), selectedRequestId);
   if (focused) {
     const form = [...root.querySelectorAll('form[data-student-request-message]')].find((form) => form.dataset.studentRequestMessage === focused);
     if (form) { form.elements.message.focus(); form.elements.message.setSelectionRange(...selection); }
   }
-  root.querySelector('#studentWaitlists').innerHTML = (data.waitlist || []).map((row) => `<article>${h(studentCoach(row.coachId).name)} · ${h(row.date)} ${h(row.start)}–${h(row.end)} · ${h(row.location || '不限地点')} · ${h(({ waiting: '候补中', active: '候补中', subscribed: '候补中', cancelled: '已取消', ended: '已结束' })[row.status] || '候补记录')}<button class="ghost-button" type="button" data-action="student-waitlist-remove" data-id="${a(row.id)}">取消候补</button></article>`).join('') || '<p>暂无候补。</p>';
+  renderInto(root.querySelector('#studentWaitlists'), data.waitlist?.length ? data.waitlist.map(row => element('article', { key: row.id }, `${studentCoach(row.coachId).name} · ${row.date} ${row.start}–${row.end} · ${row.location || '不限地点'} · ${{ waiting: '候补中', active: '候补中', subscribed: '候补中', cancelled: '已取消', ended: '已结束' }[row.status] || '候补记录'}`, element('button', { className: 'ghost-button', type: 'button', 'data-action': 'student-waitlist-remove', 'data-id': row.id }, '取消候补'))) : element('p', null, '暂无候补。'));
 }
 
 export function mountStudentWorkflows(scope, root = document, { commands = studentCommands, projection = studentProjection, demo = false } = {}) {
@@ -53,6 +54,7 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
   syncDraftActor();
   if (editing?.session === session) ({ changing, changeOffers, multiTargets, batchSuccess, batchOperations, batchReceipts, formBaselines } = editing);
   scope.add(releaseConversationEnd);
+  scope.add(() => { for (const id of ['studentRequests', 'studentWaitlists', 'studentBatchChoices', 'studentBatchResults', 'multiCoachRequestTargets', 'studentRequestTargetChoices', 'studentChangeOffer', 'studentWaitlistLocation', 'studentRequestCoach', 'studentWaitlistCoach', 'studentRequestLocation', 'studentRequestLesson']) { const node = root.getElementById(id); if (node) unmountFrom(node); } });
   scope.add(() => { active = false; querySerial++; editing = { session, changing, changeOffers, multiTargets, batchSuccess, batchOperations, batchReceipts, formBaselines }; });
   const elements = selectStudentServiceElements(root);
   const $ = (id) => elements[id];
@@ -70,15 +72,16 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
   const endFields = { studentRequestStart: 'studentRequestEnd', studentWaitlistStart: 'studentWaitlistEnd' };
   const endTime = (startId, value) => renderEndTimeSelect($(endFields[startId]), $(startId).value, value);
   scope.listen(root, 'change', event => { if (endFields[event.target.id]) endTime(event.target.id); });
-  const coachOptions = () => Object.entries(data().coachProfiles || {}).map(([id, profile]) => new Option(profile.name || '教练', id));
+  const option = (label, value) => element('option', { key: String(value), value }, label);
+  const coachOptions = () => Object.entries(data().coachProfiles || {}).map(([id, profile]) => option(profile.name || '教练', id));
   function chooseCoach(select, coachId, { placeholder = false } = {}) {
-    select.replaceChildren(...(placeholder ? [new Option('请选择教练', '', true, true)] : []), ...coachOptions());
-    if (coachId) select.value = coachId;
+    renderInto(select, [(placeholder ? [option('请选择教练', '', true, true)] : []), ...coachOptions()]);
+    if (coachId) select.value = coachId; else select.selectedIndex = 0;
   }
   function requestDetails(proposal) {
     const profile = data().coachProfiles?.[$('studentRequestCoach').value];
-    $('studentRequestLocation').replaceChildren(...[...new Set([...(profile?.servedRinks || []), 'Zoom'])].map((value) => new Option(value, value)));
-    $('studentRequestLesson').replaceChildren(...(profile?.lessonOptions || []).map((lesson) => new Option(`${lessonDisplayLabel(lesson.name, lesson.duration, '课程')} · $${lesson.price}`, lesson.id)));
+    renderInto($('studentRequestLocation'), [...new Set([...(profile?.servedRinks || []), 'Zoom'])].map((value) => option(value, value)));
+    renderInto($('studentRequestLesson'), (profile?.lessonOptions || []).map((lesson) => option(`${lessonDisplayLabel(lesson.name, lesson.duration, '课程')} · $${lesson.price}`, lesson.id)));
     if (proposal) { $('studentRequestLocation').value = proposal.location; $('studentRequestLesson').value = proposal.lessonId; }
     const lesson = profile?.lessonOptions?.find((lesson) => lesson.id === $('studentRequestLesson').value);
     $('studentRequestPrice').value = proposal?.price ?? proposal?.lessonPrice ?? lesson?.price ?? '';
@@ -87,13 +90,13 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
   function closeSubmitted(dialog, snapshot) { if (signature(dialog.querySelector('form')) === snapshot) closeStudentDialog(dialog); }
   function openRequest({ booking, request, targets } = {}) {
     if (commands.read().blocked) {
-      $('studentServiceMessage').textContent = '请先刷新或重试原请求，核对上一笔操作后再发起新的商议。';
+      renderInto($('studentServiceMessage'), '请先刷新或重试原请求，核对上一笔操作后再发起新的商议。');
       if (batchOperations.size) openStudentDialog($('studentRequestDialog'));
       return;
     }
     const form = $('studentRequestForm');
     form.reset(); multiTargets = targets || null; batchSuccess = new Set(); batchOperations = new Map(); batchReceipts = new Map();
-    $('studentBatchResults').replaceChildren();
+    renderInto($('studentBatchResults'), null);
     const proposal = request?.proposal || booking;
     $('studentRequestId').value = request?.id || '';
     $('studentRequestBookingId').value = booking?.id || request?.bookingId || '';
@@ -103,41 +106,38 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
     $('studentRequestCoach').disabled = !!booking || !!request || !!targets;
     requestDetails(proposal);
     for (const id of ['studentRequestLesson', 'studentRequestPrice', 'studentRequestLocation']) { $(id).disabled = !!targets; $(id).closest('label').hidden = !!targets; }
-    const batch = $('studentBatchChoices'); batch.replaceChildren(); batch.hidden = !targets;
-    for (const coachId of targets || []) {
+    const batch = $('studentBatchChoices'); batch.hidden = !targets;
+    renderInto(batch, null);
+    renderInto(batch, (targets || []).map(coachId => {
       const profile = data().coachProfiles?.[coachId];
-      const group = root.createElement('fieldset'); group.dataset.batchCoach = coachId;
-      const legend = root.createElement('legend'); legend.textContent = studentCoach(coachId).name; group.append(legend);
-      const add = (labelText, control, name) => { const label = root.createElement('label'); label.append(root.createTextNode(labelText), control); control.dataset.batchField = name; control.required = true; group.append(label); return control; };
-      const lesson = add('课程', root.createElement('select'), 'lesson');
-      for (const value of profile?.lessonOptions || []) lesson.add(new Option(lessonDisplayLabel(value.name, value.duration, '课程'), value.id));
-      const place = add('地点', root.createElement('select'), 'location');
-      for (const location of [...new Set([...(profile?.servedRinks || []), 'Zoom'])]) place.add(new Option(location, location));
-      const price = add('此版本报价', root.createElement('input'), 'price'); price.type = 'number'; price.min = '0'; price.step = '0.01'; price.value = profile?.lessonOptions?.[0]?.price ?? '';
-      batch.append(group);
-    }
+      const field = (title, control) => element('label', null, title, control);
+      return element('fieldset', { key: coachId, 'data-batch-coach': coachId }, element('legend', null, studentCoach(coachId).name),
+        field('课程', element('select', { 'data-batch-field': 'lesson', required: true }, (profile?.lessonOptions || []).map(value => element('option', { key: value.id, value: value.id }, lessonDisplayLabel(value.name, value.duration, '课程'))))),
+        field('地点', element('select', { 'data-batch-field': 'location', required: true }, [...new Set([...(profile?.servedRinks || []), 'Zoom'])].map(location => element('option', { key: location, value: location }, location)))),
+        field('此版本报价', element('input', { 'data-batch-field': 'price', required: true, type: 'number', min: '0', step: '0.01', defaultValue: profile?.lessonOptions?.[0]?.price ?? '' })));
+    }));
     $('studentRequestDate').value = proposal?.date || getStudentSelectedDate();
     $('studentRequestStart').value = proposal?.start || '';
     endTime('studentRequestStart', proposal?.end || '');
     $('studentRequestMessage').disabled = !!request;
     $('studentRequestMessage').closest('label').hidden = !!request;
-    $('studentRequestTitle').textContent = request ? '提出商议新版本' : targets ? `分别向 ${targets.length} 位教练提出商议` : booking ? '申请调整预约' : '申请特殊约课';
+    renderInto($('studentRequestTitle'), request ? '提出商议新版本' : targets ? `分别向 ${targets.length} 位教练提出商议` : booking ? '申请调整预约' : '申请特殊约课');
     formBaselines.set('studentRequestForm', signature(form));
     openStudentDialog($('studentRequestDialog'));
   }
   async function queryChanges() {
     const epoch = ++querySerial, packet = projection(), original = changing;
     if (!original || !active) return;
-    changeOffers = []; $('studentChangeOffer').replaceChildren();
-    $('studentChangeMessage').textContent = '正在查询…';
+    changeOffers = []; renderInto($('studentChangeOffer'), null);
+    renderInto($('studentChangeMessage'), '正在查询…');
     const receipt = await productClient.getAvailability({ coachId: original.coachId, date: $('studentChangeDate').value });
     if (!active || epoch !== querySerial || original !== changing || session !== productClient.readSession() || packet.actorId !== projection()?.actorId) return;
-    if (!receipt.ok || receipt.data.revision !== projection().revision || packet.sequence !== projection().sequence) { $('studentChangeMessage').textContent = receipt.message || '资料有更新，请重新查询。'; return; }
+    if (!receipt.ok || receipt.data.revision !== projection().revision || packet.sequence !== projection().sequence) { renderInto($('studentChangeMessage'), receipt.message || '资料有更新，请重新查询。'); return; }
     const pristine = formBaselines.get('studentChangeForm') === signature($('studentChangeForm'));
     changeOffers = receipt.data.slots;
-    $('studentChangeOffer').replaceChildren(...changeOffers.map((offer, index) => new Option(`${offer.start}–${offer.end} · ${offer.location} · ${lessonDisplayName(offer.lessonName, '课程')} · $${offer.price}`, String(index))));
+    renderInto($('studentChangeOffer'), changeOffers.map((offer, index) => option(`${offer.start}–${offer.end} · ${offer.location} · ${lessonDisplayName(offer.lessonName, '课程')} · $${offer.price}`, String(index))));
     if (pristine) formBaselines.set('studentChangeForm', signature($('studentChangeForm')));
-    $('studentChangeMessage').textContent = changeOffers.length ? '仅显示服务器确认的开放选项。当前预约占用期间不提供重叠选项。' : '没有符合条件的开放课程。可换日期查询，或发起商议。';
+    renderInto($('studentChangeMessage'), changeOffers.length ? '仅显示服务器确认的开放选项。当前预约占用期间不提供重叠选项。' : '没有符合条件的开放课程。可换日期查询，或发起商议。');
   }
   function openWaitlist() {
     $('studentWaitlistForm').reset(); endTime('studentWaitlistStart', ''); chooseCoach($('studentWaitlistCoach'));
@@ -145,7 +145,7 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
     $('studentWaitlistDate').min = todayIso();
     $('studentWaitlistDate').value = getStudentSelectedDate() < todayIso() ? todayIso() : getStudentSelectedDate();
     const locations = (data().rinks || []).map((rink) => rink.name).concat('Zoom');
-    $('studentWaitlistLocation').replaceChildren(new Option('不限地点', ''), ...locations.map((name) => new Option(name, name)));
+    renderInto($('studentWaitlistLocation'), [option('不限地点', ''), ...locations.map((name) => option(name, name))]);
     formBaselines.set('studentWaitlistForm', signature($('studentWaitlistForm')));
     openStudentDialog($('studentWaitlistDialog'));
   }
@@ -162,7 +162,7 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
     if (demo && ['student-reschedule', 'subscribe-opening', 'student-waitlist-remove', 'send-multi-coach-request'].includes(action)) return;
     if (action === 'student-reschedule') {
       changing = data().slots?.find((slot) => slot.id === id && slot.student); if (!changing) return;
-      $('studentChangeForm').reset(); changeOffers = []; $('studentChangeOffer').replaceChildren(); $('studentChangeDate').value = changing.date; $('studentChangeDate').min = todayIso();
+      $('studentChangeForm').reset(); changeOffers = []; renderInto($('studentChangeOffer'), null); $('studentChangeDate').value = changing.date; $('studentChangeDate').min = todayIso();
       formBaselines.set('studentChangeForm', signature($('studentChangeForm')));
       openStudentDialog($('studentChangeDialog')); void queryChanges();
     } else if (action === 'new-student-request') openRequest();
@@ -181,11 +181,11 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
     else if (action === 'student-waitlist-remove') void commands.run('waitlist-unsubscribe', { id });
     else if (action === 'send-multi-coach-request') {
       const targets = [...root.querySelectorAll('#multiCoachRequestTargets option:checked')].map((option) => option.value);
-      if (!targets.length) { $('studentServiceMessage').textContent = '请选择至少一位教练。'; return; }
+      if (!targets.length) { renderInto($('studentServiceMessage'), '请选择至少一位教练。'); return; }
       openRequest({ targets });
     }
   });
-  scope.listen($('studentChangeDate'), 'change', () => { querySerial++; changeOffers = []; $('studentChangeOffer').replaceChildren(); $('studentChangeMessage').textContent = '日期已改变，请重新查询开放课程。'; });
+  scope.listen($('studentChangeDate'), 'change', () => { querySerial++; changeOffers = []; renderInto($('studentChangeOffer'), null); renderInto($('studentChangeMessage'), '日期已改变，请重新查询开放课程。'); });
   scope.listen($('studentChangeSearch'), 'click', () => { void queryChanges(); });
   scope.listen($('studentChangeForm'), 'submit', (event) => {
     event.preventDefault(); const offer = changeOffers[Number($('studentChangeOffer').value)];
@@ -219,12 +219,12 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
   }
   function showDirectBooking(offer, snapshot) {
     directOffer = { offer, snapshot };
-    $('studentDirectBookingSummary').textContent = `${studentCoach(offer.coachId).name} · ${lessonDisplayName(offer.lessonName, '课程')} · ${offer.date} ${offer.start}–${offer.end} · ${offer.location} · $${offer.price}`;
+    renderInto($('studentDirectBookingSummary'), `${studentCoach(offer.coachId).name} · ${lessonDisplayName(offer.lessonName, '课程')} · ${offer.date} ${offer.start}–${offer.end} · ${offer.location} · $${offer.price}`);
     const note = $('studentRequestMessage').value.trim(), tooLong = note.length > bookingNoteMaxLength;
     $('studentDirectBookingNote').hidden = !note;
-    $('studentDirectBookingNote').textContent = tooLong
+    renderInto($('studentDirectBookingNote'), tooLong
       ? `需求说明有 ${note.length} 字，预约备注最多 ${bookingNoteMaxLength} 字。请先关闭此窗口缩短需求说明，再直接预约；也可以继续提交特殊请求。`
-      : '已填写的需求说明会作为预约备注一起带入。';
+      : '已填写的需求说明会作为预约备注一起带入。');
     $('studentDirectBookingNote').classList.toggle('error', tooLong);
     $('studentDirectBookingConfirm').disabled = tooLong;
     openStudentDialog($('studentDirectBookingDialog'));
@@ -306,11 +306,10 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
   function renderBatchResults() {
     const current = commands.read();
     const targets = multiTargets || [...batchReceipts.keys()];
-    $('studentBatchResults').replaceChildren(...targets.map(coachId => {
+    renderInto($('studentBatchResults'), targets.map(coachId => {
       const id = batchOperations.get(coachId);
       const receipt = id && current.confirmed?.operation?.command.id === id ? current.confirmed : id && current.last?.operation?.command.id === id ? current.last : batchReceipts.get(coachId);
-      const line = root.createElement('p'); line.dataset.batchCoachResult = coachId;
-      line.textContent = `${studentCoach(coachId).name}：${requestReceiptMessage(receipt)}`; return line;
+      return element('p', { key: coachId, 'data-batch-coach-result': coachId }, `${studentCoach(coachId).name}：${requestReceiptMessage(receipt)}`);
     }));
   }
   function renderTargets() {
@@ -318,14 +317,12 @@ export function mountStudentWorkflows(scope, root = document, { commands = stude
     const choices = Object.entries(data().coachProfiles || {}).map(([id, profile]) => [id, profile.name || '教练']);
     if (JSON.stringify([...control.options].map(option => [option.value, option.textContent])) === JSON.stringify(choices)) return;
     const selected = new Set([...control.selectedOptions].map(option => option.value));
-    control.replaceChildren(...choices.map(([id, name]) => { const option = new Option(name, id); option.selected = selected.has(id); return option; }));
+    renderInto(control, choices.map(([id, name]) => element('option', { key: id, value: id }, name)));
+    for (const option of control.options) option.selected = selected.has(option.value);
     const picker = root.querySelector('#studentRequestTargetChoices');
-    if (picker) picker.replaceChildren(...[...control.options].map(option => {
-      const label = root.createElement('label'), input = root.createElement('input');
-      input.type = 'checkbox'; input.value = option.value; input.checked = option.selected; input.dataset.requestTarget = '';
-      label.append(input, root.createTextNode(option.textContent)); return label;
-    }));
+    if (picker) renderInto(picker, [...control.options].map(option => element('label', { key: option.value }, element('input', { type: 'checkbox', value: option.value, defaultChecked: option.selected, 'data-request-target': '' }), option.textContent)));
   }
+
   scope.listen(root.querySelector('#studentRequestTargetChoices'), 'change', event => {
     const input = event.target.closest('[data-request-target]'); if (!input) return;
     const option = [...root.querySelector('#multiCoachRequestTargets').options].find(option => option.value === input.value);

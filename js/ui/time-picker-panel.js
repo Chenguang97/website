@@ -1,3 +1,4 @@
+import { h, Fragment, renderInto, unmountFrom } from './react.js';
 import { createControlScope } from './control-lifecycle.js';
 import { createNonModalLayer } from './non-modal-layer.js';
 import { positionAnchoredLayer } from './anchored-position.js';
@@ -21,39 +22,26 @@ export function createTimePickerPanel({ input, button, onFailure }) {
     panel.setAttribute('popover', 'manual');
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', button.getAttribute('aria-label'));
-    function field(name, min, max) {
-      const label = root.createElement('label'); label.textContent = name;
-      const control = root.createElement('input'); control.type = 'number';
-      control.min = String(min); control.max = String(max); control.step = '1';
-      label.append(control); panel.append(label);
-      return control;
-    }
-    const hour = field('时', twelve ? (cycle === 'h11' ? 0 : 1) : 0, twelve ? (cycle === 'h11' ? 11 : 12) : 23);
-    const minute = field('分', 0, 59);
+    renderInto(panel, h(TimeFields, { twelve, cycle }));
+    const [hour, minute] = panel.querySelectorAll('input');
     const periodText = (hours) => new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true })
       .formatToParts(new Date(2020, 0, 1, hours)).find(part => part.type === 'dayPeriod')?.value || (hours < 12 ? 'AM' : 'PM');
     let period = null;
     if (twelve) {
-      period = root.createElement('button'); period.type = 'button';
-      period.className = 'time-picker-period'; period.value = '0';
-      period.setAttribute('aria-label', '切换上午或下午');
+      period = panel.querySelector('.time-picker-period');
       scope.listen(period, 'click', () => {
         period.value = period.value === '0' ? '1' : '0';
         period.textContent = periodText(period.value === '0' ? 1 : 13);
       });
-      panel.append(period);
+
     }
     const [hours, minutes] = (input.value || '09:00').split(':').map(Number);
     hour.value = String(twelve ? (hours % 12 || (cycle === 'h11' ? 0 : 12)) : hours);
     minute.value = String(minutes);
     if (period) { period.value = String(hours >= 12 ? 1 : 0); period.textContent = periodText(hours); }
-    const error = root.createElement('p');
-    error.className = 'time-picker-error'; error.setAttribute('role', 'status');
-    panel.append(error);
-    const actions = root.createElement('div'); actions.className = 'time-picker-actions';
-    for (const [name, apply] of [['取消', false], ['应用', true]]) {
-      const action = root.createElement('button'); action.type = 'button'; action.textContent = name;
-      action.className = apply ? 'primary-button' : 'ghost-button';
+    const error = panel.querySelector('.time-picker-error');
+    for (const [index, apply] of [[0, false], [1, true]]) {
+      const action = panel.querySelectorAll('.time-picker-actions button')[index];
       scope.listen(action, 'click', () => {
         if (!apply) { close(); return; }
         if (!hour.value || !minute.value || !hour.checkValidity() || !minute.checkValidity()) { error.textContent = '请选择有效时间。'; return; }
@@ -66,9 +54,9 @@ export function createTimePickerPanel({ input, button, onFailure }) {
         input.dispatchEvent(new win.Event('input', { bubbles: true }));
         input.dispatchEvent(new win.Event('change', { bubbles: true }));
       });
-      actions.append(action);
+
     }
-    panel.append(actions);
+
     const syncFromInput = () => {
       if (!input.value) return;
       const [h, m] = input.value.split(':').map(Number);
@@ -88,6 +76,7 @@ export function createTimePickerPanel({ input, button, onFailure }) {
         session = null; scope.destroy();
         // The hosting modal or UA may already have hidden the native popover.
         try { panel.hidePopover(); } catch { /* already detached/hidden */ }
+        unmountFrom(panel);
         panel.remove();
         button.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-expanded', 'false');
         layer.destroy();
@@ -104,4 +93,15 @@ export function createTimePickerPanel({ input, button, onFailure }) {
     get isOpen() { return Boolean(session); },
     destroy() { if (destroyed) return; destroyed = true; close(false); },
   };
+}
+
+function TimeFields({ twelve, cycle }) {
+  return h(Fragment, null,
+    h('label', null, '时', h('input', { type: 'number', min: String(twelve ? (cycle === 'h11' ? 0 : 1) : 0), max: String(twelve ? (cycle === 'h11' ? 11 : 12) : 23), step: '1' })),
+    h('label', null, '分', h('input', { type: 'number', min: '0', max: '59', step: '1' })),
+    twelve ? h('button', { type: 'button', className: 'time-picker-period', value: '0', 'aria-label': '切换上午或下午' }) : null,
+    h('p', { className: 'time-picker-error', role: 'status' }),
+    h('div', { className: 'time-picker-actions' },
+      h('button', { type: 'button', className: 'ghost-button' }, '取消'),
+      h('button', { type: 'button', className: 'primary-button' }, '应用')));
 }

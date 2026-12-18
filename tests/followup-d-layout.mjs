@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom';
 import { build } from 'esbuild';
 import * as cssTree from 'css-tree';
 const css = fs.readFileSync('css/account-sections.css','utf8');
-const code = (await build({ stdin: { resolveDir:process.cwd(), contents:`export {initializeAccountSections} from './js/ui/account-sections.js'` }, bundle:true,write:false,format:'iife',globalName:'accountViewTest' })).outputFiles[0].text;
+const code = (await build({ stdin: { resolveDir:process.cwd(), contents:`export {initializeAccountSections} from './js/ui/account-sections.js'; export {initializeStudentAccountSections} from './js/student/account-view.generated.js'` }, bundle:true,write:false,format:'iife',globalName:'accountViewTest' })).outputFiles[0].text;
 const protectedIds = {
  student:['studentAccountName','studentAccountEmail','studentAccountPhone','studentAccountChannel','studentGuardianName','studentGuardianPhone','studentEmergencyName','studentEmergencyRelationship','studentSafetyNote','studentPasswordOpen','studentParticipantKind','studentSkatingLevel','studentSkatingGoal','studentLongTermNote','studentDefaultDuration','studentDefaultRink','studentDefaultCoach','studentAcceptOtherCoaches','studentNotificationPreferences','studentNotifyBookingReminder','studentNotifyBookingChanges','studentNotifyWaitlist','studentNotifyMarketing'],
  coach:['coachProfileName','openCoachPhotoDialog','coachPhotoPreview','coachBio','coachTeachingDisciplines','coachSpecialtyOptions','coachCustomSpecialties','customSpecialtyEditor','coachRate','lessonOptionsList','lessonOptionEditor','servedRinks','travelsToOtherRinks','travelConditions','profileFeedback','undoProfileChange','previewCoachProfile'],
@@ -14,6 +14,7 @@ for (const role of ['student','coach']) {
  const style=d.createElement('style');style.textContent=css;d.head.append(style);
  const form=d.getElementById(role==='student'?'studentAccountForm':'coachProfileForm');
  try {
+  w.eval(code); const controller=role==='student'?w.accountViewTest.initializeStudentAccountSections(form):w.accountViewTest.initializeAccountSections(form);
   assert(form.noValidate, 'Scoped validation must reveal fields before native reportValidity.');
   for(const id of protectedIds[role])assert.equal(form.querySelectorAll(`#${id}`).length,1,`${role} preserves existing ${id}`);
   const ids=[...form.querySelectorAll('[id]')].map(node=>node.id);assert.equal(new Set(ids).size,ids.length);
@@ -32,9 +33,10 @@ for (const role of ['student','coach']) {
    assert(form.querySelector('[data-account-section="skating"] #servedRinks'));assert(form.querySelector('[data-account-section="skating"] #lessonOptionsList'));
    const email=form.querySelector('.account-private-section [data-coach-login-email]');assert(email);assert(!email.matches('input,select,textarea,[contenteditable]'));
   }
-  w.eval(code);const controller=w.accountViewTest.initializeAccountSections(form);
+
   const panels=[...form.querySelectorAll('[data-account-section]')];
-  for(const panel of panels){assert(!panel.hidden);assert.equal(w.getComputedStyle(panel.querySelector('.account-section-fields')).display,'none');assert.notEqual(w.getComputedStyle(panel.querySelector('[data-section-summary]')).display,'none');}
+  assert.equal(panels.filter(panel=>!panel.hidden).length,role==='student'?1:panels.length);
+  for(const panel of panels){assert.equal(w.getComputedStyle(panel.querySelector('.account-section-fields')).display,'none');assert.notEqual(w.getComputedStyle(panel.querySelector('[data-section-summary]')).display,'none');}
   const first=panels[0]; first.querySelector('[data-section-edit]').click();
   assert.notEqual(w.getComputedStyle(first.querySelector('.account-section-fields')).display,'none');assert.equal(w.getComputedStyle(first.querySelector('[data-section-summary]')).display,'none');
   for(const other of panels.slice(1))assert.equal(w.getComputedStyle(other.querySelector('.account-section-fields')).display,'none');

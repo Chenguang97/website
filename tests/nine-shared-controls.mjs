@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import * as cssTree from 'css-tree';
 import {JSDOM} from 'jsdom';
 const theme=fs.readFileSync('css/design-system.css','utf8');
 const tokens=Object.fromEntries([...theme.split('}')[0].matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([,k,v])=>[k,v]));
@@ -14,10 +15,35 @@ for(const role of ['student','coach']){
  const styled=html.replace(/<link\b[^>]*href="([^"?]+\.css)(?:\?[^"]*)?"[^>]*>/g,(_,href)=>`<style>${resolve(fs.readFileSync(path.resolve(role,href),'utf8'))}</style>`);
  const dom=new JSDOM(styled,{pretendToBeVisual:true,url:'https://shared.test/'+file});
  try{
-  const d=dom.window.document, style=n=>dom.window.getComputedStyle(n),tabs=d.querySelector('.primary-page-tabs');
+  const d=dom.window.document;
+  // jsdom does not evaluate viewport media queries. Apply only this new desktop
+  // component block explicitly; physical text/badge rectangles are browser QA.
+  if(role==='student') {
+   const tree=cssTree.parse(fs.readFileSync('css/student-product.css','utf8'));
+   const desktop=d.createElement('style');
+   cssTree.walk(tree,{visit:'Atrule',enter(rule){if(rule.name==='media'&&cssTree.generate(rule.prelude)==='(min-width:761px)')desktop.textContent+=resolve(cssTree.generate(rule.block).slice(1,-1));}});
+   d.head.append(desktop);
+  }
+  const style=n=>dom.window.getComputedStyle(n),tabs=d.querySelector('.primary-page-tabs');
   assert(tabs);assert.equal(style(tabs).padding,'8px');assert.equal(style(tabs).marginLeft,'21px');assert.equal(style(tabs).marginBottom,'20px');assert.equal(style(tabs).gap,'4px');
   assert.equal(tabs.querySelectorAll(':scope > button').length,role==='student'?4:3);
   for(const tab of tabs.querySelectorAll(':scope > button')){assert.equal(style(tab).fontSize,'14px');assert.equal(style(tab).padding,'9px 16px');assert.equal(style(tab).minHeight,'40px');}
+  if(role==='student') {
+   const request=d.getElementById('studentRequestsPanelTab'),badge=request.querySelector('[data-request-badge]');
+   assert(badge);assert.equal(style(request).textAlign,'center');
+   for(const tab of tabs.querySelectorAll(':scope > button'))assert.equal(style(tab).minWidth,'122px','Each desktop tab keeps the original 122px floor.');
+   const dimensions=()=>[style(request).minWidth,style(tabs).gap,style(request).padding,style(request).minHeight];
+   const initial=dimensions();
+   for(const count of ['', '1', '12', '99+', '']) {
+    badge.textContent=count;badge.hidden=!count;
+    assert.deepEqual(dimensions(),initial,`Count ${count||'absent'} cannot change tab geometry.`);
+    assert.equal(style(badge).display,count?'inline-flex':'none');
+    if(count){assert.equal(style(badge).position,'absolute');assert.equal(style(badge).top,'2px');assert.equal(style(badge).right,'2px');assert.equal(style(badge).width,'26px');assert.equal(style(badge).padding,'0px 1px');assert.equal(style(badge).boxSizing,'border-box');assert.equal(26-parseFloat(style(badge).paddingLeft)-parseFloat(style(badge).paddingRight),24,'The fixed badge reserves 24px for 99+, exceeding the observed 21px text requirement without widening the tab.');assert.equal(style(badge).transform,'none');assert.equal(style(badge).marginLeft,'0px');assert.equal(style(badge).justifyContent,'center');}
+    request.focus();assert.equal(d.activeElement,request);
+   }
+   const css=fs.readFileSync('css/student-product.css','utf8');
+   assert.match(css,/@media \(max-width: 760px\)\s*\{\s*\.primary-page-tabs > #studentRequestsPanelTab \{ padding-right: 50px;/,'Mobile request padding remains unchanged.');
+  }
   const groups=[...d.querySelectorAll('.date-navigation-actions')];assert.equal(groups.length,2);
   for(const group of groups){
    const buttons=[...group.querySelectorAll(':scope > button')];assert.equal(buttons.length,3);

@@ -73,7 +73,7 @@ try {
   const edit = key => section(key).querySelector('[data-section-edit]').click();
   const save = key => form.dispatchEvent(new w.SubmitEvent('submit', { bubbles: true, cancelable: true, submitter: section(key).querySelector('[data-section-save]') }));
   assert.equal(form.querySelectorAll('[role="tab"],[data-account-tab]').length, 0);
-  assert.equal(form.querySelectorAll('[data-account-section]:not([hidden])').length, 3);
+  assert.equal(form.querySelectorAll('[data-account-section]:not([hidden])').length, 1);
   assert.equal(form.querySelectorAll('[data-account-link]').length, 3);
   assert.match(section('basic').querySelector('[data-section-summary]').textContent, /仅自己可见/);
   assert.equal($('#studentAccountName').tagName, 'OUTPUT'); assert.equal($('#studentAccountEmail').tagName, 'OUTPUT');

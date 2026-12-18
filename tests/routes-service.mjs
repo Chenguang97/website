@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
-import { createDevServer } from "../server/dev-server.mjs";
+import { createDevServer } from "./fixtures/native-http.mjs";
 
 function request(server, route, { method = "GET", body, origin } = {}) {
   return new Promise((resolve) => {

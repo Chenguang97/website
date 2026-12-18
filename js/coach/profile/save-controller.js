@@ -1,3 +1,4 @@
+import { renderCoachView } from '../react-view.js';
 import { profileSectionFields, profileSectionValues } from './section-fields.js';
 import { revealAccountField, finishAccountSection, refreshAccountSections } from '../../ui/account-sections.js';
 import { recordProfileInputEdit } from "./draft.js";
@@ -136,7 +137,7 @@ function saveCoachProfile(event) {
       : publishCoachProfileDraft(currentCoachId, sectionProfile);
     if (!result.ok) { showProfileSaveFailure(result.message); return; }
     accepted();
-    elements.photoMessage.textContent = "";
+    renderCoachView(elements.photoMessage, "");
     refreshProfileFeedback();
     setProfileSaveStatus("已保存");
     showProfileMessage(section && hasUnsavedCoachProfileChanges() ? "提交的资料已保存，其他修改仍未保存。" : "已保存");

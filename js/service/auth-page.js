@@ -1,4 +1,5 @@
-import { createAccountIdentity } from "./account-control.js";
+import { h, Fragment, renderInto, unmountFrom } from '../ui/react.js';
+import { AccountIdentity } from "./account-control.js";
 import { productClient } from "./runtime.js";
 import { afterAuthPath, bookingContext, loginEntryPath, roleLabel, roleMismatchNotice } from "./navigation.js";
 const mounted = new WeakMap();
@@ -7,25 +8,34 @@ export function initializeAuthPage({ role, documentRoot = document, locationRoot
   const form = documentRoot.querySelector("[data-auth-form]");
   const existing = mounted.get(form); if (existing) return existing;
   const view = selector => documentRoot.querySelector(selector);
-  const message = view("[data-auth-message]"), submit = view("[data-auth-submit]"), toggle = view("[data-auth-register]");
+  const originalMessage = view("[data-auth-message]"), submit = view("[data-auth-submit]"), toggle = view("[data-auth-register]");
   const name = form.elements.namedItem("name"), email = form.elements.namedItem("email"), password = form.elements.namedItem("password"), remember = form.elements.namedItem("remember");
   const retry = view("[data-auth-retry]"), logout = view("[data-auth-logout]"), continuation = view("[data-auth-continue]");
-  const identity = documentRoot.createElement("section"); identity.dataset.authIdentity = ""; identity.hidden = true;
-  message.before(identity);
-  const mismatch = documentRoot.createElement("a"); mismatch.dataset.authRoleLink = ""; mismatch.hidden = true; message.after(mismatch);
+  // Only the feedback region is replaced. Native credential editors remain
+  // mounted across mode/session updates (IME, autofill, focus and selection).
+  const feedbackHost = documentRoot.createElement('div'); feedbackHost.style.display = 'contents';
+  originalMessage.replaceWith(feedbackHost);
+  let messageText = '', messageError = false, mismatchNotice = null;
+  function paintFeedback(user = client.readSession()?.user) {
+    renderInto(feedbackHost, h(AuthFeedback, {user, message:messageText, error:messageError, mismatch:mismatchNotice}));
+  }
   const heading = view(".auth-copy h2"), headingText = heading?.textContent || "", passwordPlaceholder = password?.placeholder || "";
+  const roots = new Set();
+  function text(node, value) { if (node) { roots.add(node); renderInto(node, value); } }
   const cleanups = []; let active = true, busy = false, registering = false, available = false;
   function listen(target, type, handler) { if (!target) return; target.addEventListener(type, handler); cleanups.push(() => target.removeEventListener(type, handler)); }
-  function say(text, error = false) { message.textContent = text; message.setAttribute("role", error ? "alert" : "status"); mismatch.hidden = true; mismatch.removeAttribute("href"); }
+  function say(value, error = false) {
+    messageText = value; messageError = error; mismatchNotice = null; paintFeedback();
+  }
   function refresh() {
     const user = client.readSession()?.user;
     form.setAttribute("aria-busy", String(busy)); submit.disabled = busy || !available || Boolean(user);
     if (toggle) toggle.disabled = busy || !available || Boolean(user);
     for (const input of [name, email, password, remember]) if (input) input.disabled = busy || Boolean(user);
-    submit.textContent = busy ? "处理中…" : registering ? role === "coach" ? "提交教练申请" : "创建学生账号" : "登录";
-    identity.hidden = !user; identity.replaceChildren(...(user ? [createAccountIdentity(documentRoot, user)] : []));
-    logout.hidden = !user; logout.disabled = busy; logout.textContent = "切换账号";
-    continuation.hidden = !user; continuation.disabled = busy; continuation.textContent = "前往对应工作台";
+    text(submit, busy ? "处理中…" : registering ? role === "coach" ? "提交教练申请" : "创建学生账号" : "登录");
+    paintFeedback(user);
+    logout.hidden = !user; logout.disabled = busy; text(logout, "切换账号");
+    continuation.hidden = !user; continuation.disabled = busy; text(continuation, "前往对应工作台");
   }
   async function connect() {
     if (busy || !active) return;
@@ -54,7 +64,7 @@ export function initializeAuthPage({ role, documentRoot = document, locationRoot
       if (result.code === "role-mismatch") {
         const notice = roleMismatchNotice(result.details?.role, locationRoot);
         say(result.sessionChanged ? `${notice.text} 服务已建立其他角色会话，请先核对当前身份或切换账号。` : notice.text, true);
-        if (notice.href) { mismatch.href = notice.href; mismatch.textContent = `前往${roleLabel(result.details.role)}入口`; mismatch.hidden = false; }
+        if (notice.href) { mismatchNotice = {href:notice.href, label:`前往${roleLabel(result.details.role)}入口`}; paintFeedback(); }
       } else say(result.message, true);
       return;
     }
@@ -71,8 +81,8 @@ export function initializeAuthPage({ role, documentRoot = document, locationRoot
     password.autocomplete = registering ? "new-password" : "current-password";
     password.minLength = registering ? 12 : 1;
     password.placeholder = registering ? "至少 12 位" : passwordPlaceholder;
-    if (heading) heading.textContent = registering ? (role === "coach" ? "申请教练账号" : "创建学生账号") : headingText;
-    toggle.textContent = registering ? "已有账号，返回登录" : role === "coach" ? "申请教练账号" : "创建学生账号";
+    if (heading) text(heading, registering ? (role === "coach" ? "申请教练账号" : "创建学生账号") : headingText);
+    text(toggle, registering ? "已有账号，返回登录" : role === "coach" ? "申请教练账号" : "创建学生账号");
     toggle.setAttribute("aria-pressed", String(registering)); say(""); refresh();
     (registering ? name : email).focus();
   });
@@ -98,7 +108,7 @@ export function initializeAuthPage({ role, documentRoot = document, locationRoot
   listen(documentRoot.defaultView, "pagehide", event => {
     if (!event.persisted) return;
     form.hidden = true; form.style.display = "none";
-    identity.replaceChildren(); password.value = ""; email.value = ""; client.destroy();
+    paintFeedback(null); password.value = ""; email.value = ""; client.destroy();
   });
   const coachId = bookingContext(locationRoot.search);
   if (role === "student" && coachId) {
@@ -108,6 +118,13 @@ export function initializeAuthPage({ role, documentRoot = document, locationRoot
       if (url.origin === locationRoot.origin && /\/student\/(?:login\/)?(?:index.html)?$/.test(url.pathname)) { url.searchParams.set("coach", coachId); link.href = url.href; }
     }
   }
-  const controller = { ready: null, destroy() { if (!active) return; active = false; cleanups.splice(0).reverse().forEach(cleanup => cleanup()); identity.remove(); mismatch.remove(); mounted.delete(form); } };
+  const controller = { ready: null, destroy() { if (!active) return; active = false; cleanups.splice(0).reverse().forEach(cleanup => cleanup()); for (const node of roots) unmountFrom(node); unmountFrom(feedbackHost); feedbackHost.replaceWith(originalMessage); mounted.delete(form); } };
   mounted.set(form, controller); controller.ready = connect(); return controller;
+}
+
+function AuthFeedback({user, message, error, mismatch}) {
+  return h(Fragment, null,
+    h('section', {'data-auth-identity':'', hidden:!user}, user && h(AccountIdentity,{user})),
+    h('p', {'data-auth-message':'', role:error ? 'alert' : 'status', 'aria-live':'polite'}, message),
+    h('a', {'data-auth-role-link':'', hidden:!mismatch, href:mismatch?.href}, mismatch?.label));
 }

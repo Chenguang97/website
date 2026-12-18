@@ -3,7 +3,7 @@ import { readServiceContext } from "../core/config.js";
 import { studentProjection } from "./service-data.js";
 import { getBookingLessonOptions } from "../core/bookings.js";
 import { studentElements as elements } from "../dom/student-elements.js";
-import { escapeAttribute, escapeHtml } from "../ui/safe-html.mjs";
+import { h, renderInto, unmountFrom } from "../ui/react.js";
 
 const choices = { studentCoachFilter: coaches.map((coach) => coach.id), studentRinkFilter: [...rinks, "Zoom"] };
 const checkedValues = Object.fromEntries(Object.entries(choices).map(([name, values]) => [name, new Set(["all", ...values])]));
@@ -61,32 +61,20 @@ export function applyStudentFilters() {
   return { filters: copyFilters(applied), durations };
 }
 
+function FilterChoices({ name, entries }) {
+  return entries.map(([value, label]) => h('label', { key: value },
+    h('input', { type: 'checkbox', name, value, defaultChecked: true }), ' ', label));
+}
 export function renderStudentFilterControls() {
-  if (elements.studentCoachFilterGroup) {
-    elements.studentCoachFilterGroup.innerHTML = [
-      `<label><input type="checkbox" name="studentCoachFilter" value="all" checked /> 全部教练</label>`,
-      ...coaches.map((coach) => `<label><input type="checkbox" name="studentCoachFilter" value="${escapeAttribute(coach.id)}" checked /> ${escapeHtml(coach.name)}</label>`),
-    ].join("");
-  }
-
-  if (elements.studentRinkFilterGroup) {
-    elements.studentRinkFilterGroup.innerHTML = [
-      `<label><input type="checkbox" name="studentRinkFilter" value="all" checked /> 全部冰场</label>`,
-      ...rinks.map((rink) => `<label><input type="checkbox" name="studentRinkFilter" value="${escapeAttribute(rink)}" checked /> ${escapeHtml(rink)}</label>`),
-      `<label><input type="checkbox" name="studentRinkFilter" value="Zoom" checked /> Zoom</label>`,
-    ].join("");
-  }
+  if (elements.studentCoachFilterGroup) renderInto(elements.studentCoachFilterGroup, h(FilterChoices, { name: 'studentCoachFilter', entries: [['all', '全部教练'], ...coaches.map(coach => [coach.id, coach.name])] }));
+  if (elements.studentRinkFilterGroup) renderInto(elements.studentRinkFilterGroup, h(FilterChoices, { name: 'studentRinkFilter', entries: [['all', '全部冰场'], ...rinks.map(rink => [rink, rink]), ['Zoom', 'Zoom']] }));
   for (const name of Object.keys(choices)) renderFilterCheckboxes(name);
   renderFilterInputSummaries();
 }
-
 export function renderStudentLessonDurationFilter({ filters, durations }) {
   if (!elements.studentLessonDurationFilter) return;
-  elements.studentLessonDurationFilter.innerHTML = [
-    `<option value="all">全部时长</option>`,
-    ...durations.map((duration) => `<option value="${duration}">${duration} 分钟</option>`),
-  ].join("");
-  elements.studentLessonDurationFilter.value = filters.duration === null ? "all" : String(filters.duration);
+  renderInto(elements.studentLessonDurationFilter, [h('option', { key: 'all', value: 'all' }, '全部时长'), ...durations.map(duration => h('option', { key: duration, value: duration }, `${duration} 分钟`))]);
+  elements.studentLessonDurationFilter.value = filters.duration === null ? 'all' : String(filters.duration);
 }
 
 function renderFilterInputSummaries() {
@@ -114,12 +102,12 @@ function renderStudentFilterChipGroup(name, container, totalCount, allLabel) {
   const values = [...getStudentFilterInputs(name)];
   const isAll = values.length === totalCount;
   const chips = isAll
-    ? `<span class="student-filter-chip is-all">${allLabel}</span>`
-    : values.map((value) => {
-        const label = name === "studentCoachFilter" ? coaches.find((coach) => coach.id === value)?.name : value;
-        return `<button class="student-filter-chip" type="button" data-action="remove-student-filter" data-filter-name="${escapeAttribute(name)}" data-filter-value="${escapeAttribute(value)}">${escapeHtml(label)} <span aria-hidden="true">×</span></button>`;
-      }).join("");
-  container.innerHTML = chips;
+    ? h('span', { className: 'student-filter-chip is-all' }, allLabel)
+    : values.map(value => {
+      const label = name === 'studentCoachFilter' ? coaches.find(coach => coach.id === value)?.name : value;
+      return h('button', { key: value, className: 'student-filter-chip', type: 'button', 'data-action': 'remove-student-filter', 'data-filter-name': name, 'data-filter-value': value }, label, ' ', h('span', { 'aria-hidden': true }, '×'));
+    });
+  renderInto(container, chips);
 }
 
 export function removeStudentFilterChip(name, value) {
@@ -233,4 +221,14 @@ export function applyStudentBookingPreferences() {
   if (Number.isInteger(preferences.durationMinutes)) duration = preferences.durationMinutes;
   for (const name of Object.keys(choices)) renderFilterCheckboxes(name);
   renderFilterInputSummaries();
+}
+
+export function disposeStudentFilterViews() {
+  for (const node of [elements.studentCoachFilterGroup, elements.studentRinkFilterGroup, elements.studentLessonDurationFilter, elements.studentCoachChips, elements.studentRinkChips]) if (node) unmountFrom(node);
+}
+
+export function remountStudentFilterViews() {
+  renderStudentFilterControls();
+  const filters = readDraftStudentFilters();
+  renderStudentLessonDurationFilter({ filters, durations: readStudentLessonDurations(filters.coaches) });
 }

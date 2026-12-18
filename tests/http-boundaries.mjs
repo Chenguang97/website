@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
-import { createDevServer } from "../server/dev-server.mjs";
+import { createDevServer } from "./fixtures/native-http.mjs";
 
 // Dispatch the actual request listener without binding a socket or starting a service.
 function request(server, url, { method = "GET", raw, body, origin } = {}) {

@@ -1,3 +1,5 @@
+import { h, Fragment } from '../ui/react.js';
+import { renderInto, unmountFrom } from './react-view-lifecycle.js';
 import { isStudentRequestDemo, mountStudentDemoRequests } from "./demo-requests.js";
 import { loginDestination, bookingContext } from "../service/navigation.js";
 import { selectStudentServiceElements } from "../dom/student-service-elements.js";
@@ -45,6 +47,9 @@ export function mountStudentRequestAccess(scope, root = document) {
 }
 
 export function mountStudentService(scope, { renderPage, renderSlots }, root = document) {
+  const feedbackHosts = new Set();
+  scope.add(() => { for (const node of feedbackHosts) { if (unmountFrom(node) !== false) node.remove(); } });
+  scope.add(() => { const node = root.querySelector('#studentRequestFeedback'); if (node) unmountFrom(node); });
   const elements = selectStudentServiceElements(root);
   const toolbar = elements.studentServiceToolbar; toolbar.hidden = false;
   elements.studentServiceRecords.hidden = !productClient.readSession()?.user;
@@ -66,8 +71,8 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
     account.syncCommandState(state);
     elements.studentServiceMessage.textContent = state.message;
     const requestFeedback = root.querySelector('#studentRequestFeedback');
-    if (requestFeedback) requestFeedback.innerHTML = renderStudentRequestFeedback(state);
-    if (state.last?.operation?.command.type === "save-student-profile") elements.studentAccountMessage.textContent = state.message;
+    if (requestFeedback) renderInto(requestFeedback, renderStudentRequestFeedback(state));
+    account.receiveCommandFeedback(state);
     const invalidIdentity = !state.identityCurrent || productClient.readContext().reloadRequired;
     if (invalidIdentity) {
       for (const panel of root.querySelectorAll('.student-tab-panel')) { panel.hidden = true; panel.inert = true; }
@@ -85,13 +90,9 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
     // The feedback stays reachable while a modal dialog is open.
     for (const dialog of root.querySelectorAll('dialog[open]')) {
       let feedback = dialog.querySelector('[data-student-operation-feedback]');
-      if (!feedback) { feedback = root.createElement('p'); feedback.dataset.studentOperationFeedback = ''; feedback.setAttribute('role', 'status'); dialog.querySelector('.dialog-heading')?.after(feedback); }
+      if (!feedback) { feedback = root.createElement('p'); feedback.dataset.studentOperationFeedback = ''; feedback.setAttribute('role', 'status'); dialog.querySelector('.dialog-heading')?.after(feedback); feedbackHosts.add(feedback); }
       feedback.hidden = !state.message || (!state.busy && !state.last && !invalidIdentity);
-      feedback.replaceChildren(root.createTextNode(state.message));
-      for (const [action, label, show] of [['refresh', '刷新与同步', !!state.last && !state.busy], ['retry', '重试原请求', state.last?.committed === 'unknown' && !!state.last?.operation], ['reload', '重新验证登录', !!state.last?.reload || !!productClient.readContext().reloadRequired]]) {
-        if (!show) continue;
-        const button = root.createElement('button'); button.type = 'button'; button.className = 'ghost-button'; button.dataset.studentService = action; button.textContent = label; button.disabled = state.busy; feedback.append(button);
-      }
+      renderInto(feedback, h(Fragment, null, state.message, ...[['refresh', '刷新与同步', !!state.last && !state.busy], ['retry', '重试原请求', state.last?.committed === 'unknown' && !!state.last?.operation], ['reload', '重新验证登录', !!state.last?.reload || !!productClient.readContext().reloadRequired]].filter(([, , show]) => show).map(([action, label]) => h('button', { key: action, type: 'button', className: 'ghost-button', 'data-student-service': action, disabled: state.busy }, label))));
     }
   }
   scope.add(studentCommands.mount({ changed, projected }));

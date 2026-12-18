@@ -80,6 +80,8 @@ html[data-input-modality="keyboard"] .coach-request-section-trigger:focus { box-
 .coach-student-option strong { font-size: var(--menu-font-size); font-weight: 400; }
 .coach-student-option-copy > span { max-width: 100%; overflow: hidden; color: inherit; opacity: 0.72; font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .coach-student-option:hover, .coach-student-options:not(:hover) .coach-student-option.is-active { background: var(--menu-highlight); color: var(--menu-highlight-text); }
+.coach-student-option:hover .coach-student-option-copy, .coach-student-options:not(:hover) .coach-student-option.is-active .coach-student-option-copy { color: var(--menu-highlight-text); }
+.coach-student-option:hover .coach-student-option-copy > :is(strong, span), .coach-student-options:not(:hover) .coach-student-option.is-active .coach-student-option-copy > :is(strong, span) { color: inherit; opacity: 1; }
 .coach-student-empty { padding: 12px 10px; color: var(--muted); font-size: 13px; }
 .coach-student-panel-footer { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--line); background: #faf7f0; color: var(--muted); font-size: 12px; }
 .coach-student-panel-footer .coach-student-selection-meta { display: grid; align-content: center; gap: 2px; min-width: 0; }

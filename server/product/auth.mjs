@@ -35,7 +35,7 @@ function cookieToken(req) {
   const value = cookies[0].slice(cookieName.length + 1);
   return /^[A-Za-z0-9_-]{43}$/.test(value) ? value : null;
 }
-export function createAuthService({ store, clock = () => new Date(), sessionHours = 12, rememberDays = 30, rateLimits = {} }) {
+export function createAuthService({ store, clock = () => new Date(), sessionHours = 12, rememberDays = 30, rateLimits = {}, writeCookie = (res, value) => res.setHeader("Set-Cookie", value) }) {
   // loginAccount applies per (IP, account) so a stranger cannot lock a real user
   // out; loginAccountGlobal is a much higher cap against distributed guessing.
   const limits = { loginIp: 30, loginAccount: 10, loginAccountGlobal: 100, registerIp: 6, changePassword: 10, ...rateLimits };
@@ -58,7 +58,7 @@ export function createAuthService({ store, clock = () => new Date(), sessionHour
     requireCondition(session && typeof req.headers["x-csrf-token"] === "string" && safeEqual(req.headers["x-csrf-token"], session.csrfToken), 403, "csrf", "安全校验失败，请刷新页面重试。");
   }
   function clearCookie(res, secure) {
-    res.setHeader("Set-Cookie", `${cookieName}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? "; Secure" : ""}`);
+    writeCookie(res, `${cookieName}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? "; Secure" : ""}`);
   }
   function issue(req, res, user, { remember = false, secure = false } = {}) {
     const now = clock();
@@ -68,7 +68,7 @@ export function createAuthService({ store, clock = () => new Date(), sessionHour
     if (previous) store.deleteSession(hash(previous));
     store.pruneSessions(now);
     store.createSession({ tokenHash: hash(token), userId: user.id, passwordVersion: user.passwordVersion, createdAt: now.toISOString(), expiresAt });
-    res.setHeader("Set-Cookie", `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax${remember ? `; Max-Age=${Math.floor(rememberDays * 86400)}` : ""}${secure ? "; Secure" : ""}`);
+    writeCookie(res, `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax${remember ? `; Max-Age=${Math.floor(rememberDays * 86400)}` : ""}${secure ? "; Secure" : ""}`);
     return { service: true, user: publicUser(user), csrfToken: csrfFor(token) };
   }
   function throttle(req, kind, account = "") {

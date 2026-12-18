@@ -5,10 +5,15 @@ import path from "node:path";
 import http from "node:http";
 import { Readable } from "node:stream";
 import { createHash } from "node:crypto";
-import { createProductServer, readJsonBody } from "../server/product/http.mjs";
-import { sendJson } from "../server/product/json-response.mjs";
+import { createProductServer, readJsonBody } from "./fixtures/native-http.mjs";
 import { hashPassword } from "../server/product/auth.mjs";
 import { ProductError } from "../server/product/errors.mjs";
+
+// Test-double business handler output (Node-style response captured by the HTTP fixture).
+function sendJson(res, status, data) {
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+  res.end(JSON.stringify(data));
+}
 
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "product-foundation-http-"));
 const staticLinks = fs.mkdtempSync(path.resolve("tests/product-foundation-links-"));

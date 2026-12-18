@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { setup, date, now } from "./product-domain-support/fixture.mjs";
 import { createProductServer } from "../server/product/http.mjs";
-import { createProductApi } from "../server/product/product-api.mjs";
+import { createProductApi } from "./fixtures/native-http.mjs";
 import { createDevServer } from "../server/dev-server.mjs";
 import { classifyStaticFile, isPrivateSegment } from "../server/static-protection.mjs";
 import { openProductStore } from "../server/product/store.mjs";

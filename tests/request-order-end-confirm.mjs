@@ -16,6 +16,7 @@ assert.deepEqual(sortBookingRequestHistory([{ id: 'a', endedAt: '2030-01-01' }, 
 // Confirmation dialog: cancel by default focus, explicit confirm, Escape.
 const dom = new JSDOM('<!doctype html><button id="origin">结束商议</button>');
 const w = dom.window, d = w.document;
+globalThis.window = w; globalThis.document = d;
 installDialogSupport(w);
 w.HTMLElement.prototype.scrollIntoView = () => {};
 const { confirmEndNegotiation } = await import('../js/ui/confirm-dialog.js');
@@ -39,5 +40,5 @@ try {
   readConfirmDialog(d).dispatchEvent(new w.Event('cancel', { cancelable: true }));
   assert.equal(await pending, false, 'Escape continues the negotiation');
   assert.equal(d.querySelector('[data-confirm-dialog]'), null);
-} finally { dom.window.close(); }
+} finally { dom.window.close(); delete globalThis.window; delete globalThis.document; }
 console.log('Confirm dialog PASS: shared request order (mine → theirs, newest first; history by finish time); end negotiation dialog defaults to 继续商议, 确认结束 is danger, Escape/cancel keep negotiating, focus returns.');

@@ -1,3 +1,10 @@
+import { disposeCoachBookingReactViews } from './bookings/react-lifecycle.js';
+import { suspendCoachProfileViews, resumeCoachProfileViews } from './profile/render.js';
+import { disposeCoachViews } from './react-view.js';
+import { renderCoachView } from './react-view.js';
+import { disposeLessonErrors } from './profile/lesson-controller.js';
+import { disposeCoachProfileViews } from './profile/render.js';
+import { disposeCoachRinkDirectory } from './profile/rink-directory.js';
 import { initializeCoachAccountSections } from './profile/account-sections.js';
 import { receiveCoachBookingChanges } from "./bookings/refresh.js";
 import { initializeCoachServiceController, coachUsesService, coachCanManage, refreshCoachService } from "./service-controller.js";
@@ -218,11 +225,12 @@ export function initializeCoachApp() {
   own(initializeCoachServiceController(receiveCoachServiceFacts));
   scope.listen(document.getElementById('coachRemoteUndo'), 'click', undoRemoteCoachBooking);
   if (initialMount) renderCoachRinkDirectory();
+  else { renderCoachRinkDirectory(); resumeCoachProfileViews(); }
   if (!coachCanManage()) {
     elements.coachTabs.forEach(button => { if (button.dataset.coachPanel !== 'profilePanel') { button.disabled = true; button.setAttribute('aria-disabled', 'true'); } });
     elements.coachPendingTrigger.hidden = true;
     const status = document.getElementById('coachServiceMessage');
-    if (status) status.textContent = '申请待审核 · 目前仅可完善本人资料。审核状态变化后请刷新并重新载入。';
+    if (status) renderCoachView(status, '申请待审核 · 目前仅可完善本人资料。审核状态变化后请刷新并重新载入。');
   }
   own(initializeTimePickers());
   own(initializeCoachWelcome());
@@ -258,6 +266,12 @@ export function initializeCoachApp() {
       if (destroyed) return;
       destroyed = true;
       scope.destroy();
+      suspendCoachProfileViews();
+      disposeLessonErrors();
+      disposeCoachProfileViews();
+      disposeCoachViews();
+      disposeCoachBookingReactViews();
+      disposeCoachRinkDirectory();
       // Native modal surfaces close at teardown; their unsubmitted values remain
       // in the same DOM and no business action is submitted by closing them.
       for (const dialog of [elements.blockDialog, bookingDetailsElements.bookingDetailsDialog]) {

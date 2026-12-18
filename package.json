@@ -1,14 +1,15 @@
 {
   "scripts": {
-    "dev": "node server/dev-server.mjs",
+    "dev": "npm run build && node server/dev-server.mjs",
     "test": "node scripts/run-tests.mjs",
-    "check": "node scripts/check-modules.mjs && node tests/module-architecture.mjs && git diff --check",
+    "check": "node scripts/build-site.mjs --check && node scripts/check-modules.mjs && node tests/module-architecture.mjs && git diff --check",
     "test:browser": "node scripts/run-tests.mjs --browser",
-    "start": "node server/app-server.mjs",
+    "start": "npm run build && node server/app-server.mjs",
     "db:init": "node scripts/product-db.mjs init",
     "db:seed": "node scripts/product-db.mjs seed",
     "db:validate": "node scripts/product-db.mjs validate",
-    "admin:bootstrap": "node scripts/product-admin.mjs bootstrap"
+    "admin:bootstrap": "node scripts/product-admin.mjs bootstrap",
+    "build": "node scripts/build-site.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
@@ -16,5 +17,11 @@
   },
   "engines": {
     "node": ">=24.22.1"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

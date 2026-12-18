@@ -9,7 +9,7 @@ for (const legacy of ['adult', 'minor']) {
     const choose = key => { form.querySelector(`[data-account-link="${key}"]`).click(); if (section(key).dataset.editing !== 'true') section(key).querySelector('[data-section-edit]').click(); };
     const submit = key => form.dispatchEvent(new w.SubmitEvent('submit', { bubbles: true, cancelable: true, submitter: section(key).querySelector('[data-section-save]') }));
     const phone = $('#studentAccountPhone'), goal = $('#studentSkatingGoal'), age = $('#studentParticipantKind');
-    assert.equal(form.querySelectorAll('[data-account-section][data-editing="true"]').length, 0); assert.equal(form.querySelectorAll('[data-account-section]:not([hidden])').length, 3);
+    assert.equal(form.querySelectorAll('[data-account-section][data-editing="true"]').length, 0); assert.equal(form.querySelectorAll('[data-account-section]:not([hidden])').length, 1);
     assert.equal(age.value, legacy === 'minor' ? 'kids-teens' : 'adults');
     assert.deepEqual([...age.options].map(option => [option.value, option.textContent]), [['', '请选择'], ['kids-teens', 'Kids / Teens'], ['adults', 'Adults']]);
     phone.dispatchEvent(new w.CompositionEvent('compositionstart', { bubbles: true }));
@@ -35,8 +35,8 @@ for (const legacy of ['adult', 'minor']) {
     const control = api.initializeStudentApp(); control.destroy(); api.initializeStudentApp();
     choose('skating'); assert.equal(age.value, saved.ageCategory); choose('basic'); assert.equal(phone.value, 'later-native');
     const link = form.querySelector('[data-account-link="skating"]'); link.focus(); link.click();
-    assert.equal(doc.activeElement, section('skating'), 'Vertical section navigation remains keyboard-focusable and locates the actual section.');
-    form.querySelector('[data-account-link="preferences"]').click(); assert.equal(doc.activeElement, section('preferences'));
+    assert.equal(doc.activeElement, link, 'Section switch retains keyboard focus on the navigation button.'); assert(!section('skating').hidden);
+    const preferencesLink=form.querySelector('[data-account-link="preferences"]'); preferencesLink.focus(); preferencesLink.click(); assert.equal(doc.activeElement, preferencesLink); assert(!section('preferences').hidden);
     assert.equal(form.querySelectorAll('[data-section-edit]').length, 3, 'Remount owns exactly one editor per section.');
     assert.equal(form.querySelectorAll('[data-account-tab],.account-section-liquid').length, 0);
 

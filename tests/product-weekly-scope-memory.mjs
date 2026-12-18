@@ -5,8 +5,8 @@ import os from 'node:os';
 import http from 'node:http';
 import { Readable } from 'node:stream';
 import { createHash, randomBytes } from 'node:crypto';
-import { createProductServer } from '../server/product/http.mjs';
-import { createProductApi } from '../server/product/product-api.mjs';
+import { createProductServer } from './fixtures/native-http.mjs';
+import { createProductApi } from './fixtures/native-http.mjs';
 import { hashPassword } from '../server/product/auth.mjs';
 import { readRememberedWeeklyScope } from '../js/domain/availability-scope.mjs';
 

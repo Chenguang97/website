@@ -24,7 +24,7 @@
 页面由 `scripts/pages/` 里的 React 模板生成静态 HTML（`npm run build`），共八个入口：
 
 - 角色入口：`index.html`（`scripts/pages/Landing.jsx`）
-- 学生登录：`student/login/index.html`；教练登录：`coach/login/index.html`；管理员登录：`admin/login/index.html`（共用 `scripts/pages/credentials.jsx`）
+- 学生登录：`student/login/index.html`；教练登录：`coach/login/index.html`；管理员登录：`admin/login/index.html`（共用 `scripts/pages/credentials.jsx`，各自的说明区在 `student-intro.jsx`、`coach-intro.jsx`、`admin-intro.jsx`）
 - 学生预约（公开预览与登录后完整功能）：`student/index.html`、`student/index.html?access=full`（`scripts/pages/Student.jsx`）
 - 教练工作台：`coach/index.html`（`scripts/pages/Coach.jsx`）
 - 教练公开资料：`coach/profile.html`（`scripts/pages/CoachProfile.jsx`）
@@ -87,7 +87,7 @@
 
 **已确立（2026-12-17，Hazel 确认的“全站 Apple Calendar 风格”）：** 缩小圆角、弱化阴影、次要按钮去描边改为浅灰底、日历图例不再做成嵌套卡片、预约列表卡片去外框只保留场馆色左边条。品牌色和液态滑块动画保持不变。`design-system.css` 的注释为 “Apple Calendar-like restraint: hairline surfaces, small radii, quiet shadows.”
 
-**已确立：** 页面背景为暖米白并叠一层浅绿径向渐变，内容面板接近象牙白；边框细而低对比，阴影很轻。按钮和输入框是小圆角矩形；胶囊形只留给分段切换、tab、chip 和少数登录按钮。
+**已确立：** 页面背景为暖米白并叠一层浅绿径向渐变，内容面板接近象牙白；边框细而低对比，阴影很轻。按钮和输入框是小圆角矩形；胶囊形主要用于分段切换、tab、chip、登录按钮和管理端没有 class 的按钮。
 
 **已确立：** 品牌标志统一使用 `assets/brand-mark.svg`，由 `design-system.css` 以背景图方式注入 `.brand-mark`、`.landing-brand-mark`、`.student-auth-logo`、`.student-login-mark`、`.brand-symbol`，原内联 SVG 设为隐藏。
 
@@ -228,14 +228,14 @@ Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft 
 | `--shadow` | `0 1px 2px #29271f0a, 0 6px 18px #29271f0f` | 浮层、弹出面板、hover 中的角色卡 |
 | `--shadow-dialog` | `0 0 0 .5px #29271f14, 0 18px 50px #29271f2e` | 模态对话框 |
 
-**已确立：** 首页主容器、登录卡和对话框统一用 `--radius-dialog`；公开教练资料的主卡和课程侧栏用 `--radius-card`。2026-11-14 记录的 24/28/32px 大圆角已经不出现在共享层和页面样式中。
+**已确立：** 首页主容器、登录卡和对话框统一用 `--radius-dialog`；公开教练资料的主卡和课程侧栏用 `--radius-card`。2026-11-14 记录的卡片、登录卡和首页容器 24/28/32px 大圆角已经不再使用。
 
-**不一致：** 仍有少量不走 token 的圆角：旧分组切换轨道 `18px`、品牌标志容器 `14px`、首页品牌标志 `18px`、登录卡内标志 `16px`、预约列表卡内按钮 `7px`。下拉菜单使用独立的 `--menu-radius: 10px` 和 `--menu-item-radius: 6px`。
+**不一致：** 页面样式里仍有不少不走 token 的圆角，例如：管理端分区导航链接 `24px`（`css/admin-product.css`）；旧分组切换轨道和教练底部保存工具条 `18px`；品牌标志容器 `14px`、首页品牌标志 `18px`、登录卡内标志 `16px`；预约列表卡内按钮 `7px`；`css/coach-workspace.css`、`css/student-product.css` 中还有 `4–9px` 的小圆角。下拉菜单使用独立的 `--menu-radius: 10px` 和 `--menu-item-radius: 6px`。
 
 ### 6.3 页面宽度与栅格
 
-- **已确立：** 学生和管理端内容区宽度 `min(100%, var(--page-content-width))`，即最大 `1320px`，内边距 `20px 28px`。
-- **已确立：** 教练工作台的表单区最大 `1160px`（`.coach-workspace-container`）；`≥761px` 时 workspace 宽度上限 `1512px`，右侧留 `160px` 给固定保存工具条，左侧 `28px`，`≥1101px` 时左侧加到 `168px`（`css/coach-profile.css`）。
+- **已确立：** 教练和学生页使用同一套外框：内容容器最大 `1160px`（`.coach-workspace-container`、`.student-workspace-container`）；workspace 宽度上限 `1512px`，`≥761px` 时右侧留 `160px`（教练页用来放固定保存工具条），左侧 `28px`，`≥1101px` 时左侧加到 `168px`（`css/coach-profile.css`、`css/student-product.css`）。学生页 workspace 底部内边距 `96px`。
+- **已确立：** 管理端内容区宽度 `min(100%, var(--page-content-width))`，即最大 `1320px`，内边距 `20px 28px`（`css/admin-product.css`）。共享层也给教练和学生 workspace 定义了同样的 `1320px`，但被上面的页面样式覆盖。
 - **已确立：** 三个角色页都不再用侧栏两栏布局。`.app-shell` 仍定义 `1480px` 与 `232px + 自适应` 两栏，但教练、学生、管理端都把它改为单栏（`display: block`）。管理端原侧栏改为内容区顶部的一行导航和统计（`css/admin-product.css`）。
 - **已确立：** 普通 `.workspace` 默认最大宽度 `1240px`、内边距 `28px`。
 - **已确立：** 学生完整筛选区桌面两列，第三个及以后的筛选组占整行；账户网格四列。
@@ -266,7 +266,7 @@ Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft 
 - 学生登录页的公开预览按钮 `.public-preview-button`：最低 `48px`、最宽 `380px`，胶囊形。
 - 预约列表卡内操作：最低 `32px`、`12px` 字、圆角 `7px`，无底色。
 
-**不一致：** 按钮主要是 8px 圆角矩形，但登录相关按钮仍是胶囊形；高度有 32、40、44、46、48px 几种上下文变体。
+**不一致：** 按钮主要是 8px 圆角矩形，但登录相关按钮和管理端没有 class 的按钮（`css/admin-product.css`）是胶囊形；高度有 32、40、44、46、48px 几种上下文变体。
 
 ### 7.2 表单
 
@@ -309,11 +309,11 @@ Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft 
 - 学生日视图/周视图：`js/student/app.js`
 - 学生预约历史视图：`js/student/history-controls.js`
 
-**不一致：** 旧分组切换（`.availability-subnav`、`.method-switch`、`.exception-method-switch`、`.student-view-mode-buttons`）的共享规则仍是 `#ebe7dc` 轨道、`18px` 圆角、`5px` 内边距、`40px` / `13px` 按钮，与上面的新切换控件并存。
+**不一致（遗留规则）：** `design-system.css` 仍保留一套旧分组切换规则（`.availability-subnav`、`.method-switch`、`.exception-method-switch`、`.student-view-mode-buttons`：`#ebe7dc` 轨道、`18px` 圆角、`5px` 内边距、`40px` / `13px` 按钮）。从源码看，`.availability-subnav` 和 `.exception-method-switch` 在页面里已不再使用；`.method-switch` 和 `.student-view-mode-buttons` 的实例会被 `createLiquidSwitchMotion` 加上 `segmented-switch`，由优先级更高的新规则显示。旧规则可能只在脚本未运行时出现，本次没有实机确认。
 
 ### 7.5 对话框与弹层
 
-**已确立：** 学生和教练的对话框都用原生 `<dialog>` 加 `.booking-dialog`：预约、改约、商议请求、直接预约、候补、修改密码、预约详情、头像、工作时间、不可预约时间、删除日历时段。尺寸为宽 `min(620px, calc(100vw - 32px))`，最大高度 `calc(100dvh - 32px)`，圆角 `--radius-dialog`，阴影 `--shadow-dialog`，表单内边距 `24px`；backdrop 为 `#29271f40` 加 `3px` 模糊。
+**已确立：** 学生和教练的对话框都用原生 `<dialog>` 加 `.booking-dialog`：预约、时段选项（“这个时段可预约”）、改约、商议请求、直接预约、候补、修改密码、预约历史详情、预约详情、头像、工作时间、不可预约时间、删除开放时段。尺寸为宽 `min(620px, calc(100vw - 32px))`，最大高度 `calc(100dvh - 32px)`，圆角 `--radius-dialog`，阴影 `--shadow-dialog`，表单内边距 `24px`；backdrop 为 `#29271f40` 加 `3px` 模糊。
 
 **已确立：** 共享确认弹窗 `js/ui/confirm-dialog.js`（`openConfirmDialog`、`confirmEndNegotiation`）：宽 `min(400px, calc(100vw - 32px))`，标题 `17px`；危险确认按钮为实心 `--red` 底、白字，hover 为 `#8f2f22`。只有明确按下确认才返回 true，关闭后焦点回到触发元素。目前用于学生和教练的“结束商议”。
 
@@ -386,10 +386,13 @@ Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft 
 
 | 断点 | 当前代码中的行为 |
 | --- | --- |
-| `≤1100px` | 旧侧栏缩到 `200px`；workspace 内边距 `24px`；学生账户网格四列变两列；教练 workspace 左侧不再加宽 |
+| `≤1100px` | 旧侧栏缩到 `200px`；workspace 内边距 `24px`；学生账户网格四列变两列；教练和学生 workspace 左侧不再加宽；公开教练资料肖像变小 |
+| `≤1000px` | 学生“我的请求”改为上下排列；学生筛选区的单个字段最宽 `200px` |
 | `≤920px` | 登录页变单栏，登录卡在说明之前 |
 | `≤800px` | 公开教练资料主栏与侧栏合并 |
-| `≤760px` | 教练保存工具条改为底部横排 |
+| `761–1200px` | 教练预约筛选行改为单列 |
+| `≤760px` | 教练保存工具条改为底部横排；学生日期标题缩小 |
+| `≤700px` | 学生请求摘要和回复区改为单列 |
 | `≤640px` | 内容内边距 `20px 16px`；卡片内边距 `16px`；筛选和表单改一列；首页角色卡单列 |
 | `≤480px` | 公开资料进一步缩小头部和肖像 |
 
@@ -419,7 +422,7 @@ Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft 
 
 ### 10.6 管理端
 
-**源码已确立，视觉未复核：** 单栏布局。顶部一行是返回链接和教练/预约/冰场计数，主区标题为“平台管理”；下方依次是本地示例提示、用户与教练审批、用户资料、教练冰场授权、教练资料与课程、冰场资料与停场、Freestyle 场次与批量场次、预约记录与不可预约安排、导入旧资料等面板（`.admin-product-panel`：`--radius-card`、内边距 `24px`）。表格区最大高 `460px`，表头粘性。
+**源码已确立，视觉未复核：** 单栏布局。顶部一行是返回链接和计数（原侧栏）；主区标题为“平台管理”，下面是教练、预约、冰场三张统计卡（`.admin-card`）。之后是管理面板区（`#adminProduct`，默认隐藏，接入账号服务时由 `js/admin/product-controller.js` 显示，同时隐藏“本地示例”提示和重置按钮）：用户与教练审批、用户资料、教练冰场授权、教练资料与课程、冰场资料与停场、Freestyle 场次与批量场次、预约记录与不可预约安排、导入旧资料（`.admin-product-panel`：`--radius-card`、内边距 `24px`）。本地示例模式下，最后显示“本地示例”提示卡（`#adminLocalNotice`）。表格区最大高 `460px`，表头粘性。
 
 ## 11. 无障碍现状
 
@@ -436,7 +439,7 @@ Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft 
 
 ### 11.2 风险与未验证项
 
-- **不一致：** 焦点样式有两套：全局为 `3px #8a5a37`、偏移 `3px`；主导航、分段控件、日期导航等较新的组件为 `2px` 品牌色、偏移 `2–4px`。
+- **不一致：** 焦点样式有两套：全局为 `3px #8a5a37`、偏移 `3px`；主导航、分段控件、日期导航、菜单项、历史请求折叠条等较新的组件为 `2px` 品牌色，偏移从 `-2px` 到 `4px` 不等。
 - **不一致：** 教练主导航只有 `role="tablist"`，按钮没有 `role="tab"` / `aria-controls`，与学生端不同。
 - **不一致：** 日历大量依赖颜色区分场馆与状态，虽有图例和文字，色觉缺陷下的辨识度未验证。
 - **不一致：** `10–11px` 辅助字号仍较多。
@@ -454,7 +457,7 @@ Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft 
 | 字重 | 不一致 | 新层主用 500/600，旧层大量 800/900 | 确认目标字重并清理未覆盖值 |
 | 间距 | 不一致 | 有 token，但大量硬编码 | 确认哪些是页面特例 |
 | 按钮形状与高度 | 不一致 | 8px 圆角为主，登录相关仍是胶囊；高度 32/40/44/46/48px 并存 | 决定允许哪些上下文变体 |
-| 分段控件 | 不一致 | 新旧两套轨道（`#eae5da` / `#ebe7dc`、胶囊 / 18px） | 确认是否统一到新切换控件 |
+| 分段控件 | 遗留规则 | 共享层仍留着旧轨道规则（`#ebe7dc`、18px），实际页面多数已由新切换控件（`#eae5da`、胶囊）显示 | 确认后清理旧规则 |
 | 焦点样式 | 不一致 | 3px 棕色与 2px 品牌色两套 | 确认一套标准 |
 | 确认交互 | 不一致 | `<dialog>`、共享确认弹窗与 `window.confirm()` 并存 | 决定是否全部改用共享确认弹窗 |
 | 文案语言 | 不一致 | 管理端 eyebrow、Freestyle 等英文 | 确定术语表和中英文策略 |

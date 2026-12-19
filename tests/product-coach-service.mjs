@@ -46,7 +46,7 @@ async function page({ pending = false, configure } = {}) {
       w.HTMLElement.prototype.scrollIntoView = () => {};
       w.HTMLDialogElement.prototype.showModal = function(){this.open=true;};
       w.HTMLDialogElement.prototype.close = function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
-      w.confirm = () => true;
+      w.confirm = () => assert.fail('Native confirm must not be used');
       w.fetch = async (url, options) => {
         const path = new URL(url).pathname;
         const actor = backend.store.findUserById('c1');
@@ -212,7 +212,8 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
   const {api,d,w,backend,commands}=p;
   try {
     const booked = plain(backend.store.readWorkspace().data.slots.find(row=>row.id===bookingId));
-    await api.details.prepareCoachBookingCancellation(bookingId);
+    const cancelling = api.details.prepareCoachBookingCancellation(bookingId);
+    assert.match(answerConfirmDialog(d), /确定要取消/); await cancelling;
     // prepare delegates to the async handler; await the actual transport settlement.
     await tick(); await tick();
     assert.equal(commands.at(-1).type,'cancel-booking');

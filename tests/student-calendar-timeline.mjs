@@ -1,5 +1,6 @@
 import { confirmStudentDate } from './fixtures/student-date-picker.mjs';
 import assert from 'node:assert/strict';
+import { answerConfirmDialogAndSettle } from './fixtures/confirm-dialog.mjs';
 import fs from 'node:fs';
 import * as cssTree from 'css-tree';
 import { studentTimeline, layoutStudentEvents } from '../js/student/calendar-layout.mjs';
@@ -19,7 +20,7 @@ assert.equal(layout.find(item => item.row.slot.id === 'half').lanes, 2);
 assert.notEqual(layout.find(item => item.row.slot.id === 'half').lane, layout.find(item => item.row.slot.id === 'old-cancel').lane);
 const page = await freshStudentExperience({ fixture: setup({ slots }) });
 try {
-  const { $, api, doc, w } = page; w.confirm = () => true;
+  const { $, api, doc, w } = page; w.confirm = () => assert.fail('Native confirm must not be used');
   const allRows = () => [...doc.querySelectorAll('#studentOwnBookings [data-booking-id]')].map(node => node.dataset.bookingId).sort();
   const listIds = allRows(); $('[data-history-view="calendar"]').click(); assert.deepEqual(allRows(), listIds);
   assert($('.student-history-calendar').style.gridTemplateRows.endsWith(',2px)'), '15-minute events have 30px without min-height distortion.');
@@ -56,6 +57,7 @@ try {
   await api.studentCommands.refresh();
   const beforeCancellation = page.posts.length;
   show('cancellable'); $('#studentHistoryDetailsBody [data-action="cancel-student-booking"]').click();
+  assert.match(await answerConfirmDialogAndSettle(doc), /确定要取消/);
   await waitFor(() => !api.studentCommands.read().busy, 'Original cancellation command must settle.');
   assert.equal(page.posts.length, beforeCancellation + 1, 'One detail action delegates exactly one existing command.');
   assert.equal(page.posts.at(-1).command.type, 'cancel-booking'); assert.equal(page.posts.at(-1).command.payload.bookingId, 'cancellable');

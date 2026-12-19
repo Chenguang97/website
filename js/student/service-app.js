@@ -13,6 +13,7 @@ import { mountStudentWorkflows } from './workflows.js';
 import { renderStudentRequestFeedback } from './request-workspace-view.mjs';
 import { bindStudentDialogs } from './dialogs.js';
 import { refreshStudentFilterCatalog } from './filter-controls.js';
+import { openConfirmDialog } from '../ui/confirm-dialog.js';
 
 // Request access also mounts in static demo; it never fabricates a session or command.
 export function mountStudentRequestAccess(scope, root = document) {
@@ -114,7 +115,14 @@ export function mountStudentService(scope, { renderPage, renderSlots }, root = d
     const pendingMessage = [...root.querySelectorAll('form[data-student-request-message] textarea[name="message"], dialog[open] #studentRequestMessage')]
       .some(field => field.value.length > 0);
     if (!account.hasUnsavedChanges() && !workflows?.hasUnsavedChanges?.() && !pendingMessage) return true;
-    return root.defaultView.confirm('你有尚未保存的资料或未发送的消息，确定要放弃并退出当前账号吗？');
+    return openConfirmDialog({
+      title: '放弃更改并退出？',
+      message: '你有尚未保存的资料或未发送的消息，确定要放弃并退出当前账号吗？',
+      cancelLabel: '继续编辑',
+      confirmLabel: '放弃并退出',
+      danger: true,
+      doc: root.ownerDocument || root,
+    });
   } };
 
 }

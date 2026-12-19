@@ -39,7 +39,7 @@ const html = fs.readFileSync('student/index.html', 'utf8').replace(/<script\b[^>
 const dom = new JSDOM(html, { url: 'https://student.test/student/index.html?coach=coach1&access=full', runScripts: 'outside-only', virtualConsole: vc });
 const w = dom.window, doc = w.document, NativeDate = w.Date;
 w.Date = class extends NativeDate { constructor(...args) { super(...(args.length ? args : [now.toISOString()])); } static now() { return now.getTime(); } };
-w.fetch = fetch; w.confirm = () => true;
+w.fetch = fetch; w.confirm = () => assert.fail('Native confirm must not be used');
 w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
 w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
 w.HTMLElement.prototype.scrollIntoView = () => {};
@@ -137,7 +137,7 @@ $('[data-action="subscribe-opening"]').click(); change('#studentWaitlistDate', '
 assert.equal(store.readWorkspace().data.waitlist.length, 1);
 $('[data-student-panel="studentBookingsPanel"]').click();
 $('[data-action="student-waitlist-remove"]').click(); await settled(); assert.equal(store.readWorkspace().data.waitlist.length, 0);
-$(`[data-action="cancel-student-booking"][data-id="${bookingId}"]`).click(); await settled();
+$(`[data-action="cancel-student-booking"][data-id="${bookingId}"]`).click(); assert.match(answerConfirmDialog(doc), /确定要取消/); await settled();
 assert.equal(store.readWorkspace().data.slots.find(slot => slot.id === bookingId).status, 'Cancelled');
 $('[data-student-service="undo"]').click(); await settled(); assert.equal(store.readWorkspace().data.slots.find(slot => slot.id === bookingId).status, 'Booked');
 // Full message/propose/extend/end UI, preserving drafts through unrelated refresh.

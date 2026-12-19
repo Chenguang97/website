@@ -1,6 +1,7 @@
 import { confirmHistoryDate } from './navigation-support/history-date.mjs';
 import { confirmStudentDate, stageStudentDate } from './fixtures/student-date-picker.mjs';
 import { installStaticServiceTransport } from "./fixtures/static-service.mjs";
+import { answerConfirmDialogAndSettle } from './fixtures/confirm-dialog.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -31,7 +32,7 @@ w.Date = class extends NativeDate {
 w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
 w.HTMLDialogElement.prototype.close = function () { this.open = false; };
 w.HTMLElement.prototype.scrollIntoView = () => {};
-w.confirm = () => true;
+w.confirm = () => assert.fail('Native confirm must not be used');
 w.localStorage.setItem("ice-skating-coach-booking-slots-v12", "[]");
 installStaticServiceTransport(w);
 w.eval(bundled.outputFiles[0].text); await w.productEntryReady;
@@ -137,6 +138,7 @@ for (const field of ["date", "start", "end", "location", "lessonPrice", "lessonD
 const undo = () => doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true, cancelable: true }));
 undo(); assert.equal(JSON.stringify(api.fixture.inspect().publishedSlots.find((s) => s.id === "maya-open")), originalBooking);
 $('[data-action="cancel-student-booking"][data-id="maya-open"]').click();
+assert.match(await answerConfirmDialogAndSettle(doc), /确定要取消/);
 assert.equal(api.fixture.inspect().publishedSlots.find((s) => s.id === "maya-open").status, "Cancelled");
 undo(); assert.equal(JSON.stringify(api.fixture.inspect().publishedSlots.find((s) => s.id === "maya-open")), originalBooking);
 assert(api.fixture.inspect().slots.some((s) => s.id === "private"), "Student actions must preserve unpublished coach supply.");

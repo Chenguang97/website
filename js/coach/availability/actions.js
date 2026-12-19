@@ -16,6 +16,7 @@ import { editCoachCalendarAvailability, changeCoachOpenAvailability, prepareAvai
 import { renderDragCalendar, renderAvailabilityData, } from "./render.js";
 import { renderExceptionCalendarAvailability } from "../bookings/calendar-render.js";
 import { addDaysIso, nextWeekdayIso, startOfWeekIso, todayIso } from "../../core/utils-data.js";
+import { openConfirmDialog } from "../../ui/confirm-dialog.js";
 function renderAvailabilityChanges() {
   renderAvailabilityData();
   renderExceptionCalendarAvailability();
@@ -84,7 +85,7 @@ export function changeOpenAvailability(removals, additions, editingScope, option
 export function changeWorkTimeRange(day, original, next, editingScope) {
   return changeOpenAvailability(original ? [{ ...original, date: day.date }] : [], next ? [{ ...next, date: day.date }] : [], editingScope, { preserveProtected: editingScope.mode === "weekly" });
 }
-function saveAvailabilityChanges() {
+async function saveAvailabilityChanges() {
   if (isCoachScheduleSaving() || !coachCanManage()) return;
   if (!ensureEditingRange()) { showFormMessage("请先修正编辑范围后再保存。", true); return; }
   const prepared = prepareAvailabilityPublication(currentCoachId);
@@ -94,7 +95,15 @@ function saveAvailabilityChanges() {
     showFormMessage(prepared.message, true);
     return;
   }
-  if (prepared.closedMinutes > 0 && !window.confirm(`按当前工作、地点、课程和通勤规则，需关闭 ${prepared.closedMinutes} 分钟不再可预约的开放片段。已有预约保持不变，不会自动切换授课地点。确认保存？`)) return;
+  if (prepared.closedMinutes > 0) {
+    const confirmed = await openConfirmDialog({
+      title: "确认保存开放时间？",
+      message: `按当前工作、地点、课程和通勤规则，需关闭 ${prepared.closedMinutes} 分钟不再可预约的开放片段。已有预约保持不变，不会自动切换授课地点。确认保存？`,
+      cancelLabel: "返回编辑",
+      confirmLabel: "确认保存",
+    });
+    if (!confirmed || isCoachScheduleSaving()) return;
+  }
   if (coachUsesService()) {
     const snapshot = readScheduleState();
     let payload;

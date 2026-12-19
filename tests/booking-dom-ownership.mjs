@@ -4,6 +4,7 @@ import path from 'node:path';
 import { build } from './fixtures/owner-build.mjs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { installStaticServiceTransport } from './fixtures/static-service.mjs';
+import { answerConfirmDialog } from './fixtures/confirm-dialog.mjs';
 const html = file => fs.readFileSync(file, 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
 const compile = contents => build({ stdin: { contents, resolveDir: path.resolve('.') }, bundle: true, write: false, metafile: true, format: 'iife', globalName: 'bookingTest' });
 const mapBundle = await compile(`export { bookingDetailsElements } from './js/dom/booking-details-elements.js'; export { studentBookingElements } from './js/dom/student-booking-elements.js';`);
@@ -37,7 +38,7 @@ for (const role of ['student', 'coach', 'admin']) {
     w.HTMLElement.prototype.scrollIntoView = () => {};
     w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     w.HTMLDialogElement.prototype.close = function () { this.open = false; };
-    w.confirm = () => true; installStaticServiceTransport(w);
+    w.confirm = () => assert.fail('Native confirm must not be used'); installStaticServiceTransport(w);
     w.eval(bundle.outputFiles[0].text); const api = w.bookingTest; const started = await api.ready; assert(started.ok, JSON.stringify({ role, started, errors: errors.map(String) }));
     if (role !== 'admin') {
       const slot = { id: 'details-owned', coachId: 'maya', date: '2035-01-08', start: '09:00', end: '09:30', location: 'Zoom', booked: true, lessonDuration: 30, lessonPrice: 60, lessonName: 'Original lesson', student: { name: '<external>', email: 'a@test.local', note: 'Keep note' }, future: { preserve: 1 } };
@@ -50,6 +51,7 @@ for (const role of ['student', 'coach', 'admin']) {
       assert.equal(api.getBookingDetailsSlotId(), slot.id);
       d.getElementById('closeBookingDetails').click(); assert(!d.getElementById('bookingDetailsDialog').open, role + ': close listener');
       api.openBookingDetails(slot.id); d.getElementById('removeBookingDetails').click();
+      assert.match(answerConfirmDialog(d), /取消/, role + ': cancellation asks with the shared dialog'); await new Promise(resolve => setTimeout(resolve, 0));
       assert.equal(api.readScheduleState().slots.find(item => item.id === slot.id).status, 'Cancelled');
       assert(!d.getElementById('bookingDetailsDialog').open, 'Role-owned details remove listener must close after actual cancellation.');
       if (role === 'coach') api.undoCoachBookingChange(); else api.undoStudentBookingChange();

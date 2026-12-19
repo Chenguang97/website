@@ -1,10 +1,9 @@
 import { h, Fragment, renderInto, unmountFrom } from '../ui/react.js';
 import { createControlScope } from "../ui/control-lifecycle.js";
 import { lessonDisplayName } from "../domain/lesson-catalog.mjs";
-import { coaches, currentCoachId, profileStorageKey, studentHasFullAccess } from "../core/config.js";
+import { coaches, currentCoachId, studentHasFullAccess } from "../core/config.js";
 import { initializeLocalProfileData } from "../core/application-bootstrap.js";
 import { createDefaultProfile } from "../core/demo-data.js";
-import { storageGetItem } from "../core/storage-adapter.js";
 import {
   getCoachSpecialtyLabels,
   getCoachTeachingDisciplineLabels,
@@ -24,12 +23,7 @@ function capturePublicProfile() {
     ? { id: coachId, name: profiles[coachId].name || "教练" }
     : coaches.find(item => item.id === coachId);
   const profile = coach ? profiles[coachId] || (service ? null : createDefaultProfile(coachId)) : null;
-  let isSaved = false;
-  if (coach && !service) {
-    const saved = storageGetItem(profileStorageKey);
-    try { isSaved = Boolean(saved && JSON.parse(saved)[coach.id]); } catch { /* Unreadable legacy data retains the existing fallback label. */ }
-  }
-  return { service, coach, profile, isSaved };
+  return { service, coach, profile };
 }
 
 function mountPublicPhoto(view, scope, isActive) {
@@ -85,7 +79,7 @@ export function initializePublicProfile() {
   return controller;
 }
 
-function renderPublicProfile({ service, coach, profile, isSaved }, roots) {
+function renderPublicProfile({ service, coach, profile }, roots) {
   function paint(node, element) { roots.add(node); renderInto(node, element); }
   const byId = (id) => document.getElementById(id);
   if (!coach) {
@@ -113,7 +107,8 @@ function renderPublicProfile({ service, coach, profile, isSaved }, roots) {
   paint(byId("coachDisciplines"), disciplines.join("、"));
   byId("coachDisciplines").hidden = !disciplines.length;
   paint(byId("coachInitials"), coach.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join(""));
-  paint(byId("dataNote"), service ? "公开资料 · 资历待核实" : isSaved ? "当前站点保存资料 · 资历待核实" : "本地示例资料 · 待教练确认");
+  // Students never see data-source labels such as sample or unverified (design.md 10.5).
+  byId("dataNote").hidden = true;
   const bio = typeof profile.bio === "string" ? profile.bio.trim() : "";
   paint(byId("coachBio"), bio);
   byId("aboutCoach").hidden = !bio;

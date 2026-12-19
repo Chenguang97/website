@@ -5,7 +5,7 @@ import { animateAvailabilityMethod } from "./availability/method-motion.js";
 import { animateCoachTab } from "./tab-motion.js";
 import { closeCoachBookingFilter, renderAppliedCoachBookingStudentFilter } from "./bookings/controls.js";
 import { selectCoachBookingFilterScope } from "./bookings/filter-state.js";
-import { confirmDiscardProfileChanges } from "./profile/save-controller.js";
+import { afterDiscardingProfileChanges } from "./profile/save-controller.js";
 import { activeCoachPanelStorageKey } from "../core/config.js";
 import { coachElements as elements } from "../dom/coach-elements.js";
 import { setOpenSelection, setOpenPasteTarget } from "./availability/calendar-selection.js";
@@ -123,7 +123,9 @@ export function activateCoachPanel(panelId, shouldPersist = true) {
 }
 
 export function switchCoachPanel(event) {
-  if (!confirmDiscardProfileChanges()) return;
-  if (event.currentTarget.dataset.coachPanel === "bookingsPanel") openCoachBookingRecords();
-  activateCoachPanel(event.currentTarget.dataset.coachPanel);
+  const panelId = event.currentTarget.dataset.coachPanel;
+  afterDiscardingProfileChanges(() => {
+    if (panelId === "bookingsPanel") openCoachBookingRecords();
+    activateCoachPanel(panelId);
+  });
 }

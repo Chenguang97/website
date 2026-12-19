@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { page } from './coach-editor-support/page.mjs';
+import { answerConfirmDialogAndSettle } from './fixtures/confirm-dialog.mjs';
 const p = await page();
 try {
   const { d, w, api } = p, form = d.getElementById('coachProfileForm');
@@ -53,22 +54,22 @@ console.log('Interaction coach account sections PASS: continuous sections, rate/
     const userBytes = JSON.stringify(p.backend.store.listUsers()), bookingBytes = JSON.stringify(before.data.slots);
     assert.equal(api.owner.readProfileState('coach1').dirty, false);
     bio.value = 'Raw unified bio'; bio.focus(); bio.setSelectionRange(2, 5);
-    let confirms = 0; w.confirm = () => { confirms++; return false; };
+    let confirms = 0; w.confirm = () => assert.fail('Native confirm must not be used');
+    const decline = async () => { await answerConfirmDialogAndSettle(d, 'cancel'); confirms++; };
     for (let i = 0; i < 3; i++) assert.equal(api.profile.hasUnsavedCoachProfileChanges(), true);
     const unload = new w.Event('beforeunload', { cancelable: true }); w.dispatchEvent(unload); assert(unload.defaultPrevented);
-    d.querySelector('[data-coach-panel="bookingsPanel"]').click(); assert.equal(form.classList.contains('active'), true);
+    d.querySelector('[data-coach-panel="bookingsPanel"]').click(); await decline(); assert.equal(form.classList.contains('active'), true);
     assert.equal(bio.value, 'Raw unified bio'); assert.equal(bio.selectionEnd, 5);
     let logoutCalls = 0; const actualFetch = w.fetch;
     w.fetch = (...args) => { if (new URL(args[0]).pathname === '/api/auth/logout') logoutCalls++; return actualFetch(...args); };
     for (const action of ['logout', 'switch']) {
       d.querySelector('[data-account-trigger]').click();
       d.querySelector(action === 'logout' ? '[data-auth-logout]' : '[data-auth-switch]').click();
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await decline();
     }
     assert.equal(logoutCalls, 0, 'Cancel is evaluated before any logout command.'); assert.equal(confirms, 3);
     assert.equal(JSON.stringify(api.owner.readProfileState('coach1')), owner, 'Pure guards do not checkpoint or mark owner dirty.');
     assert.deepEqual(p.backend.store.readWorkspace(), before); assert.equal(p.commands.length, 0);
-    w.confirm = () => true;
     const preset = d.querySelector('input[name="coachSpecialties"]'); preset.checked = true;
     const custom = [...d.querySelectorAll('[data-action="toggle-custom-specialty"]')];
     custom.find(input => input.dataset.specialty === 'Saved custom').checked = false;

@@ -31,6 +31,7 @@ try {
   api.receiveCoachBookingRequests(); assert.equal($('endCoachRequest').disabled,true,'refresh cannot unlock running operation');
   w.confirm=()=>assert.fail('Busy or terminal request must not open processing confirmation');
   for (const action of ['acceptCurrentCoachRequest','endCurrentCoachRequest','sendCoachRequestReply','counterCurrentCoachRequest','extendCurrentCoachRequest']) api[action]();
+  assert.equal(d.querySelector('[data-confirm-dialog]'),null,'Busy or terminal request must not open processing confirmation');
   assert.equal(JSON.stringify(api.readScheduleState()),before,'Direct duplicate actions are guarded too');
   api.setCoachRequestBusy(row.id,false); api.receiveCoachBookingRequests();
   for(const id of ['acceptCoachRequest','endCoachRequest','extendCoachRequest','counterCoachRequest','sendCoachRequestReply','openCoachRequestProposal']) assert.equal($(id).disabled,false,id);
@@ -46,6 +47,7 @@ try {
    assert.equal($('acceptCoachRequest').hidden,true); assert.equal($('endCoachRequest').hidden,true); assert.equal($('sendCoachRequestReply').disabled,true);
    const terminalFacts=JSON.stringify(api.readScheduleState());
    for (const action of ['acceptCurrentCoachRequest','endCurrentCoachRequest','sendCoachRequestReply','counterCurrentCoachRequest','extendCurrentCoachRequest']) api[action]();
+  assert.equal(d.querySelector('[data-confirm-dialog]'),null,'Busy or terminal request must not open processing confirmation');
    assert.equal(JSON.stringify(api.readScheduleState()),terminalFacts);
   }
  }

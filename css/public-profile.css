@@ -6,7 +6,7 @@
   --cream: #f5f0e7;
   --paper: #fffcf7;
   --sage: #505f49;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--ink);
   background: var(--cream);
   font-synthesis: none;
@@ -17,7 +17,7 @@ body { margin: 0; font-size: 14px; line-height: 1.65; background: radial-gradien
 [hidden] { display: none !important; }
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--sage); }
-a:focus-visible { outline: 3px solid #8a5a37; outline-offset: 5px; }
+a:focus-visible { outline: 2px solid var(--brand); outline-offset: 5px; }
 p, h1, h2, figure { margin: 0; }
 button, a { -webkit-tap-highlight-color: transparent; }
 .skip-link { position: absolute; top: -100px; padding: 12px; background: white; z-index: 10; }

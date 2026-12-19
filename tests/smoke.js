@@ -3112,7 +3112,8 @@ async function testWorkTimeTimetable() {
 }
 
 async function testStudentPublishedAvailability() {
-  const { dom, errors } = await loadPage("student/index.html?access=full");
+  // On a real weekend the next weekday falls outside the displayed week.
+  const { dom, errors } = await loadPage("student/index.html?access=full", { now: "2035-01-01T06:00:00" });
   const win = dom.window, doc = win.document;
   const date = win.nextWeekdayIso();
   win.slots = [{ id: "published-student-slot", coachId: "maya", date, start: "10:00", end: "11:00", location: "Polar Ice Rink", availabilityLocation: "Polar Ice Rink", booked: false }];

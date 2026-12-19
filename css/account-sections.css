@@ -58,10 +58,13 @@ html[data-active-coach-panel="profilePanel"] #coachSaveToolbar { display: none; 
 .react-student-account .account-add { border: 0; background: transparent; color: var(--brand, #56634a); font: inherit; padding: 4px 0 4px 12px; cursor: pointer; }
 .react-student-account .account-add:focus-visible { outline: 2px solid var(--brand, #56634a); outline-offset: 3px; }
 .react-student-account .account-section-fields .student-account-grid { grid-template-columns: minmax(0, 1fr); }
+/* Editing groups keep the read-only rhythm: space, not a second rule, separates them. */
+.react-student-account .account-section-fields .student-account-section:has(+ .student-account-section:not([hidden])) { padding-bottom: 0; border-bottom: 0; }
+.react-student-account .account-section-fields .student-account-section + .student-account-section { margin-top: 28px; }
+.react-student-account .account-section-fields .student-account-section h4 { font-size: .85rem; font-weight: 400; color: var(--muted, #766f63); }
 .react-student-account .student-account-security { margin-top: 24px; }
 @media (min-width: 761px) {
   .react-student-account .account-section-fields .student-account-grid { gap: 0; }
   .react-student-account .account-section-fields label:not([hidden]) { display: grid; grid-template-columns: minmax(140px, 24%) minmax(0, 1fr); align-items: center; gap: 16px; padding: 15px 0; border-top: 1px solid var(--line, #ddd5c8); }
   .react-student-account .account-section-fields label > span { grid-column: 2; }
-  .react-student-account .account-section-fields h4 { font-size: .85rem; font-weight: 400; color: var(--muted, #766f63); }
 }

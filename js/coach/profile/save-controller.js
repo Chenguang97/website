@@ -1,4 +1,5 @@
 import { renderCoachView } from '../react-view.js';
+import { openConfirmDialog } from "../../ui/confirm-dialog.js";
 import { profileSectionFields, profileSectionValues } from './section-fields.js';
 import { revealAccountField, finishAccountSection, refreshAccountSections } from '../../ui/account-sections.js';
 import { recordProfileInputEdit } from "./draft.js";
@@ -27,13 +28,24 @@ export function hasUnsavedCoachProfileChanges() {
   return readProfileState(currentCoachId).dirty || hasUnprojectedCoachProfileInputs();
 }
 
-function confirmDiscardProfileChanges() {
+async function confirmDiscardProfileChanges() {
   if (!hasUnsavedCoachProfileChanges()) return true;
-  const confirmed = window.confirm("你有尚未保存的更改，确定要放弃这些更改并离开吗？");
-  if (confirmed) {
-    discardProfileChanges();
-  }
+  const confirmed = await openConfirmDialog({
+    title: "放弃未保存的更改？",
+    message: "你有尚未保存的更改，确定要放弃这些更改并离开吗？",
+    cancelLabel: "继续编辑",
+    confirmLabel: "放弃更改",
+    danger: true,
+  });
+  if (confirmed) discardProfileChanges();
   return confirmed;
+}
+
+// Leaving the profile runs `proceed` at once when nothing is unsaved;
+// otherwise only after the coach confirms discarding the changes.
+function afterDiscardingProfileChanges(proceed) {
+  if (!hasUnsavedCoachProfileChanges()) { proceed(); return; }
+  void confirmDiscardProfileChanges().then((confirmed) => { if (confirmed) proceed(); });
 }
 // Reconcile only represented checkbox choices. Unrepresented legacy values
 // remain owned by the draft; merely saving another field must not erase them.
@@ -154,4 +166,4 @@ function refreshProfileViews() {
   syncLocationOptions();
 }
 
-export { confirmDiscardProfileChanges, saveCoachProfile };
+export { afterDiscardingProfileChanges, confirmDiscardProfileChanges, saveCoachProfile };

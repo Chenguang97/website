@@ -22,3 +22,18 @@ export function answerConfirmDialog(doc, action = 'confirm') {
   assert.equal(doc.querySelector('[data-confirm-dialog]'), null, 'Answered dialog is removed');
   return text;
 }
+
+// Some confirmations open after an await (for example a lazily loaded
+// module). Waits a few turns for the shared dialog, then returns it.
+export async function waitForConfirmDialog(doc) {
+  for (let turn = 0; turn < 50 && !doc.querySelector('[data-confirm-dialog]'); turn++) await new Promise(resolve => setTimeout(resolve, 0));
+  return readConfirmDialog(doc);
+}
+
+// Answers the dialog, then lets the awaiting action continue.
+export async function answerConfirmDialogAndSettle(doc, action = 'confirm') {
+  await waitForConfirmDialog(doc);
+  const text = answerConfirmDialog(doc, action);
+  for (let turn = 0; turn < 3; turn++) await new Promise(resolve => setTimeout(resolve, 0));
+  return text;
+}

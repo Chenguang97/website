@@ -1,5 +1,6 @@
 import { installStaticServiceTransport } from "./fixtures/static-service.mjs";
 import assert from 'node:assert/strict';
+import { answerConfirmDialog } from './fixtures/confirm-dialog.mjs';
 import { readFileSync } from 'node:fs';
 import { build } from "./fixtures/owner-build.mjs";
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -24,7 +25,7 @@ try {
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   w.HTMLDialogElement.prototype.close = function () { this.open = false; };
-  w.confirm = () => true;
+  w.confirm = () => assert.fail('Native confirm must not be used');
   const storage = new Map(); let fail = false;
   Object.defineProperty(w, 'localStorage', { value: { getItem: key => storage.get(key) ?? null, setItem(key, value) { if (fail) throw new w.DOMException('test storage failure', 'QuotaExceededError'); storage.set(key, String(value)); }, removeItem: key => storage.delete(key), key: index => [...storage.keys()][index] ?? null, get length() { return storage.size; } } });
   installStaticServiceTransport(w);
@@ -90,8 +91,8 @@ try {
   assert.equal(profileView().dirty, false); assert.deepEqual(clone(api.readProfileEdit().unknown), savedAfter.unknown);
   api.discardProfileEdit();
 
-  input('coachBio', 'Cancel me'); w.confirm = () => false; assert.equal(api.confirmDiscardProfileChanges(), false); assert.equal(api.readProfileEdit().bio, 'Cancel me');
-  w.confirm = () => true; assert.equal(api.confirmDiscardProfileChanges(), true);
+  input('coachBio', 'Cancel me'); let pending = api.confirmDiscardProfileChanges(); assert.match(answerConfirmDialog(d, 'cancel'), /放弃/); assert.equal(await pending, false); assert.equal(api.readProfileEdit().bio, 'Cancel me');
+  pending = api.confirmDiscardProfileChanges(); answerConfirmDialog(d); assert.equal(await pending, true);
   assert.deepEqual(clone(api.readProfileEdit()), savedAfter); assert.equal(profileView().draft, null);
   // Typed failure uses real storage and the real owner, not a simulated rollback adapter.
   input('coachBio', 'Typed failure');
@@ -114,7 +115,7 @@ try {
     assert.equal(profileView().effective.rate, savedAfter.rate); assert.equal(profileView().saved.rate, savedAfter.rate);
     submit(); assert.equal(profileView().dirty, true); assert.equal(el('coachRate').value, raw);
     assert.match(el('profileMessage').textContent, /基础价格/);
-    api.confirmDiscardProfileChanges(); assert.equal(profileView().draft, null);
+    const discarding = api.confirmDiscardProfileChanges(); answerConfirmDialog(d); await discarding; assert.equal(profileView().draft, null);
   }
   // Autofill with no change event is explicitly checkpointed before validation/publish.
   const beforeAutofill = profileView(), oldRead = api.readProfileEdit();

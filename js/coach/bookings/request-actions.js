@@ -14,10 +14,10 @@ import {
 import { readProfileState, readScheduleState } from "../../core/state.js";
 import { canAcceptBookingRequest, getBookingRequestStatus } from "../../domain/booking-requests.mjs";
 import { openBookingDetails } from "../../ui/booking-details.js";
-import { confirmEndNegotiation } from "../../ui/confirm-dialog.js";
+import { confirmEndNegotiation, openConfirmDialog } from "../../ui/confirm-dialog.js";
 import { coachElements as elements } from "../../dom/coach-elements.js";
 import { activateBookingSection, activateCoachPanel } from "../navigation.js";
-import { confirmDiscardProfileChanges } from "../profile/save-controller.js";
+import { afterDiscardingProfileChanges } from "../profile/save-controller.js";
 import { receiveCoachBookingChanges } from "./refresh.js";
 import {
   receiveCoachBookingRequests,
@@ -54,7 +54,11 @@ function refreshRequests(message = "", { reset = false } = {}) {
 
 export function openCoachRequestWorkspace(requestId = "", { filter = requestId ? "all" : "coach", clearStudentFilter = true } = {}) {
   if (!coachUsesService()) synchronizeCoachBookingRequests();
-  if (!coachCanManage() || !confirmDiscardProfileChanges()) return;
+  if (!coachCanManage()) return;
+  afterDiscardingProfileChanges(() => showCoachRequestWorkspace(requestId, { filter, clearStudentFilter }));
+}
+
+function showCoachRequestWorkspace(requestId, { filter, clearStudentFilter }) {
   const request = requestId ? getBookingRequest(requestId) : null;
   selectRequestFilter(request && getBookingRequestStatus(request) !== "negotiating" ? "all" : filter || getCoachRequestFilter());
   activateCoachPanel("bookingsPanel");
@@ -174,20 +178,31 @@ export function counterCurrentCoachRequest() {
   refreshRequests("新方案已保存，旧方案的同意已失效；等待学生回应，未发送通知。", { reset: true });
 }
 
-export function acceptCurrentCoachRequest() {
+export async function acceptCurrentCoachRequest() {
   if (!coachUsesService()) synchronizeCoachBookingRequests();
-  const request = getBookingRequest(elements.coachRequestId.value);
+  const requestId = elements.coachRequestId.value;
+  const request = getBookingRequest(requestId);
   if (!actionableCoachRequest() || !canAcceptBookingRequest(request, "coach", captureProductClock().at)) return;
   if (request) {
     const preview = previewCoachScheduledBooking({ ...request.proposal, id: request.bookingId || `request-${request.id}`, replacesBookingId: request.bookingId, coachId: request.coachId });
     if (!preview.allowed) { refreshRequests(preview.message); return; }
-    if (preview.requiresConfirmation && !window.confirm(`确认接受 ${request.proposal.date} ${request.proposal.start}–${request.proposal.end} 在 ${request.proposal.location} 的课程？\n将同步收紧 ${preview.closedMinutes} 分钟不再可行的开放时间，并更新必要通勤。${preview.lunch?.length ? `\n午餐保留：${preview.lunch.map((block) => `${block.start}–${block.end}`).join("、")}` : ""}\n剩余开放地点的优化将先提供建议，不自动发布。`)) return;
+    if (preview.requiresConfirmation) {
+      const confirmed = await openConfirmDialog({
+        title: `确认接受 ${request.proposal.date} ${request.proposal.start}–${request.proposal.end} 在 ${request.proposal.location} 的课程？`,
+        message: `将同步收紧 ${preview.closedMinutes} 分钟不再可行的开放时间，并更新必要通勤。${preview.lunch?.length ? `\n午餐保留：${preview.lunch.map((block) => `${block.start}–${block.end}`).join("、")}` : ""}\n剩余开放地点的优化将先提供建议，不自动发布。`,
+        cancelLabel: "返回",
+        confirmLabel: "确认接受",
+      });
+      // The request on screen may have changed while the dialog was open.
+      if (!confirmed || elements.coachRequestId.value !== requestId || !actionableCoachRequest()
+        || getBookingRequest(requestId)?.proposal?.version !== request.proposal.version) return;
+    }
   }
   if (coachUsesService()) {
     if (!request) return;
     return requestCommand('accept-request', { proposalVersion: request.proposal.version }, '接受结果已确认，请以最新预约记录为准。');
   }
-  const result = acceptCoachBookingRequest(elements.coachRequestId.value);
+  const result = acceptCoachBookingRequest(requestId);
   if (!result.accepted) {
     refreshRequests(result.message || (result.reason === "conflict" ? "当前时段已被预约，不能接受；请提交其他时间的新方案。" : "当前请求不需要教练回应。"));
     return;

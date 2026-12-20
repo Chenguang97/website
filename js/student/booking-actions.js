@@ -8,6 +8,7 @@ import { bookLesson, cancelBooking, getBookingLessonOptions, updateBookingStuden
 import { rinks, studentHasFullAccess } from "../core/config.js";
 import { studentAccountIdentity } from "./identity.mjs";
 import { studentBookingElements } from "../dom/student-booking-elements.js";
+import { openConfirmDialog } from "../ui/confirm-dialog.js";
 import { studentElements } from "../dom/student-elements.js";
 import { refreshStudentPage } from "./calendar-controller.js";
 import { getFittingLessonOptionsForStart, getConcreteLocationsForCoach, getStudentSlotOptions } from "./queries.js";
@@ -119,10 +120,21 @@ function openStudentSlotOptions(slotIds) {
   }));
   if (isStudentService()) openStudentDialog(elements.studentSlotOptionsDialog); else elements.studentSlotOptionsDialog.showModal();
 }
-function cancelStudentBooking(slotId, { fromDetails = false } = {}) {
-  const slot = readScheduleState().publishedSlots.find((item) => item.id === slotId);
-  if (!slot || (!isStudentService() && !canCancelBooking(slot))) return;
-  if (!window.confirm(`确定要取消 ${formatDate(slot.date)} ${slot.start}-${slot.end} 的预约吗？`)) return;
+async function cancelStudentBooking(slotId, { fromDetails = false } = {}) {
+  const findSlot = () => readScheduleState().publishedSlots.find((item) => item.id === slotId);
+  const cancellable = (item) => item && (isStudentService() || canCancelBooking(item));
+  const shown = findSlot();
+  if (!cancellable(shown)) return;
+  const confirmed = await openConfirmDialog({
+    title: "取消这节预约？",
+    message: `确定要取消 ${formatDate(shown.date)} ${shown.start}-${shown.end} 的预约吗？`,
+    cancelLabel: "保留预约",
+    confirmLabel: "取消预约",
+    danger: true,
+  });
+  // The booking may have changed or been cancelled while the dialog was open.
+  const slot = findSlot();
+  if (!confirmed || !cancellable(slot)) return;
   if (isStudentService()) return studentCommands.run("cancel-booking", { bookingId: slot.id }, () => { if (fromDetails) closeBookingDetails(); });
   const result = cancelBooking(slot.id, { role: "student", name: slot.student?.name || "学生" });
   if (!result.ok) { showFormMessage(studentBookingElements.formMessage, result.message, true); return; }
@@ -131,7 +143,7 @@ function cancelStudentBooking(slotId, { fromDetails = false } = {}) {
 }
 
 export function removeStudentBookingFromDetails() {
-  cancelStudentBooking(getBookingDetailsSlotId(), { fromDetails: true });
+  return cancelStudentBooking(getBookingDetailsSlotId(), { fromDetails: true });
 }
 
 function confirmBooking(event) {

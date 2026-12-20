@@ -10,13 +10,24 @@ import { bookingDetailsElements } from "../../dom/booking-details-elements.js";
 import { closeBookingDetails, getBookingDetailsSlotId, openBookingDetails } from "../../ui/booking-details.js";
 import { receiveCoachBookingChanges } from "./refresh.js";
 import { showFormMessage } from "../availability/status.js";
+import { openConfirmDialog } from "../../ui/confirm-dialog.js";
 
-export function removeCoachBookingFromDetails() {
-  const snapshot = readScheduleState();
-  const slot = snapshot.slots.find((item) => item.id === getBookingDetailsSlotId() && item.coachId === currentCoachId);
-  if (!canCancelBooking(slot)) return;
-  const studentName = slot.student?.name || "这位学生";
-  if (!window.confirm(`确定要取消 ${studentName} 在 ${formatDate(slot.date)} ${slot.start}-${slot.end} 的预约吗？`)) return;
+export async function removeCoachBookingFromDetails() {
+  const slotId = getBookingDetailsSlotId();
+  const findSlot = () => readScheduleState().slots.find((item) => item.id === slotId && item.coachId === currentCoachId);
+  if (!canCancelBooking(findSlot())) return;
+  const shown = findSlot();
+  const studentName = shown.student?.name || "这位学生";
+  const confirmed = await openConfirmDialog({
+    title: "取消这节预约？",
+    message: `确定要取消 ${studentName} 在 ${formatDate(shown.date)} ${shown.start}-${shown.end} 的预约吗？`,
+    cancelLabel: "保留预约",
+    confirmLabel: "取消预约",
+    danger: true,
+  });
+  // The booking may have changed or been cancelled while the dialog was open.
+  const slot = findSlot();
+  if (!confirmed || !canCancelBooking(slot)) return;
   if (coachUsesService()) {
     const button = bookingDetailsElements.removeBookingDetails;
     return runCoachBookingCommand('cancel-booking', { bookingId: slot.id }, {

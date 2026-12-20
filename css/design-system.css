@@ -44,7 +44,7 @@
   --cream: var(--bg);
   --paper: var(--surface);
   --sage: var(--brand);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: 14px;
   font-synthesis: none;
   color: var(--text);
@@ -67,7 +67,7 @@ h3 { font-size: 20px; line-height: 1.4; }
 h4 { font-size: 15px; line-height: 1.5; }
 :where(.eyebrow, .section-index) { color: #7b705d; font-size: 11px; font-weight: 600; letter-spacing: .07em; }
 :where(.heading-note, .date-meta, .field-hint, .default-note, .sidebar-note, .slot-meta, .slot-note, .save-status, .student-filter-summary, .student-day-availability-heading > span) { color: var(--muted); font-weight: 400; line-height: 1.6; }
-:where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #8a5a37; outline-offset: 3px; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 
 /* Buttons share geometry and semantic states across landing, editors and dialogs. */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -631,7 +631,7 @@ svg [stroke="#fbbf24"], svg [fill="#f6c453"] { stroke: #a17d4f; }
 .confirm-dialog { width: min(400px, calc(100vw - 32px)); border-radius: var(--radius-dialog); box-shadow: var(--shadow-dialog); }
 .confirm-dialog form { display: grid; gap: 12px; }
 .confirm-dialog h3 { margin: 0; font-size: 17px; }
-.confirm-dialog p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.confirm-dialog p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; white-space: pre-line; }
 .confirm-dialog .dialog-actions { margin-top: 8px; }
 .confirm-dialog .danger-button { color: #fff; background: var(--red); border-color: var(--red); }
 .confirm-dialog .danger-button:hover:not(:disabled) { color: #fff; background: #8f2f22; border-color: #8f2f22; }

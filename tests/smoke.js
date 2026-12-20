@@ -8,6 +8,18 @@ function assert(condition, message) {
   }
 }
 
+// Answers the shared confirmation dialog (js/ui/confirm-dialog.js), then lets
+// the awaiting action continue. Returns the dialog text.
+async function answerConfirm(doc, action = "confirm") {
+  for (let turn = 0; turn < 50 && !doc.querySelector("[data-confirm-dialog]"); turn++) await new Promise((resolve) => setTimeout(resolve, 0));
+  const dialog = doc.querySelector("[data-confirm-dialog]");
+  assert(dialog?.open, "The shared confirmation dialog must open.");
+  const text = dialog.textContent;
+  dialog.querySelector(`[data-confirm-action="${action}"]`).click();
+  for (let turn = 0; turn < 3; turn++) await new Promise((resolve) => setTimeout(resolve, 0));
+  return text;
+}
+
 // Expected names come from the actual scoped read model; fixture names/counts
 // are separately asserted by interaction-range-coach and seven-filters-coach.
 function expectedCoachStudentNames(win) {
@@ -165,7 +177,7 @@ async function loadPage(fileName, options = {}) {
         };
       }
       window.HTMLElement.prototype.scrollIntoView = () => {};
-      window.confirm = () => true;
+      window.confirm = () => { throw new Error("Native confirm must not be used; use the shared confirmation dialog."); };
     },
   });
 
@@ -436,7 +448,7 @@ async function testPublicCoachProfile() {
     assertNoRuntimeErrors(`coach/profile.html?coach=${id}`, errors);
     assert(document.querySelector("#coachName").textContent === name, "Public profile displayed the wrong coach.");
     assert(document.querySelectorAll("#publicLessons li").length === lessonCount, "Profile courses do not match existing data.");
-    assert(document.querySelector("#dataNote").textContent.includes("示例资料"), "Default data must be labelled as sample data.");
+    assert(document.querySelector("#dataNote").hidden && !/示例资料|待核实|待教练确认/.test(document.querySelector("main").textContent.replace(document.querySelector("#dataNote").textContent, "")), "Students must not see sample or unverified data labels on the public profile.");
     assert(document.querySelector("#aboutCoach").hidden && document.querySelector("#teachingSpecialties").hidden, "Empty demo biography or specialties must not leave public placeholders.");
     assert(document.querySelector("#coachDisciplines").hidden && !document.querySelector("#coachSkatingExperience") && !document.querySelector("#coachCoachingExperience"), "Removed experience details left public placeholders.");
     assert(!document.querySelector("#coachSubject") && !document.body.textContent.includes("花样滑冰教练"), "The public identity must not fabricate a generic skating discipline.");
@@ -725,13 +737,9 @@ async function testCoachProfileDraftAndSave() {
   assert(previewProfileButton.classList.contains("ghost-button") && saveProfileButton.classList.contains("primary-button"), "Coach header actions must retain secondary preview and primary save hierarchy.");
   assert(doc.querySelectorAll(".coach-action-bar").length === 1 && doc.querySelector("#profileSaveStatus").textContent.trim() === "已保存", "The coach page must expose one initialized welcome action bar.");
   assert(doc.querySelector("#previewCoachProfile").target === "_blank" && doc.querySelector("#previewCoachProfile span").textContent === "预览公开主页" && !doc.querySelector("#profilePreviewNote"), "Preview must preserve the editing tab and omit its former permanent second line.");
-  let cleanPreviewConfirmations = 0;
-  const defaultConfirm = win.confirm;
-  win.confirm = () => { cleanPreviewConfirmations++; return true; };
   const cleanPreview = new win.MouseEvent("click", { bubbles: true, cancelable: true });
   doc.querySelector("#previewCoachProfile").dispatchEvent(cleanPreview);
-  assert(!cleanPreview.defaultPrevented && cleanPreviewConfirmations === 0, "A clean preview must open its saved destination directly.");
-  win.confirm = defaultConfirm;
+  assert(!cleanPreview.defaultPrevented && !doc.querySelector("[data-confirm-dialog]"), "A clean preview must open its saved destination directly.");
   assert(!doc.querySelector('[data-coach-panel="photoPanel"]') && !doc.querySelector("#coachPhotoForm"), "Photo editing must not remain as a second profile editor.");
   assert(!doc.querySelector("#coachProfileForm").contains(doc.querySelector("#coachPhotoFile")), "Photo controls must not remain as an always-visible profile form.");
   assert(doc.querySelector("#coachPhotoDialog").contains(doc.querySelector("#coachPhotoFile")), "Photo upload must be contained in the avatar dialog.");
@@ -859,13 +867,13 @@ async function testCoachProfileDraftAndSave() {
   assert(win.readProfileState("maya").effective.photoUrl.startsWith("data:image/jpeg"), "Confirming an uploaded photo did not update the profile draft.");
   assert(win.readProfileState("maya").saved.photoUrl === originalPhotoUrl, "Confirming an uploaded photo persisted it before the unified page save.");
   doc.querySelector('[data-coach-panel="bookingsPanel"]').click();
+  await answerConfirm(doc);
   doc.querySelector('[data-coach-panel="profilePanel"]').click();
   assert(win.readProfileState("maya").effective.photoUrl === originalPhotoUrl, "Discarding an uploaded photo draft changed the saved profile.");
   showProfileSection('skating');
   assert(doc.querySelector("#coachRate").value === "60", "Maya's default base price must be $60 per 30 minutes.");
   assert(doc.querySelector("#coachRate").min === "1" && doc.querySelector("#coachRate").step === "1", "Base price input must accept positive integers in increments of one.");
   assert(doc.querySelector("#coachRate").closest(".money-input").textContent.includes("/30分钟"), "Base price unit must be 30 minutes.");
-  win.confirm = () => true;
   showProfileSection('basic');
   doc.querySelector("#coachBio").value = "这段介绍应被放弃。";
   doc.querySelector("#coachBio").dispatchEvent(new win.Event("input", { bubbles: true }));
@@ -874,15 +882,19 @@ async function testCoachProfileDraftAndSave() {
   assert(doc.querySelector("#profileSaveStatus").textContent.trim() === "未保存更改", "Editing must show its pending state.");
   const draftBeforePreview = JSON.stringify(win.readProfileState("maya").effective);
   const savedBeforePreview = JSON.stringify(win.readProfileState("maya").saved);
-  let previewWarning = "";
-  win.confirm = (message) => { previewWarning = message; return false; };
+  const openedPreviews = [];
+  const defaultOpen = win.open;
+  win.open = (url, target, features) => { openedPreviews.push({ url, target, features }); return null; };
   const cancelledPreview = new win.MouseEvent("click", { bubbles: true, cancelable: true });
   doc.querySelector("#previewCoachProfile").dispatchEvent(cancelledPreview);
-  assert(cancelledPreview.defaultPrevented && previewWarning.includes("预览将显示已保存版本，不包含当前未保存修改"), "Cancelling preview with unsaved edits must keep editing after an explicit saved-version warning.");
-  win.confirm = () => true;
+  const previewWarning = await answerConfirm(doc, "cancel");
+  assert(cancelledPreview.defaultPrevented && !openedPreviews.length && previewWarning.includes("预览将显示已保存版本，不包含当前未保存修改"), "Cancelling preview with unsaved edits must keep editing after an explicit saved-version warning.");
   const approvedPreview = new win.MouseEvent("click", { bubbles: true, cancelable: true });
   doc.querySelector("#previewCoachProfile").dispatchEvent(approvedPreview);
-  assert(!approvedPreview.defaultPrevented && JSON.stringify(win.readProfileState("maya").effective) === draftBeforePreview && JSON.stringify(win.readProfileState("maya").saved) === savedBeforePreview && win.readProfileState("maya").dirty, "Continuing preview must preserve both saved data and the unsaved editing draft without silently saving.");
+  await answerConfirm(doc);
+  win.open = defaultOpen;
+  assert(openedPreviews.length === 1 && openedPreviews[0].url.endsWith("/coach/profile.html?coach=maya") && openedPreviews[0].target === "_blank" && openedPreviews[0].features === "noopener", `Continuing preview must open the saved profile in a new tab: ${JSON.stringify(openedPreviews)}`);
+  assert(JSON.stringify(win.readProfileState("maya").effective) === draftBeforePreview && JSON.stringify(win.readProfileState("maya").saved) === savedBeforePreview && win.readProfileState("maya").dirty, "Continuing preview must preserve both saved data and the unsaved editing draft without silently saving.");
   const beforeUnload = new win.Event("beforeunload", { cancelable: true });
   win.dispatchEvent(beforeUnload);
   assert(beforeUnload.defaultPrevented, "Leaving with an unsaved profile did not trigger the beforeunload guard.");
@@ -892,6 +904,7 @@ async function testCoachProfileDraftAndSave() {
   assert(win.readProfileState("maya").effective.bio && win.readProfileState("maya").effective.specialties.includes("spins") && win.readProfileState("maya").effective.teachingDisciplines.includes("pairs"), "Personal identity edits did not enter the profile draft.");
   assert(!win.readProfileState("maya").saved.bio && !win.readProfileState("maya").saved.specialties.length && !win.readProfileState("maya").saved.teachingDisciplines.length, "Personal detail edits mutated saved data before submit.");
   doc.querySelector('[data-coach-panel="bookingsPanel"]').click();
+  await answerConfirm(doc);
   doc.querySelector('[data-coach-panel="profilePanel"]').click();
   showProfileSection('basic');
   assert(doc.querySelector("#coachBio").value === "" && !doc.querySelector('#coachSpecialtyOptions input[value="spins"]').checked && !doc.querySelector('#coachTeachingDisciplines input[value="pairs"]').checked, "Discarding profile edits did not restore biography, disciplines, and specialties.");
@@ -901,6 +914,7 @@ async function testCoachProfileDraftAndSave() {
   assert(win.readProfileState("maya").dirty, "Editing teaching rinks did not mark the profile draft as unsaved.");
   assert(JSON.stringify(win.readProfileState("maya").saved) === JSON.stringify(originalProfile), "Editing a profile draft mutated saved profile data before submit.");
   doc.querySelector('[data-coach-panel="bookingsPanel"]').click();
+  await answerConfirm(doc);
   assert(!win.readProfileState("maya").dirty, "Leaving the profile after confirming discard kept the dirty state.");
   assert(JSON.stringify(win.readProfileState("maya").effective) === JSON.stringify(originalProfile), "Discarding profile edits changed saved profile data.");
 
@@ -1122,8 +1136,8 @@ async function testLessonDeletionDraftAndSave() {
   assert(doc.querySelector("#profileMessage").textContent.trim() === "已恢复课程" && doc.querySelector("#undoProfileChange").hidden, "Undo feedback did not replace the removal action.");
 
   findDeleteButton().click();
-  win.confirm = () => true;
   doc.querySelector('[data-coach-panel="bookingsPanel"]').click();
+  await answerConfirm(doc);
   doc.querySelector('[data-coach-panel="profilePanel"]').click();
   showLessons();
   assert(win.readProfileState("maya").effective.lessonOptions.some((lesson) => lesson.id === savedLesson.id) && findDeleteButton(), "Discarding lesson deletion did not restore the saved course.");
@@ -1807,10 +1821,8 @@ async function testCoachScheduleFilters() {
   doc.querySelector('[data-slot-id="ada-past"] [data-action="coach-booking-details"]').click();
   assert(doc.querySelector("#bookingDetailsDialog").open && doc.querySelector("#removeBookingDetails").hidden && doc.querySelector("#bookingDetailsBody").textContent.includes("ada@example.com") && doc.querySelector("#bookingDetailsBody").textContent.includes("每周开放时间生成"), "Ended details must contain full contact and scheduling notes without offering cancellation.");
   doc.querySelector("#closeBookingDetails").click();
-  let historyCancelConfirmCalls = 0;
-  win.confirm = () => { historyCancelConfirmCalls++; return true; };
-  win.prepareCoachBookingCancellation("ada-past");
-  assert(historyCancelConfirmCalls === 0 && adaPast.booked, "Cancellation execution must reject ended appointments even when invoked outside the visible list action.");
+  await win.prepareCoachBookingCancellation("ada-past");
+  assert(!doc.querySelector("[data-confirm-dialog]") && adaPast.booked, "Cancellation execution must reject ended appointments even when invoked outside the visible list action.");
   calendarTab.click();
   win.shiftScheduleWeek(5);
   const emptyWeekSummary = doc.querySelector("#coachCalendarFilterSummary").textContent;
@@ -1842,17 +1854,17 @@ async function testCoachScheduleFilters() {
   doc.querySelector('[data-slot-id="ada-near"] [data-action="coach-booking-details"]').click();
   assert(doc.querySelector("#bookingDetailsDialog").open && !doc.querySelector("#removeBookingDetails").hidden && !doc.querySelector("#removeBookingDetails").disabled, "Future booking details must retain the existing eligible cancellation action.");
   doc.querySelector("#closeBookingDetails").click();
-  let confirmCalls = 0;
-  win.confirm = () => { confirmCalls++; return false; };
   doc.querySelector('[data-slot-id="ada-near"] [data-action="coach-cancel-booking"]').click();
-  assert(confirmCalls === 1 && adaNear.booked, `Declining cancellation must preserve the booking: confirmCalls=${confirmCalls}, booked=${adaNear.booked}`);
-  win.confirm = () => true;
+  const declinedText = await answerConfirm(doc, "cancel");
+  assert(declinedText.includes("确定要取消") && adaNear.booked, `Declining cancellation must preserve the booking: booked=${adaNear.booked}`);
   doc.querySelector('[data-slot-id="ada-near"] [data-action="coach-cancel-booking"]').click();
+  await answerConfirm(doc);
   const cancelledAda = win.slots.find((slot) => slot.id === "ada-near");
   assert(cancelledAda.booked && cancelledAda.status === "Cancelled" && cancelledAda.cancellation?.actorRole === "coach" && cancelledAda.cancellation?.at && beaNear.booked, "Cancellation must preserve an audited cancelled record and leave other students' bookings intact.");
   assert(win.slots.some((slot) => slot.id !== "ada-near" && slot.date === future && slot.start === "08:00" && !slot.booked), "Cancellation must reopen the original availability without deleting the cancelled record.");
   assert(pickerSummary.textContent === "Ada" && rowIds() === "ada-far", `Cancellation must refresh the list while preserving the student filter: summary=${pickerSummary.textContent}, rows=${rowIds()}`);
   doc.querySelector('[data-slot-id="ada-far"] [data-action="coach-cancel-booking"]').click();
+  await answerConfirm(doc);
   assert(doc.querySelector("#coachSlots .empty-state") && !doc.querySelector('#coachSlots [data-action="clear-coach-booking-student"]'), "Empty filtered lists must keep filter changes in the student picker without a duplicate clear action.");
   pickerTrigger.click();
   results.querySelector('[data-student-action="select-matches"]').click();

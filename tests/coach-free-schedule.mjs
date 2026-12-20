@@ -66,7 +66,7 @@ try {
   hit=cell(1,1035);pointer(ui.calendar,'pointermove');pointer(ui.calendar,'pointerup');
   ui.calendar.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
   hit=null;
-  w.confirm=message=>{assert(!message.includes('需关闭'),message);return true;};
+  w.confirm=()=>assert.fail('Native confirm must not be used');
   assert.equal(templates(),originalTemplates,'Free draw never rewrites the weekly template');
   assert.equal(JSON.stringify(api.owner.readScheduleState().publishedScheduling),publishedBefore);
   const firstFree=api.owner.readScheduleState().slots.find(row=>row.date==='2035-01-09'&&row.start==='17:00'&&row.location==='Zoom');
@@ -77,7 +77,9 @@ try {
   ui.key('z',ui.calendar,{ctrlKey:true});assert.equal(api.owner.readScheduleState().slots.some(row=>row.id===firstFree.id),false);
   ui.key('z',ui.calendar,{ctrlKey:true,shiftKey:true});
   assert.equal(api.owner.readScheduleState().slots.some(row=>row.id===firstFree.id),true);
-  await api.availability.saveAvailabilityChanges();
+  const saving=api.availability.saveAvailabilityChanges();
+  assert.equal(d.querySelector('[data-confirm-dialog]'),null,'Free draw publication must not ask to close open time');
+  await saving;
   assert.equal(api.owner.readAvailabilityChanges().dirty,false);
   const freeOwnerBeforeView=scope();const beforeWeekChange=state();
   node('nextCalendarWeek').click();
